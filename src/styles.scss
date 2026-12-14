@@ -355,6 +355,12 @@ p {
   gap: 0.75rem;
   p { grid-column: 1 / -1; margin: 0; }
 }
+.contract-expenses {
+  ul { display: grid; gap: 0.5rem; list-style: none; padding: 0; }
+  li { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  button { max-inline-size: 100%; text-align: start; }
+  button:disabled { cursor: default; }
+}
 
 .ethanol-preview, .fuel-comparison, .offer-simulator, .offer-flow {
   margin-block: 1.5rem;

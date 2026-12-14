@@ -8,6 +8,7 @@ import { FixedExpenseFields } from './FixedExpenseFields';
 import { monthlyFixedExpenseSubtotal } from './fixed-expenses';
 import { formatAmount } from './format-amount';
 import { ipvaReference, licensingReference, type FixedExpenseReferenceId } from './fixed-expense-references';
+import { contractExpenses } from './contract-expenses';
 
 const limits = { maxInputLength: 128, maxDigits: 256 };
 type Rows = FixedExpensesByScenario[string];
@@ -68,6 +69,23 @@ export function ScenarioFixedExpenses({ scenario, monthly, competence, state: [b
         : ipvaApplies ? <button type="button" onClick={() => includeReference(ipvaReference.id)}>Incluir IPVA de SP no orçamento</button>
         : <p>Selecione um mês de 2026 para usar esta referência.</p>}
     </details>}
+    <details className="contract-expenses">
+      <summary>Incluir despesas de contratos e serviços recorrentes</summary>
+      <p>Escolha as despesas que você paga neste cenário. Em cada lançamento, informe o valor e o período que constam na sua cobrança.</p>
+      <ul>{contractExpenses.map(item => {
+        const existing = rows.find(row => row.category === item.category);
+        return <li key={item.category}>
+          <button type="button" data-contract-category={item.category} disabled={Boolean(existing)} onClick={() => {
+            const id = newPlannerId();
+            update(previous => previous.some(row => row.category === item.category) ? previous : [...previous, {
+              id, category: item.category, name: item.name, amount: '', period: 'month', enabled: true, archived: false,
+            }]);
+          }}>Incluir {item.name.toLocaleLowerCase('pt-BR')}</button>
+          {existing && <small>{existing.archived ? 'Use Restaurar nas despesas excluídas.' :
+            existing.enabled ? 'Já incluída neste cenário.' : 'Já cadastrada e desativada.'}</small>}
+        </li>;
+      })}</ul>
+    </details>
     {current.map(row => <FixedExpenseFields key={row.id} row={row}
       onEdit={(id, change) => update(previous => previous.map(item => item.id === id ? { ...item, ...change } : item))}
       onRemove={id => archive(id, true)} />)}
