@@ -23,6 +23,21 @@ function frozen(value: unknown): void {
   for (const child of Object.values(value)) frozen(child);
 }
 describe('Adoção explícita de hipótese histórica de manutenção', () => {
+  it('mantém a escolha de inclusão e a origem da taxa editada em cada rubrica', () => {
+    const input = { status: 'provided' as const, value: '0.105' };
+    const catalog = createAdoptedMaintenanceCatalog('a', 'balanced', adoption, {
+      'oil-service': { enabled: true, rate: input }, 'tires-alignment': { enabled: false },
+    });
+    input.value = '5';
+    expect(catalog.parameters.find(p => p.category === 'oil-service')).toMatchObject({
+      input: { value: '0.105' }, provenance: { kind: 'reported-personal', scope: { scenarioId: 'a' } },
+    });
+    expect(catalog.items.find(i => i.category === 'tires-alignment')?.enabled).toBe(false);
+    expect(catalog.requirements.find(r => r.category === 'tires-alignment')?.status).toBe('unverified');
+    expect(catalog.parameters.find(p => p.category === 'brakes-fluids')?.input.value).toBe('0.025');
+    expect(() => createAdoptedMaintenanceCatalog('a', 'balanced', adoption, { desconhecida: { enabled: false } })).toThrow(/desconhecida/);
+    frozen(catalog);
+  });
   it('seleciona21taxas diretamente da fonte canônica, sem total adicional', () => {
     expect(rows).toHaveLength(7);
     for (const [index,profile] of profiles.entries()) {
