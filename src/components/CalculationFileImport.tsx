@@ -1,5 +1,6 @@
 /** MPL-2.0 · RCF §§4.2 e 10 · FT-006.4b. */
 import { useRef, useState, type ChangeEvent } from 'react';
+import { Icon } from './Icon';
 import { INITIAL_PROFILE_REFERENCES } from '../domain/defaults';
 import { readCalculationFile, type CalculationDocument } from '../calculation-file';
 
@@ -70,7 +71,7 @@ export function CalculationFileImport({ active, onImport, maxBytes }: Props) {
   const maintenance = preview?.after.inputs.maintenance;
   return (
     <div>
-      <label>Importar cálculo (.json) <input type="file" accept=".json,application/json" onChange={selectFile} /></label>
+      <label><Icon id="iconify:bi:upload" />Importar cálculo (.json) <input type="file" accept=".json,application/json" onChange={selectFile} /></label>
       <div role="status">{stale ? 'O editor mudou. Selecione o arquivo novamente para revisar a substituição.' : message}</div>
       {preview && maintenance && (
         <section aria-label="Prévia da importação">

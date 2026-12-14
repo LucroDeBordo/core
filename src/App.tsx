@@ -85,7 +85,7 @@ function MaintenancePreview({ draft, edit, notice, legacySession }: ReturnType<t
   const pendingField = preview.status === 'pending' ? preview.field : null;
   return (
     <section className="maintenance-preview" aria-labelledby="maintenance-title">
-      <h2 id="maintenance-title">Provisão de manutenção</h2>
+      <h2 id="maintenance-title" tabIndex={-1}>Provisão de manutenção</h2>
       <label>
         <input type="checkbox" checked={adopted} onChange={event => edit({ adopted: event.target.checked })} />
         {' '}Simular a hipótese histórica de manutenção
@@ -154,6 +154,14 @@ function App(): JSX.Element {
       <CalculationFileActions active={active} onImport={applyDocument} />
     </>}>
       <h1>Planejamento financeiro</h1>
+      <nav aria-label="Seções do planejamento" className="planning-sections">
+        <a href="#dashboard-title">Orçamento e metas</a>
+        <a href="#simulador-oferta">Avaliar oferta</a>
+        <a href="#flow-title">Demanda e jornada</a>
+        <a href="#ethanol-title">Simular etanol</a>
+        <a href="#fuel-comparison-title">Comparar combustíveis</a>
+        <a href="#maintenance-title">Manutenção</a>
+      </nav>
       <div className="calculation-competence">
         <label htmlFor="calculation-competence">Mês de referência do cálculo</label>
         <input id="calculation-competence" type="month" max="9999-12" value={competence ?? ''}

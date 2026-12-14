@@ -7,7 +7,7 @@ export function EthanolPreview({ state: [draft, setDraft] }: { state: InputState
   const changed = ethanolFields.some(({ key }) => draft[key] !== ethanolReference[key]);
   return (
     <section className="ethanol-preview" aria-labelledby="ethanol-title">
-      <h2 id="ethanol-title">Simular etanol</h2>
+      <h2 id="ethanol-title" tabIndex={-1}>Simular etanol</h2>
       <p>{ethanolVehicleName}. A eficiência operacional informada é de {ethanolReference.efficiency} km/L. Alterações valem para a simulação desta aba.</p>
       <div className="ethanol-fields">
         {ethanolFields.map(({ key, label }) => (

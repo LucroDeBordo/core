@@ -19,7 +19,7 @@ export function FuelComparison({ state }: { state: InputState<CalculationInputs[
   const result = cycle ? compareFuelDrafts(cycle, draft) : null;
   return (
     <section className="fuel-comparison" aria-labelledby="fuel-comparison-title">
-      <h2 id="fuel-comparison-title">Comparar etanol e gasolina no Yaris</h2>
+      <h2 id="fuel-comparison-title" tabIndex={-1}>Comparar etanol e gasolina no Yaris</h2>
       <label>Ciclo de condução
         <select value={cycle} onChange={event => {
           const value = event.currentTarget.value;

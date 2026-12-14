@@ -7,6 +7,7 @@
  */
 
 import type { JSX, ReactNode } from 'react';
+import iconLicenses from '../assets/icon-licenses.txt?no-inline';
 
 /**
  * Shell global reutilizável com cabeçalho, toolbar e rodapé.
@@ -27,7 +28,7 @@ export function AppShell({ children, actions }: Readonly<{ children: ReactNode; 
       <main id="conteudo" tabIndex={-1}>
         {children}
       </main>
-      <footer />
+      <footer><a href={iconLicenses} target="_blank" rel="noreferrer">Licenças dos ícones</a></footer>
     </>
   );
 }

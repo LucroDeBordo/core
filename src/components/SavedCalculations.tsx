@@ -1,5 +1,6 @@
 /* MPL-2.0 · RCF §4.2 · FT-016.7. */
 import { useRef, useState } from 'react';
+import { Icon } from './Icon';
 import type { CalculationDocument } from '../calculation-file';
 import { listLocalCalculations, loadLocalCalculation, saveLocalCalculation } from '../calculation-storage';
 
@@ -81,7 +82,7 @@ export function SavedCalculations({ active, onOpen }: { active: CalculationDocum
   }
 
   return <>
-    <button type="button" disabled={saving} onClick={save}>{saving ? 'Salvando…' : 'Salvar neste navegador'}</button>
+    <button type="button" disabled={saving} onClick={save}><Icon id="fontawesome:solid:floppy-disk" />{saving ? 'Salvando…' : 'Salvar neste navegador'}</button>
     <button type="button" disabled={saving} onClick={browse}>Abrir cálculo salvo</button>
     <span role="status">{message || (saved?.document.calculationId === active.calculationId
       ? saved.document === active ? saved.message : 'Há alterações após o último salvamento.' : '')}</span>

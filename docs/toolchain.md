@@ -15,10 +15,18 @@ React favorece maturidade e compatibilidade nativa com Fluent; Preact/compat exi
 | @types/react | 19.3.0 | MIT |
 | @types/react-dom | 19.3.0 | MIT |
 | @types/node | 24.19.2 | MIT |
-| eslint | 10.13.0 | MIT |
-| typescript-eslint | 8.72.0 | MIT |
+| eslint | 10.17.0 | MIT |
+| typescript-eslint | 8.75.0 | MIT |
 | vitest | 5.0.5 | MIT |
 | decimal.js | 10.6.0 | MIT |
+| lucide-react | 1.91.0 | ISC e MIT para os glifos derivados de Feather |
+| @iconify-icons/bi | 2.0.1 | MIT |
+| @fluentui/svg-icons | 1.1.348 | MIT |
+| @fortawesome/free-solid-svg-icons | 7.3.1 | CC BY 4.0 para ícones e MIT para código |
+
+Em 14/12/2026, o orçamento e os controles de arquivo foram verificados com o destino ES2024 de produção. O catálogo tipado usa a entrada individual de cada pacote para as quatro ações. A inspeção dos módulos do build encontrou apenas o Download do Lucide, o Upload da coleção Bootstrap Icons, o Floppy Disk sólido do Font Awesome e o Document Add regular de 24 px do Fluent. A distribuição incorporou os glifos no JavaScript e manteve as licenças disponíveis em arquivo local. O Chrome exibiu os quatro ícones sem requisições para outros domínios. O tamanho final do JavaScript foi de 434,94 kB, ou 130,80 kB com gzip. As versões exatas e as integridades estão no lockfile. [Avisos dos provedores](../src/assets/icon-licenses.txt)
+
+A auditoria do npm identificou dez avisos na cadeia de desenvolvimento, incluindo um crítico em cross-spawn no Windows. A atualização compatível de ESLint, typescript-eslint e cross-spawn 7.1.2 resultou em zero vulnerabilidades reportadas para a árvore instalada nesta data.
 
 Evidências: ../.ia.rules/state/contexts/FT-001/toolchain-registry.json e ../.ia.rules/state/contexts/FT-001/toolchain-compatible.json preservam origem oficial, datas e integridade. TypeScript6.0.3 atende ao peer<6.1; tipos Node24 correspondem ao runtime. Ícones adiados até uso efetivo. decimal.js10.6.0 está instalado para validação e aritmética decimal compartilhadas.
 

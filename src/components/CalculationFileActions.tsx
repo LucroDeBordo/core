@@ -1,5 +1,6 @@
 /** MPL-2.0 · RCF §§4.2 e 10 · FT-006.4. */
 import { useState } from 'react';
+import { Icon } from './Icon';
 import { CalculationFileImport } from './CalculationFileImport';
 import { SavedCalculations } from './SavedCalculations';
 import { maxCalculationFileBytes, newCalculationDocument, writeCalculationFile, type CalculationDocument } from '../calculation-file';
@@ -36,7 +37,7 @@ export function CalculationFileActions({ active, onImport }: Readonly<{
 
   return (
     <>
-      <button type="button" onClick={() => setReplacing(active)}>Novo cálculo</button>
+      <button type="button" onClick={() => setReplacing(active)}><Icon id="fluent:regular:document-add-24" />Novo cálculo</button>
       {replacing && <section aria-label="Iniciar novo cálculo">
         <p>O novo cálculo começa com os valores de referência. Salve ou exporte o cálculo aberto se quiser guardar as alterações.</p>
         {active !== replacing && <p role="status">O cálculo foi editado. Selecione Novo cálculo novamente para continuar.</p>}
@@ -48,7 +49,7 @@ export function CalculationFileActions({ active, onImport }: Readonly<{
         <button type="button" onClick={() => setReplacing(null)}>Manter cálculo aberto</button>
       </section>}
       <SavedCalculations active={active} onOpen={onImport} />
-      <button type="button" onClick={exportFile}>Exportar cálculo (.json)</button>
+      <button type="button" onClick={exportFile}><Icon id="lucide:download" />Exportar cálculo (.json)</button>
       <span role="status">{message}</span>
       <CalculationFileImport active={active} onImport={onImport} maxBytes={maxCalculationFileBytes} />
     </>

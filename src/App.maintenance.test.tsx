@@ -29,7 +29,7 @@ it('permite informar o mês do cálculo e inicia sem uma competência presumida'
 it('oferece a simulação de manutenção a partir da tela inicial com adoção desmarcada', () => {
   const html = renderToStaticMarkup(<App />);
   expect(html).toContain('Planejamento financeiro');
-  expect(html).toMatch(/<nav\b[^>]*role="toolbar"[^>]*>.*?<button\b[^>]*>Exportar cálculo \(\.json\)<\/button>.*?<\/nav>/u);
+  expect(html).toMatch(/<nav\b[^>]*role="toolbar"[^>]*>.*?<button\b[^>]*><span\b[^>]*aria-hidden="true".*?<\/span>Exportar cálculo \(\.json\)<\/button>.*?<\/nav>/u);
   expect(html).toMatch(/Importar cálculo \(\.json\).*?<input\b[^>]*type="file"[^>]*accept="\.json,application\/json"/u);
   expect(html).not.toContain('Confirmar importação');
   expect(html).not.toContain('Desfazer importação');
