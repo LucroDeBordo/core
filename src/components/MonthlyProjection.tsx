@@ -38,6 +38,7 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
   const draft = monthly[contextId] ?? emptyMonthlyProjection;
   const result = projectMonth(contextId, competence, draft, fixed, usage, returns);
   const kilometers = projectedKilometerCosts(competence, draft, fixed, usage, returns, result);
+  const enabledSources = (['ethanol', 'maintenance'] as const).filter(key => draft.sources?.[key]?.enabled);
   function edit(change: Partial<MonthlyProjectionDraft>) {
     setMonthly(previous => ({ ...previous, [contextId]: { ...(previous[contextId] ?? emptyMonthlyProjection), ...change } }));
   }
@@ -104,6 +105,28 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
           onChange={e => edit({ taxPercent: e.currentTarget.value })} />
       </label>}
     </details>
+    {enabledSources.length > 0 && <table>
+        <caption id="monthly-projection-sources-title">Parcelas mensais por fonte
+          <small>Valor a acrescentar depois de descontar as despesas já lançadas.</small>
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Rubrica</th>
+            <th scope="col">Parcela mensal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {enabledSources.map(key => {
+            const metric = sourceCosts[key];
+            return (
+              <tr key={key}>
+                <th scope="row">{sourceNames[key]}</th>
+                <td>{metric.status === 'ready' ? 'R$ ' + formatAmount(metric.value, 2) : metric.reason}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>}
     <p>Estimativa com as despesas cadastradas. Rubricas pendentes podem alterar o lucro. O imposto simulado serve apenas ao planejamento.</p>
     {result.status === 'ready' ? <>
       <p>Premissa de receita · {draft.assumption}</p>
