@@ -91,6 +91,12 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
     {kilometers.status === 'ready' ? <>
       <p>Distância total no mês · {formatAmount(kilometers.distance, 2)} km</p>
       <dl className="projection-results">
+        <div><dt>Custo de uso por km, com retorno</dt>
+          <dd data-km-variable>{kilometers.variable.status === 'ready'
+            ? 'R$ ' + formatAmount(kilometers.variable.value, 3) + '/km' : kilometers.variable.reason}</dd></div>
+        <div><dt>Custo operacional por km, com fixos rateados</dt>
+          <dd data-km-operating>{kilometers.operating.status === 'ready'
+            ? 'R$ ' + formatAmount(kilometers.operating.value, 3) + '/km' : kilometers.operating.reason}</dd></div>
         <div><dt>Custo total planejado por km, com encargos e dízimo selecionados</dt>
           <dd data-km-planned>{kilometers.planned.status === 'ready'
             ? 'R$ ' + formatAmount(kilometers.planned.value, 3) + '/km' : kilometers.planned.reason}</dd></div>
