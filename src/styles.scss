@@ -265,6 +265,7 @@ p {
 .planning-dashboard .expense-overview {
   caption small { display: block; margin-top: 0.15rem; font-weight: 400; }
   td, th { overflow-wrap: anywhere; }
+  button { white-space: nowrap; }
 }
 
 .planning-dashboard :is(.expense-overview, .expense-context) button {
@@ -276,6 +277,7 @@ p {
   display: flex; gap: 0.75rem 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
   dl, dd { margin: 0; }
   dt { font-weight: 600; }
+  dd + dt { margin-block-start: 0.75rem; }
 }
 
 .fixed-expenses, .usage-expenses {

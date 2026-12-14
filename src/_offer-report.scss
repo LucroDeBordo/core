@@ -75,7 +75,27 @@
   margin: 15mm;
 }
 
+@page budget {
+  size: A4 portrait;
+  margin: 15mm;
+}
+
 @media print {
+  html[data-print-report='budget'] {
+    #root > :not(main),
+    main > :not(.planning-dashboard),
+    .planning-dashboard > :not(:has(> .budget-report)),
+    .planning-dashboard > div > :not(.budget-report),
+    .budget-report button,
+    .budget-report tr > :last-child { display: none; }
+
+    #root, main, .planning-dashboard, .planning-dashboard > div:has(> .budget-report) {
+      display: block; min-height: auto; max-width: none; margin: 0; padding: 0; border: 0;
+    }
+    .budget-report { page: budget; }
+    .expense-overview thead { display: table-header-group; }
+    .expense-overview tr, .context-return-budget { break-inside: avoid; }
+  }
   html[data-print-report='offer'] {
     #root { display: block; min-height: auto; }
     #root > :not(main),

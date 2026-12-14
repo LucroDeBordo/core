@@ -1,6 +1,10 @@
 /** MPL-2.0 · FT-012 e FT-014 · RCF §§8 e 10. */
 import type { Metric } from '../domain/planning-arithmetic';
+import { planningArithmetic } from '../domain/planning-arithmetic';
 import { formatAmount } from './format-amount';
+import { printReport } from './print-report';
+
+const { arithmetic } = planningArithmetic({ maxInputLength: 128, maxDigits: 256 });
 
 export type ContextReturn = Readonly<{ label: string; monthly: Metric }>;
 
@@ -18,7 +22,10 @@ export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage
     { key: 'fixed', name: 'Despesas fixas', metric: fixed },
     { key: 'usage', name: 'Despesas variáveis por uso', metric: usage },
   ] as const;
-  return <><table className="expense-overview">
+  const subtotal = competence && contextReturn
+    ? arithmetic('add', arithmetic('add', fixed, usage), contextReturn.monthly)
+    : null;
+  return <div className={contextReturn ? 'budget-report' : undefined}><table className="expense-overview">
     <caption>Despesas cadastradas por mês · {scenarioName}
       <small>Competência {competence ? competence.slice(5) + '/' + competence.slice(0, 4) : 'não informada'}</small>
     </caption>
@@ -37,8 +44,14 @@ export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage
           {competence.slice(5) + '/' + competence.slice(0, 4)} · {contextReturn.monthly.status === 'ready'
             ? 'R$ ' + formatAmount(contextReturn.monthly.value, 2) : contextReturn.monthly.reason}
         </> : 'Informe a competência do cálculo para incluir a estimativa no orçamento mensal.'}</dd>
+        {subtotal && <>
+          <dt>Subtotal mensal de despesas fixas, por uso e com retornos</dt>
+          <dd data-context-expense-subtotal>{subtotal.status === 'ready'
+            ? 'R$ ' + formatAmount(subtotal.value, 2) : subtotal.reason}</dd>
+        </>}
       </dl>
       <button type="button" onClick={() => onEdit('return')}>Editar previsão de retornos</button>
+      <button type="button" onClick={() => printReport('budget')}>Imprimir resumo de despesas</button>
     </div>}
-  </>;
+  </div>;
 }

@@ -6,6 +6,20 @@ import { PlanningDashboard } from './PlanningDashboard';
 import { createCalculationInputs } from '../calculation-inputs';
 import { offerContexts } from './offer-context';
 import { emptyReturnDraft } from './return-drafts';
+import type { Metric } from '../domain/planning-arithmetic';
+
+it('soma os três grupos antes de arredondar e conserva o motivo de uma pendência', () => {
+  const third: Metric = { status: 'ready', value: { numerator: '1', denominator: '3' } };
+  function subtotal(monthly: Metric, competence: string | null) {
+    const html = renderToStaticMarkup(<ScenarioExpenseOverview scenarioName="Operação de teste"
+      competence={competence} fixed={third} usage={third}
+      contextReturn={{ label: 'Jornada curta', monthly }} onEdit={vi.fn()} />);
+    return html.match(/<dd data-context-expense-subtotal="true">([^<]+)<\/dd>/u)?.[1];
+  }
+  expect(subtotal(third, '2026-12')).toBe('R$ 1,00');
+  expect(subtotal({ status: 'unavailable', reason: 'Informe a quantidade.' }, '2026-12')).toBe('Informe a quantidade.');
+  expect(subtotal(third, null)).toBeUndefined();
+});
 
 it('apresenta o subtotal apurado quando outro grupo depende de dados', () => {
   const onEdit = vi.fn();
