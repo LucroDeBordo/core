@@ -6,8 +6,9 @@
   "description": "Planejador financeiro UberX para o motorista.",
   "agentsUpstream": {
     "schema": 1,
-    "upstreamRepository": "jcempro/agents.md",
+    "upstreamRepository": "Axiotrel/agents.md",
     "predecessorRepositories": [
+      "jcempro/agents.md",
       "JeanCarloEM/agents.md"
     ]
   },
