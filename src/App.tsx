@@ -117,7 +117,7 @@ function MaintenancePreview({ draft, edit, notice, legacySession }: ReturnType<t
         )}
       </div>
       <small>{legacySession ? 'O rascunho usa o armazenamento deste navegador. Limpar os dados do site apaga a cópia local.'
-        : 'A manutenção faz parte do cálculo aberto. Exporte o cálculo para guardar uma cópia das alterações.'}</small>
+        : 'A manutenção faz parte do cálculo aberto. Salve no navegador ou exporte para guardar as alterações.'}</small>
       <div role="status" aria-atomic="true">{notice}</div>
     </section>
   );
