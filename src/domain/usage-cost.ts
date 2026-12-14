@@ -32,7 +32,7 @@ export type UsageCostAmountResult =
 
 const one:ExactRational=Object.freeze({numerator:'1',denominator:'1'});
 const zero:ExactRational=Object.freeze({numerator:'0',denominator:'1'});
-const rateUnits:Readonly<Record<UsageUnit,string>>=Object.freeze({km:'BRL/km',hour:'BRL/h','working-day':'BRL/working-day',trip:'BRL/trip'});
+export const usageRateUnits:Readonly<Record<UsageUnit,string>>=Object.freeze({km:'BRL/km',hour:'BRL/h','working-day':'BRL/working-day',trip:'BRL/trip'});
 function unavailable(code:Extract<UsageCostAmountResult,{status:'unavailable'}>['code'],reason:string,costId:string|null=null,parameter:NumericParameterResolution|null=null,calculation:ExactProductFailure|null=null):UsageCostAmountResult {
   return Object.freeze({status:'unavailable',costId,code,reason,parameter,calculation});
 }
@@ -48,7 +48,7 @@ export function resolveUsageCostAmount(cost:CostItem,parameters:readonly Numeric
   if(cost===null||typeof cost!=='object'||typeof cost.id!=='string'||cost.id.trim()===''||typeof cost.enabled!=='boolean')
     return unavailable('invalid-cost','Custo inválido: identidade e estado de ativação são obrigatórios.');
   if(!cost.enabled)return Object.freeze({status:'excluded',costId:cost.id,reason:'disabled',ledgerAdmission:'not-evaluated'});
-  if(cost.basis===null||typeof cost.basis!=='object'||cost.basis.kind!=='usage'||!Object.hasOwn(rateUnits,cost.basis.unit))
+  if(cost.basis===null||typeof cost.basis!=='object'||cost.basis.kind!=='usage'||!Object.hasOwn(usageRateUnits,cost.basis.unit))
     return unavailable('unsupported-cost-basis','Este quantificador exige custo por km, hora, dia trabalhado ou viagem.',cost.id);
   if(context===null||typeof context!=='object'||typeof context.contextId!=='string'||context.contextId.trim()===''||!['day','week','month','year'].includes(context.period))
     return unavailable('invalid-usage','Contexto e período explícitos são obrigatórios.',cost.id);
@@ -60,7 +60,7 @@ export function resolveUsageCostAmount(cost:CostItem,parameters:readonly Numeric
   const usageSign=compareExactRationals(normalized.value,zero,policy.limits);
   if(usageSign.status!=='ready')return unavailable('calculation-unavailable',usageSign.reason,cost.id,null,usageSign);
   if(usageSign.order<0)return unavailable('invalid-usage','Quantidade de uso deve ser não negativa.',cost.id);
-  const parameter=resolveNumericParameter(cost.amountParameterId,rateUnits[cost.basis.unit],parameters,policy.limits);
+  const parameter=resolveNumericParameter(cost.amountParameterId,usageRateUnits[cost.basis.unit],parameters,policy.limits);
   if(parameter.status!=='ready')return unavailable('amount-unavailable','Taxa do custo indisponível; consulte o parâmetro original.',cost.id,parameter);
   const rateSign=compareExactRationals(parameter.value,zero,policy.limits);
   if(rateSign.status!=='ready')return unavailable('calculation-unavailable',rateSign.reason,cost.id,parameter,rateSign);
