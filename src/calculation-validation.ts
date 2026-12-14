@@ -18,10 +18,12 @@ const numeric = v.pipe(v.string(), v.maxLength(maxSimulationTextLength));
 const text = v.pipe(v.string(), v.maxLength(MAX_MAINTENANCE_DRAFT_LENGTH));
 const contexts = ['', ...INITIAL_EVALUATION_CONTEXTS.map(entry => entry.id)];
 const scenarios = ['', ...INITIAL_SCENARIOS.filter(entry => entry.enabled).map(entry => entry.id)];
-const fixedExpenses = fields({
+const fixedFields = {
   id: v.pipe(v.string(), v.uuid()), name: text, amount: numeric,
   period: v.picklist(['day', 'week', 'month', 'year']), enabled: v.boolean(), archived: v.boolean(),
-});
+};
+const percentage = fields({ enabled: v.boolean(), baseName: text, baseAmount: numeric, rate: numeric });
+const fixedExpenses = v.union([fields(fixedFields), fields({ ...fixedFields, percentage })]);
 const usageUnits = Object.keys(usageRateUnits) as (keyof typeof usageRateUnits)[];
 const usageExpense = fields({
   id: v.pipe(v.string(), v.uuid()), name: text, enabled: v.boolean(), archived: v.boolean(), unit: v.picklist(usageUnits),
@@ -64,7 +66,7 @@ const schema = fields({
   }),
 });
 
-export function inspectCalculationInputs(input: unknown):
+export function inspectCalculationInputs(input: unknown, supportsPercentage = true):
   | { status: 'ready'; inputs: CalculationInputs }
   | { status: 'unavailable'; reason: string } {
   const parsed = v.safeParse(schema, input);
@@ -77,6 +79,9 @@ export function inspectCalculationInputs(input: unknown):
   for (const group of [raw.fixedExpensesByScenario, raw.usageExpensesByScenario]) {
     for (const rows of Object.values(group)) {
       for (const row of rows) {
+        if (!supportsPercentage && 'percentage' in row) {
+          return { status: 'unavailable', reason: 'A versão informada não comporta despesas percentuais.' };
+        }
         const id = row.id.toLowerCase();
         if (ids.has(id)) return { status: 'unavailable', reason: 'Identificação de despesa repetida no cálculo.' };
         ids.add(id);

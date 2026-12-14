@@ -17,7 +17,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 4 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 5 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');
@@ -63,12 +63,31 @@ it('preserva taxas e quantidades por unidade no v4 e recusa IDs compartilhados e
   inputs.usageExpensesByScenario[scenario] = [row];
   const saved = writeCalculationFile(inputs, { calculationId, competence: null, exportedAt });
   if (saved.status !== 'ready') throw Error(saved.reason);
-  expect(readCalculationFile(saved.text)).toMatchObject({ status: 'preview', header: { schemaVersion: 4 }, inputs });
+  const legacy = JSON.parse(saved.text);
+  legacy.header.schemaVersion = legacy.header.exportVersion = 4;
+  expect(readCalculationFile(JSON.stringify(legacy))).toMatchObject({ status: 'preview', header: { schemaVersion: 4 }, inputs });
   for (const invalid of [{ [scenario]: [row, row] }, { [scenario]: [{ ...row, valuesByUnit: { liter: { rate: '1', quantity: '2' } } }] }, { desconhecido: [row] }]) {
     expect(inspectCalculationInputs({ ...inputs, usageExpensesByScenario: invalid }).status).toBe('unavailable');
   }
   inputs.fixedExpensesByScenario[scenario] = [{ id: row.id.toUpperCase(), name: 'Mesmo ID', amount: '1', period: 'month', enabled: true, archived: false }];
   expect(inspectCalculationInputs(inputs).status).toBe('unavailable');
+});
+
+it('preserva a incidência e entradas alternativas no v5 e recusa parcelas incompatíveis com a versão', () => {
+  const { inputs, calculationId } = newCalculationDocument();
+  const scenario = inputs.dashboardScenarioId;
+  const percentage = { enabled: true, baseName: 'Contrato', baseAmount: '8400', rate: '1,25' };
+  const fixed = { id: '12345678-0000-4000-8000-123456789012', name: 'Encargo', period: 'year', amount: '999', enabled: true, archived: false, percentage } as const;
+  inputs.fixedExpensesByScenario[scenario] = [fixed];
+  const saved = writeCalculationFile(inputs, { calculationId, exportedAt, competence: null });
+  if (saved.status !== 'ready') throw Error(saved.reason);
+  expect(readCalculationFile(saved.text)).toMatchObject({ status: 'preview', header: { schemaVersion: 5 }, inputs });
+  const invalid = JSON.parse(saved.text);
+  invalid.header.schemaVersion = invalid.header.exportVersion = 4;
+  expect(readCalculationFile(JSON.stringify(invalid)).status).toBe('unavailable');
+  invalid.header.schemaVersion = invalid.header.exportVersion = 5;
+  delete invalid.data.fixedExpensesByScenario[scenario][0].percentage.baseName;
+  expect(readCalculationFile(JSON.stringify(invalid)).status).toBe('unavailable');
 });
 
 it('recusa versão desconhecida, ID inválido, arquivos grandes e perda silenciosa de campos', () => {

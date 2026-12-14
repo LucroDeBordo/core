@@ -5,7 +5,7 @@
 
 import type { BudgetPeriod } from '../domain/model';
 import type { FixedExpenseDraft } from './fixed-expense-row';
-import { maxSimulationTextLength } from './simulation-input';
+import { FixedExpenseIncidence } from './FixedExpenseIncidence';
 import { MAX_MAINTENANCE_DRAFT_LENGTH } from './maintenance-draft';
 
 type Props = {
@@ -17,10 +17,6 @@ type Props = {
 export function FixedExpenseFields({ row, onEdit, onRemove }: Props) {
   const handleChangeName = (event: React.ChangeEvent<HTMLInputElement>) => {
     onEdit(row.id, { name: event.target.value });
-  };
-
-  const handleChangeAmount = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onEdit(row.id, { amount: event.target.value });
   };
 
   const handleChangePeriod = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -46,19 +42,7 @@ export function FixedExpenseFields({ row, onEdit, onRemove }: Props) {
           />
         </label>
       </div>
-      <div>
-        <label>
-          Valor por período (R$)
-          <input
-            type="text"
-            inputMode="decimal"
-            maxLength={maxSimulationTextLength}
-            value={row.amount}
-            onChange={handleChangeAmount}
-            placeholder="0,00"
-          />
-        </label>
-      </div>
+      <FixedExpenseIncidence row={row} onEdit={onEdit} />
       <div>
         <label>
           Periodicidade
