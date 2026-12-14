@@ -1,7 +1,7 @@
 /** MPL-2.0 · RCF §§9 e 10 · FT-005.2b. */
 import type { CalculationInputs } from '../calculation-inputs';
 import { inputField, type InputState } from './input-state';
-import { calculateGreenMargin, calculateOfferCard, calculateOfferReturn, type OfferCardInputs } from '../domain/offer-card';
+import { calculateGreenMargin, calculateOfferCard, type OfferCardInputs } from '../domain/offer-card';
 import { classifyOfferGains } from '../domain/offer-gain-bands';
 import { checkOfferProfitFloor, describeGreenMargin } from '../domain/offer-profit-floor';
 import { checkLegCaps, legCaps, type LegCapKey, type LegCaps } from '../domain/offer-leg-caps';
@@ -10,6 +10,7 @@ import { offerContexts, offerPolicyFor } from './offer-context';
 import { formatAmount } from './format-amount';
 import { maxSimulationTextLength, parseSimulationInput } from './simulation-input';
 import { emptyReturnDraft, type ReturnDraft } from './return-drafts';
+import { previewOfferReturn } from './return-projection';
 import { OfferReport } from './OfferReport';
 
 const groups = [
@@ -64,17 +65,7 @@ export function OfferSimulator({ state, competence = null }: { state: InputState
     pickupMinutes: parseSimulationInput(draft.pickupMinutes), tripMinutes: parseSimulationInput(draft.tripMinutes),
   };
   const card = calculateOfferCard(inputs, limits);
-  const reposition = calculateOfferReturn(card, {
-    distanceKm: parseSimulationInput(returnDraft.distanceKm),
-    durationMinutes: parseSimulationInput(returnDraft.durationMinutes),
-    variableCostPerKm: parseSimulationInput(returnDraft.variableCostPerKm),
-    policy: {
-      timeRatePerHour: returnDraft.basis === 'time' ? parseSimulationInput(returnDraft.timeRatePerHour) : undefined,
-      minimumCost: returnDraft.minimumCost.trim() ? parseSimulationInput(returnDraft.minimumCost) : undefined,
-      maximumCost: returnDraft.maximumCost.trim() ? parseSimulationInput(returnDraft.maximumCost) : undefined,
-      alreadyCountedCost: returnDraft.alreadyCountedCost.trim() ? parseSimulationInput(returnDraft.alreadyCountedCost) : undefined,
-    },
-  }, limits);
+  const reposition = previewOfferReturn(card, returnDraft, limits);
   const screening = screenOfferWithRatingBand(parseSimulationInput(rating), destination.trim() ? territory : 'unchecked', parseBounds(ratingBounds), limits);
   const gains = classifyOfferGains(card, {
     payoutPerKm: parseBounds(bounds.payoutPerKm), payoutPerHour: parseBounds(bounds.payoutPerHour),
