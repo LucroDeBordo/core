@@ -43,7 +43,10 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
   const [draft, setDraft] = useState(empty);
   const { policy, editPolicy } = useOfferPolicy(contextId);
   const { bounds, caps, disabledCaps, profitFloor, ratingBounds } = policy;
-  const [returnDraft, setReturnDraft] = useState({ distanceKm: '', durationMinutes: '', variableCostPerKm: '' });
+  const [returnDraft, setReturnDraft] = useState({
+    distanceKm: '', durationMinutes: '', variableCostPerKm: '', timeRatePerHour: '',
+    basis: 'distance', minimumCost: '', maximumCost: '',
+  });
   const [rating, setRating] = useState('');
   const [destination, setDestination] = useState('');
   const [territories, setTerritories] = useState<Record<string, TerritoryCheck>>({});
@@ -58,6 +61,11 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
     distanceKm: parseSimulationInput(returnDraft.distanceKm),
     durationMinutes: parseSimulationInput(returnDraft.durationMinutes),
     variableCostPerKm: parseSimulationInput(returnDraft.variableCostPerKm),
+    policy: {
+      timeRatePerHour: returnDraft.basis === 'time' ? parseSimulationInput(returnDraft.timeRatePerHour) : undefined,
+      minimumCost: returnDraft.minimumCost.trim() ? parseSimulationInput(returnDraft.minimumCost) : undefined,
+      maximumCost: returnDraft.maximumCost.trim() ? parseSimulationInput(returnDraft.maximumCost) : undefined,
+    },
   }, limits);
   const screening = screenOfferWithRatingBand(parseSimulationInput(rating), destination.trim() ? territory : 'unchecked', parseBounds(ratingBounds), limits);
   const gains = classifyOfferGains(card, {
@@ -210,10 +218,22 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
         <p>Estime o reposicionamento após o desembarque. O cartão e o semáforo usam a coleta e a viagem. Para simular a ausência de retorno, informe zero km e zero minutos.</p>
         <fieldset>
           <legend>Retorno previsto</legend>
+          <label>Como estimar o gasto do trecho vazio
+            <select id="offer-return-basis" value={returnDraft.basis} onChange={event => {
+              const basis = event.currentTarget.value;
+              setReturnDraft(previous => ({ ...previous, basis }));
+            }}>
+              <option value="distance">Pela distância percorrida</option>
+              <option value="time">Pelo tempo de retorno</option>
+            </select>
+          </label>
           {([
             ['distanceKm', 'Distância do retorno (km)'],
             ['durationMinutes', 'Tempo do retorno (min)'],
-            ['variableCostPerKm', 'Custo operacional variável do retorno (R$/km)'],
+            returnDraft.basis === 'time' ? ['timeRatePerHour', 'Custo de uma hora de retorno (R$/h)'] as const
+              : ['variableCostPerKm', 'Custo operacional variável do retorno (R$/km)'] as const,
+            ['minimumCost', 'Piso da estimativa (R$, opcional)'],
+            ['maximumCost', 'Teto da estimativa (R$, opcional)'],
           ] as const).map(([key, label]) => <label key={key}>{label}
             <input id={'offer-return-' + key} inputMode="decimal" value={returnDraft[key]} onChange={event => {
               const value = event.currentTarget.value;
@@ -221,6 +241,8 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
             }} />
           </label>)}
         </fieldset>
+        <p>Use a taxa do trecho sem passageiro. Deixe piso e teto vazios para usar o valor calculado.
+          Os limites ajustam somente a estimativa do retorno. Confira se esse gasto já foi contabilizado antes de somá-lo ao orçamento.</p>
         <dl className="return-results" aria-live="polite">
           <dt>Distância de coleta, viagem e retorno</dt><dd>{show(reposition.totalDistanceKm, false, ' km')}</dd>
           <dt>Tempo de coleta, viagem e retorno</dt><dd>{show(reposition.totalMinutes, false, ' min')}</dd>
