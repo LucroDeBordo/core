@@ -3,6 +3,7 @@ import type { CostRequirement } from '../domain/cost-requirement';
 import type { OperationalScenario } from '../domain/scenario';
 import { matchParameterScope } from '../domain/scope-match';
 import type { FixedExpensesByScenario } from '../calculation-inputs';
+import { fixedReferenceStatus } from './fixed-reference-status';
 
 type Props = Readonly<{
   scenario: Pick<OperationalScenario, 'id' | 'name' | 'vehicleId'>;
@@ -11,7 +12,7 @@ type Props = Readonly<{
 }>;
 
 /** Mostra as pendências declaradas no cadastro antes da apuração financeira. */
-export function ScenarioCostGaps({ scenario, requirements }: Props) {
+export function ScenarioCostGaps({ scenario, requirements, fixedBudget }: Props) {
   const groups = new Map<string, CostRequirement[]>();
   const context = { scenarioId: scenario.id, vehicleId: scenario.vehicleId };
   let pending = 0;
@@ -29,6 +30,16 @@ export function ScenarioCostGaps({ scenario, requirements }: Props) {
     else groups.set(requirement.reason, [requirement]);
     pending++;
   }
+
+  function handleFixedExpenseLinkClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    const details = document.getElementById('fixed-expenses-' + scenario.id);
+    if (details instanceof HTMLDetailsElement) {
+      e.preventDefault();
+      details.open = true;
+      details.querySelector('summary')?.focus();
+    }
+  }
+
   return (
     <details>
       <summary>{scenario.name} · Rubricas a verificar ({pending})</summary>
@@ -37,7 +48,15 @@ export function ScenarioCostGaps({ scenario, requirements }: Props) {
       {Array.from(groups, ([reason, items]) => (
         <div key={reason}>
           <p>{reason}</p>
-          <ul>{items.map(item => <li key={item.id}>{item.name}</li>)}</ul>
+          <ul>
+            {items.map(item => {
+              const status = fixedBudget && fixedReferenceStatus(item.category, fixedBudget.rows, fixedBudget.calendarId, fixedBudget.competence);
+              return <li key={item.id}>{item.name}{status && <> · {status}{' '}
+                <a href={'#fixed-expenses-' + scenario.id} onClick={handleFixedExpenseLinkClick}
+                  aria-label={'Editar despesas fixas de ' + scenario.name + ' · ' + item.name}>Editar despesas fixas</a>
+              </>}</li>;
+            })}
+          </ul>
         </div>
       ))}
     </details>
