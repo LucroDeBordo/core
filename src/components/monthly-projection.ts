@@ -1,0 +1,75 @@
+/** MPL-2.0 · FT-012/014/016 · RCF §8.2. */
+import { calculateFinancialProjection } from '../domain/financial-result';
+import { INITIAL_FINANCIAL_OBJECTIVES, INITIAL_FINANCIAL_PARAMETERS } from '../domain/defaults';
+import { INITIAL_EVALUATION_CONTEXTS, INITIAL_SCENARIOS } from '../domain/initial-scenarios';
+import { resolveMonthlyProfitGoal } from '../domain/monthly-profit-goal';
+import { resolveNumericParameter } from '../domain/numeric-parameter';
+import { planningArithmetic, type Metric } from '../domain/planning-arithmetic';
+import { NUMERIC_RULES } from '../domain/validation';
+import { parseSimulationInput } from './simulation-input';
+
+export type MonthlyProjectionDraft = Readonly<{
+  revenue: string; assumption: string; extraordinary: string; fixedTaxes: string;
+  titheEnabled: boolean; taxMode: '' | 'off' | 'on'; taxPercent: string;
+}>;
+export const emptyMonthlyProjection: MonthlyProjectionDraft = {
+  revenue: '', assumption: '', extraordinary: '', fixedTaxes: '',
+  titheEnabled: true, taxMode: '', taxPercent: '',
+};
+const limits = { maxInputLength: 128, maxDigits: 256 };
+const { read, arithmetic } = planningArithmetic(limits);
+const zero = { status: 'ready', value: { numerator: '0', denominator: '1' } } as const;
+const hundred = { status: 'ready', value: { numerator: '100', denominator: '1' } } as const;
+const pending = (reason: string) => ({ status: 'unavailable', reason }) as const;
+
+function monthlyGoal(contextId: string, competence: string): Metric {
+  const context = INITIAL_EVALUATION_CONTEXTS.find(entry => entry.id === contextId);
+  const objective = INITIAL_FINANCIAL_OBJECTIVES.find(entry => entry.id === context?.objectiveId);
+  const scenario = INITIAL_SCENARIOS.find(entry => entry.id === context?.scenarioId);
+  if (!scenario || !objective) return pending('Confira o cenário e a meta do contexto.');
+  const goal = resolveMonthlyProfitGoal(objective, INITIAL_FINANCIAL_PARAMETERS,
+    { scenarioId: scenario.id, vehicleId: scenario.vehicleId }, limits);
+  if (goal.status !== 'nominal') return goal;
+  const definition = objective.definition;
+  if (definition.kind === 'salary-fraction') {
+    const salary = goal.inputs.find(input => input.parameterId === definition.salaryParameterId);
+    if (!salary?.competence || (salary.competence !== competence && salary.competence !== competence.slice(0, 4))) {
+      return pending('Verifique a referência salarial para o mês selecionado.');
+    }
+  }
+  return { status: 'ready', value: goal.value };
+}
+
+export function projectMonth(contextId: string, competence: string | null, draft: MonthlyProjectionDraft,
+  fixed: Metric, usage: Metric, returns: Metric) {
+  if (!contextId || !competence) return pending('Selecione o contexto e informe o mês de referência.');
+  if (!draft.assumption.trim()) return pending('Descreva como estimou o repasse mensal.');
+  const amount = (text: string, label: string) => read(parseSimulationInput(text), NUMERIC_RULES.nonNegative, label);
+  const revenue = amount(draft.revenue, 'Repasse mensal');
+  if (revenue.status !== 'ready') return revenue;
+  if (fixed.status !== 'ready') return fixed;
+  const variable = arithmetic('add', usage, returns);
+  if (variable.status !== 'ready') return variable;
+  const extraordinary = amount(draft.extraordinary, 'Despesas extraordinárias');
+  if (extraordinary.status !== 'ready') return extraordinary;
+  const fixedTaxes = amount(draft.fixedTaxes, 'Encargos fixos adicionais');
+  if (fixedTaxes.status !== 'ready') return fixedTaxes;
+  if (!draft.taxMode) return pending('Escolha se deseja simular imposto sobre o repasse.');
+  const taxPercent = draft.taxMode === 'on'
+    ? read(parseSimulationInput(draft.taxPercent), { ...NUMERIC_RULES.nonNegative, maximum: '100' }, 'Alíquota simulada')
+    : zero;
+  const taxRate = arithmetic('divide', taxPercent, hundred);
+  if (taxRate.status !== 'ready') return taxRate;
+  const tithe = draft.titheEnabled
+    ? resolveNumericParameter('finance-tithe-rate', 'ratio', INITIAL_FINANCIAL_PARAMETERS, limits) : zero;
+  if (tithe.status !== 'ready') return pending('Referência do dízimo indisponível.');
+  const projection = calculateFinancialProjection({ kind: 'projection', contextId, period: 'month',
+    creditedRevenue: revenue.value, fixedCosts: fixed.value, usageCosts: variable.value,
+    extraordinaryCosts: extraordinary.value, fixedTaxes: fixedTaxes.value, titheRate: tithe.value,
+    revenueTaxRate: taxRate.value }, limits);
+  if (projection.status !== 'ready') return projection;
+  const goal = monthlyGoal(contextId, competence);
+  const gap = arithmetic('subtract', { status: 'ready', value: projection.value.netProfit }, goal);
+  return { ...projection, goal, gap, value: { ...projection.value, revenue: revenue.value,
+    extraordinary: extraordinary.value, fixedTaxes: fixedTaxes.value } };
+}

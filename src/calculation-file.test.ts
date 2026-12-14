@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { maxCalculationFileBytes, newCalculationDocument, readCalculationFile, writeCalculationFile } from './calculation-file';
 import { inspectCalculationInputs } from './calculation-validation';
 import { emptyReturnDraft } from './components/return-drafts';
+import { emptyMonthlyProjection } from './components/monthly-projection';
 import { INITIAL_EVALUATION_CONTEXTS } from './domain/initial-scenarios';
 import { createPlannerFileHeader } from './domain/planner-file-header';
 import { writeMaintenanceFile } from './maintenance-file';
@@ -13,6 +14,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   const { inputs, calculationId } = newCalculationDocument();
   const metadata = { calculationId, exportedAt, competence: '2026-12' };
   const context = INITIAL_EVALUATION_CONTEXTS[0].id;
+  inputs.projectionsByContext[context] = { ...emptyMonthlyProjection, revenue: '1000,', taxMode: 'off', taxPercent: '5' };
   inputs.offer.returnsByContext[''] = { ...emptyReturnDraft, alreadyCountedCost: '0', monthlyEquivalentReturns: '0' };
   inputs.offer.returnsByContext[context] = { ...emptyReturnDraft, monthlyEquivalentReturns: '3,5' };
   inputs.fuel.blendsByCycle.highway = { percent: '30,5', volume: '', efficiency: '8' };
@@ -20,7 +22,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 6, exportVersion: 6 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 7, exportVersion: 7 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');
@@ -40,6 +42,20 @@ it('identifica o legado como atualização parcial de manutenção, com competê
   expect(readCalculationFile(file.text)).toEqual({ status: 'maintenance-only', header: header.header, maintenance: draft });
 });
 
+it('abre v6 com as premissas vazias e exige o cadastro no v7', () => {
+  const { calculationId, inputs } = newCalculationDocument();
+  const saved = writeCalculationFile(inputs, { calculationId, competence: null, exportedAt });
+  if (saved.status !== 'ready') throw Error(saved.reason);
+  const raw = JSON.parse(saved.text);
+  delete raw.data.projectionsByContext;
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  raw.header.schemaVersion = raw.header.exportVersion = 6;
+  expect(readCalculationFile(JSON.stringify(raw))).toMatchObject({ status: 'preview', header: { schemaVersion: 6 }, inputs });
+  raw.data.projectionsByContext = {};
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  expect(inspectCalculationInputs({ ...inputs, projectionsByContext: { desconhecido: emptyMonthlyProjection } }).status).toBe('unavailable');
+});
+
 it.each([2, 3, 4, 5])('preserva o retorno histórico no arquivo v%i e recusa campos estranhos ou ausentes', version => {
   const { inputs, calculationId } = newCalculationDocument();
   const metadata = { calculationId, exportedAt, competence: '2026-12' };
@@ -48,7 +64,8 @@ it.each([2, 3, 4, 5])('preserva o retorno histórico no arquivo v%i e recusa cam
     timeRatePerHour: '12', minimumCost: '', maximumCost: '5,50', alreadyCountedCost: '1,',
   };
   const header = { applicationId: 'jcem.pro-uber', kind: 'calculation', schemaVersion: version, exportVersion: version, ...metadata };
-  const { fixedExpensesByScenario, usageExpensesByScenario, ...common } = inputs;
+  const { fixedExpensesByScenario, usageExpensesByScenario, projectionsByContext, ...common } = inputs;
+  expect(projectionsByContext).toEqual({});
   const data = {
     ...common,
     ...(version >= 3 && { fixedExpensesByScenario }),
@@ -79,6 +96,7 @@ it('restaura os fixos por cenário e migra um arquivo v2 sem criar despesas', ()
   delete raw.data.usageExpensesByScenario;
   expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
   raw.header.schemaVersion = raw.header.exportVersion = 3;
+  delete raw.data.projectionsByContext;
   expect(readCalculationFile(JSON.stringify(raw))).toMatchObject({ status: 'preview', header: { schemaVersion: 3 }, inputs });
   delete raw.data.fixedExpensesByScenario;
   expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
@@ -99,6 +117,7 @@ it('preserva taxas e quantidades por unidade no v4 e recusa IDs compartilhados e
   if (saved.status !== 'ready') throw Error(saved.reason);
   const legacy = JSON.parse(saved.text);
   legacy.header.schemaVersion = legacy.header.exportVersion = 4;
+  delete legacy.data.projectionsByContext;
   expect(readCalculationFile(JSON.stringify(legacy))).toMatchObject({ status: 'preview', header: { schemaVersion: 4 }, inputs });
   for (const invalid of [{ [scenario]: [row, row] }, { [scenario]: [{ ...row, valuesByUnit: { liter: { rate: '1', quantity: '2' } } }] }, { desconhecido: [row] }]) {
     expect(inspectCalculationInputs({ ...inputs, usageExpensesByScenario: invalid }).status).toBe('unavailable');
@@ -117,6 +136,7 @@ it('preserva a incidência e entradas alternativas no v5 e recusa parcelas incom
   if (saved.status !== 'ready') throw Error(saved.reason);
   const invalid = JSON.parse(saved.text);
   invalid.header.schemaVersion = invalid.header.exportVersion = 5;
+  delete invalid.data.projectionsByContext;
   expect(readCalculationFile(JSON.stringify(invalid))).toMatchObject({ status: 'preview', header: { schemaVersion: 5 }, inputs });
   invalid.header.schemaVersion = invalid.header.exportVersion = 4;
   expect(readCalculationFile(JSON.stringify(invalid)).status).toBe('unavailable');

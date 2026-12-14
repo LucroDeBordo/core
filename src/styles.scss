@@ -280,6 +280,18 @@ p {
   dd + dt { margin-block-start: 0.75rem; }
 }
 
+.monthly-projection {
+  margin-block: 1.25rem;
+  overflow-wrap: anywhere;
+  details { border: 1px solid $border; border-radius: 0.5rem; padding: 0.75rem 1rem; }
+  summary { cursor: pointer; font-weight: 650; }
+  label { display: block; max-inline-size: 36rem; margin-block: 0.75rem; }
+  input:not([type=checkbox]), select { display: block; width: 100%; min-height: 2.75rem; padding-inline: 0.5rem; font: inherit; }
+  dl { margin: 0; max-inline-size: 36rem; }
+  dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding-block: 0.5rem; border-block-end: 1px solid $border; break-inside: avoid; }
+  dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+}
+
 .fixed-expenses, .usage-expenses {
   margin-block: 1rem;
   padding: 0.85rem 1rem;

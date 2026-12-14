@@ -11,11 +11,13 @@ import type { FlowDraft } from './components/offer-flow-draft';
 import type { OfferPolicy } from './components/offer-context';
 import type { FixedExpenseDraft } from './components/fixed-expense-row';
 import type { UsageExpenseDraft } from './components/usage-expense-draft';
+import type { MonthlyProjectionDraft } from './components/monthly-projection';
 
 export type FixedExpensesByScenario = Record<string, (FixedExpenseDraft & { archived: boolean })[]>;
 export type UsageExpensesByScenario = Record<string, (UsageExpenseDraft & { archived: boolean })[]>;
 
 export type CalculationInputs = {
+  projectionsByContext: Record<string, MonthlyProjectionDraft>;
   dashboardScenarioId: string;
   fixedExpensesByScenario: FixedExpensesByScenario;
   usageExpensesByScenario: UsageExpensesByScenario;
@@ -86,6 +88,7 @@ export function createCalculationInputs(): CalculationInputs {
 
   return {
     dashboardScenarioId,
+    projectionsByContext: {},
     fixedExpensesByScenario: {},
     usageExpensesByScenario: {},
     maintenance,

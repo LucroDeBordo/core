@@ -78,6 +78,7 @@ export function CalculationFileImport({ active, onImport, maxBytes }: Props) {
             ? 'Este arquivo antigo contém apenas manutenção. Confirmar atualiza esses quatro campos no cálculo aberto.'
             : 'Confirmar substitui o cálculo em edição pelo cálculo deste arquivo.'} Arquivo: {preview.name}.</p>
           {preview.version === 2 && <p>A versão 2 não registrava despesas fixas. A lista de despesas fixas deste cálculo começará vazia.</p>}
+          {preview.version >= 2 && preview.version < 7 && <p>Este arquivo preserva os dados da versão original. As premissas da projeção financeira mensal começarão em branco.</p>}
           {(preview.version === 2 || preview.version === 3) && <p>Este arquivo não registrava despesas variáveis por uso. Essa lista começará vazia.</p>}
           {preview.version >= 2 && preview.version < 6 && Object.keys(preview.after.inputs.offer.returnsByContext).length > 0 &&
             <p>As estimativas de retorno serão preservadas. A quantidade mensal de retornos ficará em branco porque o arquivo não incluía esse dado.</p>}

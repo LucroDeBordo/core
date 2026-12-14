@@ -3,6 +3,7 @@ import type { Metric } from '../domain/planning-arithmetic';
 import { planningArithmetic } from '../domain/planning-arithmetic';
 import { formatAmount } from './format-amount';
 import { printReport } from './print-report';
+import type { ReactNode } from 'react';
 
 const { arithmetic } = planningArithmetic({ maxInputLength: 128, maxDigits: 256 });
 
@@ -14,10 +15,11 @@ type Props = Readonly<{
   fixed: Metric;
   usage: Metric;
   contextReturn?: ContextReturn;
+  children?: ReactNode;
   onEdit: (group: 'fixed' | 'usage' | 'return') => void;
 }>;
 
-export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage, contextReturn, onEdit }: Props) {
+export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage, contextReturn, onEdit, children }: Props) {
   const groups = [
     { key: 'fixed', name: 'Despesas fixas', metric: fixed },
     { key: 'usage', name: 'Despesas variáveis por uso', metric: usage },
@@ -51,7 +53,8 @@ export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage
         </>}
       </dl>
       <button type="button" onClick={() => onEdit('return')}>Editar previsão de retornos</button>
-      <button type="button" onClick={() => printReport('budget')}>Imprimir resumo de despesas</button>
+      <button type="button" onClick={() => printReport('budget')}>Imprimir orçamento mensal</button>
     </div>}
+    {children}
   </div>;
 }

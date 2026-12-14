@@ -9,6 +9,7 @@ import { ScenarioCostGaps } from './ScenarioCostGaps';
 import { ScenarioFixedExpenses } from './ScenarioFixedExpenses';
 import type { CalculationInputs, FixedExpensesByScenario, UsageExpensesByScenario } from '../calculation-inputs';
 import { offerContexts } from './offer-context';
+import { MonthlyProjection } from './MonthlyProjection';
 import { monthlyDraftReturnExpense } from './return-projection';
 import { ScenarioUsageExpenses } from './ScenarioUsageExpenses';
 import { ScenarioExpenseOverview, type ContextReturn } from './ScenarioExpenseOverview';
@@ -20,10 +21,11 @@ const scenarios = INITIAL_SCENARIOS.filter(scenario => scenario.enabled);
 
 type DashboardProps = Readonly<{ onSelectOfferContext: (id: string) => void }>;
 
-function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, contextReturn }: {
+function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, contextReturn, contextId, projections }: {
   scenario: OperationalScenario; expenses: InputState<FixedExpensesByScenario>;
   usageExpenses: InputState<UsageExpensesByScenario>; competence: string | null;
   contextReturn?: ContextReturn;
+  contextId?: string; projections: InputState<CalculationInputs['projectionsByContext']>;
 }) {
   const fixedRows = (expenses[0][scenario.id] ?? []).filter(row => !row.archived);
   const usageRows = (usageExpenses[0][scenario.id] ?? []).filter(row => !row.archived);
@@ -46,7 +48,10 @@ function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, conte
   }
   return <>
     <ScenarioExpenseOverview scenarioName={scenario.name} competence={competence} fixed={fixed} usage={usage}
-      contextReturn={contextReturn} onEdit={openEditor} />
+      contextReturn={contextReturn} onEdit={openEditor}>
+      {contextId && contextReturn && <MonthlyProjection contextId={contextId} competence={competence}
+        state={projections} fixed={fixed} usage={usage} returns={contextReturn.monthly} />}
+    </ScenarioExpenseOverview>
     <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} />
     <ScenarioUsageExpenses scenario={scenario} state={usageExpenses} monthly={usage} competence={competence} />
   </>;
@@ -83,9 +88,10 @@ function ScenarioGoals({ scenario, onSelectOfferContext }: DashboardProps & Read
 }
 
 /** Primeira visão da matriz, com as metas dos cadastros de referência. */
-export function PlanningDashboard({ selection: [selected, setSelected], expenses, usageExpenses, competence, offer, onSelectOfferContext }: DashboardProps & {
+export function PlanningDashboard({ selection: [selected, setSelected], expenses, usageExpenses, projections, competence, offer, onSelectOfferContext }: DashboardProps & {
   selection: InputState<string>; expenses: InputState<FixedExpensesByScenario>;
   usageExpenses: InputState<UsageExpensesByScenario>; competence: string | null;
+  projections: InputState<CalculationInputs['projectionsByContext']>;
   offer: Pick<CalculationInputs['offer'], 'contextId' | 'returnsByContext'>;
 }) {
   const visible = selected === '' ? scenarios : scenarios.filter(s => s.id === selected);
@@ -101,11 +107,19 @@ export function PlanningDashboard({ selection: [selected, setSelected], expenses
         {scenarios.map(scenario => <option key={scenario.id} value={scenario.id}>{scenario.name}</option>)}
         <option value="">Comparar todos os cenários</option>
       </select>
+      <label htmlFor="budget-context">Contexto do orçamento mensal</label>
+      <select id="budget-context" value={context && (!selected || context.scenarioId === selected) ? context.id : ''}
+        onChange={event => onSelectOfferContext(event.currentTarget.value)}>
+        <option value="">Selecione a jornada e a meta</option>
+        {offerContexts.filter(entry => !selected || entry.scenarioId === selected).map(entry =>
+          <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+      </select>
       <p>Metas mensais calculadas com a referência salarial de 2026. A apuração de lucro depende das receitas e da cobertura dos custos de cada contexto.</p>
       {visible.map(scenario => (
         <div key={scenario.id}>
           <ScenarioGoals scenario={scenario} onSelectOfferContext={onSelectOfferContext} />
           <ScenarioExpenses scenario={scenario} expenses={expenses} usageExpenses={usageExpenses} competence={competence}
+            projections={projections} contextId={context?.id}
             contextReturn={context?.scenarioId === scenario.id ? { label: context.label, monthly } : undefined} />
           <ScenarioCostGaps scenario={scenario} requirements={INITIAL_COST_REQUIREMENTS} />
         </div>

@@ -45,6 +45,10 @@ const flow = fields({
 });
 
 const schema = fields({
+  projectionsByContext: sparseMap(contexts.filter(Boolean), fields({
+    revenue: numeric, assumption: text, extraordinary: numeric, fixedTaxes: numeric,
+    titheEnabled: v.boolean(), taxMode: v.picklist(['', 'off', 'on']), taxPercent: numeric,
+  })),
   dashboardScenarioId: v.picklist(scenarios),
   fixedExpensesByScenario: sparseMap(scenarios.filter(Boolean), v.array(fixedExpenses)),
   usageExpensesByScenario: sparseMap(scenarios.filter(Boolean), v.array(usageExpense)),
@@ -66,9 +70,15 @@ const schema = fields({
   }),
 });
 
-export function inspectCalculationInputs(input: unknown, sourceVersion = 6):
+export function inspectCalculationInputs(input: unknown, sourceVersion = 7):
   | { status: 'ready'; inputs: CalculationInputs }
   | { status: 'unavailable'; reason: string } {
+  if (sourceVersion < 7 && isRecord(input)) {
+    if (Object.hasOwn(input, 'projectionsByContext')) {
+      return { status: 'unavailable', reason: 'A versão informada não comporta projeções mensais por contexto.' };
+    }
+    input = { ...input, projectionsByContext: {} };
+  }
   const parsed = v.safeParse(schema, input);
   if (!parsed.success) {
     const path = v.getDotPath(parsed.issues[0]);

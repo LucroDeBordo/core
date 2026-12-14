@@ -45,7 +45,7 @@ it('atribui o retorno somente ao cenário do contexto ativo e ao mês do documen
   };
   function budget(scenario: string, contextId: string, competence: string | null) {
     const html = renderToStaticMarkup(<PlanningDashboard selection={[scenario, vi.fn()]}
-      expenses={[{}, vi.fn()]} usageExpenses={[{}, vi.fn()]} offer={{ ...inputs.offer, contextId }}
+      expenses={[{}, vi.fn()]} usageExpenses={[{}, vi.fn()]} projections={[{}, vi.fn()]} offer={{ ...inputs.offer, contextId }}
       competence={competence} onSelectOfferContext={vi.fn()} />);
     return html.match(/<dl class="context-return-budget">([\s\S]*?)<\/dl>/gu) ?? [];
   }

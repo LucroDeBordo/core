@@ -87,7 +87,8 @@
     .planning-dashboard > :not(:has(> .budget-report)),
     .planning-dashboard > div > :not(.budget-report),
     .budget-report button,
-    .budget-report tr > :last-child { display: none; }
+    .budget-report details,
+    .expense-overview tr > :last-child { display: none; }
 
     #root, main, .planning-dashboard, .planning-dashboard > div:has(> .budget-report) {
       display: block; min-height: auto; max-width: none; margin: 0; padding: 0; border: 0;

@@ -1,0 +1,30 @@
+/** MPL-2.0 · FT-012/014/016. */
+import { expect, it } from 'vitest';
+import { INITIAL_EVALUATION_CONTEXTS } from '../domain/initial-scenarios';
+import { emptyMonthlyProjection, projectMonth } from './monthly-projection';
+
+const context = INITIAL_EVALUATION_CONTEXTS[0].id;
+const metric = (numerator: string, denominator = '1') => ({ status: 'ready', value: { numerator, denominator } }) as const;
+const draft = { ...emptyMonthlyProjection, revenue: '1000', assumption: '20 dias', extraordinary: '30',
+  fixedTaxes: '10', taxMode: 'on', taxPercent: '5' } as const;
+const parts = [metric('21', '2'), metric('0'), metric('14')] as const;
+
+it('deduz retorno, encargos e dízimo uma vez e usa a meta do contexto e da competência', () => {
+  const projected = projectMonth(context, '2026-12', draft, ...parts);
+  expect(projected).toMatchObject({ status: 'ready', value: { operatingCost: metric('129', '2').value,
+    plannedTotalCost: metric('429', '2').value, netProfit: metric('1571', '2').value },
+    goal: metric('4863', '20'), gap: metric('10847', '20') });
+  expect(projectMonth(context, '2027-01', draft, ...parts)).toMatchObject({
+    status: 'ready', gap: { status: 'unavailable' }, value: { netProfit: metric('1571', '2').value },
+  });
+});
+
+it('preserva pendências, o zero informado e a alíquota inativa', () => {
+  for (const change of [{ revenue: '' }, { fixedTaxes: '' }, { taxPercent: '100,1' }, { extraordinary: '' }]) {
+    expect(projectMonth(context, '2026-12', { ...draft, ...change }, ...parts).status).toBe('unavailable');
+  }
+  expect(projectMonth(context, '2026-12', { ...draft, taxMode: 'off', taxPercent: '5', titheEnabled: false }, ...parts))
+    .toMatchObject({ status: 'ready', value: { netProfit: metric('1871', '2').value } });
+  expect(projectMonth(context, '2026-12', { ...draft, revenue: '0' }, ...parts))
+    .toMatchObject({ status: 'ready', value: { netProfit: metric('-129', '2').value, margin: { status: 'unavailable' } } });
+});
