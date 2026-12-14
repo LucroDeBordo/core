@@ -8,12 +8,15 @@ import { MAX_MAINTENANCE_DRAFT_LENGTH } from './maintenance-draft';
 import { maxSimulationTextLength } from './simulation-input';
 import { ProjectionPeriods } from './ProjectionPeriods';
 import { sourceNames, type MonthlySource } from './monthly-source-costs';
+import { BudgetMaintenanceItems } from './BudgetMaintenanceItems';
+import type { InitialProfileId } from '../domain/defaults';
 
 type Props = {
   contextId: string; competence: string | null; fixed: Metric; usage: Metric; returns: Metric;
   state: InputState<CalculationInputs['projectionsByContext']>;
   monthlyLostDays?: string;
   sourceCosts: Record<MonthlySource, Metric>;
+  maintenanceProfile: InitialProfileId;
 };
 const amounts = [
   ['revenue', 'Repasse mensal estimado após retenções da plataforma (R$)'],
@@ -31,7 +34,7 @@ const results = [
   ['netProfit', 'Lucro líquido projetado'],
 ] as const;
 
-export function MonthlyProjection({ contextId, competence, fixed, usage, returns, sourceCosts, monthlyLostDays = '', state: [monthly, setMonthly] }: Props) {
+export function MonthlyProjection({ contextId, competence, fixed, usage, returns, sourceCosts, maintenanceProfile, monthlyLostDays = '', state: [monthly, setMonthly] }: Props) {
   const draft = monthly[contextId] ?? emptyMonthlyProjection;
   const result = projectMonth(contextId, competence, draft, fixed, usage, returns);
   const kilometers = projectedKilometerCosts(competence, draft, fixed, usage, returns, result);
@@ -76,6 +79,8 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
             <p>{key === 'ethanol' ? 'O cálculo aplica o preço e o consumo de etanol à distância total projetada no mês.'
               : 'O cálculo aplica o perfil histórico de manutenção adotado à distância total projetada no mês.'}{' '}
               <a href={key === 'ethanol' ? '#ethanol-title' : '#maintenance-title'}>Editar {sourceNames[key].toLowerCase()}</a></p>
+            {key === 'maintenance' && <BudgetMaintenanceItems profile={maintenanceProfile} items={draft.sources?.maintenance?.items ?? {}}
+              onChange={items => edit({ sources: { ...draft.sources, maintenance: { ...source, items } } })} />}
             <label>Valor desta rubrica já incluído em outras despesas do mês (R$)
               <input id={'budget-counted-' + key} inputMode="decimal" maxLength={maxSimulationTextLength}
                 value={source.counted} onChange={e => editSource(key, { counted: e.currentTarget.value })} />

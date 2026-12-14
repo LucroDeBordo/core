@@ -23,3 +23,18 @@ it('apura apenas a parcela adicional sobre os km do orçamento e mantém as pend
   expect(cost('ethanol', '0', '0')).toEqual(ready('0'));
   expect(cost('ethanol', '', '', false)).toEqual(ready('0'));
 });
+
+it('aplica a escolha individual antes de deduzir a manutenção já lançada', () => {
+  const inputs = createCalculationInputs();
+  const operating = { ethanol: inputs.fuel.ethanol,
+    maintenance: { ...inputs.maintenance, profile: 'balanced' as const, adopted: true, reason: 'Revisões do veículo' } };
+  const cost = (item: { enabled: boolean; rate?: string }) => monthlySourceCost('maintenance', inputs.dashboardScenarioId,
+    { ...emptyMonthlyProjection, totalDistanceKm: '100', sources: { maintenance: {
+      enabled: true, counted: '5', items: { 'oil-service': item },
+    } } }, operating);
+  expect(cost({ enabled: true, rate: '0,105' })).toEqual({ status: 'ready', value: { numerator: '51', denominator: '2' } });
+  for (const item of [{ enabled: true, rate: '0' }, { enabled: false, rate: '' }]) {
+    expect(cost(item)).toEqual({ status: 'ready', value: { numerator: '15', denominator: '1' } });
+  }
+  expect(cost({ enabled: true, rate: '' }).status).toBe('unavailable');
+});

@@ -9,8 +9,10 @@ import { NUMERIC_RULES } from '../domain/validation';
 import { parseSimulationInput } from './simulation-input';
 import { calculateOperatingCost } from '../domain/operating-cost';
 
+export type BudgetMaintenanceItems = Record<string, { enabled: boolean; rate?: string }>;
+type BudgetSource = { enabled: boolean; counted: string };
 export type MonthlyProjectionDraft = Readonly<{
-  sources?: Partial<Record<'ethanol' | 'maintenance', { enabled: boolean; counted: string }>>;
+  sources?: { ethanol?: BudgetSource; maintenance?: BudgetSource & { items?: BudgetMaintenanceItems } };
   revenue: string; assumption: string; extraordinary: string; fixedTaxes: string; totalDistanceKm: string;
   titheEnabled: boolean; taxMode: '' | 'off' | 'on'; taxPercent: string;
 }>;

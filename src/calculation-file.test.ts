@@ -10,6 +10,30 @@ import { writeMaintenanceFile } from './maintenance-file';
 
 const exportedAt = '2026-12-14T00:00:00.000Z';
 
+it('preserva as escolhas de manutenção por contexto e distingue a estrutura legada v11', () => {
+  const { inputs, calculationId } = newCalculationDocument();
+  const context = INITIAL_EVALUATION_CONTEXTS[0].id;
+  inputs.projectionsByContext[context] = { ...emptyMonthlyProjection, sources: {
+    maintenance: { enabled: true, counted: '0', items: { 'oil-service': { enabled: false, rate: '0,' } } },
+  } };
+  const saved = writeCalculationFile(inputs, { calculationId, competence: null, exportedAt });
+  if (saved.status !== 'ready') throw Error(saved.reason);
+  expect(readCalculationFile(saved.text)).toMatchObject({ status: 'preview', inputs });
+  const raw = JSON.parse(saved.text);
+  const source = raw.data.projectionsByContext[context].sources;
+  source.maintenance.items.unknown = { enabled: true };
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  delete source.maintenance.items.unknown;
+  source.ethanol = source.maintenance;
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  delete source.ethanol;
+  raw.header.schemaVersion = raw.header.exportVersion = 11;
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  delete source.maintenance.items;
+  expect(readCalculationFile(JSON.stringify(raw))).toMatchObject({ status: 'preview', header: { schemaVersion: 11 },
+    inputs: { projectionsByContext: { [context]: { sources: { maintenance: { enabled: true, counted: '0' } } } } } });
+});
+
 it('restaura adoção e sobreposição por contexto e abre v10 sem incorporar custos novos', () => {
   const { inputs, calculationId } = newCalculationDocument();
   const context = INITIAL_EVALUATION_CONTEXTS[0].id;
@@ -40,7 +64,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 11, exportVersion: 11 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 12, exportVersion: 12 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');

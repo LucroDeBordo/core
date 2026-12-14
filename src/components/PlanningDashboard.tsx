@@ -65,7 +65,7 @@ function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, conte
       {contextReturn && <BudgetExpenseBreakdown scenario={scenario} competence={competence} fixedRows={fixedRows} usageRows={usageRows} />}
       {contextId && contextReturn && <MonthlyProjection contextId={contextId} competence={competence}
         state={projections} fixed={fixed} usage={allUsage} returns={contextReturn.monthly} monthlyLostDays={monthlyLostDays}
-        sourceCosts={{ ethanol, maintenance }} />}
+        sourceCosts={{ ethanol, maintenance }} maintenanceProfile={operating.maintenance.profile} />}
     </ScenarioExpenseOverview>
     <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} competence={competence} />
     <ScenarioUsageExpenses scenario={scenario} state={usageExpenses} monthly={usage} competence={competence} />

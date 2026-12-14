@@ -7,6 +7,7 @@ import { inspectMaintenanceDraft, MAX_MAINTENANCE_DRAFT_LENGTH } from './compone
 import { maxSimulationTextLength } from './components/simulation-input';
 import { fields, isRecord } from './json-fields';
 import { usageRateUnits } from './domain/usage-cost';
+import { MAINTENANCE_RATE_REFERENCES } from './domain/defaults';
 import { licensingReference, ipvaReference } from './components/fixed-expense-references';
 
 function sparseMap<T extends v.GenericSchema>(ids: readonly string[], item: T) {
@@ -56,7 +57,10 @@ const schema = fields({
   projectionsByContext: sparseMap(contexts.filter(Boolean), v.strictObject({ ...projectionFields, totalDistanceKm: numeric,
     sources: v.optional(v.strictObject({
       ethanol: v.optional(fields({ enabled: v.boolean(), counted: numeric })),
-      maintenance: v.optional(fields({ enabled: v.boolean(), counted: numeric })),
+      maintenance: v.optional(v.strictObject({ enabled: v.boolean(), counted: numeric,
+        items: v.optional(sparseMap(MAINTENANCE_RATE_REFERENCES.map(row => row.id),
+          v.strictObject({ enabled: v.boolean(), rate: v.optional(numeric) }))),
+      })),
     })),
   })),
   dashboardScenarioId: v.picklist(scenarios),
@@ -80,7 +84,7 @@ const schema = fields({
   }),
 });
 
-export function inspectCalculationInputs(input: unknown, sourceVersion = 11):
+export function inspectCalculationInputs(input: unknown, sourceVersion = 12):
   | { status: 'ready'; inputs: CalculationInputs }
   | { status: 'unavailable'; reason: string } {
   if (sourceVersion < 7 && isRecord(input)) {
@@ -99,6 +103,9 @@ export function inspectCalculationInputs(input: unknown, sourceVersion = 11):
     return { status: 'unavailable', reason: 'Estrutura, campo ou referência incompatível no cálculo' + (path ? ': ' + path : '') + '.' };
   }
   const raw = parsed.output;
+  if (sourceVersion < 12 && Object.values(raw.projectionsByContext).some(draft => draft.sources?.maintenance?.items !== undefined)) {
+    return { status: 'unavailable', reason: 'As escolhas individuais de manutenção exigem a versão 12 do cálculo.' };
+  }
   if (sourceVersion < 11 && Object.values(raw.projectionsByContext).some(draft => draft.sources !== undefined)) {
     return { status: 'unavailable', reason: 'A versão informada não comporta vínculos de combustível e manutenção.' };
   }

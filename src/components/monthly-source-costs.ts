@@ -29,8 +29,10 @@ export function monthlySourceCost(key: MonthlySource, scenarioId: string, draft:
       gross = arithmetic('multiply', distance, fuel.costPerKm);
     } else {
       const { adopted, profile, reason } = inputs.maintenance;
+      const choices = Object.fromEntries(Object.entries(draft.sources?.maintenance?.items ?? {}).map(([id, item]) =>
+        [id, item.rate === undefined ? { enabled: item.enabled } : { enabled: item.enabled, rate: parseSimulationInput(item.rate) }]));
       const projection = projectHistoricalMaintenance(scenarioId, profile,
-        adopted ? { kind: 'adopt-historical-hypothesis', reason } : null, distance.value, limits);
+        adopted ? { kind: 'adopt-historical-hypothesis', reason } : null, distance.value, limits, choices);
       gross = projection.status === 'projected' ? { status: 'ready', value: projection.plannedAmount } : projection;
     }
   }
