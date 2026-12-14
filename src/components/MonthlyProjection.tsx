@@ -87,7 +87,7 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
         : 'A diferença negativa indica quanto ainda falta para alcançar a meta.'}</p>}
       <ProjectionPeriods contextId={contextId} monthlyLostDays={monthlyLostDays} value={result.value} />
     </> : <p role="status">{result.reason}</p>}
-    <h4>Custos por quilômetro projetado</h4>
+    <h4>Custos, repasse e lucro por quilômetro projetado</h4>
     {kilometers.status === 'ready' ? <>
       <p>Distância total no mês · {formatAmount(kilometers.distance, 2)} km</p>
       <dl className="projection-results">
@@ -100,6 +100,12 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
         <div><dt>Custo total planejado por km, com encargos e dízimo selecionados</dt>
           <dd data-km-planned>{kilometers.planned.status === 'ready'
             ? 'R$ ' + formatAmount(kilometers.planned.value, 3) + '/km' : kilometers.planned.reason}</dd></div>
+        <div><dt>Repasse projetado por km total</dt>
+          <dd data-km-revenue>{kilometers.revenue.status === 'ready'
+            ? 'R$ ' + formatAmount(kilometers.revenue.value, 3) + '/km' : kilometers.revenue.reason}</dd></div>
+        <div><dt>Lucro líquido projetado por km total</dt>
+          <dd data-km-net>{kilometers.net.status === 'ready'
+            ? 'R$ ' + formatAmount(kilometers.net.value, 3) + '/km' : kilometers.net.reason}</dd></div>
       </dl>
     </> : <p>{kilometers.reason}</p>}
   </section>;
