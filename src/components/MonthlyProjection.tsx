@@ -3,13 +3,15 @@ import type { CalculationInputs } from '../calculation-inputs';
 import type { Metric } from '../domain/planning-arithmetic';
 import { formatAmount } from './format-amount';
 import type { InputState } from './input-state';
-import { emptyMonthlyProjection, projectMonth, type MonthlyProjectionDraft } from './monthly-projection';
+import { emptyMonthlyProjection, projectedKilometerCosts, projectMonth, type MonthlyProjectionDraft } from './monthly-projection';
 import { MAX_MAINTENANCE_DRAFT_LENGTH } from './maintenance-draft';
 import { maxSimulationTextLength } from './simulation-input';
+import { ProjectionPeriods } from './ProjectionPeriods';
 
 type Props = {
   contextId: string; competence: string | null; fixed: Metric; usage: Metric; returns: Metric;
   state: InputState<CalculationInputs['projectionsByContext']>;
+  monthlyLostDays?: string;
 };
 const amounts = [
   ['revenue', 'Repasse mensal estimado após retenções da plataforma (R$)'],
@@ -27,9 +29,10 @@ const results = [
   ['netProfit', 'Lucro líquido projetado'],
 ] as const;
 
-export function MonthlyProjection({ contextId, competence, fixed, usage, returns, state: [monthly, setMonthly] }: Props) {
+export function MonthlyProjection({ contextId, competence, fixed, usage, returns, monthlyLostDays = '', state: [monthly, setMonthly] }: Props) {
   const draft = monthly[contextId] ?? emptyMonthlyProjection;
   const result = projectMonth(contextId, competence, draft, fixed, usage, returns);
+  const kilometers = projectedKilometerCosts(competence, draft, fixed, usage, returns, result);
   function edit(change: Partial<MonthlyProjectionDraft>) {
     setMonthly(previous => ({ ...previous, [contextId]: { ...(previous[contextId] ?? emptyMonthlyProjection), ...change } }));
   }
@@ -45,6 +48,12 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
         <input id={'projection-' + key} inputMode="decimal" maxLength={maxSimulationTextLength} value={draft[key]}
           onChange={e => edit({ [key]: e.currentTarget.value })} />
       </label>)}
+      <label>Distância total projetada no mês (km)
+        <input id="projection-total-km" inputMode="decimal" maxLength={maxSimulationTextLength}
+          value={draft.totalDistanceKm} aria-describedby="projection-distance-hint"
+          onChange={e => edit({ totalDistanceKm: e.currentTarget.value })} />
+      </label>
+      <small id="projection-distance-hint">Some coleta, viagem com passageiro, retorno e demais deslocamentos do contexto. Este campo permite calcular os custos por quilômetro.</small>
       <label><input type="checkbox" checked={draft.titheEnabled} onChange={e => edit({ titheEnabled: e.currentTarget.checked })} /> Incluir dízimo de 10% sobre o repasse</label>
       <label>Imposto sobre o repasse para esta simulação
         <select value={draft.taxMode} onChange={e => {
@@ -67,7 +76,25 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
         <div><dt>Margem sobre o repasse estimado</dt><dd>{result.value.margin.status === 'ready'
           ? formatAmount({ numerator: (BigInt(result.value.margin.value.numerator) * 100n).toString(),
             denominator: result.value.margin.value.denominator }, 2) + '%' : result.value.margin.reason}</dd></div>
+        <div><dt>Meta mensal de lucro</dt><dd data-monthly-goal>{result.goal.status === 'ready'
+          ? 'R$ ' + formatAmount(result.goal.value, 2) : result.goal.reason}</dd></div>
+        <div><dt>Diferença entre o lucro projetado e a meta</dt><dd data-monthly-gap>{result.gap.status === 'ready'
+          ? 'R$ ' + formatAmount(result.gap.value, 2) : result.gap.reason}</dd></div>
       </dl>
+      {result.gap.status === 'ready' && <p>{BigInt(result.gap.value.numerator) > 0n
+        ? 'O lucro projetado supera a meta pelo valor da diferença.'
+        : result.gap.value.numerator === '0' ? 'O lucro projetado corresponde exatamente à meta.'
+        : 'A diferença negativa indica quanto ainda falta para alcançar a meta.'}</p>}
+      <ProjectionPeriods contextId={contextId} monthlyLostDays={monthlyLostDays} value={result.value} />
     </> : <p role="status">{result.reason}</p>}
+    <h4>Custos por quilômetro projetado</h4>
+    {kilometers.status === 'ready' ? <>
+      <p>Distância total no mês · {formatAmount(kilometers.distance, 2)} km</p>
+      <dl className="projection-results">
+        <div><dt>Custo total planejado por km, com encargos e dízimo selecionados</dt>
+          <dd data-km-planned>{kilometers.planned.status === 'ready'
+            ? 'R$ ' + formatAmount(kilometers.planned.value, 3) + '/km' : kilometers.planned.reason}</dd></div>
+      </dl>
+    </> : <p>{kilometers.reason}</p>}
   </section>;
 }

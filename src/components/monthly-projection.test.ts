@@ -1,13 +1,23 @@
 /** MPL-2.0 · FT-012/014/016. */
 import { expect, it } from 'vitest';
 import { INITIAL_EVALUATION_CONTEXTS } from '../domain/initial-scenarios';
-import { emptyMonthlyProjection, projectMonth } from './monthly-projection';
+import { emptyMonthlyProjection, projectedKilometerCosts, projectMonth } from './monthly-projection';
 
 const context = INITIAL_EVALUATION_CONTEXTS[0].id;
 const metric = (numerator: string, denominator = '1') => ({ status: 'ready', value: { numerator, denominator } }) as const;
 const draft = { ...emptyMonthlyProjection, revenue: '1000', assumption: '20 dias', extraordinary: '30',
   fixedTaxes: '10', taxMode: 'on', taxPercent: '5' } as const;
 const parts = [metric('21', '2'), metric('0'), metric('14')] as const;
+
+it('preserva custos por km independentes de receita e suspende a divisão sem distância positiva', () => {
+  function rates(totalDistanceKm: string, revenue = '1000') {
+    const inputs = { ...draft, totalDistanceKm, revenue };
+    return projectedKilometerCosts('2026-12', inputs, ...parts, projectMonth(context, '2026-12', inputs, ...parts));
+  }
+  expect(rates('100')).toMatchObject({ variable: metric('7','50'), operating: metric('129','200'), planned: metric('429','200') });
+  expect(rates('100', '')).toMatchObject({ variable: metric('7','50'), operating: metric('129','200'), planned: { status: 'unavailable' } });
+  for (const text of ['', '0', '-1']) expect(rates(text).status).toBe('unavailable');
+});
 
 it('deduz retorno, encargos e dízimo uma vez e usa a meta do contexto e da competência', () => {
   const projected = projectMonth(context, '2026-12', draft, ...parts);

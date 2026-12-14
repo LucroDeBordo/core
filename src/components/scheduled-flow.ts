@@ -11,7 +11,7 @@ const limits: ExactLimits = { maxDigits: 256, maxInputLength: maxSimulationTextL
 const ready = (value: ExactRational): Metric => ({ status: 'ready', value });
 
 /** Aplica a jornada cadastrada e a hipótese mensal deste rascunho ao calendário orçamentário. */
-export function previewScheduledFlow(contextId: string, rate: Metric, lossText: string) {
+export function resolveScheduleForContext(contextId: string, lossText: string) {
   const context = INITIAL_EVALUATION_CONTEXTS.find(item => item.id === contextId);
   const scenario = INITIAL_SCENARIOS.find(item => item.id === context?.scenarioId);
   const schedule = INITIAL_WORK_SCHEDULES.find(item => item.id === context?.scheduleId);
@@ -25,19 +25,24 @@ export function previewScheduledFlow(contextId: string, rate: Metric, lossText: 
       ...parameter.provenance, kind: 'illustrative-hypothesis', source: 'Dias perdidos por mês informados na projeção do contexto.',
       reliability: 'conditional',
     } } : parameter) : INITIAL_TIME_PARAMETERS;
-  const resolved = resolveConfiguredBudgetCalendar(hasHypothesis ? { ...calendar, lostDaysPeriod: 'month' } : calendar, schedule, parameters, limits);
+  return resolveConfiguredBudgetCalendar(hasHypothesis ? { ...calendar, lostDaysPeriod: 'month' } : calendar, schedule, parameters, limits);
+}
+
+export function previewScheduledFlow(contextId: string, rate: Metric, lossText: string) {
+  const resolved = resolveScheduleForContext(contextId, lossText);
+  if (!resolved) return null;
   const day = resolved.bindings.find(item => item.field === 'hoursPerWorkingDay')?.resolution;
   const dailyHours: Metric = day?.status === 'ready' ? ready(day.value) : {
     status: 'unavailable', reason: 'Duração da jornada indisponível.',
   };
   const { arithmetic } = planningArithmetic(limits);
   const period = (hours: Metric) => ({ hours, trips: arithmetic('multiply', hours, rate) });
-  function hoursFor(key: 'connectedHoursPerWeek' | 'connectedHoursPerMonth' | 'connectedHoursPerYear'): Metric {
+  const hoursFor = (key: 'connectedHoursPerWeek' | 'connectedHoursPerMonth' | 'connectedHoursPerYear'): Metric => {
     if (resolved.status === 'ready') return ready(resolved.value[key]);
-    const reason = resolved.calculation?.reason ?? (loss.status === 'not-provided'
+    const reason = resolved.calculation?.reason ?? (!lossText.trim()
       ? 'Informe os dias de trabalho perdidos por mês, inclusive zero quando aplicável.' : resolved.reason);
     return { status: 'unavailable', reason };
-  }
+  };
   return { day: period(dailyHours), week: period(hoursFor('connectedHoursPerWeek')),
     month: period(hoursFor('connectedHoursPerMonth')), year: period(hoursFor('connectedHoursPerYear')) };
 }

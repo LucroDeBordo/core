@@ -14,7 +14,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   const { inputs, calculationId } = newCalculationDocument();
   const metadata = { calculationId, exportedAt, competence: '2026-12' };
   const context = INITIAL_EVALUATION_CONTEXTS[0].id;
-  inputs.projectionsByContext[context] = { ...emptyMonthlyProjection, revenue: '1000,', taxMode: 'off', taxPercent: '5' };
+  inputs.projectionsByContext[context] = { ...emptyMonthlyProjection, revenue: '1000,', taxMode: 'off', taxPercent: '5', totalDistanceKm: '240,5' };
   inputs.offer.returnsByContext[''] = { ...emptyReturnDraft, alreadyCountedCost: '0', monthlyEquivalentReturns: '0' };
   inputs.offer.returnsByContext[context] = { ...emptyReturnDraft, monthlyEquivalentReturns: '3,5' };
   inputs.fuel.blendsByCycle.highway = { percent: '30,5', volume: '', efficiency: '8' };
@@ -22,12 +22,20 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 7, exportVersion: 7 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 8, exportVersion: 8 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');
   expect(opened.inputs.offer.returnsByContext[''].monthlyEquivalentReturns).toBe('0');
   const invalid = JSON.parse(saved.text);
+  const prior = JSON.parse(saved.text);
+  prior.header.schemaVersion = prior.header.exportVersion = 7;
+  expect(readCalculationFile(JSON.stringify(prior)).status).toBe('unavailable');
+  delete prior.data.projectionsByContext[context].totalDistanceKm;
+  expect(readCalculationFile(JSON.stringify(prior))).toMatchObject({ status: 'preview', header: { schemaVersion: 7 },
+    inputs: { projectionsByContext: { [context]: { totalDistanceKm: '', revenue: '1000,', taxPercent: '5' } } } });
+  prior.header.schemaVersion = prior.header.exportVersion = 8;
+  expect(readCalculationFile(JSON.stringify(prior)).status).toBe('unavailable');
   delete invalid.data.offer.returnsByContext[context].monthlyEquivalentReturns;
   expect(readCalculationFile(JSON.stringify(invalid)).status).toBe('unavailable');
   expect(newCalculationDocument().calculationId).not.toBe(calculationId);

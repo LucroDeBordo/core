@@ -292,6 +292,18 @@ p {
   dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 }
 
+.projection-periods {
+  margin-block: 1rem;
+  table { max-inline-size: 48rem; }
+  td { font-variant-numeric: tabular-nums; text-align: end; }
+  th:not(:first-child) { text-align: end; }
+  tr { break-inside: avoid; }
+  @media print {
+    a { display: none; }
+    table { break-inside: avoid; }
+  }
+}
+
 .fixed-expenses, .usage-expenses {
   margin-block: 1rem;
   padding: 0.85rem 1rem;

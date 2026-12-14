@@ -7,13 +7,14 @@ import { resolveNumericParameter } from '../domain/numeric-parameter';
 import { planningArithmetic, type Metric } from '../domain/planning-arithmetic';
 import { NUMERIC_RULES } from '../domain/validation';
 import { parseSimulationInput } from './simulation-input';
+import { calculateOperatingCost } from '../domain/operating-cost';
 
 export type MonthlyProjectionDraft = Readonly<{
-  revenue: string; assumption: string; extraordinary: string; fixedTaxes: string;
+  revenue: string; assumption: string; extraordinary: string; fixedTaxes: string; totalDistanceKm: string;
   titheEnabled: boolean; taxMode: '' | 'off' | 'on'; taxPercent: string;
 }>;
 export const emptyMonthlyProjection: MonthlyProjectionDraft = {
-  revenue: '', assumption: '', extraordinary: '', fixedTaxes: '',
+  revenue: '', assumption: '', extraordinary: '', fixedTaxes: '', totalDistanceKm: '',
   titheEnabled: true, taxMode: '', taxPercent: '',
 };
 const limits = { maxInputLength: 128, maxDigits: 256 };
@@ -21,6 +22,7 @@ const { read, arithmetic } = planningArithmetic(limits);
 const zero = { status: 'ready', value: { numerator: '0', denominator: '1' } } as const;
 const hundred = { status: 'ready', value: { numerator: '100', denominator: '1' } } as const;
 const pending = (reason: string) => ({ status: 'unavailable', reason }) as const;
+const amount = (text: string, label: string) => read(parseSimulationInput(text), NUMERIC_RULES.nonNegative, label);
 
 function monthlyGoal(contextId: string, competence: string): Metric {
   const context = INITIAL_EVALUATION_CONTEXTS.find(entry => entry.id === contextId);
@@ -44,7 +46,6 @@ export function projectMonth(contextId: string, competence: string | null, draft
   fixed: Metric, usage: Metric, returns: Metric) {
   if (!contextId || !competence) return pending('Selecione o contexto e informe o mês de referência.');
   if (!draft.assumption.trim()) return pending('Descreva como estimou o repasse mensal.');
-  const amount = (text: string, label: string) => read(parseSimulationInput(text), NUMERIC_RULES.nonNegative, label);
   const revenue = amount(draft.revenue, 'Repasse mensal');
   if (revenue.status !== 'ready') return revenue;
   if (fixed.status !== 'ready') return fixed;
@@ -72,4 +73,28 @@ export function projectMonth(contextId: string, competence: string | null, draft
   const gap = arithmetic('subtract', { status: 'ready', value: projection.value.netProfit }, goal);
   return { ...projection, goal, gap, value: { ...projection.value, revenue: revenue.value,
     extraordinary: extraordinary.value, fixedTaxes: fixedTaxes.value } };
+}
+
+export function projectedKilometerCosts(competence: string | null, draft: MonthlyProjectionDraft,
+  fixed: Metric, usage: Metric, returns: Metric, projection: ReturnType<typeof projectMonth>) {
+  const distance = competence
+    ? read(parseSimulationInput(draft.totalDistanceKm ?? ''), NUMERIC_RULES.positive, 'Distância mensal total (km)')
+    : pending('Informe o mês de referência do cálculo.');
+  if (distance.status !== 'ready') return distance;
+  const ready = (value: typeof distance.value) => ({ status: 'ready', value }) as const;
+  const divide = (metric: Metric) => arithmetic('divide', metric, distance);
+  const variable = arithmetic('add', usage, returns);
+  function operating(): Metric {
+    if (projection.status === 'ready') return ready(projection.value.operatingCost);
+    if (fixed.status !== 'ready') return fixed;
+    if (variable.status !== 'ready') return variable;
+    const extraordinary = amount(draft.extraordinary, 'Despesas extraordinárias');
+    if (extraordinary.status !== 'ready') return extraordinary;
+    const fixedTaxes = amount(draft.fixedTaxes, 'Encargos fixos adicionais');
+    if (fixedTaxes.status !== 'ready') return fixedTaxes;
+    return calculateOperatingCost({ fixedCosts: fixed.value, usageCosts: variable.value,
+      extraordinaryCosts: extraordinary.value, fixedTaxes: fixedTaxes.value }, limits);
+  }
+  return { status: 'ready', distance: distance.value, variable: divide(variable), operating: divide(operating()),
+    planned: projection.status === 'ready' ? divide(ready(projection.value.plannedTotalCost)) : projection } as const;
 }

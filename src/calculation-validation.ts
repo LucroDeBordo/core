@@ -44,11 +44,14 @@ const flow = fields({
   zoneBasis: basis, greenBasis: basis, zoneAssumption: text, greenAssumption: text,
 });
 
+const projectionFields = {
+  revenue: numeric, assumption: text, extraordinary: numeric, fixedTaxes: numeric,
+  titheEnabled: v.boolean(), taxMode: v.picklist(['', 'off', 'on']), taxPercent: numeric,
+};
+const legacyProjections = sparseMap(contexts.filter(Boolean), v.pipe(fields(projectionFields),
+  v.transform(draft => ({ ...draft, totalDistanceKm: '' }))));
 const schema = fields({
-  projectionsByContext: sparseMap(contexts.filter(Boolean), fields({
-    revenue: numeric, assumption: text, extraordinary: numeric, fixedTaxes: numeric,
-    titheEnabled: v.boolean(), taxMode: v.picklist(['', 'off', 'on']), taxPercent: numeric,
-  })),
+  projectionsByContext: sparseMap(contexts.filter(Boolean), fields({ ...projectionFields, totalDistanceKm: numeric })),
   dashboardScenarioId: v.picklist(scenarios),
   fixedExpensesByScenario: sparseMap(scenarios.filter(Boolean), v.array(fixedExpenses)),
   usageExpensesByScenario: sparseMap(scenarios.filter(Boolean), v.array(usageExpense)),
@@ -70,7 +73,7 @@ const schema = fields({
   }),
 });
 
-export function inspectCalculationInputs(input: unknown, sourceVersion = 7):
+export function inspectCalculationInputs(input: unknown, sourceVersion = 8):
   | { status: 'ready'; inputs: CalculationInputs }
   | { status: 'unavailable'; reason: string } {
   if (sourceVersion < 7 && isRecord(input)) {
@@ -78,6 +81,10 @@ export function inspectCalculationInputs(input: unknown, sourceVersion = 7):
       return { status: 'unavailable', reason: 'A versão informada não comporta projeções mensais por contexto.' };
     }
     input = { ...input, projectionsByContext: {} };
+  } else if (sourceVersion === 7 && isRecord(input)) {
+    const legacy = v.safeParse(legacyProjections, input.projectionsByContext);
+    if (!legacy.success) return { status: 'unavailable', reason: 'As premissas mensais são incompatíveis com a versão 7.' };
+    input = { ...input, projectionsByContext: legacy.output };
   }
   const parsed = v.safeParse(schema, input);
   if (!parsed.success) {

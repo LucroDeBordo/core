@@ -21,11 +21,12 @@ const scenarios = INITIAL_SCENARIOS.filter(scenario => scenario.enabled);
 
 type DashboardProps = Readonly<{ onSelectOfferContext: (id: string) => void }>;
 
-function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, contextReturn, contextId, projections }: {
+function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, contextReturn, contextId, projections, monthlyLostDays }: {
   scenario: OperationalScenario; expenses: InputState<FixedExpensesByScenario>;
   usageExpenses: InputState<UsageExpensesByScenario>; competence: string | null;
   contextReturn?: ContextReturn;
   contextId?: string; projections: InputState<CalculationInputs['projectionsByContext']>;
+  monthlyLostDays: string;
 }) {
   const fixedRows = (expenses[0][scenario.id] ?? []).filter(row => !row.archived);
   const usageRows = (usageExpenses[0][scenario.id] ?? []).filter(row => !row.archived);
@@ -50,7 +51,7 @@ function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, conte
     <ScenarioExpenseOverview scenarioName={scenario.name} competence={competence} fixed={fixed} usage={usage}
       contextReturn={contextReturn} onEdit={openEditor}>
       {contextId && contextReturn && <MonthlyProjection contextId={contextId} competence={competence}
-        state={projections} fixed={fixed} usage={usage} returns={contextReturn.monthly} />}
+        state={projections} fixed={fixed} usage={usage} returns={contextReturn.monthly} monthlyLostDays={monthlyLostDays} />}
     </ScenarioExpenseOverview>
     <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} />
     <ScenarioUsageExpenses scenario={scenario} state={usageExpenses} monthly={usage} competence={competence} />
@@ -92,7 +93,7 @@ export function PlanningDashboard({ selection: [selected, setSelected], expenses
   selection: InputState<string>; expenses: InputState<FixedExpensesByScenario>;
   usageExpenses: InputState<UsageExpensesByScenario>; competence: string | null;
   projections: InputState<CalculationInputs['projectionsByContext']>;
-  offer: Pick<CalculationInputs['offer'], 'contextId' | 'returnsByContext'>;
+  offer: Pick<CalculationInputs['offer'], 'contextId' | 'returnsByContext' | 'flowByContext'>;
 }) {
   const visible = selected === '' ? scenarios : scenarios.filter(s => s.id === selected);
   const context = offerContexts.find(entry => entry.id === offer.contextId);
@@ -101,7 +102,7 @@ export function PlanningDashboard({ selection: [selected, setSelected], expenses
     : { status: 'unavailable', reason: 'Informe a previsão de retornos deste contexto.' } as const;
   return (
     <section className="planning-dashboard" aria-labelledby="dashboard-title">
-      <h2 id="dashboard-title">Metas por cenário</h2>
+      <h2 id="dashboard-title" tabIndex={-1}>Metas por cenário</h2>
       <label htmlFor="dashboard-scenario">Cenário de planejamento</label>
       <select id="dashboard-scenario" value={selected} onChange={event => setSelected(event.currentTarget.value)}>
         {scenarios.map(scenario => <option key={scenario.id} value={scenario.id}>{scenario.name}</option>)}
@@ -120,6 +121,7 @@ export function PlanningDashboard({ selection: [selected, setSelected], expenses
           <ScenarioGoals scenario={scenario} onSelectOfferContext={onSelectOfferContext} />
           <ScenarioExpenses scenario={scenario} expenses={expenses} usageExpenses={usageExpenses} competence={competence}
             projections={projections} contextId={context?.id}
+            monthlyLostDays={offer.flowByContext[offer.contextId]?.monthlyLostDays ?? ''}
             contextReturn={context?.scenarioId === scenario.id ? { label: context.label, monthly } : undefined} />
           <ScenarioCostGaps scenario={scenario} requirements={INITIAL_COST_REQUIREMENTS} />
         </div>
