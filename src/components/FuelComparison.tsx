@@ -5,6 +5,7 @@ import { compareFuelDrafts, emptyFuelPair } from './fuel-comparison-draft';
 import { formatAmount } from './format-amount';
 import { FuelBlendPreview } from './FuelBlendPreview';
 import { fuelPriceReference } from './fuel-price-reference';
+import { fuelEfficiencyReference } from './fuel-efficiency-reference';
 
 const cycles = { urban: 'Urbano', highway: 'Rodoviário', mixed: 'Misto' } as const;
 const fuels = [{ id: 'ethanol', name: 'Etanol' }, { id: 'gasoline', name: 'Gasolina' }] as const;
@@ -17,6 +18,7 @@ export function FuelComparison({ state }: { state: InputState<CalculationInputs[
   const [trials, setTrials] = inputField(state, 'trialsByCycle');
   const draft = (cycle && trials[cycle]) || emptyFuelPair;
   const result = cycle ? compareFuelDrafts(cycle, draft) : null;
+  const efficiencyReference = cycle === 'urban' || cycle === 'highway' ? fuelEfficiencyReference.byCycle[cycle] : null;
   return (
     <section className="fuel-comparison" aria-labelledby="fuel-comparison-title">
       <h2 id="fuel-comparison-title" tabIndex={-1}>Comparar etanol e gasolina no Yaris</h2>
@@ -48,6 +50,13 @@ export function FuelComparison({ state }: { state: InputState<CalculationInputs[
               } };
             })}>Preencher preços em branco</button></p>
         </details>
+        {efficiencyReference && <details>
+          <summary>Consumo no ensaio do Inmetro · {cycles[cycle]}</summary>
+          <p>{fuelEfficiencyReference.vehicle}, tabela de {fuelEfficiencyReference.year}. No ciclo selecionado,
+            o ensaio registrou {efficiencyReference.ethanol} km/L com etanol e {efficiencyReference.gasoline} km/L com gasolina.
+            O consumo medido por você pode variar conforme o percurso e as condições de uso.</p>
+          <a href={fuelEfficiencyReference.source} target="_blank" rel="noreferrer">Consultar a tabela do Inmetro</a>
+        </details>}
         <div className="comparison-fields">
           {fuels.map(fuel => <fieldset key={fuel.id}>
             <legend>{fuel.name}</legend>
@@ -64,11 +73,15 @@ export function FuelComparison({ state }: { state: InputState<CalculationInputs[
           </fieldset>)}
         </div>
         <div role="status" aria-atomic="true">
-          {result?.status === 'compared' ? <>
-            <dl><dt>Etanol</dt><dd>R$ {formatAmount(result.ethanolCost, 3)}/km</dd>
-              <dt>Gasolina</dt><dd>R$ {formatAmount(result.gasolineCost, 3)}/km</dd></dl>
-            <p>{outcomes[result.lowerCost]} A comparação usa os valores antes do arredondamento.</p>
-          </> : result?.reason}
+          {result && <dl>{fuels.map(fuel => {
+            const cost = result.costs[fuel.id];
+            return <div key={fuel.id}><dt>{fuel.name}</dt><dd>{cost?.status === 'ready'
+              ? 'R$ ' + formatAmount(cost.value, 3) + '/km'
+              : 'Confira o preço e a eficiência ' + (fuel.id === 'ethanol' ? 'do etanol.' : 'da gasolina.')}</dd></div>;
+          })}</dl>}
+          {result?.status === 'compared' && <p>{outcomes[result.lowerCost]} A comparação usa os valores antes do arredondamento.</p>}
+          {result?.status === 'unavailable' && result.costs.ethanol?.status === 'ready' &&
+            result.costs.gasoline?.status === 'ready' && <p>{result.reason}</p>}
         </div>
       </>}
       <FuelBlendPreview cycle={cycle} pair={draft} pure={result} blends={inputField(state, 'blendsByCycle')} />

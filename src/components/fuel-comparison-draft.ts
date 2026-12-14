@@ -34,5 +34,9 @@ function trial(kind: PureFuel, cycle: ComparisonCycle, inputs: TrialInputs) {
 export function compareFuelDrafts(cycle: ComparisonCycle, draft: FuelPairDraft) {
   const ethanol = trial('ethanol', cycle, draft.ethanol);
   const gasoline = trial('gasoline', cycle, draft.gasoline);
-  return comparePureFuelCosts(ethanol, gasoline, limits);
+  const comparison = comparePureFuelCosts(ethanol, gasoline, limits);
+  return { ...comparison, costs: {
+    ethanol: ethanol.status === 'resolved' ? ethanol.costPerKm : null,
+    gasoline: gasoline.status === 'resolved' ? gasoline.costPerKm : null,
+  } };
 }

@@ -5,7 +5,11 @@ import { compareFuelDrafts, emptyFuelPair } from './fuel-comparison-draft';
 it('inicia sem rendimento ou preço por ciclo e requer as duas simulações', () => {
   expect(compareFuelDrafts('urban', emptyFuelPair)).toMatchObject({ status: 'unavailable' });
   expect(compareFuelDrafts('urban', { ...emptyFuelPair, ethanol: { price: '3,40', efficiency: '6,8' } }))
-    .toMatchObject({ status: 'unavailable', reason: expect.stringContaining('gasolina') });
+    .toMatchObject({ status: 'unavailable', reason: expect.stringContaining('gasolina'), costs: {
+      ethanol: { status: 'ready', value: { numerator: '1', denominator: '2' } }, gasoline: { status: 'unavailable' },
+    } });
+  expect(compareFuelDrafts('highway', { ...emptyFuelPair, gasoline: { price: '6,35', efficiency: '14,5' } }))
+    .toMatchObject({ status: 'unavailable', costs: { gasoline: { status: 'ready', value: { numerator: '127', denominator: '290' } } } });
 });
 
 it('compara as entradas em pt-BR e conserva a ordem exata', () => {
