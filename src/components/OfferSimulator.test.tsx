@@ -13,7 +13,8 @@ it('liga a ferramenta manual à página inicial com critérios e entradas penden
   expect(contextOptions).toContain('Simulação avulsa');
   expect(html.match(/aria-label="Simular oferta ·/gu)).toHaveLength(6);
   expect(section).toContain('Repasse anunciado ao motorista');
-  expect(section).toContain('Custo por km do veículo no Rota Pro');
+  expect(section).toContain('Custo por km do veículo no aplicativo de destino');
+  expect(html.replace(/<[^>]+>/gu, ' ')).not.toMatch(/rota pro/iu);
   expect(section.match(/<input\b/gu)).toHaveLength(26);
   for (const key of ['distanceKm', 'durationMinutes', 'variableCostPerKm']) expect(section).toContain('id="offer-return-' + key + '"');
   expect(section).toContain('Gasto variável adicional do retorno');

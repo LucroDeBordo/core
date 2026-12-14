@@ -11,7 +11,7 @@ import { maxSimulationTextLength, parseSimulationInput } from './simulation-inpu
 
 const empty = { driverPayout: '', rotaProCostPerKm: '', pickupKm: '', pickupMinutes: '', tripKm: '', tripMinutes: '' };
 const groups = [
-  { name: 'Valores da oferta', fields: [['driverPayout', 'Repasse anunciado ao motorista (R$)'], ['rotaProCostPerKm', 'Custo por km do veículo no Rota Pro (R$/km)']] },
+  { name: 'Valores da oferta', fields: [['driverPayout', 'Repasse anunciado ao motorista (R$)'], ['rotaProCostPerKm', 'Custo por km do veículo no aplicativo de destino (R$/km)']] },
   { name: 'Coleta até o embarque', fields: [['pickupKm', 'Distância da coleta (km)'], ['pickupMinutes', 'Tempo da coleta (min)']] },
   { name: 'Viagem com o passageiro', fields: [['tripKm', 'Distância da viagem (km)'], ['tripMinutes', 'Tempo da viagem (min)']] },
 ] as const;
@@ -96,7 +96,7 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
         {offerContexts.map(context => <option key={context.id} value={context.id}>{context.label}</option>)}
       </select>
       <p>Os limites informados ficam em cada contexto durante esta sessão. Alterne o contexto para comparar a mesma oferta.</p>
-      <p>Transcreva o cartão manualmente. O lucro simulado usa o custo por quilômetro informado para o veículo ativo no Rota Pro.</p>
+      <p>Transcreva o cartão manualmente. O lucro simulado usa o custo por quilômetro informado para o veículo ativo no aplicativo de destino.</p>
       <div className="offer-fields">
         {groups.map(group => <fieldset key={group.name}>
           <legend>{group.name}</legend>
@@ -158,7 +158,7 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
           {greenMargin.status === 'ready' && <p>Referência calculada (aprox.) <strong>{formatAmount(greenMargin.value, 4)}%</strong></p>}
           <p>{describeGreenMargin(greenMargin, configuredFloor, limits)}</p>
         </div>
-        <label>Piso de lucro do veículo no Rota Pro (%)
+        <label>Piso de lucro configurado para o veículo (%)
           <input id="offer-profitFloor" inputMode="decimal" value={profitFloor}
             onChange={event => {
               const value = event.currentTarget.value;
@@ -200,7 +200,7 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
       </fieldset>
       <div role="status" aria-atomic="true">
         <p>{decision}</p>
-        <p>A indicação do Rota Pro pode variar conforme a versão e as configurações do aparelho.</p>
+        <p>Confira a indicação no aplicativo de destino. Ela depende da versão e das configurações do veículo.</p>
         {(blockers.length > 0 || pending.length > 0) && <ul>
           {[...blockers, ...pending].map(reason => <li key={reason}>{reason}</li>)}
         </ul>}

@@ -30,7 +30,7 @@ export function calculateOfferCard(inputs: OfferCardInputs, limits: ExactLimits)
   const payout = read(inputs.driverPayout, NUMERIC_RULES.positive, 'Repasse anunciado ao motorista');
   const distanceKm = total(inputs.pickupKm, inputs.tripKm, 'km');
   const durationMinutes = total(inputs.pickupMinutes, inputs.tripMinutes, 'min');
-  const costPerKm = read(inputs.rotaProCostPerKm, NUMERIC_RULES.nonNegative, 'Custo por quilômetro do Rota Pro');
+  const costPerKm = read(inputs.rotaProCostPerKm, NUMERIC_RULES.nonNegative, 'Custo por quilômetro do veículo no aplicativo de destino');
   const profit = arithmetic('subtract', payout, arithmetic('multiply', costPerKm, distanceKm));
   return { kind: 'offer-simulation', distanceKm, durationMinutes,
     payoutPerKm: arithmetic('divide', payout, distanceKm),

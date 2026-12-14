@@ -10,6 +10,8 @@ Base `dcfc9df`, main sincronizada com origin em jcempro/uber, governança instal
 
 ## Sequência e verificação
 
+Após o commit da fase normativa, o usuário escolheu neste chat “Autorizar as três FTs e a publicação”. FT-012, FT-014 e FT-016 estão liberadas para implementação. A publicação continua condicionada ao aceite integrado.
+
 Cobertura normativa conferida em 13/12. #1 §§1–7 correspondem aos itens 1, 2, 2, 3, 3, 4 e 5 de `_RCF/interface-resultados.md`, apoiados pelos contratos numéricos e de acessibilidade anteriores. #2 §§1–5 correspondem a `_RCF/paineis-de-configuracao.md` itens 1–5 e à sequência desta campanha. #3 §§1–5 correspondem a `_RCF/custos-e-arquivo-do-calculo.md` itens 1, 3, 1–2, 4 e 5. Os checklists originais permanecem íntegros e exigem evidência funcional por item. As FTs normativas terminam nesta revisão. O produto distribui o aplicativo estático e não mantém uma segunda fonte da Norma operacional em src. As FTs técnicas aguardam autorização humana posterior conforme o cenário de ciclo de issue.
 
 1. Capturar o anexo e as três fontes, conferir recusas e registrar seis FTs no commit de vínculo. Cada issue tem aceite próprio e as fases de norma e código permanecem separadas. Reconciliar com as FTs 002/003/004/005/006/007/009/010 já abertas. O trabalho prévio de receita da FT-004.7a será reparado em commit independente.
