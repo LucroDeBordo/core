@@ -53,7 +53,7 @@ function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, conte
       {contextId && contextReturn && <MonthlyProjection contextId={contextId} competence={competence}
         state={projections} fixed={fixed} usage={usage} returns={contextReturn.monthly} monthlyLostDays={monthlyLostDays} />}
     </ScenarioExpenseOverview>
-    <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} />
+    <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} competence={competence} />
     <ScenarioUsageExpenses scenario={scenario} state={usageExpenses} monthly={usage} competence={competence} />
   </>;
 }

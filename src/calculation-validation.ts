@@ -7,6 +7,7 @@ import { inspectMaintenanceDraft, MAX_MAINTENANCE_DRAFT_LENGTH } from './compone
 import { maxSimulationTextLength } from './components/simulation-input';
 import { fields, isRecord } from './json-fields';
 import { usageRateUnits } from './domain/usage-cost';
+import { licensingReference } from './components/licensing-reference';
 
 function sparseMap<T extends v.GenericSchema>(ids: readonly string[], item: T) {
   const allowed = new Set(ids);
@@ -23,7 +24,8 @@ const fixedFields = {
   period: v.picklist(['day', 'week', 'month', 'year']), enabled: v.boolean(), archived: v.boolean(),
 };
 const percentage = fields({ enabled: v.boolean(), baseName: text, baseAmount: numeric, rate: numeric });
-const fixedExpenses = v.union([fields(fixedFields), fields({ ...fixedFields, percentage })]);
+const fixedExpenses = v.strictObject({ ...fixedFields, percentage: v.optional(percentage),
+  referenceId: v.optional(v.literal(licensingReference.id)) });
 const usageUnits = Object.keys(usageRateUnits) as (keyof typeof usageRateUnits)[];
 const usageExpense = fields({
   id: v.pipe(v.string(), v.uuid()), name: text, enabled: v.boolean(), archived: v.boolean(), unit: v.picklist(usageUnits),
@@ -73,7 +75,7 @@ const schema = fields({
   }),
 });
 
-export function inspectCalculationInputs(input: unknown, sourceVersion = 8):
+export function inspectCalculationInputs(input: unknown, sourceVersion = 9):
   | { status: 'ready'; inputs: CalculationInputs }
   | { status: 'unavailable'; reason: string } {
   if (sourceVersion < 7 && isRecord(input)) {
@@ -95,7 +97,13 @@ export function inspectCalculationInputs(input: unknown, sourceVersion = 8):
   const ids = new Set<string>();
   for (const group of [raw.fixedExpensesByScenario, raw.usageExpensesByScenario]) {
     for (const rows of Object.values(group)) {
+      const references = new Set<string>();
       for (const row of rows) {
+        if ('referenceId' in row && row.referenceId) {
+          if (sourceVersion < 9) return { status: 'unavailable', reason: 'Esta versão não comporta referências de despesas fixas.' };
+          if (references.has(row.referenceId)) return { status: 'unavailable', reason: 'Referência de despesa fixa repetida no cenário.' };
+          references.add(row.referenceId);
+        }
         if (sourceVersion < 5 && 'percentage' in row) {
           return { status: 'unavailable', reason: 'A versão informada não comporta despesas percentuais.' };
         }

@@ -5,6 +5,7 @@ import type { BudgetPeriod } from '../domain/model';
 import { planningArithmetic, type Metric } from '../domain/planning-arithmetic';
 import { NUMERIC_RULES } from '../domain/validation';
 import { parseSimulationInput } from './simulation-input';
+import type { licensingReference } from './licensing-reference';
 
 export type FixedExpenseDraft = Readonly<{
   id: string;
@@ -12,6 +13,7 @@ export type FixedExpenseDraft = Readonly<{
   amount: string;
   period: BudgetPeriod;
   enabled: boolean;
+  referenceId?: typeof licensingReference.id;
   percentage?: Readonly<{ enabled: boolean; baseName: string; baseAmount: string; rate: string }>;
 }>;
 

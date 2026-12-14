@@ -22,7 +22,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 8, exportVersion: 8 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 9, exportVersion: 9 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');
@@ -39,6 +39,26 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   delete invalid.data.offer.returnsByContext[context].monthlyEquivalentReturns;
   expect(readCalculationFile(JSON.stringify(invalid)).status).toBe('unavailable');
   expect(newCalculationDocument().calculationId).not.toBe(calculationId);
+});
+
+it('conserva origem e valor editado do licenciamento e abre despesas anteriores sem presumir origem', () => {
+  const { inputs, calculationId } = newCalculationDocument();
+  const scenario = inputs.dashboardScenarioId;
+  inputs.fixedExpensesByScenario[scenario] = [{ id: calculationId, name: 'Taxa revisada', referenceId: 'sp-licenciamento-2026',
+    amount: '160,00', period: 'year', enabled: false, archived: true }];
+  const saved = writeCalculationFile(inputs, { calculationId, competence: '2026-12', exportedAt });
+  if (saved.status !== 'ready') throw Error(saved.reason);
+  expect(readCalculationFile(saved.text)).toMatchObject({ status: 'preview', inputs });
+  const raw = JSON.parse(saved.text);
+  const rows = raw.data.fixedExpensesByScenario[scenario];
+  rows.push({ ...rows[0], id: newCalculationDocument().calculationId });
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  rows.pop();
+  raw.header.schemaVersion = raw.header.exportVersion = 8;
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  delete rows[0].referenceId;
+  expect(readCalculationFile(JSON.stringify(raw))).toMatchObject({ status: 'preview', header: { schemaVersion: 8 },
+    inputs: { fixedExpensesByScenario: { [scenario]: rows } } });
 });
 
 it('identifica o legado como atualização parcial de manutenção, com competência original', () => {
