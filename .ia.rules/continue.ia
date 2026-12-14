@@ -1,5 +1,7 @@
 # Planejador UberX — retomada da FT-001
 
+Campanha ISSUES-20261213 em `.ia.rules/state/contexts/ISSUES-20261213/master.md`. FT-011/012 ligadas a #1, FT-013/014 a #2 e FT-015/016 a #3. O registro inicial preserva as três issues, o anexo e o diagnóstico de base. O job b146ce62 da FT-004.7a já teve resultado e revisão, com reparo pendente; prevalece sobre o despacho histórico abaixo.
+
 Governança 0.1.16 verificada em 2026-12-07. Solicitação e complemento deste chat em .ia.rules/state/requests/FT-001/adendo-01.md e adendo-02.md.
 Plano em .ia.rules/state/contexts/FT-001/autocalc-evolution-plan.md. Histórico anterior íntegro em .ia.rules/state/continue.ia conforme .ia.rules/state/surfaces.json.
 FT-003.46 implementada em 9c848b0 e FT-003.47 em 72a0f0d. Os respectivos recibos já foram recebidos uma vez e revisados. A validação conjunta da FT-003.47 passou em 14 testes (nove de saldo, cinco de vínculo), tipagem e lint. Os 717 testes históricos da FT-003.45.9 continuam registrados separadamente.

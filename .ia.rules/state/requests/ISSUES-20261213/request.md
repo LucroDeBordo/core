@@ -1,0 +1,1 @@
+Em 13/12/2026, o usuário solicitou neste chat: “Utilizando localworker, execute o prompt anexo. Ao final publique o site.” O anexo é preservado em prompt.json. Os três registros issue-N.json identificam as fontes e suas datas remotas. O contexto-mestre vincula cada demanda às FTs e aos contratos do RCF.

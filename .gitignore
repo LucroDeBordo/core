@@ -254,7 +254,12 @@
 !/.ia.rules/state/requests/
 !/.ia.rules/state/requests/FT-001/
 !/.ia.rules/state/requests/FT-001/*.md
+!/.ia.rules/state/requests/ISSUES-20261213/
+!/.ia.rules/state/requests/ISSUES-20261213/*.json
+!/.ia.rules/state/requests/ISSUES-20261213/request.md
 !/.ia.rules/state/contexts/
 !/.ia.rules/state/contexts/FT-001/
+!/.ia.rules/state/contexts/ISSUES-20261213/
+!/.ia.rules/state/contexts/ISSUES-20261213/master.md
 !/.ia.rules/state/contexts/FT-001/cost-recognition-partition-aggregate-baseline.json
 !/.ia.rules/state/contexts/FT-001/payment-reserve-reference-cases.json
