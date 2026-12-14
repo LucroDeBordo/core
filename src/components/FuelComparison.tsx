@@ -38,6 +38,15 @@ export function FuelComparison({ state }: { state: InputState<CalculationInputs[
             A ANP pesquisou {fuelPriceReference.stationsPerProduct} postos por combustível.
             Para estimar outro período ou simular o seu abastecimento, informe o preço correspondente.</p>
           <a href={fuelPriceReference.source} target="_blank" rel="noreferrer">Consultar a pesquisa da ANP em outra aba</a>
+          <p><button type="button" disabled={draft.ethanol.price !== '' && draft.gasoline.price !== ''}
+            onClick={() => setTrials(previous => {
+              const pair = previous[cycle] ?? emptyFuelPair;
+              const prices = fuelPriceReference.pricePerLitre;
+              return { ...previous, [cycle]: {
+                ethanol: { ...pair.ethanol, price: pair.ethanol.price || prices.ethanol },
+                gasoline: { ...pair.gasoline, price: pair.gasoline.price || prices.gasoline },
+              } };
+            })}>Preencher preços em branco</button></p>
         </details>
         <div className="comparison-fields">
           {fuels.map(fuel => <fieldset key={fuel.id}>
