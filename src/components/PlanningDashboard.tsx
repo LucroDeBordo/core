@@ -48,7 +48,7 @@ function ScenarioGoals({ scenario, onSelectOfferContext }: DashboardProps & Read
   const scope = { scenarioId: scenario.id, vehicleId: scenario.vehicleId };
   const columns = INITIAL_FINANCIAL_OBJECTIVES.map(objective => {
     const goal = resolveMonthlyProfitGoal(objective, INITIAL_FINANCIAL_PARAMETERS, scope, limits);
-    return { objective, amount: goal.status === 'nominal' ? 'R$ ' + formatAmount(goal.value, 2) : goal.reason };
+    return { objective, amount: goal.status === 'nominal' ? 'R$\u00a0' + formatAmount(goal.value, 2) : goal.reason };
   });
   return (
     <table>

@@ -7,6 +7,8 @@
  */
 
 import { useRef, useState, type JSX } from 'react';
+import { safeParse } from 'valibot';
+import { fileDateFields } from './domain/planner-file-header';
 import { AppShell } from './components/AppShell';
 import { PlanningDashboard } from './components/PlanningDashboard';
 import { OfferFlowProjection } from './components/OfferFlowProjection';
@@ -136,6 +138,7 @@ function App(): JSX.Element {
   });
   const documentState = useState(initial.active);
   const [active, setActive] = documentState;
+  const [competence, setCompetence] = inputField(documentState, 'competence');
   const state = inputField(documentState, 'inputs');
   const editor = useMaintenanceEditor(initial.maintenance, inputField(state, 'maintenance'), active.calculationId === initial.active.calculationId);
   function applyDocument(next: CalculationDocument) {
@@ -151,6 +154,15 @@ function App(): JSX.Element {
       <CalculationFileActions active={active} onImport={applyDocument} />
     </>}>
       <h1>Planejamento financeiro</h1>
+      <div className="calculation-competence">
+        <label htmlFor="calculation-competence">Mês de referência do cálculo</label>
+        <input id="calculation-competence" type="month" max="9999-12" value={competence ?? ''}
+          aria-describedby="calculation-competence-hint" onChange={event => {
+            const month = safeParse(fileDateFields.competence, event.currentTarget.value || null);
+            if (month.success) setCompetence(month.output);
+          }} />
+        <small id="calculation-competence-hint">Escolha o mês do orçamento. Você pode deixar este campo em branco enquanto simula.</small>
+      </div>
       <PlanningDashboard selection={inputField(state, 'dashboardScenarioId')} expenses={inputField(state, 'fixedExpensesByScenario')}
         usageExpenses={inputField(state, 'usageExpensesByScenario')} competence={active.competence}
         offer={offer[0]} onSelectOfferContext={setOfferContext} />

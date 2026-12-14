@@ -16,8 +16,14 @@ it('apresenta seis metas nominais no cenário equilibrado', () => {
   expect(html).toContain('Equilibrado · Metas mensais de lucro');
   expect(html).toContain('Comparar todos os cenários');
   expect(html.match(/<td\b[^>]*data-context=/gu)).toHaveLength(6);
-  expect(html.match(/R\$ 243,15/gu)).toHaveLength(3);
-  expect(html.match(/R\$ 1\.621,00/gu)).toHaveLength(3);
+  expect(html.match(/R\$\u00a0243,15/gu)).toHaveLength(3);
+  expect(html.match(/R\$\u00a01\.621,00/gu)).toHaveLength(3);
+});
+
+it('permite informar o mês do cálculo e inicia sem uma competência presumida', () => {
+  const html = renderToStaticMarkup(<App />);
+  expect(html).toMatch(/<label for="calculation-competence">Mês de referência do cálculo<\/label>/u);
+  expect(html).toMatch(/<input id="calculation-competence" type="month"[^>]*value=""/u);
 });
 
 it('oferece a simulação de manutenção a partir da tela inicial com adoção desmarcada', () => {
