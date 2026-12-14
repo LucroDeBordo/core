@@ -252,6 +252,15 @@ p {
   }
 }
 
+.planning-dashboard .expense-overview {
+  caption small { display: block; margin-top: 0.15rem; font-weight: 400; }
+  td, th { overflow-wrap: anywhere; }
+  button {
+    min-height: 2.75rem; padding: 0.4rem 0.65rem; font: inherit; white-space: nowrap; cursor: pointer;
+    color: $link; background: $surface-muted; border: 1px solid $border; border-radius: 0.35rem;
+  }
+}
+
 .fixed-expenses, .usage-expenses {
   margin-block: 1rem;
   padding: 0.85rem 1rem;

@@ -2,6 +2,7 @@
 import type { UsageExpensesByScenario } from '../calculation-inputs';
 import { newPlannerId } from '../calculation-file';
 import type { OperationalScenario } from '../domain/scenario';
+import type { Metric } from '../domain/planning-arithmetic';
 import type { CostUsageQuantity } from '../domain/usage-cost';
 import { formatAmount } from './format-amount';
 import type { InputState } from './input-state';
@@ -14,13 +15,13 @@ const units: Record<CostUsageQuantity['unit'], string> = { km: 'km', hour: 'hora
 type Rows = UsageExpensesByScenario[string];
 type Row = Rows[number];
 
-export function ScenarioUsageExpenses({ scenario, competence, state: [byScenario, setByScenario] }: {
-  scenario: OperationalScenario; competence: string | null; state: InputState<UsageExpensesByScenario>;
+export function ScenarioUsageExpenses({ scenario, competence, monthly, state: [byScenario, setByScenario] }: {
+  scenario: OperationalScenario; competence: string | null; monthly?: Metric; state: InputState<UsageExpensesByScenario>;
 }) {
   const rows = byScenario[scenario.id] ?? [];
   const current = rows.filter(row => !row.archived);
   const archived = rows.filter(row => row.archived);
-  const subtotal = monthlyUsageExpenseSubtotal(current, scenario.id, competence, limits);
+  const subtotal = monthly ?? monthlyUsageExpenseSubtotal(current, scenario.id, competence, limits);
   function update(transform: (previous: Rows) => Rows) {
     setByScenario(previous => ({ ...previous, [scenario.id]: transform(previous[scenario.id] ?? []) }));
   }
@@ -34,7 +35,7 @@ export function ScenarioUsageExpenses({ scenario, competence, state: [byScenario
       return { ...row, valuesByUnit: { ...row.valuesByUnit, [unit]: { ...values, [field]: value } } };
     }));
   }
-  return <details className="usage-expenses" aria-label={'Despesas variáveis de ' + scenario.name}>
+  return <details className="usage-expenses" id={'usage-expenses-' + scenario.id} aria-label={'Despesas variáveis de ' + scenario.name}>
     <summary>Despesas variáveis por mês <span>{subtotal.status === 'ready' ? 'R$ ' + formatAmount(subtotal.value, 2) : subtotal.reason}</span></summary>
     <p>O subtotal de {scenario.name} usa a taxa de cada despesa ativa e a quantidade prevista para o mês.</p>
     {current.map(row => {

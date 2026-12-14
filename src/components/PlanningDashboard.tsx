@@ -9,11 +9,37 @@ import { ScenarioCostGaps } from './ScenarioCostGaps';
 import { ScenarioFixedExpenses } from './ScenarioFixedExpenses';
 import type { FixedExpensesByScenario, UsageExpensesByScenario } from '../calculation-inputs';
 import { ScenarioUsageExpenses } from './ScenarioUsageExpenses';
+import { ScenarioExpenseOverview } from './ScenarioExpenseOverview';
+import { monthlyFixedExpenseSubtotal } from './fixed-expenses';
+import { monthlyUsageExpenseSubtotal } from './usage-expense-draft';
 
 const limits = { maxInputLength: 128, maxDigits: 256 };
 const scenarios = INITIAL_SCENARIOS.filter(scenario => scenario.enabled);
 
 type DashboardProps = Readonly<{ onSelectOfferContext: (id: string) => void }>;
+
+function ScenarioExpenses({ scenario, expenses, usageExpenses, competence }: {
+  scenario: OperationalScenario; expenses: InputState<FixedExpensesByScenario>;
+  usageExpenses: InputState<UsageExpensesByScenario>; competence: string | null;
+}) {
+  const fixedRows = (expenses[0][scenario.id] ?? []).filter(row => !row.archived);
+  const usageRows = (usageExpenses[0][scenario.id] ?? []).filter(row => !row.archived);
+  const fixed = monthlyFixedExpenseSubtotal(fixedRows, scenario.calendarId, limits);
+  const usage = monthlyUsageExpenseSubtotal(usageRows, scenario.id, competence, limits);
+  function openEditor(group: 'fixed' | 'usage') {
+    const panel = document.getElementById(group + '-expenses-' + scenario.id);
+    if (panel instanceof HTMLDetailsElement) {
+      panel.open = true;
+      panel.querySelector('summary')?.focus();
+      panel.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  return <>
+    <ScenarioExpenseOverview scenarioName={scenario.name} competence={competence} fixed={fixed} usage={usage} onEdit={openEditor} />
+    <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} />
+    <ScenarioUsageExpenses scenario={scenario} state={usageExpenses} monthly={usage} competence={competence} />
+  </>;
+}
 
 function ScenarioGoals({ scenario, onSelectOfferContext }: DashboardProps & Readonly<{ scenario: OperationalScenario }>) {
   const contexts = INITIAL_EVALUATION_CONTEXTS.filter(context => context.scenarioId === scenario.id);
@@ -63,8 +89,7 @@ export function PlanningDashboard({ selection: [selected, setSelected], expenses
       {visible.map(scenario => (
         <div key={scenario.id}>
           <ScenarioGoals scenario={scenario} onSelectOfferContext={onSelectOfferContext} />
-          <ScenarioFixedExpenses scenario={scenario} state={expenses} />
-          <ScenarioUsageExpenses scenario={scenario} state={usageExpenses} competence={competence} />
+          <ScenarioExpenses scenario={scenario} expenses={expenses} usageExpenses={usageExpenses} competence={competence} />
           <ScenarioCostGaps scenario={scenario} requirements={INITIAL_COST_REQUIREMENTS} />
         </div>
       ))}
