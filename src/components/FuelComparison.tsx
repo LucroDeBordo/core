@@ -4,6 +4,7 @@ import { inputField, type InputState } from './input-state';
 import { compareFuelDrafts, emptyFuelPair } from './fuel-comparison-draft';
 import { formatAmount } from './format-amount';
 import { FuelBlendPreview } from './FuelBlendPreview';
+import { fuelPriceReference } from './fuel-price-reference';
 
 const cycles = { urban: 'Urbano', highway: 'Rodoviário', mixed: 'Misto' } as const;
 const fuels = [{ id: 'ethanol', name: 'Etanol' }, { id: 'gasoline', name: 'Gasolina' }] as const;
@@ -30,6 +31,14 @@ export function FuelComparison({ state }: { state: InputState<CalculationInputs[
       </label>
       {cycle && <>
         <p>Informe o preço e a eficiência de cada combustível para o ciclo escolhido. As hipóteses ficam nesta aba.</p>
+        <details>
+          <summary>Referência de preços em {fuelPriceReference.municipality}</summary>
+          <p>De {fuelPriceReference.period}, o etanol hidratado custou em média R$ {fuelPriceReference.pricePerLitre.ethanol}/L
+            {' '}e a gasolina comum, R$ {fuelPriceReference.pricePerLitre.gasoline}/L.
+            A ANP pesquisou {fuelPriceReference.stationsPerProduct} postos por combustível.
+            Para estimar outro período ou simular o seu abastecimento, informe o preço correspondente.</p>
+          <a href={fuelPriceReference.source} target="_blank" rel="noreferrer">Consultar a pesquisa da ANP em outra aba</a>
+        </details>
         <div className="comparison-fields">
           {fuels.map(fuel => <fieldset key={fuel.id}>
             <legend>{fuel.name}</legend>
