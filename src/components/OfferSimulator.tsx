@@ -10,6 +10,7 @@ import { offerContexts, offerPolicyFor } from './offer-context';
 import { formatAmount } from './format-amount';
 import { maxSimulationTextLength, parseSimulationInput } from './simulation-input';
 import { emptyReturnDraft, type ReturnDraft } from './return-drafts';
+import { OfferReport } from './OfferReport';
 
 const groups = [
   { name: 'Valores da oferta', fields: [['driverPayout', 'Repasse anunciado ao motorista (R$)'], ['rotaProCostPerKm', 'Custo por km do veículo no aplicativo de destino (R$/km)']] },
@@ -40,7 +41,7 @@ const bandText = {
   green: 'Verde — atingiu o limite bom.',
 } as const;
 
-export function OfferSimulator({ state }: { state: InputState<CalculationInputs['offer']> }) {
+export function OfferSimulator({ state, competence = null }: { state: InputState<CalculationInputs['offer']>; competence?: string | null }) {
   const [contextId, onSelectContext] = inputField(state, 'contextId');
   const [draft, setDraft] = inputField(state, 'card');
   const { policy, editPolicy } = offerPolicyFor(contextId, inputField(state, 'policiesByContext'));
@@ -123,34 +124,35 @@ export function OfferSimulator({ state }: { state: InputState<CalculationInputs[
           </label>)}
         </fieldset>)}
       </div>
-      <h3>Indicadores do cartão</h3>
-      <table className="offer-results" aria-live="polite">
-        <caption>{offerContexts.find(c => c.id === contextId)?.label ?? 'Simulação avulsa'}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Métrica</th>
-            <th scope="col">Valor</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Repasse por quilômetro</th>
-            <td>{show(card.payoutPerKm, true, '/km')}</td>
-          </tr>
-          <tr>
-            <th scope="row">Repasse por hora</th>
-            <td>{show(card.payoutPerHour, true, '/h')}</td>
-          </tr>
-          <tr>
-            <th scope="row">Lucro simulado da oferta</th>
-            <td>{show(card.profit, true)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Percentual de lucro da oferta</th>
-            <td>{show(card.profitPercent, false, '%')}</td>
-          </tr>
-        </tbody>
-      </table>
+      <OfferReport competence={competence} decision={decision} reasons={[...blockers, ...pending]}>
+        <table className="offer-results" aria-live="polite">
+          <caption>{offerContexts.find(c => c.id === contextId)?.label ?? 'Simulação avulsa'}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Métrica</th>
+              <th scope="col">Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Repasse por quilômetro</th>
+              <td>{show(card.payoutPerKm, true, '/km')}</td>
+            </tr>
+            <tr>
+              <th scope="row">Repasse por hora</th>
+              <td>{show(card.payoutPerHour, true, '/h')}</td>
+            </tr>
+            <tr>
+              <th scope="row">Lucro simulado da oferta</th>
+              <td>{show(card.profit, true)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Percentual de lucro da oferta</th>
+              <td>{show(card.profitPercent, false, '%')}</td>
+            </tr>
+          </tbody>
+        </table>
+      </OfferReport>
       <h3>Faixas de ganho da oferta</h3>
       <div className="offer-fields">
         {gainFields.map(({ key, label, unit }) => {
@@ -234,13 +236,6 @@ export function OfferSimulator({ state }: { state: InputState<CalculationInputs[
           </select>
         </label>
       </fieldset>
-      <div role="status" aria-atomic="true">
-        <p>{decision}</p>
-        <p>Confira a indicação no aplicativo de destino. Ela depende da versão e das configurações do veículo.</p>
-        {(blockers.length > 0 || pending.length > 0) && <ul>
-          {[...blockers, ...pending].map(reason => <li key={reason}>{reason}</li>)}
-        </ul>}
-      </div>
       <details>
         <summary>Impacto do retorno sem passageiro</summary>
         <p>Estime o reposicionamento após o desembarque. O cartão e o semáforo usam a coleta e a viagem. Para simular a ausência de retorno, informe zero km e zero minutos.</p>

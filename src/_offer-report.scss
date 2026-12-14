@@ -1,0 +1,17 @@
+/*! MPL-2.0 · FT-012 · Impressão do relatório da oferta. */
+@page offer {
+  size: A4 portrait;
+  margin: 15mm;
+}
+
+@media print {
+  html[data-print-report='offer'] {
+    #root { display: block; min-height: auto; }
+    #root > :not(main),
+    #root > main > :not(.offer-simulator),
+    .offer-simulator > :not(.offer-report),
+    .offer-report button { display: none; }
+    #root > main, .offer-simulator { margin: 0; padding: 0; border: 0; max-width: none; }
+    .offer-report { page: offer; }
+  }
+}
