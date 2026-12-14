@@ -124,12 +124,33 @@ export function OfferSimulator({ state }: { state: InputState<CalculationInputs[
         </fieldset>)}
       </div>
       <h3>Indicadores do cartão</h3>
-      <dl className="offer-results" aria-live="polite">
-        <dt>Repasse por quilômetro</dt><dd>{show(card.payoutPerKm, true, '/km')}</dd>
-        <dt>Repasse por hora</dt><dd>{show(card.payoutPerHour, true, '/h')}</dd>
-        <dt>Lucro simulado da oferta</dt><dd>{show(card.profit, true)}</dd>
-        <dt>Percentual de lucro da oferta</dt><dd>{show(card.profitPercent, false, '%')}</dd>
-      </dl>
+      <table className="offer-results" aria-live="polite">
+        <caption>{offerContexts.find(c => c.id === contextId)?.label ?? 'Simulação avulsa'}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Métrica</th>
+            <th scope="col">Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Repasse por quilômetro</th>
+            <td>{show(card.payoutPerKm, true, '/km')}</td>
+          </tr>
+          <tr>
+            <th scope="row">Repasse por hora</th>
+            <td>{show(card.payoutPerHour, true, '/h')}</td>
+          </tr>
+          <tr>
+            <th scope="row">Lucro simulado da oferta</th>
+            <td>{show(card.profit, true)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Percentual de lucro da oferta</th>
+            <td>{show(card.profitPercent, false, '%')}</td>
+          </tr>
+        </tbody>
+      </table>
       <h3>Faixas de ganho da oferta</h3>
       <div className="offer-fields">
         {gainFields.map(({ key, label, unit }) => {
