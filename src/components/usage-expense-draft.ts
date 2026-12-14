@@ -7,10 +7,10 @@ import { parseSimulationInput } from './simulation-input';
 import { NUMERIC_RULES } from '../domain/validation';
 import type { ExactLimits } from '../domain/exact-budget';
 import { usageExpenseSubtotal } from '../domain/usage-expense-subtotal';
-import type { pirassunungaToll } from './usage-expense-references';
+import type { pirassunungaToll, UsageCategory } from './usage-expense-references';
 
 export const usageUnitNames: Record<CostUsageQuantity['unit'], string> = {
-  km: 'km', hour: 'hora', trip: 'viagem', 'working-day': 'dia trabalhado', passage: 'passagem',
+  km: 'km', hour: 'hora', trip: 'viagem', 'working-day': 'dia trabalhado', passage: 'passagem', event: 'ocorrência',
 };
 
 export type UsageExpenseDraft = {
@@ -18,6 +18,7 @@ export type UsageExpenseDraft = {
   readonly name: string;
   readonly enabled: boolean;
   readonly referenceId?: typeof pirassunungaToll.id;
+  readonly category?: UsageCategory;
   readonly unit: CostUsageQuantity['unit'];
   readonly valuesByUnit: Partial<Record<CostUsageQuantity['unit'], { rate: string; quantity: string }>>;
 };
@@ -41,7 +42,7 @@ export function monthlyUsageExpenseSubtotal(
     const values = row.valuesByUnit[unit];
     const amountParameterId = 'usage-rate:' + id;
     const cost: CostItem = {
-      id, name, enabled, category: 'usage', nature: 'usage-variable', basis: { kind: 'usage', unit },
+      id, name, enabled, category: row.category ?? 'usage', nature: 'usage-variable', basis: { kind: 'usage', unit },
       amountParameterId, provenance, validity: { start: null, end: null }, recognition: 'planned-outflow',
       eventId: null, reconcilesReserveId: null, allocationRuleId: null,
     };
@@ -51,7 +52,7 @@ export function monthlyUsageExpenseSubtotal(
       if (amount.status !== 'ready') return amount;
       quantity = { contextId: scenarioId, period: 'month', unit, value: amount.value };
       parameters.push({
-        id: amountParameterId, name: 'Taxa de ' + name, category: 'usage', unit: usageRateUnits[unit],
+        id: amountParameterId, name: 'Taxa de ' + name, category: row.category ?? 'usage', unit: usageRateUnits[unit],
         input: parseSimulationInput(values?.rate ?? ''), provenance, required: true, constraints: NUMERIC_RULES.nonNegative, dependencies: [],
       });
     }

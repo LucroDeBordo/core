@@ -9,7 +9,8 @@ import { fields, isRecord } from './json-fields';
 import { usageRateUnits } from './domain/usage-cost';
 import { MAINTENANCE_RATE_REFERENCES } from './domain/defaults';
 import { licensingReference, ipvaReference } from './components/fixed-expense-references';
-import { pirassunungaToll } from './components/usage-expense-references';
+import { pirassunungaToll, usageCategories } from './components/usage-expense-references';
+import { extraordinaryCategories } from './components/extraordinary-costs';
 import { contractExpenseCategories } from './components/contract-expenses';
 import { budgetGroupLabels } from './components/monthly-projection';
 
@@ -35,6 +36,7 @@ const usageUnits = Object.keys(usageRateUnits) as (keyof typeof usageRateUnits)[
 const usageExpense = v.strictObject({
   id: v.pipe(v.string(), v.uuid()), name: text, enabled: v.boolean(), archived: v.boolean(), unit: v.picklist(usageUnits),
   referenceId: v.optional(v.literal(pirassunungaToll.id)),
+  category: v.optional(v.picklist(usageCategories)),
   valuesByUnit: sparseMap(usageUnits, fields({ rate: numeric, quantity: numeric })),
 });
 const cycles = ['urban', 'highway', 'mixed'] as const;
@@ -61,6 +63,10 @@ const legacyProjections = sparseMap(contexts.filter(Boolean), v.pipe(fields(proj
 const schema = fields({
   projectionsByContext: sparseMap(contexts.filter(Boolean), v.strictObject({ ...projectionFields, totalDistanceKm: numeric,
     excludedGroups: v.optional(sparseMap(Object.keys(budgetGroupLabels), v.boolean())),
+    extraordinaryByMonth: v.optional(v.pipe(
+      v.custom<Record<string, unknown>>(value => isRecord(value) && Object.keys(value).every(month => /^(?!0000)\d{4}-(?:0[1-9]|1[0-2])$/u.test(month))),
+      v.record(v.string(), sparseMap(extraordinaryCategories, fields({ enabled: v.boolean(), amount: numeric, covered: numeric, basis: text }))),
+    )),
     sources: v.optional(v.strictObject({
       ethanol: v.optional(fields({ enabled: v.boolean(), counted: numeric })),
       maintenance: v.optional(v.strictObject({ enabled: v.boolean(), counted: numeric,
@@ -90,7 +96,7 @@ const schema = fields({
   }),
 });
 
-export function inspectCalculationInputs(input: unknown, sourceVersion = 14):
+export function inspectCalculationInputs(input: unknown, sourceVersion = 15):
   | { status: 'ready'; inputs: CalculationInputs }
   | { status: 'unavailable'; reason: string } {
   if (sourceVersion < 7 && isRecord(input)) {
@@ -109,6 +115,9 @@ export function inspectCalculationInputs(input: unknown, sourceVersion = 14):
     return { status: 'unavailable', reason: 'Estrutura, campo ou referência incompatível no cálculo' + (path ? ': ' + path : '') + '.' };
   }
   const raw = parsed.output;
+  if (sourceVersion < 15 && Object.values(raw.projectionsByContext).some(draft => draft.extraordinaryByMonth !== undefined)) {
+    return { status: 'unavailable', reason: 'Despesas extraordinárias detalhadas por competência exigem a versão 15.' };
+  }
   if (sourceVersion < 14 && Object.values(raw.projectionsByContext).some(draft => draft.excludedGroups !== undefined)) {
     return { status: 'unavailable', reason: 'Esta versão do cálculo não comporta a exclusão de grupos por contexto.' };
   }
@@ -124,12 +133,15 @@ export function inspectCalculationInputs(input: unknown, sourceVersion = 14):
       const references = new Set<string>();
       for (const row of rows) {
         if ('category' in row && row.category) {
-          if (sourceVersion < 13 || row.referenceId || references.has(row.category)) {
-            return { status: 'unavailable', reason: 'Categoria de despesa contratada incompatível ou repetida no cenário.' };
+          if (sourceVersion < ('valuesByUnit' in row ? 15 : 13) || row.referenceId || references.has(row.category)) {
+            return { status: 'unavailable', reason: 'Categoria de despesa incompatível ou repetida no cenário.' };
           }
           references.add(row.category);
         }
         if ('valuesByUnit' in row) {
+          if (sourceVersion < 15 && (row.unit === 'event' || Object.hasOwn(row.valuesByUnit, 'event'))) {
+            return { status: 'unavailable', reason: 'O lançamento por ocorrência exige a versão 15.' };
+          }
           if (sourceVersion < 13 && (row.referenceId || row.unit === 'passage' || Object.hasOwn(row.valuesByUnit, 'passage'))) {
             return { status: 'unavailable', reason: 'O lançamento por passagem e a referência de pedágio exigem a versão 13.' };
           }

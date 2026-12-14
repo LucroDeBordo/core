@@ -32,7 +32,7 @@ export type UsageCostAmountResult =
 
 const one:ExactRational=Object.freeze({numerator:'1',denominator:'1'});
 const zero:ExactRational=Object.freeze({numerator:'0',denominator:'1'});
-export const usageRateUnits:Readonly<Record<UsageUnit,string>>=Object.freeze({km:'BRL/km',hour:'BRL/h','working-day':'BRL/working-day',trip:'BRL/trip',passage:'BRL/passage'});
+export const usageRateUnits:Readonly<Record<UsageUnit,string>>=Object.freeze({km:'BRL/km',hour:'BRL/h','working-day':'BRL/working-day',trip:'BRL/trip',passage:'BRL/passage',event:'BRL/event'});
 function unavailable(code:Extract<UsageCostAmountResult,{status:'unavailable'}>['code'],reason:string,costId:string|null=null,parameter:NumericParameterResolution|null=null,calculation:ExactProductFailure|null=null):UsageCostAmountResult {
   return Object.freeze({status:'unavailable',costId,code,reason,parameter,calculation});
 }

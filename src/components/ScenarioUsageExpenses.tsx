@@ -6,7 +6,7 @@ import type { Metric } from '../domain/planning-arithmetic';
 import { formatAmount } from './format-amount';
 import type { InputState } from './input-state';
 import { monthlyUsageExpenseSubtotal, usageUnitNames as units } from './usage-expense-draft';
-import { pirassunungaToll } from './usage-expense-references';
+import { cleaningGuide, pirassunungaToll, usagePresets } from './usage-expense-references';
 import { maxSimulationTextLength } from './simulation-input';
 import { MAX_MAINTENANCE_DRAFT_LENGTH } from './maintenance-draft';
 
@@ -53,10 +53,29 @@ export function ScenarioUsageExpenses({ scenario, competence, monthly, state: [b
           }]);
         }}>Incluir pedágio de Pirassununga</button> : <p>Selecione uma competência a partir de julho de 2026 para usar esta referência.</p>}
     </details>
+    <details className="contract-expenses"><summary>Incluir estacionamento, lavagem e outros custos de uso</summary>
+      <p>Selecione as despesas a seu cargo. Confira a taxa e informe a quantidade esperada no mês.</p>
+      <ul>{usagePresets.map(item => {
+        const existing = rows.find(row => row.category === item.category);
+        return <li key={item.category}><button type="button" disabled={Boolean(existing)} data-usage-category={item.category}
+          onClick={() => {
+            const id = newPlannerId();
+            update(previous => previous.some(row => row.category === item.category) ? previous : [...previous, {
+              id, name: item.name, category: item.category, enabled: true, archived: false, unit: item.unit,
+              valuesByUnit: { [item.unit]: { rate: item.rate, quantity: '' } },
+            }]);
+          }}>Incluir {item.name.toLocaleLowerCase('pt-BR')}</button>
+          {existing && <small>{existing.archived ? 'Use Restaurar nas despesas excluídas.' : 'Já cadastrada neste cenário.'}</small>}
+        </li>;
+      })}</ul>
+    </details>
     {current.map(row => {
       const values = row.valuesByUnit[row.unit];
+      const preset = usagePresets.find(item => item.category === row.category);
       return <fieldset key={row.id}>
         <legend>{row.name.trim() || 'Nova despesa variável'}</legend>
+        {preset && <p>{preset.hint}{preset.category === 'trip-cleaning' &&
+          <> <a href={cleaningGuide} target="_blank" rel="noreferrer">Consultar o guia de preços de lavagem</a></>}</p>}
         <label>Nome da despesa<input type="text" value={row.name} maxLength={MAX_MAINTENANCE_DRAFT_LENGTH}
           onChange={event => edit(row.id, { name: event.currentTarget.value })} /></label>
         <label>Unidade de uso<select value={row.unit} disabled={row.referenceId === pirassunungaToll.id} onChange={event => edit(row.id, { unit: event.currentTarget.value as Row['unit'] })}>

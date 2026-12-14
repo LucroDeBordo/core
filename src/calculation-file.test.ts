@@ -11,6 +11,30 @@ import { pirassunungaToll } from './components/usage-expense-references';
 
 const exportedAt = '2026-12-14T00:00:00.000Z';
 
+it('preserva eventos por mês e rejeita meses, categorias e versões incompatíveis', () => {
+  const { inputs, calculationId } = newCalculationDocument();
+  const context = INITIAL_EVALUATION_CONTEXTS[0].id;
+  const scenario = inputs.dashboardScenarioId;
+  const event = { enabled: true, amount: '120', covered: '70', basis: 'Orçamento da oficina' };
+  const row = { id: calculationId, name: 'Lavagem', category: 'trip-cleaning', enabled: true, archived: false,
+    unit: 'event', valuesByUnit: { event: { rate: '37,50', quantity: '2' } } } as const;
+  inputs.usageExpensesByScenario[scenario] = [row];
+  inputs.projectionsByContext[context] = { ...emptyMonthlyProjection, extraordinaryByMonth: { '2026-12': { 'specific-repairs': event } } };
+  const saved = writeCalculationFile(inputs, { calculationId, competence: '2026-12', exportedAt });
+  if (saved.status !== 'ready') throw Error(saved.reason);
+  expect(readCalculationFile(saved.text)).toMatchObject({ status: 'preview', inputs });
+  for (const month of ['2026-13', '2026-2', '0000-12', '__proto__']) {
+    const bad = { ...emptyMonthlyProjection, extraordinaryByMonth: { [month]: { 'specific-repairs': event } } };
+    expect(inspectCalculationInputs({ ...inputs, projectionsByContext: { [context]: bad } }).status).toBe('unavailable');
+  }
+  expect(inspectCalculationInputs(inputs, 14).status).toBe('unavailable');
+  const prior = { ...inputs, projectionsByContext: {} };
+  expect(inspectCalculationInputs(prior, 14).status).toBe('unavailable');
+  expect(inspectCalculationInputs({ ...prior, usageExpensesByScenario: { [scenario]: [{ ...row, category: undefined, unit: 'km' }] } }, 14).status).toBe('unavailable');
+  expect(inspectCalculationInputs({ ...prior, usageExpensesByScenario: { [scenario]: [row, { ...row, id: 'abcd5678-0000-4000-8000-123456789012' }] } }).status).toBe('unavailable');
+  expect(inspectCalculationInputs({ ...prior, usageExpensesByScenario: {} }, 14).status).toBe('ready');
+});
+
 it('preserva exclusões por contexto e não altera as escolhas de um orçamento v13', () => {
   const { inputs, calculationId } = newCalculationDocument();
   const context = INITIAL_EVALUATION_CONTEXTS[0].id;
@@ -129,7 +153,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 14, exportVersion: 14 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 15, exportVersion: 15 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');

@@ -10,6 +10,8 @@ import { ProjectionPeriods } from './ProjectionPeriods';
 import { sourceNames, type MonthlySource } from './monthly-source-costs';
 import { BudgetMaintenanceItems } from './BudgetMaintenanceItems';
 import type { InitialProfileId } from '../domain/defaults';
+import { ExtraordinaryExpenses } from './ExtraordinaryExpenses';
+import type { ExtraordinaryCategory, ExtraordinaryItem } from './extraordinary-costs';
 
 type Props = {
   contextId: string; competence: string | null; fixed: Metric; usage: Metric; returns: Metric;
@@ -20,7 +22,7 @@ type Props = {
 };
 const amounts = [
   ['revenue', 'Repasse mensal estimado após retenções da plataforma (R$)'],
-  ['extraordinary', 'Despesas extraordinárias previstas só para este mês (R$)'],
+  ['extraordinary', 'Outras despesas extraordinárias do mês, além das detalhadas abaixo (R$)'],
   ['fixedTaxes', 'Encargos fixos do mês ainda não cadastrados nas despesas (R$)'],
 ] as const;
 const results = [
@@ -51,10 +53,50 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
       } } };
     });
   }
+  function editExtraordinary(key: ExtraordinaryCategory, change: Partial<ExtraordinaryItem>) {
+    if (!competence) return;
+    setMonthly(previous => {
+      const current = previous[contextId] ?? emptyMonthlyProjection;
+      const months = current.extraordinaryByMonth ?? {};
+      const items = months[competence] ?? {};
+      const item = items[key] ?? { enabled: false, amount: '', covered: '', basis: '' };
+      return { ...previous, [contextId]: { ...current, extraordinaryByMonth: {
+        ...months, [competence]: { ...items, [key]: { ...item, ...change } },
+      } } };
+    });
+  }
   return <section className="monthly-projection" aria-labelledby="monthly-projection-title">
     <h3 id="monthly-projection-title">Projeção financeira mensal</h3>
     <details>
       <summary>Editar premissas da projeção</summary>
+      <fieldset>
+        <legend>Grupos de despesa a incluir no orçamento</legend>
+        <p>Desmarque um grupo para retirá-lo apenas deste orçamento. Os valores cadastrados ficam disponíveis para reativação.
+          Etanol e manutenção têm controles próprios abaixo.</p>
+        {(Object.keys(budgetGroupLabels) as (keyof typeof budgetGroupLabels)[]).map(key => (
+            <label key={key}>
+              <input
+                type="checkbox"
+                data-budget-group={key}
+                checked={!draft.excludedGroups?.[key]}
+                onChange={e => {
+                  const excluded = !e.currentTarget.checked;
+                  setMonthly(previous => {
+                    const current = previous[contextId] ?? emptyMonthlyProjection;
+                    return {
+                      ...previous,
+                      [contextId]: {
+                        ...current,
+                        excludedGroups: { ...current.excludedGroups, [key]: excluded }
+                      }
+                    };
+                  });
+                }}
+              />
+              {budgetGroupLabels[key]}
+            </label>
+          ))}
+      </fieldset>
       <p>Use as estimativas deste mês e deste contexto. Inclua cada despesa uma única vez. Informe zero quando decidir que um item não terá valor na simulação.</p>
       <label>Como estimou o repasse mensal?
         <input value={draft.assumption} maxLength={MAX_MAINTENANCE_DRAFT_LENGTH} onChange={e => edit({ assumption: e.currentTarget.value })} />
@@ -65,6 +107,8 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
           onChange={e => edit({ [key]: e.currentTarget.value })} />
         {key !== 'revenue' && draft.excludedGroups?.[key] && <small>{budgetGroupLabels[key]} fora deste orçamento. O valor digitado foi preservado.</small>}
       </label>)}
+      <ExtraordinaryExpenses month={competence} items={(competence && draft.extraordinaryByMonth?.[competence]) || {}}
+        disabled={Boolean(draft.excludedGroups?.extraordinary)} onEdit={editExtraordinary} />
       <label>Distância total projetada no mês (km)
         <input id="projection-total-km" inputMode="decimal" maxLength={maxSimulationTextLength}
           value={draft.totalDistanceKm} aria-describedby="projection-distance-hint"

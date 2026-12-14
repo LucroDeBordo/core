@@ -9,6 +9,19 @@ const draft = { ...emptyMonthlyProjection, revenue: '1000', assumption: '20 dias
   fixedTaxes: '10', taxMode: 'on', taxPercent: '5' } as const;
 const parts = [metric('21', '2'), metric('0'), metric('14')] as const;
 
+it('deduz a cobertura do reparo apenas no mês e contexto escolhidos', () => {
+  const repair = { enabled: true, amount: '120', covered: '70', basis: 'Orçamento da oficina' };
+  const withRepair = { ...draft, extraordinaryByMonth: { '2026-12': { 'specific-repairs': repair } } };
+  expect(projectMonth(context, '2026-12', withRepair, ...parts)).toMatchObject({ value: { extraordinary: metric('80').value } });
+  expect(projectMonth(context, '2027-01', withRepair, ...parts)).toMatchObject({ value: { extraordinary: metric('30').value } });
+  expect(projectMonth(context, '2026-12', { ...withRepair, excludedGroups: { extraordinary: true } }, ...parts))
+    .toMatchObject({ value: { extraordinary: metric('0').value } });
+  for (const change of [{ basis: '' }, { amount: '' }, { covered: '121' }]) {
+    const modified = { ...draft, extraordinaryByMonth: { '2026-12': { 'specific-repairs': { ...repair, ...change } } } };
+    expect(projectMonth(context, '2026-12', modified, ...parts).status).toBe('unavailable');
+  }
+});
+
 it('preserva custos por km independentes de receita e suspende a divisão sem distância positiva', () => {
   function rates(totalDistanceKm: string, revenue = '1000') {
     const inputs = { ...draft, totalDistanceKm, revenue };

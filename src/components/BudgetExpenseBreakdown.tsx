@@ -40,7 +40,8 @@ export function BudgetExpenseBreakdown({ scenario, competence, fixedRows, usageR
     const basis = enteredMoney(value?.rate, 'Taxa pendente') + ' por ' + unit +
       ' · Quantidade no mês (' + unit + '): ' + (value?.quantity || 'pendente');
     return { id: row.id, name: row.name.trim() || 'Despesa de uso sem nome', basis,
-      reference: row.referenceId === pirassunungaToll.id ? 'ARTESP · Pirassununga, SP-330 · tarifa de julho de 2026' : '',
+      reference: row.referenceId === pirassunungaToll.id ? 'ARTESP · Pirassununga, SP-330 · tarifa de julho de 2026'
+        : row.category === 'trip-cleaning' ? 'Guia Loqal de Pirassununga para a estimativa inicial. O cálculo usa a taxa e a unidade cadastradas.' : '',
       monthly: monthlyUsageExpenseSubtotal([row], scenario.id, competence, limits) };
   });
   const rows = [...fixed, ...usage];
