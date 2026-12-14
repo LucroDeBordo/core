@@ -40,4 +40,5 @@ it('atribui o retorno somente ao cenário do contexto ativo e ao mês do documen
   expect(budget(context.scenarioId, context.id, null)[0]).toContain('Informe a competência');
   expect(budget(other.scenarioId, context.id, '2026-12')).toEqual([]);
   expect(budget('', '', '2026-12')).toEqual([]);
+  expect(budget(other.scenarioId, other.id, '2026-12')[0]).toContain('Informe a previsão de retornos deste contexto.');
 });

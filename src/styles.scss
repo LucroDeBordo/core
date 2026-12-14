@@ -265,10 +265,17 @@ p {
 .planning-dashboard .expense-overview {
   caption small { display: block; margin-top: 0.15rem; font-weight: 400; }
   td, th { overflow-wrap: anywhere; }
-  button {
-    min-height: 2.75rem; padding: 0.4rem 0.65rem; font: inherit; white-space: nowrap; cursor: pointer;
-    color: $link; background: $surface-muted; border: 1px solid $border; border-radius: 0.35rem;
-  }
+}
+
+.planning-dashboard :is(.expense-overview, .expense-context) button {
+  min-height: 2.75rem; padding: 0.4rem 0.65rem; font: inherit; cursor: pointer;
+  color: $link; background: $surface-muted; border: 1px solid $border; border-radius: 0.35rem;
+}
+
+.expense-context {
+  display: flex; gap: 0.75rem 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  dl, dd { margin: 0; }
+  dt { font-weight: 600; }
 }
 
 .fixed-expenses, .usage-expenses {
