@@ -9,7 +9,8 @@ import { offerContexts, useOfferPolicy } from './offer-context';
 import { formatAmount } from './format-amount';
 import { maxSimulationTextLength, parseSimulationInput } from './simulation-input';
 
-const empty = { driverPayout: '', rotaProCostPerKm: '', pickupKm: '', pickupMinutes: '', tripKm: '', tripMinutes: '' };
+const emptyDraft = { driverPayout: '', rotaProCostPerKm: '', pickupKm: '', pickupMinutes: '', tripKm: '', tripMinutes: '' };
+const emptyReturnDraft = { distanceKm: '', durationMinutes: '', variableCostPerKm: '', timeRatePerHour: '', basis: 'distance', minimumCost: '', maximumCost: '' };
 const groups = [
   { name: 'Valores da oferta', fields: [['driverPayout', 'Repasse anunciado ao motorista (R$)'], ['rotaProCostPerKm', 'Custo por km do veículo no aplicativo de destino (R$/km)']] },
   { name: 'Coleta até o embarque', fields: [['pickupKm', 'Distância da coleta (km)'], ['pickupMinutes', 'Tempo da coleta (min)']] },
@@ -40,13 +41,17 @@ const bandText = {
 } as const;
 
 export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contextId: string; onSelectContext: (id: string) => void }>) {
-  const [draft, setDraft] = useState(empty);
+  const [draft, setDraft] = useState(emptyDraft);
   const { policy, editPolicy } = useOfferPolicy(contextId);
   const { bounds, caps, disabledCaps, profitFloor, ratingBounds } = policy;
-  const [returnDraft, setReturnDraft] = useState({
-    distanceKm: '', durationMinutes: '', variableCostPerKm: '', timeRatePerHour: '',
-    basis: 'distance', minimumCost: '', maximumCost: '',
-  });
+  const [returnsByContext, setReturnsByContext] = useState<Record<string, typeof emptyReturnDraft>>({});
+  const returnDraft = returnsByContext[contextId] ?? emptyReturnDraft;
+  function editReturn(key: keyof typeof emptyReturnDraft, value: string) {
+    setReturnsByContext(previous => ({
+      ...previous,
+      [contextId]: { ...(previous[contextId] ?? emptyReturnDraft), [key]: value },
+    }));
+  }
   const [rating, setRating] = useState('');
   const [destination, setDestination] = useState('');
   const [territories, setTerritories] = useState<Record<string, TerritoryCheck>>({});
@@ -219,10 +224,7 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
         <fieldset>
           <legend>Retorno previsto</legend>
           <label>Como estimar o gasto do trecho vazio
-            <select id="offer-return-basis" value={returnDraft.basis} onChange={event => {
-              const basis = event.currentTarget.value;
-              setReturnDraft(previous => ({ ...previous, basis }));
-            }}>
+            <select id="offer-return-basis" value={returnDraft.basis} onChange={event => editReturn('basis', event.currentTarget.value)}>
               <option value="distance">Pela distância percorrida</option>
               <option value="time">Pelo tempo de retorno</option>
             </select>
@@ -235,10 +237,7 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
             ['minimumCost', 'Piso da estimativa (R$, opcional)'],
             ['maximumCost', 'Teto da estimativa (R$, opcional)'],
           ] as const).map(([key, label]) => <label key={key}>{label}
-            <input id={'offer-return-' + key} inputMode="decimal" value={returnDraft[key]} onChange={event => {
-              const value = event.currentTarget.value;
-              setReturnDraft(previous => ({ ...previous, [key]: value }));
-            }} />
+            <input id={'offer-return-' + key} inputMode="decimal" value={returnDraft[key]} onChange={event => editReturn(key, event.currentTarget.value)} />
           </label>)}
         </fieldset>
         <p>Use a taxa do trecho sem passageiro. Deixe piso e teto vazios para usar o valor calculado.
