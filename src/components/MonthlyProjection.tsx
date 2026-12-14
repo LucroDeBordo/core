@@ -7,11 +7,13 @@ import { emptyMonthlyProjection, projectedKilometerCosts, projectMonth, type Mon
 import { MAX_MAINTENANCE_DRAFT_LENGTH } from './maintenance-draft';
 import { maxSimulationTextLength } from './simulation-input';
 import { ProjectionPeriods } from './ProjectionPeriods';
+import { sourceNames, type MonthlySource } from './monthly-source-costs';
 
 type Props = {
   contextId: string; competence: string | null; fixed: Metric; usage: Metric; returns: Metric;
   state: InputState<CalculationInputs['projectionsByContext']>;
   monthlyLostDays?: string;
+  sourceCosts: Record<MonthlySource, Metric>;
 };
 const amounts = [
   ['revenue', 'Repasse mensal estimado após retenções da plataforma (R$)'],
@@ -29,12 +31,21 @@ const results = [
   ['netProfit', 'Lucro líquido projetado'],
 ] as const;
 
-export function MonthlyProjection({ contextId, competence, fixed, usage, returns, monthlyLostDays = '', state: [monthly, setMonthly] }: Props) {
+export function MonthlyProjection({ contextId, competence, fixed, usage, returns, sourceCosts, monthlyLostDays = '', state: [monthly, setMonthly] }: Props) {
   const draft = monthly[contextId] ?? emptyMonthlyProjection;
   const result = projectMonth(contextId, competence, draft, fixed, usage, returns);
   const kilometers = projectedKilometerCosts(competence, draft, fixed, usage, returns, result);
   function edit(change: Partial<MonthlyProjectionDraft>) {
     setMonthly(previous => ({ ...previous, [contextId]: { ...(previous[contextId] ?? emptyMonthlyProjection), ...change } }));
+  }
+  function editSource(key: MonthlySource, change: { enabled?: boolean; counted?: string }) {
+    setMonthly(previous => {
+      const current = previous[contextId] ?? emptyMonthlyProjection;
+      const source = current.sources?.[key] ?? { enabled: false, counted: '' };
+      return { ...previous, [contextId]: { ...current, sources: {
+        ...current.sources, [key]: { ...source, ...change },
+      } } };
+    });
   }
   return <section className="monthly-projection" aria-labelledby="monthly-projection-title">
     <h3 id="monthly-projection-title">Projeção financeira mensal</h3>
@@ -54,6 +65,26 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
           onChange={e => edit({ totalDistanceKm: e.currentTarget.value })} />
       </label>
       <small id="projection-distance-hint">Some coleta, viagem com passageiro, retorno e demais deslocamentos do contexto. Este campo permite calcular os custos por quilômetro.</small>
+      {(['ethanol', 'maintenance'] as const).map(key => {
+        const source = draft.sources?.[key];
+        const metric = sourceCosts[key];
+        return <fieldset key={key}>
+          <legend>{sourceNames[key]}</legend>
+          <label><input id={'budget-source-' + key} type="checkbox" checked={source?.enabled ?? false}
+            onChange={e => editSource(key, { enabled: e.currentTarget.checked })} /> Incluir na projeção deste contexto</label>
+          {source?.enabled && <>
+            <p>{key === 'ethanol' ? 'O cálculo aplica o preço e o consumo de etanol à distância total projetada no mês.'
+              : 'O cálculo aplica o perfil histórico de manutenção adotado à distância total projetada no mês.'}{' '}
+              <a href={key === 'ethanol' ? '#ethanol-title' : '#maintenance-title'}>Editar {sourceNames[key].toLowerCase()}</a></p>
+            <label>Valor desta rubrica já incluído em outras despesas do mês (R$)
+              <input id={'budget-counted-' + key} inputMode="decimal" maxLength={maxSimulationTextLength}
+                value={source.counted} onChange={e => editSource(key, { counted: e.currentTarget.value })} />
+            </label>
+            <small>Considere também o que já entrou no retorno sem passageiro. Informe zero se esta for a única inclusão.</small>
+            <p>Parcela adicional no orçamento · {metric.status === 'ready' ? 'R$ ' + formatAmount(metric.value, 2) : metric.reason}</p>
+          </>}
+        </fieldset>;
+      })}
       <label><input type="checkbox" checked={draft.titheEnabled} onChange={e => edit({ titheEnabled: e.currentTarget.checked })} /> Incluir dízimo de 10% sobre o repasse</label>
       <label>Imposto sobre o repasse para esta simulação
         <select value={draft.taxMode} onChange={e => {

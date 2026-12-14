@@ -16,23 +16,33 @@ import { ScenarioUsageExpenses } from './ScenarioUsageExpenses';
 import { ScenarioExpenseOverview, type ContextReturn } from './ScenarioExpenseOverview';
 import { monthlyFixedExpenseSubtotal } from './fixed-expenses';
 import { monthlyUsageExpenseSubtotal } from './usage-expense-draft';
+import { monthlySourceCost, type OperatingInputs } from './monthly-source-costs';
+import { emptyMonthlyProjection } from './monthly-projection';
+import { planningArithmetic } from '../domain/planning-arithmetic';
 
 const limits = { maxInputLength: 128, maxDigits: 256 };
 const scenarios = INITIAL_SCENARIOS.filter(scenario => scenario.enabled);
 
 type DashboardProps = Readonly<{ onSelectOfferContext: (id: string) => void }>;
 
-function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, contextReturn, contextId, projections, monthlyLostDays }: {
+function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, contextReturn, contextId, projections, monthlyLostDays, operating }: {
   scenario: OperationalScenario; expenses: InputState<FixedExpensesByScenario>;
   usageExpenses: InputState<UsageExpensesByScenario>; competence: string | null;
   contextReturn?: ContextReturn;
   contextId?: string; projections: InputState<CalculationInputs['projectionsByContext']>;
   monthlyLostDays: string;
+  operating: OperatingInputs;
 }) {
   const fixedRows = (expenses[0][scenario.id] ?? []).filter(row => !row.archived);
   const usageRows = (usageExpenses[0][scenario.id] ?? []).filter(row => !row.archived);
   const fixed = monthlyFixedExpenseSubtotal(fixedRows, scenario.calendarId, limits);
   const usage = monthlyUsageExpenseSubtotal(usageRows, scenario.id, competence, limits);
+  const draft = (contextReturn && contextId && projections[0][contextId]) || emptyMonthlyProjection;
+  const ethanol = monthlySourceCost('ethanol', scenario.id, draft, operating);
+  const maintenance = monthlySourceCost('maintenance', scenario.id, draft, operating);
+  const { arithmetic } = planningArithmetic(limits);
+  const linked = arithmetic('add', ethanol, maintenance);
+  const allUsage = arithmetic('add', usage, linked);
   function openEditor(group: 'fixed' | 'usage' | 'return') {
     if (group === 'return') {
       const field = document.getElementById('offer-return-monthlyEquivalentReturns');
@@ -50,10 +60,12 @@ function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, conte
   }
   return <>
     <ScenarioExpenseOverview scenarioName={scenario.name} competence={competence} fixed={fixed} usage={usage}
+      linked={draft.sources?.ethanol?.enabled || draft.sources?.maintenance?.enabled ? linked : undefined}
       contextReturn={contextReturn} onEdit={openEditor}>
       {contextReturn && <BudgetExpenseBreakdown scenario={scenario} competence={competence} fixedRows={fixedRows} usageRows={usageRows} />}
       {contextId && contextReturn && <MonthlyProjection contextId={contextId} competence={competence}
-        state={projections} fixed={fixed} usage={usage} returns={contextReturn.monthly} monthlyLostDays={monthlyLostDays} />}
+        state={projections} fixed={fixed} usage={allUsage} returns={contextReturn.monthly} monthlyLostDays={monthlyLostDays}
+        sourceCosts={{ ethanol, maintenance }} />}
     </ScenarioExpenseOverview>
     <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} competence={competence} />
     <ScenarioUsageExpenses scenario={scenario} state={usageExpenses} monthly={usage} competence={competence} />
@@ -91,11 +103,12 @@ function ScenarioGoals({ scenario, onSelectOfferContext }: DashboardProps & Read
 }
 
 /** Primeira visão da matriz, com as metas dos cadastros de referência. */
-export function PlanningDashboard({ selection: [selected, setSelected], expenses, usageExpenses, projections, competence, offer, onSelectOfferContext }: DashboardProps & {
+export function PlanningDashboard({ selection: [selected, setSelected], expenses, usageExpenses, projections, competence, offer, operating, onSelectOfferContext }: DashboardProps & {
   selection: InputState<string>; expenses: InputState<FixedExpensesByScenario>;
   usageExpenses: InputState<UsageExpensesByScenario>; competence: string | null;
   projections: InputState<CalculationInputs['projectionsByContext']>;
   offer: Pick<CalculationInputs['offer'], 'contextId' | 'returnsByContext' | 'flowByContext'>;
+  operating: OperatingInputs;
 }) {
   const visible = selected === '' ? scenarios : scenarios.filter(s => s.id === selected);
   const context = offerContexts.find(entry => entry.id === offer.contextId);
@@ -121,7 +134,7 @@ export function PlanningDashboard({ selection: [selected, setSelected], expenses
       {visible.map(scenario => (
         <div key={scenario.id}>
           <ScenarioGoals scenario={scenario} onSelectOfferContext={onSelectOfferContext} />
-          <ScenarioExpenses scenario={scenario} expenses={expenses} usageExpenses={usageExpenses} competence={competence}
+          <ScenarioExpenses scenario={scenario} expenses={expenses} usageExpenses={usageExpenses} competence={competence} operating={operating}
             projections={projections} contextId={context?.id}
             monthlyLostDays={offer.flowByContext[offer.contextId]?.monthlyLostDays ?? ''}
             contextReturn={context?.scenarioId === scenario.id ? { label: context.label, monthly } : undefined} />

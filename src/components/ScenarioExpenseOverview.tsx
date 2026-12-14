@@ -14,18 +14,19 @@ type Props = Readonly<{
   competence: string | null;
   fixed: Metric;
   usage: Metric;
+  linked?: Metric;
   contextReturn?: ContextReturn;
   children?: ReactNode;
   onEdit: (group: 'fixed' | 'usage' | 'return') => void;
 }>;
 
-export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage, contextReturn, onEdit, children }: Props) {
+export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage, linked, contextReturn, onEdit, children }: Props) {
   const groups = [
     { key: 'fixed', name: 'Despesas fixas', metric: fixed },
     { key: 'usage', name: 'Despesas variáveis por uso', metric: usage },
   ] as const;
   const subtotal = competence && contextReturn
-    ? arithmetic('add', arithmetic('add', fixed, usage), contextReturn.monthly)
+    ? arithmetic('add', arithmetic('add', fixed, linked ? arithmetic('add', usage, linked) : usage), contextReturn.monthly)
     : null;
   return <div className={contextReturn ? 'budget-report' : undefined}><table className="expense-overview">
     <caption>Despesas cadastradas por mês · {scenarioName}
@@ -47,6 +48,8 @@ export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage
             ? 'R$ ' + formatAmount(contextReturn.monthly.value, 2) : contextReturn.monthly.reason}
         </> : 'Informe a competência do cálculo para incluir a estimativa no orçamento mensal.'}</dd>
         {subtotal && <>
+          {linked && <><dt>Etanol e manutenção vinculados · parcela adicional no mês</dt>
+            <dd>{linked.status === 'ready' ? 'R$ ' + formatAmount(linked.value, 2) : linked.reason}</dd></>}
           <dt>Subtotal mensal de despesas fixas, por uso e com retornos</dt>
           <dd data-context-expense-subtotal>{subtotal.status === 'ready'
             ? 'R$ ' + formatAmount(subtotal.value, 2) : subtotal.reason}</dd>

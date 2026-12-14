@@ -53,7 +53,12 @@ const projectionFields = {
 const legacyProjections = sparseMap(contexts.filter(Boolean), v.pipe(fields(projectionFields),
   v.transform(draft => ({ ...draft, totalDistanceKm: '' }))));
 const schema = fields({
-  projectionsByContext: sparseMap(contexts.filter(Boolean), fields({ ...projectionFields, totalDistanceKm: numeric })),
+  projectionsByContext: sparseMap(contexts.filter(Boolean), v.strictObject({ ...projectionFields, totalDistanceKm: numeric,
+    sources: v.optional(v.strictObject({
+      ethanol: v.optional(fields({ enabled: v.boolean(), counted: numeric })),
+      maintenance: v.optional(fields({ enabled: v.boolean(), counted: numeric })),
+    })),
+  })),
   dashboardScenarioId: v.picklist(scenarios),
   fixedExpensesByScenario: sparseMap(scenarios.filter(Boolean), v.array(fixedExpenses)),
   usageExpensesByScenario: sparseMap(scenarios.filter(Boolean), v.array(usageExpense)),
@@ -75,7 +80,7 @@ const schema = fields({
   }),
 });
 
-export function inspectCalculationInputs(input: unknown, sourceVersion = 10):
+export function inspectCalculationInputs(input: unknown, sourceVersion = 11):
   | { status: 'ready'; inputs: CalculationInputs }
   | { status: 'unavailable'; reason: string } {
   if (sourceVersion < 7 && isRecord(input)) {
@@ -94,6 +99,9 @@ export function inspectCalculationInputs(input: unknown, sourceVersion = 10):
     return { status: 'unavailable', reason: 'Estrutura, campo ou referência incompatível no cálculo' + (path ? ': ' + path : '') + '.' };
   }
   const raw = parsed.output;
+  if (sourceVersion < 11 && Object.values(raw.projectionsByContext).some(draft => draft.sources !== undefined)) {
+    return { status: 'unavailable', reason: 'A versão informada não comporta vínculos de combustível e manutenção.' };
+  }
   const ids = new Set<string>();
   for (const group of [raw.fixedExpensesByScenario, raw.usageExpensesByScenario]) {
     for (const rows of Object.values(group)) {

@@ -30,7 +30,7 @@ export const ethanolReference: EthanolDraft = Object.freeze({
 });
 
 /** As alterações existem apenas na simulação atual; a referência cadastrada é imutável. */
-export function previewEthanol(draft: EthanolDraft) {
+export function resolveOperationalEthanol(draft: EthanolDraft) {
   if (!fuel) return { status: 'unavailable', reason: 'Configuração de etanol do veículo ausente.' } as const;
   const parameters = INITIAL_VEHICLE_PARAMETERS.map((item): NumericParameter => {
     const field = ethanolFields.find(candidate => ids[candidate.key] === item.id);
@@ -38,7 +38,11 @@ export function previewEthanol(draft: EthanolDraft) {
     return { ...item, input: parseSimulationInput(draft[field.key]), provenance: { ...item.provenance,
       kind: 'illustrative-hypothesis', source: 'Simulação de etanol nesta aba', date: null, competence: null, reliability: 'conditional' } };
   });
-  const result = resolvePureFuelMetrics(fuel, parameters, limits);
+  return resolvePureFuelMetrics(fuel, parameters, limits);
+}
+
+export function previewEthanol(draft: EthanolDraft) {
+  const result = resolveOperationalEthanol(draft);
   if (result.status !== 'resolved') return { status: 'unavailable', reason: result.status === 'excluded'
     ? 'Configuração de etanol desativada.' : result.reason } as const;
   function display(metric: FuelMetricResult, isCost: boolean) {

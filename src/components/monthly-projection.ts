@@ -10,6 +10,7 @@ import { parseSimulationInput } from './simulation-input';
 import { calculateOperatingCost } from '../domain/operating-cost';
 
 export type MonthlyProjectionDraft = Readonly<{
+  sources?: Partial<Record<'ethanol' | 'maintenance', { enabled: boolean; counted: string }>>;
   revenue: string; assumption: string; extraordinary: string; fixedTaxes: string; totalDistanceKm: string;
   titheEnabled: boolean; taxMode: '' | 'off' | 'on'; taxPercent: string;
 }>;

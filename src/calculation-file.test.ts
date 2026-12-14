@@ -10,6 +10,24 @@ import { writeMaintenanceFile } from './maintenance-file';
 
 const exportedAt = '2026-12-14T00:00:00.000Z';
 
+it('restaura adoção e sobreposição por contexto e abre v10 sem incorporar custos novos', () => {
+  const { inputs, calculationId } = newCalculationDocument();
+  const context = INITIAL_EVALUATION_CONTEXTS[0].id;
+  inputs.projectionsByContext[context] = { ...emptyMonthlyProjection, sources: {
+    ethanol: { enabled: true, counted: '10,00' }, maintenance: { enabled: false, counted: '5,3' },
+  } };
+  const saved = writeCalculationFile(inputs, { calculationId, competence: '2026-12', exportedAt });
+  if (saved.status !== 'ready') throw Error(saved.reason);
+  expect(readCalculationFile(saved.text)).toMatchObject({ status: 'preview', inputs });
+  const prior = JSON.parse(saved.text);
+  prior.header.schemaVersion = prior.header.exportVersion = 10;
+  expect(readCalculationFile(JSON.stringify(prior)).status).toBe('unavailable');
+  delete prior.data.projectionsByContext[context].sources;
+  const opened = readCalculationFile(JSON.stringify(prior));
+  expect(opened.status).toBe('preview');
+  if (opened.status === 'preview') expect(opened.inputs.projectionsByContext[context].sources).toBeUndefined();
+});
+
 it('preserva entradas incompletas, metadados e valores fora do painel ativo em uma cópia independente', () => {
   const { inputs, calculationId } = newCalculationDocument();
   const metadata = { calculationId, exportedAt, competence: '2026-12' };
@@ -22,7 +40,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 10, exportVersion: 10 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 11, exportVersion: 11 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');

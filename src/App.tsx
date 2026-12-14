@@ -172,6 +172,7 @@ function App(): JSX.Element {
         <small id="calculation-competence-hint">Escolha o mês do orçamento. Você pode deixar este campo em branco enquanto simula.</small>
       </div>
       <PlanningDashboard selection={inputField(state, 'dashboardScenarioId')} expenses={inputField(state, 'fixedExpensesByScenario')}
+        operating={{ ethanol: fuel[0].ethanol, maintenance: active.inputs.maintenance }}
         projections={inputField(state, 'projectionsByContext')}
         usageExpenses={inputField(state, 'usageExpensesByScenario')} competence={active.competence}
         offer={offer[0]} onSelectOfferContext={setOfferContext} />
