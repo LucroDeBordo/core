@@ -1,0 +1,9 @@
+# Painéis de configuração por domínio
+
+FT-013 · Issue #2 · Complementa RCF §§4–8 e 10.
+
+1. Separar configurações de veículo/combustível, manutenção e provisões, custos fixos, variáveis e extraordinários, calendário/jornada, operação/território e avaliação de oferta/metas. Preservar o contexto, titularidade e relações originais de cada parâmetro. Um campo compartilhado tem uma fonte editável e os painéis dependentes apontam a ela.
+2. A visão agregadora mostra unidade, período, subtotal e estado da apuração por conjunto. Oferecer acesso direto ao painel que compõe o valor. Ao retornar, refletir inclusão, alteração, exclusão, dependência ausente e erros no mesmo cálculo. Uma seleção de cenário não modifica dados de outro por engano.
+3. No painel de fixos, cadastrar, editar, ativar, desativar e excluir despesas respeitando vínculo e histórico. Informar incidência e periodicidade, converter para competência comum e apresentar total. Uma parcela percentual exige base e incidência identificadas. Preservar natureza do custo ao fazer rateio por quilômetro.
+4. No painel de variáveis, discriminar km, hora, viagem ou base justificada, com quantidades e taxas pertinentes e unidades explícitas. Preservar a natureza de provisões, eventos extraordinários e tributos. Impedir soma de unidades incompatíveis e duplicação de um mesmo custo entre painéis.
+5. O modelo versionado representa os grupos, referências e dependências que alimentam os painéis. Editar por um painel e reimportar o cálculo devem reconstruir o mesmo agregado e detalhes. Validar migração de formato e integridade referencial. Usar agrupamentos discerníveis, ícones identificáveis, texto suficiente para leigos e ajuda contextual acessível por teclado e toque. Manter fora da visão principal os controles subordinados até que sejam necessários.
