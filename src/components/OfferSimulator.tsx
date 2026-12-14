@@ -1,16 +1,16 @@
 /** MPL-2.0 · RCF §§9 e 10 · FT-005.2b. */
-import { useState } from 'react';
+import type { CalculationInputs } from '../calculation-inputs';
+import { inputField, type InputState } from './input-state';
 import { calculateGreenMargin, calculateOfferCard, calculateOfferReturn, type OfferCardInputs } from '../domain/offer-card';
 import { classifyOfferGains } from '../domain/offer-gain-bands';
 import { checkOfferProfitFloor, describeGreenMargin } from '../domain/offer-profit-floor';
 import { checkLegCaps, legCaps, type LegCapKey, type LegCaps } from '../domain/offer-leg-caps';
-import { screenOfferWithRatingBand, type TerritoryCheck } from '../domain/offer-screening';
-import { offerContexts, useOfferPolicy } from './offer-context';
+import { screenOfferWithRatingBand } from '../domain/offer-screening';
+import { offerContexts, offerPolicyFor } from './offer-context';
 import { formatAmount } from './format-amount';
 import { maxSimulationTextLength, parseSimulationInput } from './simulation-input';
 import { emptyReturnDraft, type ReturnDraft } from './return-drafts';
 
-const emptyDraft = { driverPayout: '', rotaProCostPerKm: '', pickupKm: '', pickupMinutes: '', tripKm: '', tripMinutes: '' };
 const groups = [
   { name: 'Valores da oferta', fields: [['driverPayout', 'Repasse anunciado ao motorista (R$)'], ['rotaProCostPerKm', 'Custo por km do veículo no aplicativo de destino (R$/km)']] },
   { name: 'Coleta até o embarque', fields: [['pickupKm', 'Distância da coleta (km)'], ['pickupMinutes', 'Tempo da coleta (min)']] },
@@ -40,11 +40,12 @@ const bandText = {
   green: 'Verde — atingiu o limite bom.',
 } as const;
 
-export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contextId: string; onSelectContext: (id: string) => void }>) {
-  const [draft, setDraft] = useState(emptyDraft);
-  const { policy, editPolicy } = useOfferPolicy(contextId);
+export function OfferSimulator({ state }: { state: InputState<CalculationInputs['offer']> }) {
+  const [contextId, onSelectContext] = inputField(state, 'contextId');
+  const [draft, setDraft] = inputField(state, 'card');
+  const { policy, editPolicy } = offerPolicyFor(contextId, inputField(state, 'policiesByContext'));
   const { bounds, caps, disabledCaps, profitFloor, ratingBounds } = policy;
-  const [returnsByContext, setReturnsByContext] = useState<Record<string, ReturnDraft>>({});
+  const [returnsByContext, setReturnsByContext] = inputField(state, 'returnsByContext');
   const returnDraft = returnsByContext[contextId] ?? emptyReturnDraft;
   function editReturn<K extends keyof ReturnDraft>(key: K, value: ReturnDraft[K]) {
     setReturnsByContext(previous => ({
@@ -52,9 +53,9 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
       [contextId]: { ...(previous[contextId] ?? emptyReturnDraft), [key]: value },
     }));
   }
-  const [rating, setRating] = useState('');
-  const [destination, setDestination] = useState('');
-  const [territories, setTerritories] = useState<Record<string, TerritoryCheck>>({});
+  const [rating, setRating] = inputField(state, 'rating');
+  const [destination, setDestination] = inputField(state, 'destination');
+  const [territories, setTerritories] = inputField(state, 'territoriesByContext');
   const territory = territories[contextId] ?? 'unchecked';
   const inputs: OfferCardInputs = {
     driverPayout: parseSimulationInput(draft.driverPayout), rotaProCostPerKm: parseSimulationInput(draft.rotaProCostPerKm),

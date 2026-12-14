@@ -1,5 +1,5 @@
 /** MPL-2.0 · RCF §§6.1 e 10 · FT-004.4b. */
-import { useState } from 'react';
+import type { InputState } from './input-state';
 import type { ComparisonCycle, FuelPairDraft, compareFuelDrafts } from './fuel-comparison-draft';
 import { initialBlendDraft, editBlendDraft, previewBlend, type BlendDraft } from './fuel-blend-draft';
 import { formatAmount } from './format-amount';
@@ -7,10 +7,10 @@ import { formatAmount } from './format-amount';
 const fields = [{ id: 'percent', label: 'Etanol na composição (% do volume)' },
   { id: 'efficiency', label: 'Eficiência assumida para a composição (km/L)' },
   { id: 'volume', label: 'Volume utilizável da composição (L)' }] as const;
-type Props = Readonly<{ cycle: ComparisonCycle | ''; pair: FuelPairDraft; pure: ReturnType<typeof compareFuelDrafts> | null }>;
+type Props = Readonly<{ cycle: ComparisonCycle | ''; pair: FuelPairDraft; pure: ReturnType<typeof compareFuelDrafts> | null;
+  blends: InputState<Partial<Record<ComparisonCycle, BlendDraft>>> }>;
 
-export function FuelBlendPreview({ cycle, pair, pure }: Props) {
-  const [byCycle, setByCycle] = useState<Partial<Record<ComparisonCycle, BlendDraft>>>({});
+export function FuelBlendPreview({ cycle, pair, pure, blends: [byCycle, setByCycle] }: Props) {
   if (!cycle) return null;
   const draft = byCycle[cycle] ?? initialBlendDraft;
   const result = previewBlend(cycle, pair, draft, pure);

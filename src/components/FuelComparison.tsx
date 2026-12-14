@@ -1,6 +1,7 @@
 /** MPL-2.0 · RCF §§6.1 e 10 · FT-004.3b. */
-import { useState } from 'react';
-import { compareFuelDrafts, emptyFuelPair, type ComparisonCycle, type FuelPairDraft } from './fuel-comparison-draft';
+import type { CalculationInputs } from '../calculation-inputs';
+import { inputField, type InputState } from './input-state';
+import { compareFuelDrafts, emptyFuelPair } from './fuel-comparison-draft';
 import { formatAmount } from './format-amount';
 import { FuelBlendPreview } from './FuelBlendPreview';
 
@@ -10,9 +11,9 @@ const fields = [{ id: 'price', name: 'Preço (R$/L)' }, { id: 'efficiency', name
 const outcomes = { ethanol: 'Etanol tem o menor custo por quilômetro.', gasoline: 'Gasolina tem o menor custo por quilômetro.',
   equal: 'Os dois combustíveis têm o mesmo custo por quilômetro.' } as const;
 
-export function FuelComparison() {
-  const [cycle, setCycle] = useState<ComparisonCycle | ''>('');
-  const [trials, setTrials] = useState<Partial<Record<ComparisonCycle, FuelPairDraft>>>({});
+export function FuelComparison({ state }: { state: InputState<CalculationInputs['fuel']> }) {
+  const [cycle, setCycle] = inputField(state, 'cycle');
+  const [trials, setTrials] = inputField(state, 'trialsByCycle');
   const draft = (cycle && trials[cycle]) || emptyFuelPair;
   const result = cycle ? compareFuelDrafts(cycle, draft) : null;
   return (
@@ -52,7 +53,7 @@ export function FuelComparison() {
           </> : result?.reason}
         </div>
       </>}
-      <FuelBlendPreview cycle={cycle} pair={draft} pure={result} />
+      <FuelBlendPreview cycle={cycle} pair={draft} pure={result} blends={inputField(state, 'blendsByCycle')} />
     </section>
   );
 }

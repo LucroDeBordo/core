@@ -1,5 +1,5 @@
 /** MPL-2.0 · RCF §§7 e 10 · FT-004.5b. */
-import { useState } from 'react';
+import type { InputState } from './input-state';
 import { previewScheduledFlow } from './scheduled-flow';
 import { formatAmount } from './format-amount';
 import { offerContexts } from './offer-context';
@@ -21,8 +21,7 @@ const outputs = [
   ['executablePerHour', 'Viagens executáveis por hora sob as premissas'],
 ] as const;
 
-export function OfferFlowProjection({ contextId }: Readonly<{ contextId: string }>) {
-  const [drafts, setDrafts] = useState<Record<string, FlowDraft>>({});
+export function OfferFlowProjection({ contextId, state: [drafts, setDrafts] }: Readonly<{ contextId: string; state: InputState<Record<string, FlowDraft>> }>) {
   const draft = drafts[contextId] ?? emptyFlowDraft;
   const result = previewOfferFlow(draft);
   const scheduled = previewScheduledFlow(contextId, result.executablePerHour, draft.monthlyLostDays);

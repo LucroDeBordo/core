@@ -17,12 +17,13 @@ import { MaintenanceFileActions } from './components/MaintenanceFileActions';
 import { maintenancePreview } from './components/maintenance-preview';
 import { decodeMaintenanceDraft, encodeMaintenanceDraft, type MaintenanceDraft } from './components/maintenance-draft';
 import { INITIAL_PROFILE_REFERENCES } from './domain/defaults';
+import { createCalculationInputs } from './calculation-inputs';
+import { inputField, type InputState } from './components/input-state';
 
 const draftKey = 'jcem.pro-uber:maintenance-preview';
-const emptyDraft: MaintenanceDraft = { profile: 'balanced', adopted: false, reason: '', kilometers: '' };
 const sessionOnly = 'As alterações desta sessão ficam apenas nesta aba.';
 
-function loadMaintenanceEditor(): { draft: MaintenanceDraft; stored: string | null | undefined; notice: string } {
+function loadMaintenanceEditor(emptyDraft: MaintenanceDraft): { draft: MaintenanceDraft; stored: string | null | undefined; notice: string } {
   if (typeof window === 'undefined') return { draft: emptyDraft, stored: undefined, notice: '' };
   try {
     const stored = window.localStorage.getItem(draftKey);
@@ -36,9 +37,7 @@ function loadMaintenanceEditor(): { draft: MaintenanceDraft; stored: string | nu
   }
 }
 
-function useMaintenanceEditor() {
-  const [initial] = useState(loadMaintenanceEditor);
-  const [draft, setDraft] = useState(initial.draft);
+function useMaintenanceEditor(initial: ReturnType<typeof loadMaintenanceEditor>, [draft, setDraft]: InputState<MaintenanceDraft>) {
   const [notice, setNotice] = useState(initial.notice);
   const lastStored = useRef(initial.stored);
 
@@ -128,19 +127,27 @@ function MaintenancePreview({ draft, edit, notice }: ReturnType<typeof useMainte
  * sem apresentar valores financeiros fictícios.
  */
 function App(): JSX.Element {
-  const editor = useMaintenanceEditor();
-  const [offerContext, setOfferContext] = useState('');
+  const [initial] = useState(() => {
+    const inputs = createCalculationInputs();
+    const maintenance = loadMaintenanceEditor(inputs.maintenance);
+    return { inputs: { ...inputs, maintenance: maintenance.draft }, maintenance };
+  });
+  const state = useState(initial.inputs);
+  const editor = useMaintenanceEditor(initial.maintenance, inputField(state, 'maintenance'));
+  const fuel = inputField(state, 'fuel');
+  const offer = inputField(state, 'offer');
+  const [offerContext, setOfferContext] = inputField(offer, 'contextId');
   return (
     <AppShell actions={<>
       <a href="#simulador-oferta">Simular oferta</a>
       <MaintenanceFileActions draft={editor.draft} onImport={editor.edit} />
     </>}>
       <h1>Planejamento financeiro</h1>
-      <PlanningDashboard onSelectOfferContext={setOfferContext} />
-      <OfferSimulator contextId={offerContext} onSelectContext={setOfferContext} />
-      <OfferFlowProjection contextId={offerContext} />
-      <EthanolPreview />
-      <FuelComparison />
+      <PlanningDashboard selection={inputField(state, 'dashboardScenarioId')} onSelectOfferContext={setOfferContext} />
+      <OfferSimulator state={offer} />
+      <OfferFlowProjection contextId={offerContext} state={inputField(offer, 'flowByContext')} />
+      <EthanolPreview state={inputField(fuel, 'ethanol')} />
+      <FuelComparison state={fuel} />
       <MaintenancePreview {...editor} />
     </AppShell>
   );

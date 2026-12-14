@@ -1,9 +1,8 @@
 /** MPL-2.0 · RCF §§5, 6.1 e 10 · FT-004.2. */
-import { useState } from 'react';
-import { ethanolFields, ethanolReference, ethanolVehicleName, previewEthanol } from './ethanol-preview';
+import type { InputState } from './input-state';
+import { ethanolFields, ethanolReference, ethanolVehicleName, previewEthanol, type EthanolDraft } from './ethanol-preview';
 
-export function EthanolPreview() {
-  const [draft, setDraft] = useState(ethanolReference);
+export function EthanolPreview({ state: [draft, setDraft] }: { state: InputState<EthanolDraft> }) {
   const result = previewEthanol(draft);
   const changed = ethanolFields.some(({ key }) => draft[key] !== ethanolReference[key]);
   return (

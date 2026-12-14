@@ -1,5 +1,5 @@
 /** MPL-2.0 · RCF §§9.3 e 10 · FT-005.8. */
-import { useState } from 'react';
+import type { InputState } from './input-state';
 import { INITIAL_FINANCIAL_OBJECTIVES, INITIAL_WORK_SCHEDULES } from '../domain/defaults';
 import { INITIAL_EVALUATION_CONTEXTS, INITIAL_SCENARIOS } from '../domain/initial-scenarios';
 
@@ -21,11 +21,10 @@ const emptyPolicy = {
   caps: { pickupKm: '', pickupMinutes: '', tripKm: '', tripMinutes: '' },
   disabledCaps: { pickupKm: false, pickupMinutes: false, tripKm: false, tripMinutes: false },
 };
-type Policy = typeof emptyPolicy;
+export type OfferPolicy = typeof emptyPolicy;
 
-export function useOfferPolicy(contextId: string) {
-  const [policies, setPolicies] = useState<Record<string, Policy>>({});
-  function editPolicy(update: (policy: Policy) => Policy) {
+export function offerPolicyFor(contextId: string, [policies, setPolicies]: InputState<Record<string, OfferPolicy>>) {
+  function editPolicy(update: (policy: OfferPolicy) => OfferPolicy) {
     setPolicies(previous => ({ ...previous, [contextId]: update(previous[contextId] ?? emptyPolicy) }));
   }
   return { policy: policies[contextId] ?? emptyPolicy, editPolicy };

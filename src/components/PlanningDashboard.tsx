@@ -1,5 +1,5 @@
 /** MPL-2.0 · RCF §§7, 8 e 10 · FT-007.1. */
-import { useState } from 'react';
+import type { InputState } from './input-state';
 import { INITIAL_FINANCIAL_OBJECTIVES, INITIAL_FINANCIAL_PARAMETERS, INITIAL_WORK_SCHEDULES } from '../domain/defaults';
 import { INITIAL_COST_REQUIREMENTS, INITIAL_EVALUATION_CONTEXTS, INITIAL_SCENARIOS } from '../domain/initial-scenarios';
 import { resolveMonthlyProfitGoal } from '../domain/monthly-profit-goal';
@@ -43,8 +43,7 @@ function ScenarioGoals({ scenario, onSelectOfferContext }: DashboardProps & Read
 }
 
 /** Primeira visão da matriz, com as metas dos cadastros de referência. */
-export function PlanningDashboard({ onSelectOfferContext }: DashboardProps) {
-  const [selected, setSelected] = useState(scenarios.find(s => s.referenceProfileId === 'balanced')?.id ?? scenarios[0]?.id ?? '');
+export function PlanningDashboard({ selection: [selected, setSelected], onSelectOfferContext }: DashboardProps & { selection: InputState<string> }) {
   const visible = selected === '' ? scenarios : scenarios.filter(s => s.id === selected);
   return (
     <section className="planning-dashboard" aria-labelledby="dashboard-title">
