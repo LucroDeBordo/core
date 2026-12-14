@@ -1,4 +1,75 @@
 /*! MPL-2.0 · FT-012 · Impressão do relatório da oferta. */
+
+// Estilos base para a tabela de resultados
+.offer-results {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-block-end: 1rem;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  line-height: 1.4;
+
+  caption {
+    text-align: left;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    color: #333;
+  }
+
+  thead {
+    background-color: #f5f5f5;
+    font-weight: bold;
+
+    th {
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid #ddd;
+    }
+    th:first-child { width: 54%; }
+    th:last-child { text-align: end; }
+  }
+
+  tbody {
+    tr {
+      &:nth-child(even) {
+        background-color: #fafafa;
+      }
+
+      th, td {
+        padding: 0.5rem 0.75rem;
+        border-bottom: 1px solid #eee;
+        vertical-align: top;
+      }
+      th { text-align: start; }
+
+      // Alinhamento de valores à direita
+      td:last-child {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+
+  // Quebras de linha para leitura a 320px
+  @media (max-width: 320px) {
+    font-size: 0.85rem;
+
+    thead th,
+    tbody th,
+    tbody td {
+      padding: 0.4rem 0.5rem;
+    }
+
+    // Quebra de linha em valores longos (ex: mensagens de pendência)
+    td:last-child {
+      word-break: break-word;
+      hyphens: auto;
+    }
+  }
+}
+
+// Estilos para impressão A4
 @page offer {
   size: A4 portrait;
   margin: 15mm;
@@ -13,5 +84,38 @@
     .offer-report button { display: none; }
     #root > main, .offer-simulator { margin: 0; padding: 0; border: 0; max-width: none; }
     .offer-report { page: offer; }
+
+    // Garantir que o cabeçalho da tabela seja repetido em cada página
+    .offer-results thead {
+      display: table-header-group;
+    }
+
+    // Evitar quebra de página dentro de uma linha da tabela
+    .offer-results tbody tr {
+      break-inside: avoid;
+    }
+
+    // Permitir paginação do relatório extenso
+    .offer-results {
+      display: table;
+      width: 100%;
+      page-break-inside: auto;
+    }
+
+    // Ajustes finos para leitura na impressão
+    .offer-results caption {
+      font-size: 1.1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .offer-results thead th,
+    .offer-results tbody td {
+      padding: 0.6rem 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .offer-results tbody tr:nth-child(even) {
+      background-color: #f0f0f0;
+    }
   }
 }
