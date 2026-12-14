@@ -6,6 +6,7 @@ import { planningArithmetic, type Metric } from '../domain/planning-arithmetic';
 import { NUMERIC_RULES } from '../domain/validation';
 import { parseSimulationInput } from './simulation-input';
 import type { FixedExpenseReferenceId } from './fixed-expense-references';
+import type { ContractExpenseCategory } from './contract-expenses';
 
 export type FixedExpenseDraft = Readonly<{
   id: string;
@@ -14,6 +15,7 @@ export type FixedExpenseDraft = Readonly<{
   period: BudgetPeriod;
   enabled: boolean;
   referenceId?: FixedExpenseReferenceId;
+  category?: ContractExpenseCategory;
   percentage?: Readonly<{ enabled: boolean; baseName: string; baseAmount: string; rate: string }>;
 }>;
 

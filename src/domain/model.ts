@@ -86,7 +86,7 @@ export type CostBasis =
   /** Incidência por competência, distinta de quantidade de uso; convenção vem do contexto. */
   | { readonly kind: 'calendar'; readonly period: BudgetPeriod }
   /** Incidência física: dia trabalhado não é dia civil; viagem serve a custo, não a meta financeira. */
-  | { readonly kind: 'usage'; readonly unit: 'km' | 'hour' | 'working-day' | 'trip' }
+  | { readonly kind: 'usage'; readonly unit: 'km' | 'hour' | 'working-day' | 'trip' | 'passage' }
   /** Incidência pontual; não autoriza mensalização automática sem regra de rateio. */
   | { readonly kind: 'one-off' }
   /** Unidade justificada e referência a regra declarativa; não carrega código executável. */

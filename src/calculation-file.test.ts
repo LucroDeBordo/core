@@ -7,8 +7,55 @@ import { emptyMonthlyProjection } from './components/monthly-projection';
 import { INITIAL_EVALUATION_CONTEXTS } from './domain/initial-scenarios';
 import { createPlannerFileHeader } from './domain/planner-file-header';
 import { writeMaintenanceFile } from './maintenance-file';
+import { pirassunungaToll } from './components/usage-expense-references';
 
 const exportedAt = '2026-12-14T00:00:00.000Z';
+
+it('conserva o vínculo da despesa contratada mesmo renomeada e recusa conflitos de categoria', () => {
+  const { inputs, calculationId } = newCalculationDocument();
+  const scenario = inputs.dashboardScenarioId;
+  inputs.fixedExpensesByScenario[scenario] = [{ id: calculationId, category: 'insurance', name: 'Apólice anual',
+    amount: '860,30', period: 'year', enabled: false, archived: true }];
+  const saved = writeCalculationFile(inputs, { calculationId, competence: null, exportedAt });
+  if (saved.status !== 'ready') throw Error(saved.reason);
+  expect(readCalculationFile(saved.text)).toMatchObject({ status: 'preview', inputs });
+  const raw = JSON.parse(saved.text);
+  const rows = raw.data.fixedExpensesByScenario[scenario];
+  const open = () => readCalculationFile(JSON.stringify(raw)).status;
+  rows.push({ ...rows[0], id: newCalculationDocument().calculationId });
+  expect(open()).toBe('unavailable');
+  rows.pop();
+  rows[0].referenceId = 'sp-licenciamento-2026';
+  expect(open()).toBe('unavailable');
+  delete rows[0].referenceId;
+  raw.header.schemaVersion = raw.header.exportVersion = 12;
+  expect(open()).toBe('unavailable');
+  delete rows[0].category;
+  expect(open()).toBe('preview');
+});
+
+it('preserva o pedágio editado e recusa unidade, versão ou referência conflitantes', () => {
+  const { inputs, calculationId } = newCalculationDocument();
+  const scenario = inputs.dashboardScenarioId;
+  inputs.usageExpensesByScenario[scenario] = [{ id: calculationId, name: 'Volta', enabled: false, archived: false,
+    referenceId: pirassunungaToll.id, unit: 'passage', valuesByUnit: { passage: { rate: '10,50', quantity: '2' } } }];
+  const saved = writeCalculationFile(inputs, { calculationId, exportedAt, competence: '2026-12' });
+  if (saved.status !== 'ready') throw Error(saved.reason);
+  expect(readCalculationFile(saved.text)).toMatchObject({ status: 'preview', inputs });
+  const raw = JSON.parse(saved.text);
+  const rows = raw.data.usageExpensesByScenario[scenario];
+  const open = () => readCalculationFile(JSON.stringify(raw)).status;
+  rows.push({ ...rows[0], id: newCalculationDocument().calculationId });
+  expect(open()).toBe('unavailable');
+  rows.pop();
+  rows[0].unit = 'trip';
+  expect(open()).toBe('unavailable');
+  delete rows[0].referenceId;
+  raw.header.schemaVersion = raw.header.exportVersion = 12;
+  expect(open()).toBe('unavailable');
+  delete rows[0].valuesByUnit.passage;
+  expect(open()).toBe('preview');
+});
 
 it('preserva as escolhas de manutenção por contexto e distingue a estrutura legada v11', () => {
   const { inputs, calculationId } = newCalculationDocument();
@@ -64,7 +111,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 12, exportVersion: 12 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 13, exportVersion: 13 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');

@@ -7,11 +7,17 @@ import { parseSimulationInput } from './simulation-input';
 import { NUMERIC_RULES } from '../domain/validation';
 import type { ExactLimits } from '../domain/exact-budget';
 import { usageExpenseSubtotal } from '../domain/usage-expense-subtotal';
+import type { pirassunungaToll } from './usage-expense-references';
+
+export const usageUnitNames: Record<CostUsageQuantity['unit'], string> = {
+  km: 'km', hour: 'hora', trip: 'viagem', 'working-day': 'dia trabalhado', passage: 'passagem',
+};
 
 export type UsageExpenseDraft = {
   readonly id: string;
   readonly name: string;
   readonly enabled: boolean;
+  readonly referenceId?: typeof pirassunungaToll.id;
   readonly unit: CostUsageQuantity['unit'];
   readonly valuesByUnit: Partial<Record<CostUsageQuantity['unit'], { rate: string; quantity: string }>>;
 };

@@ -82,6 +82,7 @@
 
 @media print {
   html[data-print-report='budget'] {
+    page: budget;
     #root > :not(main),
     main > :not(.planning-dashboard),
     .planning-dashboard > :not(:has(> .budget-report)),
@@ -93,7 +94,8 @@
     #root, main, .planning-dashboard, .planning-dashboard > div:has(> .budget-report) {
       display: block; min-height: auto; max-width: none; margin: 0; padding: 0; border: 0;
     }
-    .budget-report { page: budget; }
+    .budget-report { font-size: 11pt; }
+    .monthly-projection, .monthly-projection > :last-child { margin-block-end: 0; }
     .expense-overview thead { display: table-header-group; }
     .expense-overview tr, .context-return-budget { break-inside: avoid; }
   }

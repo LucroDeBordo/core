@@ -32,7 +32,7 @@ export type UsageCostAmountResult =
 
 const one:ExactRational=Object.freeze({numerator:'1',denominator:'1'});
 const zero:ExactRational=Object.freeze({numerator:'0',denominator:'1'});
-export const usageRateUnits:Readonly<Record<UsageUnit,string>>=Object.freeze({km:'BRL/km',hour:'BRL/h','working-day':'BRL/working-day',trip:'BRL/trip'});
+export const usageRateUnits:Readonly<Record<UsageUnit,string>>=Object.freeze({km:'BRL/km',hour:'BRL/h','working-day':'BRL/working-day',trip:'BRL/trip',passage:'BRL/passage'});
 function unavailable(code:Extract<UsageCostAmountResult,{status:'unavailable'}>['code'],reason:string,costId:string|null=null,parameter:NumericParameterResolution|null=null,calculation:ExactProductFailure|null=null):UsageCostAmountResult {
   return Object.freeze({status:'unavailable',costId,code,reason,parameter,calculation});
 }
@@ -49,7 +49,7 @@ export function resolveUsageCostAmount(cost:CostItem,parameters:readonly Numeric
     return unavailable('invalid-cost','Custo inválido: identidade e estado de ativação são obrigatórios.');
   if(!cost.enabled)return Object.freeze({status:'excluded',costId:cost.id,reason:'disabled',ledgerAdmission:'not-evaluated'});
   if(cost.basis===null||typeof cost.basis!=='object'||cost.basis.kind!=='usage'||!Object.hasOwn(usageRateUnits,cost.basis.unit))
-    return unavailable('unsupported-cost-basis','Este quantificador exige custo por km, hora, dia trabalhado ou viagem.',cost.id);
+    return unavailable('unsupported-cost-basis','Confira a unidade de uso da taxa e da quantidade informadas.',cost.id);
   if(context===null||typeof context!=='object'||typeof context.contextId!=='string'||context.contextId.trim()===''||!['day','week','month','year'].includes(context.period))
     return unavailable('invalid-usage','Contexto e período explícitos são obrigatórios.',cost.id);
   const quantity=context.quantity;

@@ -3,15 +3,14 @@ import type { UsageExpensesByScenario } from '../calculation-inputs';
 import { newPlannerId } from '../calculation-file';
 import type { OperationalScenario } from '../domain/scenario';
 import type { Metric } from '../domain/planning-arithmetic';
-import type { CostUsageQuantity } from '../domain/usage-cost';
 import { formatAmount } from './format-amount';
 import type { InputState } from './input-state';
-import { monthlyUsageExpenseSubtotal } from './usage-expense-draft';
+import { monthlyUsageExpenseSubtotal, usageUnitNames as units } from './usage-expense-draft';
+import { pirassunungaToll } from './usage-expense-references';
 import { maxSimulationTextLength } from './simulation-input';
 import { MAX_MAINTENANCE_DRAFT_LENGTH } from './maintenance-draft';
 
 const limits = { maxInputLength: 128, maxDigits: 256 };
-const units: Record<CostUsageQuantity['unit'], string> = { km: 'km', hour: 'hora', trip: 'viagem', 'working-day': 'dia trabalhado' };
 type Rows = UsageExpensesByScenario[string];
 type Row = Rows[number];
 
@@ -21,6 +20,7 @@ export function ScenarioUsageExpenses({ scenario, competence, monthly, state: [b
   const rows = byScenario[scenario.id] ?? [];
   const current = rows.filter(row => !row.archived);
   const archived = rows.filter(row => row.archived);
+  const toll = rows.find(row => row.referenceId === pirassunungaToll.id);
   const subtotal = monthly ?? monthlyUsageExpenseSubtotal(current, scenario.id, competence, limits);
   function update(transform: (previous: Rows) => Rows) {
     setByScenario(previous => ({ ...previous, [scenario.id]: transform(previous[scenario.id] ?? []) }));
@@ -38,13 +38,28 @@ export function ScenarioUsageExpenses({ scenario, competence, monthly, state: [b
   return <details className="usage-expenses" id={'usage-expenses-' + scenario.id} aria-label={'Despesas variáveis de ' + scenario.name}>
     <summary>Despesas variáveis por mês <span>{subtotal.status === 'ready' ? 'R$ ' + formatAmount(subtotal.value, 2) : subtotal.reason}</span></summary>
     <p>O subtotal de {scenario.name} usa a taxa de cada despesa ativa e a quantidade prevista para o mês.</p>
+    <details><summary>Pedágio de Pirassununga por passagem</summary>
+      <p>A tarifa publicada para carro de passeio na Anhanguera, km 215, foi de R$ {pirassunungaToll.rate} por passagem a partir de julho de 2026.
+        Confira a tarifa da sua competência e ajuste o valor para eventuais descontos.</p>
+      <p>Conte as passagens pela praça que ficam a seu cargo no mês, inclusive na volta. Desconte reembolsos e valores já lançados em outras despesas.</p>
+      <a href={pirassunungaToll.source} target="_blank" rel="noreferrer">Consultar a tabela da ARTESP no Diário Oficial de SP</a>
+      {toll ? <p>{toll.archived ? 'O pedágio está nas despesas excluídas e pode ser restaurado.'
+        : 'Pedágio cadastrado neste cenário. Ajuste a taxa, a quantidade ou a ativação no lançamento.'}</p>
+        : competence && competence >= pirassunungaToll.fromMonth ? <button type="button" onClick={() => {
+          const id = newPlannerId();
+          update(previous => previous.some(row => row.referenceId === pirassunungaToll.id) ? previous : [...previous, {
+            id, referenceId: pirassunungaToll.id, name: pirassunungaToll.label, unit: pirassunungaToll.unit,
+            enabled: true, archived: false, valuesByUnit: { passage: { rate: pirassunungaToll.rate, quantity: '' } },
+          }]);
+        }}>Incluir pedágio de Pirassununga</button> : <p>Selecione uma competência a partir de julho de 2026 para usar esta referência.</p>}
+    </details>
     {current.map(row => {
       const values = row.valuesByUnit[row.unit];
       return <fieldset key={row.id}>
         <legend>{row.name.trim() || 'Nova despesa variável'}</legend>
         <label>Nome da despesa<input type="text" value={row.name} maxLength={MAX_MAINTENANCE_DRAFT_LENGTH}
           onChange={event => edit(row.id, { name: event.currentTarget.value })} /></label>
-        <label>Unidade de uso<select value={row.unit} onChange={event => edit(row.id, { unit: event.currentTarget.value as Row['unit'] })}>
+        <label>Unidade de uso<select value={row.unit} disabled={row.referenceId === pirassunungaToll.id} onChange={event => edit(row.id, { unit: event.currentTarget.value as Row['unit'] })}>
           {Object.entries(units).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
         <label>Taxa por {units[row.unit]} (R$)<input type="text" inputMode="decimal" value={values?.rate ?? ''} maxLength={maxSimulationTextLength}

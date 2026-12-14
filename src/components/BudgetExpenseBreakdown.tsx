@@ -3,11 +3,11 @@ import type { FixedExpensesByScenario, UsageExpensesByScenario } from '../calcul
 import type { OperationalScenario } from '../domain/scenario';
 import { formatAmount } from './format-amount';
 import { monthlyFixedExpenseSubtotal } from './fixed-expenses';
-import { monthlyUsageExpenseSubtotal } from './usage-expense-draft';
+import { monthlyUsageExpenseSubtotal, usageUnitNames } from './usage-expense-draft';
+import { pirassunungaToll } from './usage-expense-references';
 import { licensingReference, ipvaReference } from './fixed-expense-references';
 
 const periods = { day: 'dia', week: 'semana', month: 'mês', year: 'ano' } as const;
-const units = { km: 'km', hour: 'hora', trip: 'viagem', 'working-day': 'dia trabalhado' } as const;
 const limits = { maxInputLength: 128, maxDigits: 256 };
 type Props = {
   scenario: OperationalScenario; competence: string | null;
@@ -36,11 +36,12 @@ export function BudgetExpenseBreakdown({ scenario, competence, fixedRows, usageR
   });
   const usage = usageRows.filter(row => row.enabled && !row.archived).map(row => {
     const value = row.valuesByUnit[row.unit];
-    const unit = units[row.unit];
+    const unit = usageUnitNames[row.unit];
     const basis = enteredMoney(value?.rate, 'Taxa pendente') + ' por ' + unit +
       ' · Quantidade no mês (' + unit + '): ' + (value?.quantity || 'pendente');
     return { id: row.id, name: row.name.trim() || 'Despesa de uso sem nome', basis,
-      reference: '', monthly: monthlyUsageExpenseSubtotal([row], scenario.id, competence, limits) };
+      reference: row.referenceId === pirassunungaToll.id ? 'ARTESP · Pirassununga, SP-330 · tarifa de julho de 2026' : '',
+      monthly: monthlyUsageExpenseSubtotal([row], scenario.id, competence, limits) };
   });
   const rows = [...fixed, ...usage];
   if (!rows.length) return null;

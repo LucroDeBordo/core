@@ -7,6 +7,7 @@ import type { BudgetPeriod } from '../domain/model';
 import type { FixedExpenseDraft } from './fixed-expense-row';
 import { FixedExpenseIncidence } from './FixedExpenseIncidence';
 import { MAX_MAINTENANCE_DRAFT_LENGTH } from './maintenance-draft';
+import { contractExpenses, contractExpenseSources } from './contract-expenses';
 
 type Props = {
   row: FixedExpenseDraft;
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function FixedExpenseFields({ row, onEdit, onRemove }: Props) {
+  const contract = contractExpenses.find(item => item.category === row.category);
   const handleChangeName = (event: React.ChangeEvent<HTMLInputElement>) => {
     onEdit(row.id, { name: event.target.value });
   };
@@ -30,6 +32,10 @@ export function FixedExpenseFields({ row, onEdit, onRemove }: Props) {
   return (
     <fieldset>
       <legend>{row.name.trim() || 'Nova despesa fixa'}</legend>
+      {contract && <p>{contract.name} · {contract.hint}{' '}
+        {contract.category === 'insurance' && <a href={contractExpenseSources.insurance} target="_blank" rel="noreferrer">Entender o seguro de automóvel na SUSEP</a>}
+        {contract.category === 'financing' && <a href={contractExpenseSources.financing} target="_blank" rel="noreferrer">Consultar orientações do Banco Central</a>}
+      </p>}
       <div>
         <label>
           Nome da despesa

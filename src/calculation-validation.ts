@@ -9,6 +9,8 @@ import { fields, isRecord } from './json-fields';
 import { usageRateUnits } from './domain/usage-cost';
 import { MAINTENANCE_RATE_REFERENCES } from './domain/defaults';
 import { licensingReference, ipvaReference } from './components/fixed-expense-references';
+import { pirassunungaToll } from './components/usage-expense-references';
+import { contractExpenseCategories } from './components/contract-expenses';
 
 function sparseMap<T extends v.GenericSchema>(ids: readonly string[], item: T) {
   const allowed = new Set(ids);
@@ -26,10 +28,12 @@ const fixedFields = {
 };
 const percentage = fields({ enabled: v.boolean(), baseName: text, baseAmount: numeric, rate: numeric });
 const fixedExpenses = v.strictObject({ ...fixedFields, percentage: v.optional(percentage),
+  category: v.optional(v.picklist(contractExpenseCategories)),
   referenceId: v.optional(v.picklist([licensingReference.id, ipvaReference.id])) });
 const usageUnits = Object.keys(usageRateUnits) as (keyof typeof usageRateUnits)[];
-const usageExpense = fields({
+const usageExpense = v.strictObject({
   id: v.pipe(v.string(), v.uuid()), name: text, enabled: v.boolean(), archived: v.boolean(), unit: v.picklist(usageUnits),
+  referenceId: v.optional(v.literal(pirassunungaToll.id)),
   valuesByUnit: sparseMap(usageUnits, fields({ rate: numeric, quantity: numeric })),
 });
 const cycles = ['urban', 'highway', 'mixed'] as const;
@@ -84,7 +88,7 @@ const schema = fields({
   }),
 });
 
-export function inspectCalculationInputs(input: unknown, sourceVersion = 12):
+export function inspectCalculationInputs(input: unknown, sourceVersion = 13):
   | { status: 'ready'; inputs: CalculationInputs }
   | { status: 'unavailable'; reason: string } {
   if (sourceVersion < 7 && isRecord(input)) {
@@ -114,11 +118,25 @@ export function inspectCalculationInputs(input: unknown, sourceVersion = 12):
     for (const rows of Object.values(group)) {
       const references = new Set<string>();
       for (const row of rows) {
+        if ('category' in row && row.category) {
+          if (sourceVersion < 13 || row.referenceId || references.has(row.category)) {
+            return { status: 'unavailable', reason: 'Categoria de despesa contratada incompatível ou repetida no cenário.' };
+          }
+          references.add(row.category);
+        }
+        if ('valuesByUnit' in row) {
+          if (sourceVersion < 13 && (row.referenceId || row.unit === 'passage' || Object.hasOwn(row.valuesByUnit, 'passage'))) {
+            return { status: 'unavailable', reason: 'O lançamento por passagem e a referência de pedágio exigem a versão 13.' };
+          }
+          if (row.referenceId && row.unit !== pirassunungaToll.unit) {
+            return { status: 'unavailable', reason: 'A tarifa de pedágio referenciada é cobrada por passagem.' };
+          }
+        }
         if ('referenceId' in row && row.referenceId) {
           if (sourceVersion < 9) return { status: 'unavailable', reason: 'Esta versão não comporta referências de despesas fixas.' };
           if (sourceVersion === 9 && row.referenceId !== licensingReference.id)
             return { status: 'unavailable', reason: 'A versão 9 admite apenas a referência de licenciamento.' };
-          if (references.has(row.referenceId)) return { status: 'unavailable', reason: 'Referência de despesa fixa repetida no cenário.' };
+          if (references.has(row.referenceId)) return { status: 'unavailable', reason: 'Referência de despesa repetida no cenário.' };
           references.add(row.referenceId);
         }
         if (sourceVersion < 5 && 'percentage' in row) {
