@@ -22,7 +22,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 9, exportVersion: 9 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 10, exportVersion: 10 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');
@@ -54,6 +54,12 @@ it('conserva origem e valor editado do licenciamento e abre despesas anteriores 
   rows.push({ ...rows[0], id: newCalculationDocument().calculationId });
   expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
   rows.pop();
+  raw.header.schemaVersion = raw.header.exportVersion = 9;
+  expect(readCalculationFile(JSON.stringify(raw))).toMatchObject({ status: 'preview', header: { schemaVersion: 9 }, inputs });
+  rows[0].referenceId = 'sp-ipva-yaris-xl-sedan-2019-2026';
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  raw.header.schemaVersion = raw.header.exportVersion = 10;
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('preview');
   raw.header.schemaVersion = raw.header.exportVersion = 8;
   expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
   delete rows[0].referenceId;
@@ -179,7 +185,9 @@ it('recusa versão desconhecida, ID inválido, arquivos grandes e perda silencio
   const saved = writeCalculationFile(inputs, metadata);
   if (saved.status !== 'ready') throw Error(saved.reason);
   const raw = JSON.parse(saved.text);
-  for (const patch of [{ exportVersion: 10 }, { kind: 'other' }, { calculationId: '123' }, { extra: 1 }]) {
+  const future = raw.header.schemaVersion + 1;
+  for (const patch of [{ exportVersion: future }, { exportVersion: future, schemaVersion: future },
+    { kind: 'other' }, { calculationId: '123' }, { extra: 1 }]) {
     expect(readCalculationFile(JSON.stringify({ ...raw, header: { ...raw.header, ...patch } })).status).toBe('unavailable');
   }
   expect(readCalculationFile('á'.repeat(maxCalculationFileBytes / 2 + 1)).status).toBe('unavailable');

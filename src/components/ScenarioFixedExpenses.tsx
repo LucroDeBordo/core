@@ -7,7 +7,7 @@ import type { InputState } from './input-state';
 import { FixedExpenseFields } from './FixedExpenseFields';
 import { monthlyFixedExpenseSubtotal } from './fixed-expenses';
 import { formatAmount } from './format-amount';
-import { licensingReference } from './licensing-reference';
+import { ipvaReference, licensingReference, type FixedExpenseReferenceId } from './fixed-expense-references';
 
 const limits = { maxInputLength: 128, maxDigits: 256 };
 type Rows = FixedExpensesByScenario[string];
@@ -20,7 +20,9 @@ export function ScenarioFixedExpenses({ scenario, monthly, competence, state: [b
   const current = rows.filter(row => !row.archived);
   const archived = rows.filter(row => row.archived);
   const licensing = rows.find(row => row.referenceId === licensingReference.id);
+  const ipva = rows.find(row => row.referenceId === ipvaReference.id);
   const inReferenceYear = competence?.slice(0, 4) === licensingReference.year;
+  const ipvaApplies = competence?.slice(0, 4) === ipvaReference.year && scenario.vehicleId === ipvaReference.vehicleId;
   const subtotal = monthly ?? monthlyFixedExpenseSubtotal(current, scenario.calendarId, limits);
   function update(change: (previous: Rows) => Rows) {
     setByScenario(previous => ({ ...previous, [scenario.id]: change(previous[scenario.id] ?? []) }));
@@ -28,13 +30,15 @@ export function ScenarioFixedExpenses({ scenario, monthly, competence, state: [b
   function archive(id: string, value: boolean) {
     update(previous => previous.map(row => row.id === id ? { ...row, archived: value } : row));
   }
-  function includeLicensing() {
-    if (!inReferenceYear) return;
+  function includeReference(referenceId: FixedExpenseReferenceId) {
+    const isIpva = referenceId === ipvaReference.id;
+    if (isIpva ? !ipvaApplies : !inReferenceYear) return;
     const id = newPlannerId();
-    update(previous => previous.some(row => row.referenceId === licensingReference.id) ? previous : [...previous, {
-      id, name: licensingReference.label, referenceId: licensingReference.id, amount: licensingReference.amount,
-      period: licensingReference.period, enabled: true, archived: false,
-    }]);
+    const reference = isIpva ? ipvaReference : licensingReference;
+    const row = { id, referenceId, name: reference.label, period: reference.period, enabled: true, archived: false,
+      ...(isIpva ? { amount: '', percentage: { enabled: true, baseName: 'Valor venal do Yaris em SP para 2026',
+        baseAmount: ipvaReference.baseAmount, rate: ipvaReference.rate } } : { amount: licensingReference.amount }) };
+    update(previous => previous.some(item => item.referenceId === referenceId) ? previous : [...previous, row]);
   }
   return <details className="fixed-expenses" id={'fixed-expenses-' + scenario.id} aria-label={'Despesas fixas de ' + scenario.name}>
     <summary>Despesas fixas por mês <span>{subtotal.status === 'ready' ? 'R$ ' + formatAmount(subtotal.value, 2) : subtotal.reason}</span></summary>
@@ -47,9 +51,23 @@ export function ScenarioFixedExpenses({ scenario, monthly, competence, state: [b
       <a href={licensingReference.source} target="_blank" rel="noreferrer">Consultar a publicação do Governo de São Paulo</a>
       {licensing ? <p>{licensing.archived ? 'A despesa está na lista de excluídas e pode ser restaurada.'
         : 'Referência já incluída neste cenário. Você pode editar o valor ou a ativação no cadastro.'}</p>
-        : inReferenceYear && <button type="button" onClick={includeLicensing}>Incluir licenciamento de SP no orçamento</button>}
+        : inReferenceYear && <button type="button" onClick={() => includeReference(licensingReference.id)}>Incluir licenciamento de SP no orçamento</button>}
       {!inReferenceYear && <p>A referência vale para 2026. Confira o exercício antes de usar um valor já cadastrado.</p>}
     </details>
+    {ipva?.enabled && !ipva.archived && !ipvaApplies &&
+      <p role="status">O IPVA cadastrado usa uma referência paulista de 2026 para o Yaris. Confira o veículo e o exercício.</p>}
+    {scenario.vehicleId === ipvaReference.vehicleId && <details><summary>Referência de IPVA do Yaris em SP</summary>
+      <p>Para o Yaris Sedan XL 1.5 automático fabricado em 2019, código {ipvaReference.vehicleCode}, a base de 2026
+        é R$ {Number(ipvaReference.baseAmount).toLocaleString('pt-BR')},00. A simulação aplica a alíquota geral de {ipvaReference.rate}% ao ano.</p>
+      <p>Confira o código do veículo, a UF de registro e se há isenção ou alíquota especial. Inclua esta despesa apenas
+        se você arca com ela e ainda não a cadastrou. Você pode editar a base, a alíquota ou informar o valor anual conhecido.</p>
+      <p><a href={ipvaReference.assessmentSource} target="_blank" rel="noreferrer">Consultar a tabela paulista de 2026</a>
+        {' · '}<a href={ipvaReference.rateSource} target="_blank" rel="noreferrer">Conferir a alíquota no artigo 9º</a></p>
+      {ipva ? <p>{ipva.archived ? 'O IPVA está na lista de excluídas e pode ser restaurado.'
+        : 'O IPVA já foi incluído neste cenário. Revise os valores no cadastro.'}</p>
+        : ipvaApplies ? <button type="button" onClick={() => includeReference(ipvaReference.id)}>Incluir IPVA de SP no orçamento</button>
+        : <p>Selecione um mês de 2026 para usar esta referência.</p>}
+    </details>}
     {current.map(row => <FixedExpenseFields key={row.id} row={row}
       onEdit={(id, change) => update(previous => previous.map(item => item.id === id ? { ...item, ...change } : item))}
       onRemove={id => archive(id, true)} />)}
