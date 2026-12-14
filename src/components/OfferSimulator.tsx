@@ -8,12 +8,9 @@ import { screenOfferWithRatingBand, type TerritoryCheck } from '../domain/offer-
 import { offerContexts, useOfferPolicy } from './offer-context';
 import { formatAmount } from './format-amount';
 import { maxSimulationTextLength, parseSimulationInput } from './simulation-input';
+import { emptyReturnDraft, type ReturnDraft } from './return-drafts';
 
 const emptyDraft = { driverPayout: '', rotaProCostPerKm: '', pickupKm: '', pickupMinutes: '', tripKm: '', tripMinutes: '' };
-const emptyReturnDraft = {
-  distanceKm: '', durationMinutes: '', variableCostPerKm: '', timeRatePerHour: '',
-  basis: 'distance', minimumCost: '', maximumCost: '', alreadyCountedCost: '',
-};
 const groups = [
   { name: 'Valores da oferta', fields: [['driverPayout', 'Repasse anunciado ao motorista (R$)'], ['rotaProCostPerKm', 'Custo por km do veículo no aplicativo de destino (R$/km)']] },
   { name: 'Coleta até o embarque', fields: [['pickupKm', 'Distância da coleta (km)'], ['pickupMinutes', 'Tempo da coleta (min)']] },
@@ -47,9 +44,9 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
   const [draft, setDraft] = useState(emptyDraft);
   const { policy, editPolicy } = useOfferPolicy(contextId);
   const { bounds, caps, disabledCaps, profitFloor, ratingBounds } = policy;
-  const [returnsByContext, setReturnsByContext] = useState<Record<string, typeof emptyReturnDraft>>({});
+  const [returnsByContext, setReturnsByContext] = useState<Record<string, ReturnDraft>>({});
   const returnDraft = returnsByContext[contextId] ?? emptyReturnDraft;
-  function editReturn(key: keyof typeof emptyReturnDraft, value: string) {
+  function editReturn<K extends keyof ReturnDraft>(key: K, value: ReturnDraft[K]) {
     setReturnsByContext(previous => ({
       ...previous,
       [contextId]: { ...(previous[contextId] ?? emptyReturnDraft), [key]: value },
@@ -228,7 +225,10 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
         <fieldset>
           <legend>Retorno previsto</legend>
           <label>Como estimar o gasto do trecho vazio
-            <select id="offer-return-basis" value={returnDraft.basis} onChange={event => editReturn('basis', event.currentTarget.value)}>
+            <select id="offer-return-basis" value={returnDraft.basis} onChange={event => {
+              const basis = event.currentTarget.value;
+              if (basis === 'distance' || basis === 'time') editReturn('basis', basis);
+            }}>
               <option value="distance">Pela distância percorrida</option>
               <option value="time">Pelo tempo de retorno</option>
             </select>
