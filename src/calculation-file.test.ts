@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { maxCalculationFileBytes, newCalculationDocument, readCalculationFile, writeCalculationFile } from './calculation-file';
 import { inspectCalculationInputs } from './calculation-validation';
 import { emptyReturnDraft } from './components/return-drafts';
+import { INITIAL_EVALUATION_CONTEXTS } from './domain/initial-scenarios';
 import { createPlannerFileHeader } from './domain/planner-file-header';
 import { writeMaintenanceFile } from './maintenance-file';
 
@@ -11,16 +12,22 @@ const exportedAt = '2026-12-14T00:00:00.000Z';
 it('preserva entradas incompletas, metadados e valores fora do painel ativo em uma cópia independente', () => {
   const { inputs, calculationId } = newCalculationDocument();
   const metadata = { calculationId, exportedAt, competence: '2026-12' };
-  inputs.offer.returnsByContext[''] = { ...emptyReturnDraft, alreadyCountedCost: '0' };
+  const context = INITIAL_EVALUATION_CONTEXTS[0].id;
+  inputs.offer.returnsByContext[''] = { ...emptyReturnDraft, alreadyCountedCost: '0', monthlyEquivalentReturns: '0' };
+  inputs.offer.returnsByContext[context] = { ...emptyReturnDraft, monthlyEquivalentReturns: '3,5' };
   inputs.fuel.blendsByCycle.highway = { percent: '30,5', volume: '', efficiency: '8' };
   const saved = writeCalculationFile(inputs, metadata);
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 5 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 6, exportVersion: 6 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');
+  expect(opened.inputs.offer.returnsByContext[''].monthlyEquivalentReturns).toBe('0');
+  const invalid = JSON.parse(saved.text);
+  delete invalid.data.offer.returnsByContext[context].monthlyEquivalentReturns;
+  expect(readCalculationFile(JSON.stringify(invalid)).status).toBe('unavailable');
   expect(newCalculationDocument().calculationId).not.toBe(calculationId);
 });
 
@@ -53,7 +60,7 @@ it.each([2, 3, 4, 5])('preserva o retorno histórico no arquivo v%i e recusa cam
   const preview = open(legacyReturn);
   if (preview.status !== 'preview') throw Error('Esperada prévia do arquivo v' + version);
   expect(preview.header).toEqual(header);
-  expect(preview.inputs.offer.returnsByContext['']).toMatchObject(legacyReturn);
+  expect(preview.inputs.offer.returnsByContext['']).toEqual({ ...legacyReturn, monthlyEquivalentReturns: '' });
   expect(open({ ...legacyReturn, monthlyEquivalentReturns: '0' }).status).toBe('unavailable');
   const incomplete: Record<string, string> = { ...legacyReturn };
   delete incomplete.alreadyCountedCost;
@@ -108,8 +115,9 @@ it('preserva a incidência e entradas alternativas no v5 e recusa parcelas incom
   inputs.fixedExpensesByScenario[scenario] = [fixed];
   const saved = writeCalculationFile(inputs, { calculationId, exportedAt, competence: null });
   if (saved.status !== 'ready') throw Error(saved.reason);
-  expect(readCalculationFile(saved.text)).toMatchObject({ status: 'preview', header: { schemaVersion: 5 }, inputs });
   const invalid = JSON.parse(saved.text);
+  invalid.header.schemaVersion = invalid.header.exportVersion = 5;
+  expect(readCalculationFile(JSON.stringify(invalid))).toMatchObject({ status: 'preview', header: { schemaVersion: 5 }, inputs });
   invalid.header.schemaVersion = invalid.header.exportVersion = 4;
   expect(readCalculationFile(JSON.stringify(invalid)).status).toBe('unavailable');
   invalid.header.schemaVersion = invalid.header.exportVersion = 5;

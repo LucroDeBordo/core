@@ -66,7 +66,7 @@ const schema = fields({
   }),
 });
 
-export function inspectCalculationInputs(input: unknown, supportsPercentage = true):
+export function inspectCalculationInputs(input: unknown, sourceVersion = 6):
   | { status: 'ready'; inputs: CalculationInputs }
   | { status: 'unavailable'; reason: string } {
   const parsed = v.safeParse(schema, input);
@@ -79,7 +79,7 @@ export function inspectCalculationInputs(input: unknown, supportsPercentage = tr
   for (const group of [raw.fixedExpensesByScenario, raw.usageExpensesByScenario]) {
     for (const rows of Object.values(group)) {
       for (const row of rows) {
-        if (!supportsPercentage && 'percentage' in row) {
+        if (sourceVersion < 5 && 'percentage' in row) {
           return { status: 'unavailable', reason: 'A versão informada não comporta despesas percentuais.' };
         }
         const id = row.id.toLowerCase();
@@ -90,7 +90,7 @@ export function inspectCalculationInputs(input: unknown, supportsPercentage = tr
   }
   const maintenance = inspectMaintenanceDraft({ ...raw.maintenance, schemaVersion: 1 });
   if (maintenance.status === 'unavailable') return maintenance;
-  const returns = inspectReturnDrafts(raw.offer.returnsByContext, contexts);
+  const returns = inspectReturnDrafts(raw.offer.returnsByContext, contexts, sourceVersion);
   if (returns.status === 'unavailable') return returns;
   return { status: 'ready', inputs: {
     ...raw, maintenance: maintenance.draft, offer: { ...raw.offer, returnsByContext: returns.drafts },

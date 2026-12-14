@@ -7,7 +7,7 @@ import { fields, isRecord } from './json-fields';
 import { inspectMaintenanceFile } from './maintenance-file';
 
 export const maxCalculationFileBytes = 8 * 1024 * 1024;
-const identity = { applicationId: 'jcem.pro-uber', kind: 'calculation', schemaVersion: 5, exportVersion: 5 } as const;
+const identity = { applicationId: 'jcem.pro-uber', kind: 'calculation', schemaVersion: 6, exportVersion: 6 } as const;
 const headerSchema = fields({
   applicationId: v.literal(identity.applicationId), kind: v.literal(identity.kind),
   schemaVersion: v.literal(identity.schemaVersion), exportVersion: v.literal(identity.exportVersion),
@@ -43,7 +43,7 @@ function fits(text: string) {
 export function writeCalculationFile(inputs: CalculationInputs, metadata: FileMetadata) {
   const header = v.safeParse(headerSchema, { ...identity, ...metadata });
   if (!header.success) return unavailable('Confira a identificação, a data e a competência do cálculo.');
-  const checked = inspectCalculationInputs(inputs);
+  const checked = inspectCalculationInputs(inputs, identity.schemaVersion);
   if (checked.status === 'unavailable') return checked;
   const text = JSON.stringify({ header: header.output, data: checked.inputs });
   if (!fits(text)) return unavailable('O cálculo excede o limite de 8 MiB em UTF-8.');
@@ -60,10 +60,10 @@ export function readCalculationFile(text: string) {
     if (legacy.status === 'unavailable') return legacy;
     return { status: 'maintenance-only', header: legacy.header, maintenance: legacy.draft } as const;
   }
-  let sourceVersion: 2 | 3 | 4 | 5 = identity.schemaVersion;
+  let sourceVersion: 2 | 3 | 4 | 5 | 6 = identity.schemaVersion;
   if (isRecord(raw) && isRecord(raw.header) && isRecord(raw.data) && raw.header.schemaVersion === raw.header.exportVersion) {
     const version = raw.header.schemaVersion;
-    if (version === 4) {
+    if (version === 4 || version === 5) {
       sourceVersion = version;
       raw = { ...raw, header: { ...raw.header, schemaVersion: identity.schemaVersion, exportVersion: identity.exportVersion } };
     } else if (!Object.hasOwn(raw.data, 'usageExpensesByScenario') &&
@@ -75,7 +75,7 @@ export function readCalculationFile(text: string) {
   }
   const envelope = v.safeParse(envelopeSchema, raw);
   if (!envelope.success) return unavailable('Tipo, versão ou cabeçalho do arquivo de cálculo incompatível.');
-  const checked = inspectCalculationInputs(envelope.output.data, sourceVersion === identity.schemaVersion);
+  const checked = inspectCalculationInputs(envelope.output.data, sourceVersion);
   if (checked.status === 'unavailable') return checked;
   return { status: 'preview', header: { ...envelope.output.header, schemaVersion: sourceVersion, exportVersion: sourceVersion }, inputs: checked.inputs } as const;
 }

@@ -79,6 +79,8 @@ export function CalculationFileImport({ active, onImport, maxBytes }: Props) {
             : 'Confirmar substitui o cálculo em edição pelo cálculo deste arquivo.'} Arquivo: {preview.name}.</p>
           {preview.version === 2 && <p>A versão 2 não registrava despesas fixas. A lista de despesas fixas deste cálculo começará vazia.</p>}
           {(preview.version === 2 || preview.version === 3) && <p>Este arquivo não registrava despesas variáveis por uso. Essa lista começará vazia.</p>}
+          {preview.version >= 2 && preview.version < 6 && Object.keys(preview.after.inputs.offer.returnsByContext).length > 0 &&
+            <p>As estimativas de retorno serão preservadas. A quantidade mensal de retornos ficará em branco porque o arquivo não incluía esse dado.</p>}
           <dl>
             {preview.version !== 1 && <><dt>Competência</dt><dd>{preview.after.competence ?? 'Não informada'}</dd>
               <dt>Despesas fixas cadastradas, incluindo as excluídas</dt><dd>{Object.values(preview.after.inputs.fixedExpensesByScenario).flat().length}</dd>
