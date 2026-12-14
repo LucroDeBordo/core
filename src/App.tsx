@@ -152,7 +152,8 @@ function App(): JSX.Element {
     </>}>
       <h1>Planejamento financeiro</h1>
       <PlanningDashboard selection={inputField(state, 'dashboardScenarioId')} expenses={inputField(state, 'fixedExpensesByScenario')}
-        usageExpenses={inputField(state, 'usageExpensesByScenario')} competence={active.competence} onSelectOfferContext={setOfferContext} />
+        usageExpenses={inputField(state, 'usageExpensesByScenario')} competence={active.competence}
+        offer={offer[0]} onSelectOfferContext={setOfferContext} />
       <OfferSimulator state={offer} competence={active.competence} />
       <OfferFlowProjection contextId={offerContext} state={inputField(offer, 'flowByContext')} />
       <EthanolPreview state={inputField(fuel, 'ethanol')} />

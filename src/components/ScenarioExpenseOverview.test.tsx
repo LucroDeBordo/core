@@ -2,6 +2,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { ScenarioExpenseOverview } from './ScenarioExpenseOverview';
+import { PlanningDashboard } from './PlanningDashboard';
+import { createCalculationInputs } from '../calculation-inputs';
+import { offerContexts } from './offer-context';
+import { emptyReturnDraft } from './return-drafts';
 
 it('apresenta o subtotal apurado quando outro grupo depende de dados', () => {
   const onEdit = vi.fn();
@@ -16,4 +20,24 @@ it('apresenta o subtotal apurado quando outro grupo depende de dados', () => {
   expect(html.match(/<th scope="row">/gu)).toHaveLength(2);
   expect(html.match(/<button\b/gu)).toHaveLength(2);
   expect(onEdit).not.toHaveBeenCalled();
+});
+
+it('atribui o retorno somente ao cenário do contexto ativo e ao mês do documento', () => {
+  const inputs = createCalculationInputs();
+  const context = offerContexts[0];
+  const other = offerContexts.find(option => option.scenarioId !== context.scenarioId)!;
+  inputs.offer.returnsByContext[context.id] = {
+    ...emptyReturnDraft, distanceKm: '2', variableCostPerKm: '2,50', alreadyCountedCost: '1', monthlyEquivalentReturns: '3,5',
+  };
+  function budget(scenario: string, contextId: string, competence: string | null) {
+    const html = renderToStaticMarkup(<PlanningDashboard selection={[scenario, vi.fn()]}
+      expenses={[{}, vi.fn()]} usageExpenses={[{}, vi.fn()]} offer={{ ...inputs.offer, contextId }}
+      competence={competence} onSelectOfferContext={vi.fn()} />);
+    return html.match(/<dl class="context-return-budget">([\s\S]*?)<\/dl>/gu) ?? [];
+  }
+  expect(budget('', context.id, '2026-12')).toHaveLength(1);
+  expect(budget(context.scenarioId, context.id, '2026-12')[0]).toContain('12/2026 · R$ 14,00');
+  expect(budget(context.scenarioId, context.id, null)[0]).toContain('Informe a competência');
+  expect(budget(other.scenarioId, context.id, '2026-12')).toEqual([]);
+  expect(budget('', '', '2026-12')).toEqual([]);
 });

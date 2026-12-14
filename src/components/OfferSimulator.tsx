@@ -10,7 +10,7 @@ import { offerContexts, offerPolicyFor } from './offer-context';
 import { formatAmount } from './format-amount';
 import { maxSimulationTextLength, parseSimulationInput } from './simulation-input';
 import { emptyReturnDraft, type ReturnDraft } from './return-drafts';
-import { previewOfferReturn } from './return-projection';
+import { monthlyReturnExpense, previewOfferReturn } from './return-projection';
 import { OfferReport } from './OfferReport';
 
 const groups = [
@@ -66,6 +66,7 @@ export function OfferSimulator({ state, competence = null }: { state: InputState
   };
   const card = calculateOfferCard(inputs, limits);
   const reposition = previewOfferReturn(card, returnDraft, limits);
+  const monthlyReturn = monthlyReturnExpense(reposition.additionalCost, returnDraft.monthlyEquivalentReturns, limits);
   const screening = screenOfferWithRatingBand(parseSimulationInput(rating), destination.trim() ? territory : 'unchecked', parseBounds(ratingBounds), limits);
   const gains = classifyOfferGains(card, {
     payoutPerKm: parseBounds(bounds.payoutPerKm), payoutPerHour: parseBounds(bounds.payoutPerHour),
@@ -260,6 +261,16 @@ export function OfferSimulator({ state, competence = null }: { state: InputState
           <dt>Distância de coleta, viagem e retorno</dt><dd>{show(reposition.totalDistanceKm, false, ' km')}</dd>
           <dt>Tempo de coleta, viagem e retorno</dt><dd>{show(reposition.totalMinutes, false, ' min')}</dd>
           <dt>Gasto variável adicional do retorno</dt><dd>{show(reposition.additionalCost, true)}</dd>
+        </dl>
+        <label htmlFor="offer-return-monthlyEquivalentReturns">Retornos semelhantes previstos por mês
+          <input id="offer-return-monthlyEquivalentReturns" inputMode="decimal" maxLength={maxSimulationTextLength}
+            aria-describedby="offer-return-monthly-hint" value={returnDraft.monthlyEquivalentReturns}
+            onChange={event => editReturn('monthlyEquivalentReturns', event.currentTarget.value)} />
+        </label>
+        <small id="offer-return-monthly-hint">Informe quantos retornos como este você espera no mês. Uma média pode ter fração, como 2,5.</small>
+        <dl aria-live="polite">
+          <dt>Gasto adicional previsto com retornos no mês</dt>
+          <dd id="offer-return-monthly-expense">{show(monthlyReturn, true)}</dd>
         </dl>
       </details>
     </section>

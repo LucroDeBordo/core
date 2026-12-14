@@ -85,9 +85,8 @@ function estimateReturnCost(quantity: Metric, rate: Metric, policy: ReturnPolicy
   return cost;
 }
 
-/** Projeção dos três trechos e do gasto variável adicional depois do desembarque. */
-export function calculateOfferReturn(card: Pick<ReturnType<typeof calculateOfferCard>, 'distanceKm' | 'durationMinutes'>,
-  inputs: ReturnInputs, limits: ExactLimits) {
+/** Estimativa do trecho vazio, independente do cartão da viagem com passageiro. */
+export function calculateReturnLeg(inputs: ReturnInputs, limits: ExactLimits) {
   const { read, arithmetic } = planningArithmetic(limits);
   const distance = read(inputs.distanceKm, NUMERIC_RULES.nonNegative, 'Distância do retorno (km)');
   const duration = read(inputs.durationMinutes, NUMERIC_RULES.nonNegative, 'Tempo do retorno (min)');
@@ -110,9 +109,16 @@ export function calculateOfferReturn(card: Pick<ReturnType<typeof calculateOffer
       ? { status: 'ready', value: { numerator: '0', denominator: '1' } }
       : difference;
   }
+  return { distance, minutes, additionalCost };
+}
+
+export function calculateOfferReturn(card: Pick<ReturnType<typeof calculateOfferCard>, 'distanceKm' | 'durationMinutes'>,
+  inputs: ReturnInputs, limits: ExactLimits) {
+  const leg = calculateReturnLeg(inputs, limits);
+  const { arithmetic } = planningArithmetic(limits);
   return {
-    totalDistanceKm: arithmetic('add', card.distanceKm, distance),
-    totalMinutes: arithmetic('add', card.durationMinutes, minutes),
-    additionalCost,
+    totalDistanceKm: arithmetic('add', card.distanceKm, leg.distance),
+    totalMinutes: arithmetic('add', card.durationMinutes, leg.minutes),
+    additionalCost: leg.additionalCost,
   };
 }

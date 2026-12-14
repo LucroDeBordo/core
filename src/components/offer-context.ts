@@ -8,7 +8,7 @@ export const offerContexts = INITIAL_EVALUATION_CONTEXTS.map(context => {
   const schedule = INITIAL_WORK_SCHEDULES.find(entry => entry.id === context.scheduleId);
   const objective = INITIAL_FINANCIAL_OBJECTIVES.find(entry => entry.id === context.objectiveId);
   if (!scenario || !schedule || !objective) throw new Error('Contexto da oferta sem cadastro correspondente.');
-  return { id: context.id, label: [scenario.name, schedule.name, objective.name].join(' · ') };
+  return { id: context.id, scenarioId: scenario.id, label: [scenario.name, schedule.name, objective.name].join(' · ') };
 });
 
 const emptyPolicy = {

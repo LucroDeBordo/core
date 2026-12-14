@@ -7,7 +7,9 @@ import type { OperationalScenario } from '../domain/scenario';
 import { formatAmount } from './format-amount';
 import { ScenarioCostGaps } from './ScenarioCostGaps';
 import { ScenarioFixedExpenses } from './ScenarioFixedExpenses';
-import type { FixedExpensesByScenario, UsageExpensesByScenario } from '../calculation-inputs';
+import type { CalculationInputs, FixedExpensesByScenario, UsageExpensesByScenario } from '../calculation-inputs';
+import { offerContexts } from './offer-context';
+import { monthlyDraftReturnExpense } from './return-projection';
 import { ScenarioUsageExpenses } from './ScenarioUsageExpenses';
 import { ScenarioExpenseOverview } from './ScenarioExpenseOverview';
 import { monthlyFixedExpenseSubtotal } from './fixed-expenses';
@@ -72,11 +74,15 @@ function ScenarioGoals({ scenario, onSelectOfferContext }: DashboardProps & Read
 }
 
 /** Primeira visão da matriz, com as metas dos cadastros de referência. */
-export function PlanningDashboard({ selection: [selected, setSelected], expenses, usageExpenses, competence, onSelectOfferContext }: DashboardProps & {
+export function PlanningDashboard({ selection: [selected, setSelected], expenses, usageExpenses, competence, offer, onSelectOfferContext }: DashboardProps & {
   selection: InputState<string>; expenses: InputState<FixedExpensesByScenario>;
   usageExpenses: InputState<UsageExpensesByScenario>; competence: string | null;
+  offer: Pick<CalculationInputs['offer'], 'contextId' | 'returnsByContext'>;
 }) {
   const visible = selected === '' ? scenarios : scenarios.filter(s => s.id === selected);
+  const context = offerContexts.find(entry => entry.id === offer.contextId);
+  const draft = context && offer.returnsByContext[context.id];
+  const monthly = draft && monthlyDraftReturnExpense(draft, limits);
   return (
     <section className="planning-dashboard" aria-labelledby="dashboard-title">
       <h2 id="dashboard-title">Metas por cenário</h2>
@@ -90,6 +96,13 @@ export function PlanningDashboard({ selection: [selected, setSelected], expenses
         <div key={scenario.id}>
           <ScenarioGoals scenario={scenario} onSelectOfferContext={onSelectOfferContext} />
           <ScenarioExpenses scenario={scenario} expenses={expenses} usageExpenses={usageExpenses} competence={competence} />
+          {context?.scenarioId === scenario.id && monthly && <dl className="context-return-budget">
+            <dt>Retorno sem passageiro · {context.label}</dt>
+            <dd>{competence ? <>
+              {competence.slice(5) + '/' + competence.slice(0, 4)} · {monthly.status === 'ready'
+                ? 'R$ ' + formatAmount(monthly.value, 2) : monthly.reason}
+            </> : 'Informe a competência do cálculo para incluir a estimativa no orçamento mensal.'}</dd>
+          </dl>}
           <ScenarioCostGaps scenario={scenario} requirements={INITIAL_COST_REQUIREMENTS} />
         </div>
       ))}
