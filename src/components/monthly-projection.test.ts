@@ -14,7 +14,12 @@ it('preserva custos por km independentes de receita e suspende a divisão sem di
     const inputs = { ...draft, totalDistanceKm, revenue };
     return projectedKilometerCosts('2026-12', inputs, ...parts, projectMonth(context, '2026-12', inputs, ...parts));
   }
-  expect(rates('100')).toMatchObject({ variable: metric('7','50'), operating: metric('129','200'), planned: metric('429','200') });
+  expect(rates('100')).toMatchObject({ variable: metric('7','50'), operating: metric('129','200'), planned: metric('429','200'),
+    revenue: metric('10'), net: metric('1571', '200') });
+  expect(rates('100', '0')).toMatchObject({ revenue: metric('0'), net: metric('-129', '200') });
+  const partial = { ...draft, totalDistanceKm: '100', extraordinary: '' };
+  expect(projectedKilometerCosts('2026-12', partial, ...parts, projectMonth(context, '2026-12', partial, ...parts)))
+    .toMatchObject({ revenue: metric('10'), net: { status: 'unavailable' } });
   expect(rates('100', '')).toMatchObject({ variable: metric('7','50'), operating: metric('129','200'), planned: { status: 'unavailable' } });
   for (const text of ['', '0', '-1']) expect(rates(text).status).toBe('unavailable');
 });

@@ -42,11 +42,14 @@ function monthlyGoal(contextId: string, competence: string): Metric {
   return { status: 'ready', value: goal.value };
 }
 
+function projectedRevenue(draft: MonthlyProjectionDraft): Metric {
+  return draft.assumption.trim() ? amount(draft.revenue, 'Repasse mensal') : pending('Descreva como estimou o repasse mensal.');
+}
+
 export function projectMonth(contextId: string, competence: string | null, draft: MonthlyProjectionDraft,
   fixed: Metric, usage: Metric, returns: Metric) {
   if (!contextId || !competence) return pending('Selecione o contexto e informe o mês de referência.');
-  if (!draft.assumption.trim()) return pending('Descreva como estimou o repasse mensal.');
-  const revenue = amount(draft.revenue, 'Repasse mensal');
+  const revenue = projectedRevenue(draft);
   if (revenue.status !== 'ready') return revenue;
   if (fixed.status !== 'ready') return fixed;
   const variable = arithmetic('add', usage, returns);
@@ -96,5 +99,7 @@ export function projectedKilometerCosts(competence: string | null, draft: Monthl
       extraordinaryCosts: extraordinary.value, fixedTaxes: fixedTaxes.value }, limits);
   }
   return { status: 'ready', distance: distance.value, variable: divide(variable), operating: divide(operating()),
+    revenue: divide(projection.status === 'ready' ? ready(projection.value.revenue) : projectedRevenue(draft)),
+    net: projection.status === 'ready' ? divide(ready(projection.value.netProfit)) : projection,
     planned: projection.status === 'ready' ? divide(ready(projection.value.plannedTotalCost)) : projection } as const;
 }
