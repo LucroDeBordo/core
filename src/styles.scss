@@ -278,6 +278,13 @@ p {
   button { white-space: nowrap; }
 }
 
+.planning-dashboard .budget-expense-breakdown {
+  small { display: block; font-weight: 400; }
+  th, td { overflow-wrap: anywhere; }
+  td { vertical-align: top; }
+  tr { break-inside: avoid; }
+}
+
 .planning-dashboard :is(.expense-overview, .expense-context) button {
   min-height: 2.75rem; padding: 0.4rem 0.65rem; font: inherit; cursor: pointer;
   color: $link; background: $surface-muted; border: 1px solid $border; border-radius: 0.35rem;

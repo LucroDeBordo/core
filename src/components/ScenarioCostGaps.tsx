@@ -2,10 +2,12 @@
 import type { CostRequirement } from '../domain/cost-requirement';
 import type { OperationalScenario } from '../domain/scenario';
 import { matchParameterScope } from '../domain/scope-match';
+import type { FixedExpensesByScenario } from '../calculation-inputs';
 
 type Props = Readonly<{
   scenario: Pick<OperationalScenario, 'id' | 'name' | 'vehicleId'>;
   requirements: readonly CostRequirement[];
+  fixedBudget?: { rows: FixedExpensesByScenario[string]; calendarId: string; competence: string | null };
 }>;
 
 /** Mostra as pendências declaradas no cadastro antes da apuração financeira. */

@@ -10,6 +10,7 @@ import { ScenarioFixedExpenses } from './ScenarioFixedExpenses';
 import type { CalculationInputs, FixedExpensesByScenario, UsageExpensesByScenario } from '../calculation-inputs';
 import { offerContexts } from './offer-context';
 import { MonthlyProjection } from './MonthlyProjection';
+import { BudgetExpenseBreakdown } from './BudgetExpenseBreakdown';
 import { monthlyDraftReturnExpense } from './return-projection';
 import { ScenarioUsageExpenses } from './ScenarioUsageExpenses';
 import { ScenarioExpenseOverview, type ContextReturn } from './ScenarioExpenseOverview';
@@ -50,6 +51,7 @@ function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, conte
   return <>
     <ScenarioExpenseOverview scenarioName={scenario.name} competence={competence} fixed={fixed} usage={usage}
       contextReturn={contextReturn} onEdit={openEditor}>
+      {contextReturn && <BudgetExpenseBreakdown scenario={scenario} competence={competence} fixedRows={fixedRows} usageRows={usageRows} />}
       {contextId && contextReturn && <MonthlyProjection contextId={contextId} competence={competence}
         state={projections} fixed={fixed} usage={usage} returns={contextReturn.monthly} monthlyLostDays={monthlyLostDays} />}
     </ScenarioExpenseOverview>
@@ -123,7 +125,8 @@ export function PlanningDashboard({ selection: [selected, setSelected], expenses
             projections={projections} contextId={context?.id}
             monthlyLostDays={offer.flowByContext[offer.contextId]?.monthlyLostDays ?? ''}
             contextReturn={context?.scenarioId === scenario.id ? { label: context.label, monthly } : undefined} />
-          <ScenarioCostGaps scenario={scenario} requirements={INITIAL_COST_REQUIREMENTS} />
+          <ScenarioCostGaps scenario={scenario} requirements={INITIAL_COST_REQUIREMENTS}
+            fixedBudget={{ rows: expenses[0][scenario.id] ?? [], calendarId: scenario.calendarId, competence }} />
         </div>
       ))}
     </section>
