@@ -1,0 +1,71 @@
+/* MPL-2.0 · FT-016.6. */
+import * as v from 'valibot';
+import type { CalculationInputs } from './calculation-inputs';
+import { INITIAL_EVALUATION_CONTEXTS, INITIAL_SCENARIOS } from './domain/initial-scenarios';
+import { inspectReturnDrafts } from './components/return-drafts';
+import { inspectMaintenanceDraft, MAX_MAINTENANCE_DRAFT_LENGTH } from './components/maintenance-draft';
+import { maxSimulationTextLength } from './components/simulation-input';
+import { fields, isRecord } from './json-fields';
+
+function sparseMap<T extends v.GenericSchema>(ids: readonly string[], item: T) {
+  const allowed = new Set(ids);
+  return v.pipe(v.custom<Record<string, unknown>>(value => isRecord(value) && Object.keys(value).every(key => allowed.has(key))),
+    v.record(v.string(), item));
+}
+
+const numeric = v.pipe(v.string(), v.maxLength(maxSimulationTextLength));
+const text = v.pipe(v.string(), v.maxLength(MAX_MAINTENANCE_DRAFT_LENGTH));
+const contexts = ['', ...INITIAL_EVALUATION_CONTEXTS.map(entry => entry.id)];
+const scenarios = ['', ...INITIAL_SCENARIOS.filter(entry => entry.enabled).map(entry => entry.id)];
+const cycles = ['urban', 'highway', 'mixed'] as const;
+const trial = fields({ price: numeric, efficiency: numeric });
+const band = fields({ badBelow: numeric, goodFrom: numeric });
+const basis = v.picklist(['conditional', 'marginal']);
+const policy = fields({
+  bounds: fields({ payoutPerKm: band, payoutPerHour: band }), ratingBounds: band, profitFloor: numeric,
+  caps: fields({ pickupKm: numeric, pickupMinutes: numeric, tripKm: numeric, tripMinutes: numeric }),
+  disabledCaps: fields({ pickupKm: v.boolean(), pickupMinutes: v.boolean(), tripKm: v.boolean(), tripMinutes: v.boolean() }),
+});
+const flow = fields({
+  offers: numeric, rating: numeric, zone: numeric, green: numeric, occupancy: numeric,
+  pickup: numeric, trip: numeric, reposition: numeric, other: numeric, monthlyLostDays: numeric,
+  zoneBasis: basis, greenBasis: basis, zoneAssumption: text, greenAssumption: text,
+});
+
+const schema = fields({
+  dashboardScenarioId: v.picklist(scenarios),
+  maintenance: fields({ profile: v.string(), adopted: v.boolean(), reason: text, kilometers: text }),
+  fuel: fields({
+    ethanol: fields({ price: numeric, efficiency: numeric, usableLitres: numeric }),
+    cycle: v.picklist(['', ...cycles]),
+    trialsByCycle: sparseMap(cycles, fields({ ethanol: trial, gasoline: trial })),
+    blendsByCycle: sparseMap(cycles, fields({ percent: numeric, efficiency: numeric, volume: numeric })),
+  }),
+  offer: fields({
+    contextId: v.picklist(contexts),
+    card: fields({ driverPayout: numeric, rotaProCostPerKm: numeric, pickupKm: numeric, pickupMinutes: numeric, tripKm: numeric, tripMinutes: numeric }),
+    rating: numeric, destination: text,
+    territoriesByContext: sparseMap(contexts, v.picklist(['unchecked', 'inside', 'outside'])),
+    policiesByContext: sparseMap(contexts, policy),
+    returnsByContext: v.unknown(),
+    flowByContext: sparseMap(contexts, flow),
+  }),
+});
+
+export function inspectCalculationInputs(input: unknown):
+  | { status: 'ready'; inputs: CalculationInputs }
+  | { status: 'unavailable'; reason: string } {
+  const parsed = v.safeParse(schema, input);
+  if (!parsed.success) {
+    const path = v.getDotPath(parsed.issues[0]);
+    return { status: 'unavailable', reason: 'Estrutura, campo ou referência incompatível no cálculo' + (path ? ': ' + path : '') + '.' };
+  }
+  const raw = parsed.output;
+  const maintenance = inspectMaintenanceDraft({ ...raw.maintenance, schemaVersion: 1 });
+  if (maintenance.status === 'unavailable') return maintenance;
+  const returns = inspectReturnDrafts(raw.offer.returnsByContext, contexts);
+  if (returns.status === 'unavailable') return returns;
+  return { status: 'ready', inputs: {
+    ...raw, maintenance: maintenance.draft, offer: { ...raw.offer, returnsByContext: returns.drafts },
+  } };
+}

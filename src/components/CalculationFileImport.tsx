@@ -1,0 +1,96 @@
+/** MPL-2.0 · RCF §§4.2 e 10 · FT-006.4b. */
+import { useRef, useState, type ChangeEvent } from 'react';
+import { INITIAL_PROFILE_REFERENCES } from '../domain/defaults';
+import { readCalculationFile, type CalculationDocument } from '../calculation-file';
+
+type Props = Readonly<{
+  active: CalculationDocument;
+  onImport: (next: CalculationDocument) => void;
+  maxBytes: number;
+}>;
+
+type Replacement = Readonly<{ before: CalculationDocument; after: CalculationDocument }>;
+type Preview = Replacement & Readonly<{ name: string; legacy: boolean }>;
+
+export function CalculationFileImport({ active, onImport, maxBytes }: Props) {
+  const generation = useRef(0);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [backup, setBackup] = useState<Replacement | null>(null);
+  const [message, setMessage] = useState('');
+
+  async function selectFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    const current = ++generation.current;
+    setPreview(null);
+    setMessage('');
+    if (!file) return;
+    if (file.size > maxBytes) {
+      setMessage('O arquivo excede o limite de ' + maxBytes + ' bytes.');
+      return;
+    }
+    setMessage('Lendo o arquivo de cálculo.');
+    try {
+      const bytes = await file.arrayBuffer();
+      if (generation.current !== current) return;
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      const result = readCalculationFile(text);
+      if (result.status === 'unavailable') {
+        setMessage(result.reason);
+        return;
+      }
+      const after = result.status === 'maintenance-only'
+        ? { ...active, inputs: { ...active.inputs, maintenance: result.maintenance } }
+        : { calculationId: result.header.calculationId, competence: result.header.competence, inputs: result.inputs };
+      setPreview({ before: active, after, name: file.name, legacy: result.status === 'maintenance-only' });
+      setMessage('Arquivo validado. Confira os dados antes de confirmar.');
+    } catch {
+      if (generation.current === current) setMessage('Falha na leitura do arquivo. Use um documento JSON em UTF-8.');
+    }
+  }
+
+  function confirm() {
+    if (!preview || active !== preview.before) return;
+    setBackup(preview);
+    onImport(preview.after);
+    setMessage(preview.legacy ? 'Manutenção importada para o cálculo aberto.' : 'Cálculo importado.');
+    setPreview(null);
+  }
+
+  function undo() {
+    if (!backup || active !== backup.after) return;
+    ++generation.current;
+    setPreview(null);
+    onImport(backup.before);
+    setBackup(null);
+    setMessage('Cálculo anterior restaurado.');
+  }
+
+  const stale = preview !== null && active !== preview.before;
+  const maintenance = preview?.after.inputs.maintenance;
+  return (
+    <div>
+      <label>Importar cálculo (.json) <input type="file" accept=".json,application/json" onChange={selectFile} /></label>
+      <div role="status">{stale ? 'O editor mudou. Selecione o arquivo novamente para revisar a substituição.' : message}</div>
+      {preview && maintenance && (
+        <section aria-label="Prévia da importação">
+          <p>{preview.legacy
+            ? 'Este arquivo antigo contém apenas manutenção. Confirmar atualiza esses quatro campos no cálculo aberto.'
+            : 'Confirmar substitui os dados em edição pelos dados de cenário, manutenção, combustíveis e oferta do arquivo.'} Arquivo: {preview.name}.</p>
+          <dl>
+            {!preview.legacy && <><dt>Competência</dt><dd>{preview.after.competence ?? 'Não informada'}</dd></>}
+            <dt>Perfil de manutenção</dt><dd>{INITIAL_PROFILE_REFERENCES.find(option => option.id === maintenance.profile)?.name}</dd>
+            <dt>Hipótese histórica adotada</dt><dd>{maintenance.adopted ? 'Sim' : 'Não'}</dd>
+            <dt>Fundamento</dt><dd>{maintenance.reason || 'Em branco'}</dd>
+            <dt>Distância total (km)</dt><dd>{maintenance.kilometers || 'Em branco'}</dd>
+          </dl>
+          <button type="button" disabled={stale} onClick={confirm}>Confirmar importação</button>
+          <button type="button" onClick={() => { setPreview(null); setMessage('Importação cancelada.'); }}>Cancelar importação</button>
+        </section>
+      )}
+      {backup && active === backup.after && (
+        <button type="button" onClick={undo}>Desfazer importação</button>
+      )}
+    </div>
+  );
+}

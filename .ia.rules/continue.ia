@@ -1,5 +1,7 @@
 # Planejador UberX — retomada da FT-001
 
+FT-016.6 em 14/12/2026. O job c6051fdc-a440-4f9c-8001-316c1b9de547 teve revisão 1 e Q8S 2/10. O supervisor corrigiu o validador e conectou a criação de cálculo independente, o intercâmbio JSON v2 e a leitura parcial do legado aos controles da tela. Prova original corrigida, 843 testes em 115 arquivos, build e fluxo real de arquivo no Chrome verificados. FT-016.7: salvamento e reabertura no navegador com o mesmo documento. A conclusão das três FTs e a publicação aguardam o aceite integrado.
+
 FT-016.5 validada em 14/12/2026. O job eb54be6d-c8cf-459c-883c-3984a422fda7 deixou a fábrica parcial, revisada em Q8S 4/10 (rev. 1). O supervisor corrigiu as referências e ligou cenário, manutenção, combustível e oferta ao mesmo estado editável no aplicativo. Passaram a prova de independência, 838 testes de 113 arquivos, build e a troca entre os painéis no Chrome. FT-016.6 valida o documento de entradas completo antes de salvar ou restaurar. Ações de arquivo, aceite integrado e publicação seguem pendentes.
 
 FT-016.4 validada em 14/12/2026. Job 276f3be2-37e4-43e0-b8a6-3d104da59109 revisado (Q8S 4/10, revisão 1). O editor compartilha o modelo dos oito campos do retorno com a validação por contexto. A prova original, o Chrome, 836 testes em 112 arquivos e o build passaram. A restauração do arquivo completo e a migração continuam pendentes. Próxima unidade FT-016.5: reunir as entradas já existentes de todos os painéis em um modelo inicial independente por cálculo. As FTs 012, 014 e 016 e a publicação permanecem abertas.

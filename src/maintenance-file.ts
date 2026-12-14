@@ -40,6 +40,10 @@ export function readMaintenanceFile(text: string, maxBytes: number) {
   } catch {
     return unavailable('O arquivo contém JSON inválido.');
   }
+  return inspectMaintenanceFile(input);
+}
+
+export function inspectMaintenanceFile(input: unknown) {
   const envelope = safeParse(envelopeSchema, input);
   if (!envelope.success) return unavailable('O arquivo precisa de um cabeçalho e da seção de manutenção reconhecida.');
   const checkedHeader = inspectPlannerFileHeader(envelope.output.header);

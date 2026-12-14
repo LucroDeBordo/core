@@ -23,8 +23,8 @@ it('apresenta seis metas nominais no cenário equilibrado', () => {
 it('oferece a simulação de manutenção a partir da tela inicial com adoção desmarcada', () => {
   const html = renderToStaticMarkup(<App />);
   expect(html).toContain('Planejamento financeiro');
-  expect(html).toMatch(/<nav\b[^>]*role="toolbar"[^>]*>.*?<button\b[^>]*>Exportar manutenção \(\.json\)<\/button>.*?<\/nav>/u);
-  expect(html).toMatch(/Importar manutenção \(\.json\).*?<input\b[^>]*type="file"[^>]*accept="\.json,application\/json"/u);
+  expect(html).toMatch(/<nav\b[^>]*role="toolbar"[^>]*>.*?<button\b[^>]*>Exportar cálculo \(\.json\)<\/button>.*?<\/nav>/u);
+  expect(html).toMatch(/Importar cálculo \(\.json\).*?<input\b[^>]*type="file"[^>]*accept="\.json,application\/json"/u);
   expect(html).not.toContain('Confirmar importação');
   expect(html).not.toContain('Desfazer importação');
   const checkbox = html.match(/<input\b[^>]*\btype="checkbox"[^>]*>/iu);

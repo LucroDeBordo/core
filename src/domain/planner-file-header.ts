@@ -9,12 +9,16 @@ function canonicalUtc(value: string): boolean {
   return Number.isFinite(instant) && new Date(instant).toISOString() === value;
 }
 
+export const fileDateFields = {
+  exportedAt: pipe(string(), check(canonicalUtc)),
+  competence: nullable(pipe(string(), regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u))),
+};
+
 const headerSchema = strictObject({
   schemaVersion: literal(formatIdentity.schemaVersion),
   applicationId: literal(formatIdentity.applicationId),
   exportVersion: literal(formatIdentity.exportVersion),
-  exportedAt: pipe(string(), check(canonicalUtc)),
-  competence: nullable(pipe(string(), regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u))),
+  ...fileDateFields,
 });
 
 export type PlannerFileHeader = Readonly<InferOutput<typeof headerSchema>>;
