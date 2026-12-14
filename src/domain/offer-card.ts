@@ -52,6 +52,7 @@ export type ReturnPolicy = Readonly<{
   timeRatePerHour?: NumericInput;
   minimumCost?: NumericInput;
   maximumCost?: NumericInput;
+  alreadyCountedCost?: NumericInput;
 }>;
 export type ReturnInputs = Readonly<{ distanceKm: NumericInput; durationMinutes: NumericInput; variableCostPerKm: NumericInput; policy?: ReturnPolicy }>;
 
@@ -100,7 +101,15 @@ export function calculateOfferReturn(card: Pick<ReturnType<typeof calculateOffer
   const quantity = hourly ? arithmetic('divide', minutes, minutesPerHour) : distance;
   const rate = read(policy.timeRatePerHour ?? inputs.variableCostPerKm, NUMERIC_RULES.nonNegative,
     hourly ? 'Custo do tempo de retorno (R$/h)' : 'Custo variável do retorno (R$/km)');
-  const additionalCost = estimateReturnCost(quantity, rate, policy, limits);
+  const estimatedCost = estimateReturnCost(quantity, rate, policy, limits);
+  let additionalCost = estimatedCost;
+  if (policy.alreadyCountedCost !== undefined) {
+    const counted = read(policy.alreadyCountedCost, NUMERIC_RULES.nonNegative, 'Valor já contabilizado para este retorno');
+    const difference = arithmetic('subtract', estimatedCost, counted);
+    additionalCost = difference.status === 'ready' && difference.value.numerator.startsWith('-')
+      ? { status: 'ready', value: { numerator: '0', denominator: '1' } }
+      : difference;
+  }
   return {
     totalDistanceKm: arithmetic('add', card.distanceKm, distance),
     totalMinutes: arithmetic('add', card.durationMinutes, minutes),

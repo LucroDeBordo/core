@@ -10,7 +10,10 @@ import { formatAmount } from './format-amount';
 import { maxSimulationTextLength, parseSimulationInput } from './simulation-input';
 
 const emptyDraft = { driverPayout: '', rotaProCostPerKm: '', pickupKm: '', pickupMinutes: '', tripKm: '', tripMinutes: '' };
-const emptyReturnDraft = { distanceKm: '', durationMinutes: '', variableCostPerKm: '', timeRatePerHour: '', basis: 'distance', minimumCost: '', maximumCost: '' };
+const emptyReturnDraft = {
+  distanceKm: '', durationMinutes: '', variableCostPerKm: '', timeRatePerHour: '',
+  basis: 'distance', minimumCost: '', maximumCost: '', alreadyCountedCost: '',
+};
 const groups = [
   { name: 'Valores da oferta', fields: [['driverPayout', 'Repasse anunciado ao motorista (R$)'], ['rotaProCostPerKm', 'Custo por km do veículo no aplicativo de destino (R$/km)']] },
   { name: 'Coleta até o embarque', fields: [['pickupKm', 'Distância da coleta (km)'], ['pickupMinutes', 'Tempo da coleta (min)']] },
@@ -70,6 +73,7 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
       timeRatePerHour: returnDraft.basis === 'time' ? parseSimulationInput(returnDraft.timeRatePerHour) : undefined,
       minimumCost: returnDraft.minimumCost.trim() ? parseSimulationInput(returnDraft.minimumCost) : undefined,
       maximumCost: returnDraft.maximumCost.trim() ? parseSimulationInput(returnDraft.maximumCost) : undefined,
+      alreadyCountedCost: returnDraft.alreadyCountedCost.trim() ? parseSimulationInput(returnDraft.alreadyCountedCost) : undefined,
     },
   }, limits);
   const screening = screenOfferWithRatingBand(parseSimulationInput(rating), destination.trim() ? territory : 'unchecked', parseBounds(ratingBounds), limits);
@@ -236,12 +240,14 @@ export function OfferSimulator({ contextId, onSelectContext }: Readonly<{ contex
               : ['variableCostPerKm', 'Custo operacional variável do retorno (R$/km)'] as const,
             ['minimumCost', 'Piso da estimativa (R$, opcional)'],
             ['maximumCost', 'Teto da estimativa (R$, opcional)'],
+            ['alreadyCountedCost', 'Valor deste retorno já incluído no orçamento (R$, opcional)'],
           ] as const).map(([key, label]) => <label key={key}>{label}
             <input id={'offer-return-' + key} inputMode="decimal" value={returnDraft[key]} onChange={event => editReturn(key, event.currentTarget.value)} />
           </label>)}
         </fieldset>
         <p>Use a taxa do trecho sem passageiro. Deixe piso e teto vazios para usar o valor calculado.
-          Os limites ajustam somente a estimativa do retorno. Confira se esse gasto já foi contabilizado antes de somá-lo ao orçamento.</p>
+          Depois de aplicar os limites, o simulador desconta o que você já contou para este mesmo trecho e período.
+          Deixe o valor contabilizado em branco para ver a estimativa sem desconto.</p>
         <dl className="return-results" aria-live="polite">
           <dt>Distância de coleta, viagem e retorno</dt><dd>{show(reposition.totalDistanceKm, false, ' km')}</dd>
           <dt>Tempo de coleta, viagem e retorno</dt><dd>{show(reposition.totalMinutes, false, ' min')}</dd>

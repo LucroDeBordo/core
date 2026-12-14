@@ -20,6 +20,19 @@ it('limita a previsão da modalidade selecionada sem alterar a distância percor
   expect(run({ policy: { timeRatePerHour: value('12'), maximumCost: value('5') } }).additionalCost).toEqual({ ...ready('5'), inputStatus: 'provided' });
   expect(run({ policy: { maximumCost: value('0') } }).additionalCost).toEqual({ ...ready('0'), inputStatus: 'provided' });
 });
+it('deduz a parcela já contabilizada depois do piso e do teto, sem crédito nem alteração de km ou tempo', () => {
+  const counted = (amount: string) => ({ alreadyCountedCost: value(amount) });
+  expect(run({ policy: counted('1') })).toMatchObject({
+    additionalCost: ready('2'), totalDistanceKm: ready('152'), totalMinutes: ready('150'),
+  });
+  expect(run({ policy: counted('0') }).additionalCost).toMatchObject(ready('3'));
+  expect(run({ policy: counted('4') }).additionalCost).toMatchObject(ready('0'));
+  expect(run({ policy: { minimumCost: value('4'), ...counted('2') } }).additionalCost).toMatchObject(ready('2'));
+  expect(run({ policy: { timeRatePerHour: value('12'), maximumCost: value('5'), ...counted('2') } }).additionalCost).toMatchObject(ready('3'));
+  expect(run({ policy: counted('-1') }).additionalCost.status).toBe('unavailable');
+  expect(run({ policy: { alreadyCountedCost: missing } }).additionalCost.status).toBe('unavailable');
+  expect(run({ distanceKm: missing, policy: counted('4') }).additionalCost.status).toBe('unavailable');
+});
 it('ignora o piso para retorno inexistente e preserva os erros de limites e de quantidade', () => {
   const none = { distanceKm: value('0'), durationMinutes: value('0') };
   expect(run({ ...none, variableCostPerKm: missing, policy: { minimumCost: value('2') } }).additionalCost).toEqual({ ...ready('0'), inputStatus: 'provided' });

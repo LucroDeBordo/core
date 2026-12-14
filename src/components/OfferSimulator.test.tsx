@@ -15,7 +15,8 @@ it('liga a ferramenta manual à página inicial com critérios e entradas penden
   expect(section).toContain('Repasse anunciado ao motorista');
   expect(section).toContain('Custo por km do veículo no aplicativo de destino');
   expect(html.replace(/<[^>]+>/gu, ' ')).not.toMatch(/rota pro/iu);
-  expect(section.match(/<input\b/gu)).toHaveLength(28);
+  expect(section.match(/<input\b/gu)).toHaveLength(29);
+  expect(section).toContain('id="offer-return-alreadyCountedCost"');
   expect(section).toContain('id="offer-return-basis"');
   expect(section).toContain('id="offer-return-minimumCost"');
   expect(section).toContain('id="offer-return-maximumCost"');
