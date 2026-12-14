@@ -56,6 +56,15 @@ export function FuelComparison({ state }: { state: InputState<CalculationInputs[
             o ensaio registrou {efficiencyReference.ethanol} km/L com etanol e {efficiencyReference.gasoline} km/L com gasolina.
             O consumo medido por você pode variar conforme o percurso e as condições de uso.</p>
           <a href={fuelEfficiencyReference.source} target="_blank" rel="noreferrer">Consultar a tabela do Inmetro</a>
+          <p><button type="button" disabled={draft.ethanol.efficiency !== '' && draft.gasoline.efficiency !== ''}
+            onClick={() => setTrials(previous => {
+              const pair = previous[cycle] ?? emptyFuelPair;
+              const efficiencies = efficiencyReference ?? { ethanol: '', gasoline: '' };
+              return { ...previous, [cycle]: {
+                ethanol: { ...pair.ethanol, efficiency: pair.ethanol.efficiency === '' ? efficiencies.ethanol : pair.ethanol.efficiency },
+                gasoline: { ...pair.gasoline, efficiency: pair.gasoline.efficiency === '' ? efficiencies.gasoline : pair.gasoline.efficiency },
+              } };
+            })}>Preencher eficiências em branco</button></p>
         </details>}
         <div className="comparison-fields">
           {fuels.map(fuel => <fieldset key={fuel.id}>
