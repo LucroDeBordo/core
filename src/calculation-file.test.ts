@@ -33,6 +33,33 @@ it('identifica o legado como atualização parcial de manutenção, com competê
   expect(readCalculationFile(file.text)).toEqual({ status: 'maintenance-only', header: header.header, maintenance: draft });
 });
 
+it.each([2, 3, 4, 5])('preserva o retorno histórico no arquivo v%i e recusa campos estranhos ou ausentes', version => {
+  const { inputs, calculationId } = newCalculationDocument();
+  const metadata = { calculationId, exportedAt, competence: '2026-12' };
+  const legacyReturn = {
+    basis: 'time', distanceKm: '2', durationMinutes: '30', variableCostPerKm: '2,50',
+    timeRatePerHour: '12', minimumCost: '', maximumCost: '5,50', alreadyCountedCost: '1,',
+  };
+  const header = { applicationId: 'jcem.pro-uber', kind: 'calculation', schemaVersion: version, exportVersion: version, ...metadata };
+  const { fixedExpensesByScenario, usageExpensesByScenario, ...common } = inputs;
+  const data = {
+    ...common,
+    ...(version >= 3 && { fixedExpensesByScenario }),
+    ...(version >= 4 && { usageExpensesByScenario }),
+  };
+  const open = (draft: Record<string, string>) => readCalculationFile(JSON.stringify({
+    header, data: { ...data, offer: { ...data.offer, returnsByContext: { '': draft } } },
+  }));
+  const preview = open(legacyReturn);
+  if (preview.status !== 'preview') throw Error('Esperada prévia do arquivo v' + version);
+  expect(preview.header).toEqual(header);
+  expect(preview.inputs.offer.returnsByContext['']).toMatchObject(legacyReturn);
+  expect(open({ ...legacyReturn, monthlyEquivalentReturns: '0' }).status).toBe('unavailable');
+  const incomplete: Record<string, string> = { ...legacyReturn };
+  delete incomplete.alreadyCountedCost;
+  expect(open(incomplete).status).toBe('unavailable');
+});
+
 it('restaura os fixos por cenário e migra um arquivo v2 sem criar despesas', () => {
   const { inputs, calculationId } = newCalculationDocument();
   const scenario = inputs.dashboardScenarioId;
