@@ -17,7 +17,7 @@ import { ScenarioExpenseOverview, type ContextReturn } from './ScenarioExpenseOv
 import { monthlyFixedExpenseSubtotal } from './fixed-expenses';
 import { monthlyUsageExpenseSubtotal } from './usage-expense-draft';
 import { monthlySourceCost, type OperatingInputs } from './monthly-source-costs';
-import { emptyMonthlyProjection } from './monthly-projection';
+import { budgetGroupAmount, emptyMonthlyProjection } from './monthly-projection';
 import { planningArithmetic } from '../domain/planning-arithmetic';
 
 const limits = { maxInputLength: 128, maxDigits: 256 };
@@ -38,11 +38,14 @@ function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, conte
   const fixed = monthlyFixedExpenseSubtotal(fixedRows, scenario.calendarId, limits);
   const usage = monthlyUsageExpenseSubtotal(usageRows, scenario.id, competence, limits);
   const draft = (contextReturn && contextId && projections[0][contextId]) || emptyMonthlyProjection;
+  const includedFixed = budgetGroupAmount(draft, 'fixed', fixed);
+  const includedUsage = budgetGroupAmount(draft, 'usage', usage);
+  const includedReturn = contextReturn && { ...contextReturn, monthly: budgetGroupAmount(draft, 'returns', contextReturn.monthly) };
   const ethanol = monthlySourceCost('ethanol', scenario.id, draft, operating);
   const maintenance = monthlySourceCost('maintenance', scenario.id, draft, operating);
   const { arithmetic } = planningArithmetic(limits);
   const linked = arithmetic('add', ethanol, maintenance);
-  const allUsage = arithmetic('add', usage, linked);
+  const allUsage = arithmetic('add', includedUsage, linked);
   function openEditor(group: 'fixed' | 'usage' | 'return') {
     if (group === 'return') {
       const field = document.getElementById('offer-return-monthlyEquivalentReturns');
@@ -59,12 +62,14 @@ function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, conte
     }
   }
   return <>
-    <ScenarioExpenseOverview scenarioName={scenario.name} competence={competence} fixed={fixed} usage={usage}
+    <ScenarioExpenseOverview scenarioName={scenario.name} competence={competence} fixed={includedFixed} usage={includedUsage}
+      excludedGroups={draft.excludedGroups}
       linked={draft.sources?.ethanol?.enabled || draft.sources?.maintenance?.enabled ? linked : undefined}
-      contextReturn={contextReturn} onEdit={openEditor}>
-      {contextReturn && <BudgetExpenseBreakdown scenario={scenario} competence={competence} fixedRows={fixedRows} usageRows={usageRows} />}
-      {contextId && contextReturn && <MonthlyProjection contextId={contextId} competence={competence}
-        state={projections} fixed={fixed} usage={allUsage} returns={contextReturn.monthly} monthlyLostDays={monthlyLostDays}
+      contextReturn={includedReturn} onEdit={openEditor}>
+      {includedReturn && <BudgetExpenseBreakdown scenario={scenario} competence={competence}
+        fixedRows={draft.excludedGroups?.fixed ? [] : fixedRows} usageRows={draft.excludedGroups?.usage ? [] : usageRows} />}
+      {contextId && includedReturn && <MonthlyProjection contextId={contextId} competence={competence}
+        state={projections} fixed={includedFixed} usage={allUsage} returns={includedReturn.monthly} monthlyLostDays={monthlyLostDays}
         sourceCosts={{ ethanol, maintenance }} maintenanceProfile={operating.maintenance.profile} />}
     </ScenarioExpenseOverview>
     <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} competence={competence} />

@@ -11,6 +11,24 @@ import { pirassunungaToll } from './components/usage-expense-references';
 
 const exportedAt = '2026-12-14T00:00:00.000Z';
 
+it('preserva exclusões por contexto e não altera as escolhas de um orçamento v13', () => {
+  const { inputs, calculationId } = newCalculationDocument();
+  const context = INITIAL_EVALUATION_CONTEXTS[0].id;
+  inputs.projectionsByContext[context] = { ...emptyMonthlyProjection, excludedGroups: { fixed: true, usage: false } };
+  const saved = writeCalculationFile(inputs, { calculationId, competence: '2026-12', exportedAt });
+  if (saved.status !== 'ready') throw Error(saved.reason);
+  expect(readCalculationFile(saved.text)).toMatchObject({ status: 'preview', inputs });
+  const raw = JSON.parse(saved.text);
+  const draft = raw.data.projectionsByContext[context];
+  draft.excludedGroups.other = true;
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  delete draft.excludedGroups.other;
+  raw.header.schemaVersion = raw.header.exportVersion = 13;
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  delete draft.excludedGroups;
+  expect(readCalculationFile(JSON.stringify(raw))).toMatchObject({ status: 'preview', header: { schemaVersion: 13 } });
+});
+
 it('conserva o vínculo da despesa contratada mesmo renomeada e recusa conflitos de categoria', () => {
   const { inputs, calculationId } = newCalculationDocument();
   const scenario = inputs.dashboardScenarioId;
@@ -111,7 +129,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 13, exportVersion: 13 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 14, exportVersion: 14 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');

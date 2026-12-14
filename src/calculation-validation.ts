@@ -11,6 +11,7 @@ import { MAINTENANCE_RATE_REFERENCES } from './domain/defaults';
 import { licensingReference, ipvaReference } from './components/fixed-expense-references';
 import { pirassunungaToll } from './components/usage-expense-references';
 import { contractExpenseCategories } from './components/contract-expenses';
+import { budgetGroupLabels } from './components/monthly-projection';
 
 function sparseMap<T extends v.GenericSchema>(ids: readonly string[], item: T) {
   const allowed = new Set(ids);
@@ -59,6 +60,7 @@ const legacyProjections = sparseMap(contexts.filter(Boolean), v.pipe(fields(proj
   v.transform(draft => ({ ...draft, totalDistanceKm: '' }))));
 const schema = fields({
   projectionsByContext: sparseMap(contexts.filter(Boolean), v.strictObject({ ...projectionFields, totalDistanceKm: numeric,
+    excludedGroups: v.optional(sparseMap(Object.keys(budgetGroupLabels), v.boolean())),
     sources: v.optional(v.strictObject({
       ethanol: v.optional(fields({ enabled: v.boolean(), counted: numeric })),
       maintenance: v.optional(v.strictObject({ enabled: v.boolean(), counted: numeric,
@@ -88,7 +90,7 @@ const schema = fields({
   }),
 });
 
-export function inspectCalculationInputs(input: unknown, sourceVersion = 13):
+export function inspectCalculationInputs(input: unknown, sourceVersion = 14):
   | { status: 'ready'; inputs: CalculationInputs }
   | { status: 'unavailable'; reason: string } {
   if (sourceVersion < 7 && isRecord(input)) {
@@ -107,6 +109,9 @@ export function inspectCalculationInputs(input: unknown, sourceVersion = 13):
     return { status: 'unavailable', reason: 'Estrutura, campo ou referência incompatível no cálculo' + (path ? ': ' + path : '') + '.' };
   }
   const raw = parsed.output;
+  if (sourceVersion < 14 && Object.values(raw.projectionsByContext).some(draft => draft.excludedGroups !== undefined)) {
+    return { status: 'unavailable', reason: 'Esta versão do cálculo não comporta a exclusão de grupos por contexto.' };
+  }
   if (sourceVersion < 12 && Object.values(raw.projectionsByContext).some(draft => draft.sources?.maintenance?.items !== undefined)) {
     return { status: 'unavailable', reason: 'As escolhas individuais de manutenção exigem a versão 12 do cálculo.' };
   }

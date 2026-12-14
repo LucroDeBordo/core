@@ -3,7 +3,7 @@ import type { CalculationInputs } from '../calculation-inputs';
 import type { Metric } from '../domain/planning-arithmetic';
 import { formatAmount } from './format-amount';
 import type { InputState } from './input-state';
-import { emptyMonthlyProjection, projectedKilometerCosts, projectMonth, type MonthlyProjectionDraft } from './monthly-projection';
+import { budgetGroupLabels, emptyMonthlyProjection, projectedKilometerCosts, projectMonth, type MonthlyProjectionDraft } from './monthly-projection';
 import { MAX_MAINTENANCE_DRAFT_LENGTH } from './maintenance-draft';
 import { maxSimulationTextLength } from './simulation-input';
 import { ProjectionPeriods } from './ProjectionPeriods';
@@ -61,7 +61,9 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
       </label>
       {amounts.map(([key, label]) => <label key={key}>{label}
         <input id={'projection-' + key} inputMode="decimal" maxLength={maxSimulationTextLength} value={draft[key]}
+          disabled={key !== 'revenue' && draft.excludedGroups?.[key]}
           onChange={e => edit({ [key]: e.currentTarget.value })} />
+        {key !== 'revenue' && draft.excludedGroups?.[key] && <small>{budgetGroupLabels[key]} fora deste orçamento. O valor digitado foi preservado.</small>}
       </label>)}
       <label>Distância total projetada no mês (km)
         <input id="projection-total-km" inputMode="decimal" maxLength={maxSimulationTextLength}

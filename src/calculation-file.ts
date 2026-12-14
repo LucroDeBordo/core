@@ -7,7 +7,7 @@ import { fields, isRecord } from './json-fields';
 import { inspectMaintenanceFile } from './maintenance-file';
 
 export const maxCalculationFileBytes = 8 * 1024 * 1024;
-const identity = { applicationId: 'jcem.pro-uber', kind: 'calculation', schemaVersion: 13, exportVersion: 13 } as const;
+const identity = { applicationId: 'jcem.pro-uber', kind: 'calculation', schemaVersion: 14, exportVersion: 14 } as const;
 const headerSchema = fields({
   applicationId: v.literal(identity.applicationId), kind: v.literal(identity.kind),
   schemaVersion: v.literal(identity.schemaVersion), exportVersion: v.literal(identity.exportVersion),
@@ -60,10 +60,10 @@ export function readCalculationFile(text: string) {
     if (legacy.status === 'unavailable') return legacy;
     return { status: 'maintenance-only', header: legacy.header, maintenance: legacy.draft } as const;
   }
-  let sourceVersion: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 = identity.schemaVersion;
+  let sourceVersion: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 = identity.schemaVersion;
   if (isRecord(raw) && isRecord(raw.header) && isRecord(raw.data) && raw.header.schemaVersion === raw.header.exportVersion) {
     const version = raw.header.schemaVersion;
-    if (version === 4 || version === 5 || version === 6 || version === 7 || version === 8 || version === 9 || version === 10 || version === 11 || version === 12) {
+    if (version === 4 || version === 5 || version === 6 || version === 7 || version === 8 || version === 9 || version === 10 || version === 11 || version === 12 || version === 13) {
       sourceVersion = version;
       raw = { ...raw, header: { ...raw.header, schemaVersion: identity.schemaVersion, exportVersion: identity.exportVersion } };
     } else if (!Object.hasOwn(raw.data, 'usageExpensesByScenario') &&

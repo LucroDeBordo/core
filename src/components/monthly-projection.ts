@@ -11,8 +11,14 @@ import { calculateOperatingCost } from '../domain/operating-cost';
 
 export type BudgetMaintenanceItems = Record<string, { enabled: boolean; rate?: string }>;
 type BudgetSource = { enabled: boolean; counted: string };
+export const budgetGroupLabels = {
+  fixed: 'Despesas fixas cadastradas', usage: 'Despesas variáveis cadastradas', returns: 'Retorno sem passageiro',
+  extraordinary: 'Despesas extraordinárias', fixedTaxes: 'Encargos fixos adicionais',
+} as const;
+export type BudgetGroup = keyof typeof budgetGroupLabels;
 export type MonthlyProjectionDraft = Readonly<{
   sources?: { ethanol?: BudgetSource; maintenance?: BudgetSource & { items?: BudgetMaintenanceItems } };
+  excludedGroups?: Partial<Record<BudgetGroup, boolean>>;
   revenue: string; assumption: string; extraordinary: string; fixedTaxes: string; totalDistanceKm: string;
   titheEnabled: boolean; taxMode: '' | 'off' | 'on'; taxPercent: string;
 }>;
@@ -26,6 +32,11 @@ const zero = { status: 'ready', value: { numerator: '0', denominator: '1' } } as
 const hundred = { status: 'ready', value: { numerator: '100', denominator: '1' } } as const;
 const pending = (reason: string) => ({ status: 'unavailable', reason }) as const;
 const amount = (text: string, label: string) => read(parseSimulationInput(text), NUMERIC_RULES.nonNegative, label);
+
+/** A exclusão vale apenas na projeção do contexto e preserva o lançamento no cadastro. */
+export function budgetGroupAmount(draft: MonthlyProjectionDraft, key: BudgetGroup, value: Metric): Metric {
+  return draft.excludedGroups?.[key] ? zero : value;
+}
 
 function monthlyGoal(contextId: string, competence: string): Metric {
   const context = INITIAL_EVALUATION_CONTEXTS.find(entry => entry.id === contextId);
@@ -57,9 +68,9 @@ export function projectMonth(contextId: string, competence: string | null, draft
   if (fixed.status !== 'ready') return fixed;
   const variable = arithmetic('add', usage, returns);
   if (variable.status !== 'ready') return variable;
-  const extraordinary = amount(draft.extraordinary, 'Despesas extraordinárias');
+  const extraordinary = budgetGroupAmount(draft, 'extraordinary', amount(draft.extraordinary, 'Despesas extraordinárias'));
   if (extraordinary.status !== 'ready') return extraordinary;
-  const fixedTaxes = amount(draft.fixedTaxes, 'Encargos fixos adicionais');
+  const fixedTaxes = budgetGroupAmount(draft, 'fixedTaxes', amount(draft.fixedTaxes, 'Encargos fixos adicionais'));
   if (fixedTaxes.status !== 'ready') return fixedTaxes;
   if (!draft.taxMode) return pending('Escolha se deseja simular imposto sobre o repasse.');
   const taxPercent = draft.taxMode === 'on'
@@ -94,9 +105,9 @@ export function projectedKilometerCosts(competence: string | null, draft: Monthl
     if (projection.status === 'ready') return ready(projection.value.operatingCost);
     if (fixed.status !== 'ready') return fixed;
     if (variable.status !== 'ready') return variable;
-    const extraordinary = amount(draft.extraordinary, 'Despesas extraordinárias');
+    const extraordinary = budgetGroupAmount(draft, 'extraordinary', amount(draft.extraordinary, 'Despesas extraordinárias'));
     if (extraordinary.status !== 'ready') return extraordinary;
-    const fixedTaxes = amount(draft.fixedTaxes, 'Encargos fixos adicionais');
+    const fixedTaxes = budgetGroupAmount(draft, 'fixedTaxes', amount(draft.fixedTaxes, 'Encargos fixos adicionais'));
     if (fixedTaxes.status !== 'ready') return fixedTaxes;
     return calculateOperatingCost({ fixedCosts: fixed.value, usageCosts: variable.value,
       extraordinaryCosts: extraordinary.value, fixedTaxes: fixedTaxes.value }, limits);

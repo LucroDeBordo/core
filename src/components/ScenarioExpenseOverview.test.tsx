@@ -7,6 +7,26 @@ import { createCalculationInputs } from '../calculation-inputs';
 import { offerContexts } from './offer-context';
 import { emptyReturnDraft } from './return-drafts';
 import type { Metric } from '../domain/planning-arithmetic';
+import { emptyMonthlyProjection } from './monthly-projection';
+
+it('distingue cadastro vazio de exclusão explícita e mantém as fontes independentes no mesmo orçamento', () => {
+  const inputs = createCalculationInputs();
+  const context = offerContexts[0];
+  inputs.offer.contextId = context.id;
+  inputs.projectionsByContext[context.id] = { ...emptyMonthlyProjection, revenue: '1000', assumption: 'Teste',
+    totalDistanceKm: '100', titheEnabled: false, taxMode: 'off', sources: { ethanol: { enabled: true, counted: '0' } } };
+  const operating = { ethanol: { ...inputs.fuel.ethanol, price: '3,40', efficiency: '6,8' }, maintenance: inputs.maintenance };
+  const render = () => renderToStaticMarkup(<PlanningDashboard selection={[context.scenarioId, vi.fn()]}
+    expenses={[{}, vi.fn()]} usageExpenses={[{}, vi.fn()]} projections={[inputs.projectionsByContext, vi.fn()]} offer={inputs.offer}
+    operating={operating} competence="2026-12" onSelectOfferContext={vi.fn()} />);
+  expect(render()).toMatch(/data-context-expense-subtotal="true">Nenhuma despesa fixa cadastrada/);
+  inputs.projectionsByContext[context.id] = { ...inputs.projectionsByContext[context.id],
+    excludedGroups: { fixed: true, usage: true, returns: true, extraordinary: true, fixedTaxes: true } };
+  const html = render();
+  expect(html).toMatch(/data-context-expense-subtotal="true">R\$ 50,00/);
+  expect(html).toContain('<dt>Lucro líquido projetado</dt><dd>R$ 950,00</dd>');
+  expect(html).toContain('Fora deste orçamento por sua escolha');
+});
 
 it('soma os três grupos antes de arredondar e conserva o motivo de uma pendência', () => {
   const third: Metric = { status: 'ready', value: { numerator: '1', denominator: '3' } };

@@ -4,6 +4,7 @@ import { planningArithmetic } from '../domain/planning-arithmetic';
 import { formatAmount } from './format-amount';
 import { printReport } from './print-report';
 import type { ReactNode } from 'react';
+import { budgetGroupLabels, type BudgetGroup, type MonthlyProjectionDraft } from './monthly-projection';
 
 const { arithmetic } = planningArithmetic({ maxInputLength: 128, maxDigits: 256 });
 
@@ -15,12 +16,14 @@ type Props = Readonly<{
   fixed: Metric;
   usage: Metric;
   linked?: Metric;
+  excludedGroups?: MonthlyProjectionDraft['excludedGroups'];
   contextReturn?: ContextReturn;
   children?: ReactNode;
   onEdit: (group: 'fixed' | 'usage' | 'return') => void;
 }>;
 
-export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage, linked, contextReturn, onEdit, children }: Props) {
+export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage, linked, excludedGroups, contextReturn, onEdit, children }: Props) {
+  const exclusions = (Object.keys(budgetGroupLabels) as BudgetGroup[]).filter(key => excludedGroups?.[key]);
   const groups = [
     { key: 'fixed', name: 'Despesas fixas', metric: fixed },
     { key: 'usage', name: 'Despesas variáveis por uso', metric: usage },
@@ -41,6 +44,7 @@ export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage
     </tr>)}</tbody>
   </table>
     {contextReturn && <div className="expense-context">
+      {exclusions.length > 0 && <p>Fora deste orçamento por sua escolha · {exclusions.map(key => budgetGroupLabels[key]).join(', ')}.</p>}
       <dl className="context-return-budget">
         <dt>Retorno sem passageiro · {contextReturn.label}</dt>
         <dd>{competence ? <>
