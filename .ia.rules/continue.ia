@@ -1,5 +1,7 @@
 # Planejador UberX — retomada da FT-001
 
+FT-016.1 da campanha ISSUES-20261213: job 80464f65-993a-4b8d-82ab-08ad526f980d aceito em fila para o cálculo de reposicionamento da issue #3, na raiz jcem.pro-uber e neste chat. Preservar a solicitação, aguardar a entrega e comparar motor, testes e Git antes do recibo de qualidade. Publicação, fechamento e aceite das três issues permanecem pendentes.
+
 Em 13/12/2026 o usuário autorizou FT-012/014/016 após o commit normativo d4da3f5 e a publicação após o aceite integrado. FT-004.7a corrigida e verificada, inclusive ausência de repasse distinta de zero. #1 já removeu da apresentação o nome comercial do aplicativo de destino. O gate do produto passou em 830 testes de 110 arquivos, tipos, lint e build. #3 inicia pela política de custo do retorno; permanecem modelo completo, valores de referência, painéis e relatórios conforme o plano. O backend da distribuição não é alvo destas issues.
 
 Campanha ISSUES-20261213 em `.ia.rules/state/contexts/ISSUES-20261213/master.md`. FT-011/012 ligadas a #1, FT-013/014 a #2 e FT-015/016 a #3. O registro inicial preserva as três issues, o anexo e o diagnóstico de base. O job b146ce62 da FT-004.7a já teve resultado e revisão, com reparo pendente; prevalece sobre o despacho histórico abaixo.
