@@ -6,6 +6,8 @@ import { resolveMonthlyProfitGoal } from '../domain/monthly-profit-goal';
 import type { OperationalScenario } from '../domain/scenario';
 import { formatAmount } from './format-amount';
 import { ScenarioCostGaps } from './ScenarioCostGaps';
+import { ScenarioFixedExpenses } from './ScenarioFixedExpenses';
+import type { FixedExpensesByScenario } from '../calculation-inputs';
 
 const limits = { maxInputLength: 128, maxDigits: 256 };
 const scenarios = INITIAL_SCENARIOS.filter(scenario => scenario.enabled);
@@ -43,7 +45,9 @@ function ScenarioGoals({ scenario, onSelectOfferContext }: DashboardProps & Read
 }
 
 /** Primeira visão da matriz, com as metas dos cadastros de referência. */
-export function PlanningDashboard({ selection: [selected, setSelected], onSelectOfferContext }: DashboardProps & { selection: InputState<string> }) {
+export function PlanningDashboard({ selection: [selected, setSelected], expenses, onSelectOfferContext }: DashboardProps & {
+  selection: InputState<string>; expenses: InputState<FixedExpensesByScenario>;
+}) {
   const visible = selected === '' ? scenarios : scenarios.filter(s => s.id === selected);
   return (
     <section className="planning-dashboard" aria-labelledby="dashboard-title">
@@ -57,6 +61,7 @@ export function PlanningDashboard({ selection: [selected, setSelected], onSelect
       {visible.map(scenario => (
         <div key={scenario.id}>
           <ScenarioGoals scenario={scenario} onSelectOfferContext={onSelectOfferContext} />
+          <ScenarioFixedExpenses scenario={scenario} state={expenses} />
           <ScenarioCostGaps scenario={scenario} requirements={INITIAL_COST_REQUIREMENTS} />
         </div>
       ))}

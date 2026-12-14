@@ -9,9 +9,13 @@ import type { TerritoryCheck } from './domain/offer-screening';
 import type { ReturnDraft } from './components/return-drafts';
 import type { FlowDraft } from './components/offer-flow-draft';
 import type { OfferPolicy } from './components/offer-context';
+import type { FixedExpenseDraft } from './components/fixed-expense-row';
+
+export type FixedExpensesByScenario = Record<string, (FixedExpenseDraft & { archived: boolean })[]>;
 
 export type CalculationInputs = {
   dashboardScenarioId: string;
+  fixedExpensesByScenario: FixedExpensesByScenario;
   maintenance: MaintenanceDraft;
   fuel: {
     ethanol: EthanolDraft;
@@ -79,6 +83,7 @@ export function createCalculationInputs(): CalculationInputs {
 
   return {
     dashboardScenarioId,
+    fixedExpensesByScenario: {},
     maintenance,
     fuel,
     offer,

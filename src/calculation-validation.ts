@@ -17,6 +17,10 @@ const numeric = v.pipe(v.string(), v.maxLength(maxSimulationTextLength));
 const text = v.pipe(v.string(), v.maxLength(MAX_MAINTENANCE_DRAFT_LENGTH));
 const contexts = ['', ...INITIAL_EVALUATION_CONTEXTS.map(entry => entry.id)];
 const scenarios = ['', ...INITIAL_SCENARIOS.filter(entry => entry.enabled).map(entry => entry.id)];
+const fixedExpenses = fields({
+  id: v.pipe(v.string(), v.uuid()), name: text, amount: numeric,
+  period: v.picklist(['day', 'week', 'month', 'year']), enabled: v.boolean(), archived: v.boolean(),
+});
 const cycles = ['urban', 'highway', 'mixed'] as const;
 const trial = fields({ price: numeric, efficiency: numeric });
 const band = fields({ badBelow: numeric, goodFrom: numeric });
@@ -34,6 +38,10 @@ const flow = fields({
 
 const schema = fields({
   dashboardScenarioId: v.picklist(scenarios),
+  fixedExpensesByScenario: v.pipe(sparseMap(scenarios.filter(Boolean), v.array(fixedExpenses)), v.check(map => {
+    const ids = Object.values(map).flat().map(row => row.id);
+    return new Set(ids).size === ids.length;
+  }, 'Identificação de despesa repetida.')),
   maintenance: fields({ profile: v.string(), adopted: v.boolean(), reason: text, kilometers: text }),
   fuel: fields({
     ethanol: fields({ price: numeric, efficiency: numeric, usableLitres: numeric }),

@@ -151,7 +151,7 @@ function App(): JSX.Element {
       <CalculationFileActions active={active} onImport={applyDocument} />
     </>}>
       <h1>Planejamento financeiro</h1>
-      <PlanningDashboard selection={inputField(state, 'dashboardScenarioId')} onSelectOfferContext={setOfferContext} />
+      <PlanningDashboard selection={inputField(state, 'dashboardScenarioId')} expenses={inputField(state, 'fixedExpensesByScenario')} onSelectOfferContext={setOfferContext} />
       <OfferSimulator state={offer} />
       <OfferFlowProjection contextId={offerContext} state={inputField(offer, 'flowByContext')} />
       <EthanolPreview state={inputField(fuel, 'ethanol')} />

@@ -10,7 +10,7 @@ type Props = Readonly<{
 }>;
 
 type Replacement = Readonly<{ before: CalculationDocument; after: CalculationDocument }>;
-type Preview = Replacement & Readonly<{ name: string; legacy: boolean }>;
+type Preview = Replacement & Readonly<{ name: string; version: number }>;
 
 export function CalculationFileImport({ active, onImport, maxBytes }: Props) {
   const generation = useRef(0);
@@ -42,7 +42,7 @@ export function CalculationFileImport({ active, onImport, maxBytes }: Props) {
       const after = result.status === 'maintenance-only'
         ? { ...active, inputs: { ...active.inputs, maintenance: result.maintenance } }
         : { calculationId: result.header.calculationId, competence: result.header.competence, inputs: result.inputs };
-      setPreview({ before: active, after, name: file.name, legacy: result.status === 'maintenance-only' });
+      setPreview({ before: active, after, name: file.name, version: result.header.schemaVersion });
       setMessage('Arquivo validado. Confira os dados antes de confirmar.');
     } catch {
       if (generation.current === current) setMessage('Falha na leitura do arquivo. Use um documento JSON em UTF-8.');
@@ -53,7 +53,7 @@ export function CalculationFileImport({ active, onImport, maxBytes }: Props) {
     if (!preview || active !== preview.before) return;
     setBackup(preview);
     onImport(preview.after);
-    setMessage(preview.legacy ? 'Manutenção importada para o cálculo aberto.' : 'Cálculo importado.');
+    setMessage(preview.version === 1 ? 'Manutenção importada para o cálculo aberto.' : 'Cálculo importado.');
     setPreview(null);
   }
 
@@ -74,11 +74,13 @@ export function CalculationFileImport({ active, onImport, maxBytes }: Props) {
       <div role="status">{stale ? 'O editor mudou. Selecione o arquivo novamente para revisar a substituição.' : message}</div>
       {preview && maintenance && (
         <section aria-label="Prévia da importação">
-          <p>{preview.legacy
+          <p>{preview.version === 1
             ? 'Este arquivo antigo contém apenas manutenção. Confirmar atualiza esses quatro campos no cálculo aberto.'
-            : 'Confirmar substitui os dados em edição pelos dados de cenário, manutenção, combustíveis e oferta do arquivo.'} Arquivo: {preview.name}.</p>
+            : 'Confirmar substitui o cálculo em edição pelo cálculo deste arquivo.'} Arquivo: {preview.name}.</p>
+          {preview.version === 2 && <p>A versão 2 não registrava despesas fixas. A lista de despesas fixas deste cálculo começará vazia.</p>}
           <dl>
-            {!preview.legacy && <><dt>Competência</dt><dd>{preview.after.competence ?? 'Não informada'}</dd></>}
+            {preview.version !== 1 && <><dt>Competência</dt><dd>{preview.after.competence ?? 'Não informada'}</dd>
+              <dt>Despesas fixas cadastradas, incluindo as excluídas</dt><dd>{Object.values(preview.after.inputs.fixedExpensesByScenario).flat().length}</dd></>}
             <dt>Perfil de manutenção</dt><dd>{INITIAL_PROFILE_REFERENCES.find(option => option.id === maintenance.profile)?.name}</dd>
             <dt>Hipótese histórica adotada</dt><dd>{maintenance.adopted ? 'Sim' : 'Não'}</dd>
             <dt>Fundamento</dt><dd>{maintenance.reason || 'Em branco'}</dd>

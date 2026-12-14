@@ -7,7 +7,7 @@ import { fields, isRecord } from './json-fields';
 import { inspectMaintenanceFile } from './maintenance-file';
 
 export const maxCalculationFileBytes = 8 * 1024 * 1024;
-const identity = { applicationId: 'jcem.pro-uber', kind: 'calculation', schemaVersion: 2, exportVersion: 2 } as const;
+const identity = { applicationId: 'jcem.pro-uber', kind: 'calculation', schemaVersion: 3, exportVersion: 3 } as const;
 const headerSchema = fields({
   applicationId: v.literal(identity.applicationId), kind: v.literal(identity.kind),
   schemaVersion: v.literal(identity.schemaVersion), exportVersion: v.literal(identity.exportVersion),
@@ -15,7 +15,7 @@ const headerSchema = fields({
 });
 type FileMetadata = Pick<v.InferOutput<typeof headerSchema>, 'calculationId' | 'exportedAt' | 'competence'>;
 export type CalculationDocument = Omit<FileMetadata, 'exportedAt'> & { inputs: CalculationInputs };
-export function newCalculationDocument(): CalculationDocument {
+export function newPlannerId(): string {
   let calculationId: string;
   if (typeof crypto.randomUUID === 'function') calculationId = crypto.randomUUID();
   else {
@@ -26,7 +26,10 @@ export function newCalculationDocument(): CalculationDocument {
     const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
     calculationId = [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
   }
-  return { calculationId, competence: null, inputs: createCalculationInputs() };
+  return calculationId;
+}
+export function newCalculationDocument(): CalculationDocument {
+  return { calculationId: newPlannerId(), competence: null, inputs: createCalculationInputs() };
 }
 const envelopeSchema = fields({ header: headerSchema, data: v.unknown() });
 const utf8 = new TextEncoder();
@@ -57,9 +60,15 @@ export function readCalculationFile(text: string) {
     if (legacy.status === 'unavailable') return legacy;
     return { status: 'maintenance-only', header: legacy.header, maintenance: legacy.draft } as const;
   }
+  let sourceVersion: 2 | 3 = identity.schemaVersion;
+  if (isRecord(raw) && isRecord(raw.header) && raw.header.schemaVersion === 2 && raw.header.exportVersion === 2
+      && isRecord(raw.data) && !Object.hasOwn(raw.data, 'fixedExpensesByScenario')) {
+    sourceVersion = 2;
+    raw = { ...raw, header: { ...raw.header, schemaVersion: 3, exportVersion: 3 }, data: { ...raw.data, fixedExpensesByScenario: {} } };
+  }
   const envelope = v.safeParse(envelopeSchema, raw);
   if (!envelope.success) return unavailable('Tipo, versão ou cabeçalho do arquivo de cálculo incompatível.');
   const checked = inspectCalculationInputs(envelope.output.data);
   if (checked.status === 'unavailable') return checked;
-  return { status: 'preview', header: envelope.output.header, inputs: checked.inputs } as const;
+  return { status: 'preview', header: { ...envelope.output.header, schemaVersion: sourceVersion, exportVersion: sourceVersion }, inputs: checked.inputs } as const;
 }

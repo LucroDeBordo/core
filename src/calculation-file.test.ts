@@ -17,7 +17,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 2 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 3 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');
@@ -31,6 +31,24 @@ it('identifica o legado como atualização parcial de manutenção, com competê
   const file = writeMaintenanceFile(header.header, draft, 4096);
   if (file.status !== 'ready') throw Error(file.reason);
   expect(readCalculationFile(file.text)).toEqual({ status: 'maintenance-only', header: header.header, maintenance: draft });
+});
+
+it('restaura os fixos por cenário e migra um arquivo v2 sem criar despesas', () => {
+  const { inputs, calculationId } = newCalculationDocument();
+  const scenario = inputs.dashboardScenarioId;
+  const entry = { id: '12345678-0000-4000-8000-123456789012', name: 'Seguro', amount: '120,', period: 'year', enabled: false, archived: true } as const;
+  inputs.fixedExpensesByScenario[scenario] = [entry];
+  const saved = writeCalculationFile(inputs, { calculationId, competence: '2026-12', exportedAt });
+  if (saved.status !== 'ready') throw Error(saved.reason);
+  expect(readCalculationFile(saved.text)).toMatchObject({ status: 'preview', inputs });
+  const raw = JSON.parse(saved.text);
+  delete raw.data.fixedExpensesByScenario;
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  raw.header.schemaVersion = raw.header.exportVersion = 2;
+  expect(readCalculationFile(JSON.stringify(raw))).toMatchObject({ status: 'preview', header: { calculationId }, inputs: { ...inputs, fixedExpensesByScenario: {} } });
+  for (const invalid of [{ [scenario]: [entry, entry] }, { desconhecido: [entry] }, { [scenario]: [{ ...entry, period: 'invalid' }] }]) {
+    expect(inspectCalculationInputs({ ...inputs, fixedExpensesByScenario: invalid }).status).toBe('unavailable');
+  }
 });
 
 it('recusa versão desconhecida, ID inválido, arquivos grandes e perda silenciosa de campos', () => {
