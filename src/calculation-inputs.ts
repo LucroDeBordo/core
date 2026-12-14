@@ -10,12 +10,15 @@ import type { ReturnDraft } from './components/return-drafts';
 import type { FlowDraft } from './components/offer-flow-draft';
 import type { OfferPolicy } from './components/offer-context';
 import type { FixedExpenseDraft } from './components/fixed-expense-row';
+import type { UsageExpenseDraft } from './components/usage-expense-draft';
 
 export type FixedExpensesByScenario = Record<string, (FixedExpenseDraft & { archived: boolean })[]>;
+export type UsageExpensesByScenario = Record<string, (UsageExpenseDraft & { archived: boolean })[]>;
 
 export type CalculationInputs = {
   dashboardScenarioId: string;
   fixedExpensesByScenario: FixedExpensesByScenario;
+  usageExpensesByScenario: UsageExpensesByScenario;
   maintenance: MaintenanceDraft;
   fuel: {
     ethanol: EthanolDraft;
@@ -84,6 +87,7 @@ export function createCalculationInputs(): CalculationInputs {
   return {
     dashboardScenarioId,
     fixedExpensesByScenario: {},
+    usageExpensesByScenario: {},
     maintenance,
     fuel,
     offer,

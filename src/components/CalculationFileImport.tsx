@@ -78,9 +78,11 @@ export function CalculationFileImport({ active, onImport, maxBytes }: Props) {
             ? 'Este arquivo antigo contém apenas manutenção. Confirmar atualiza esses quatro campos no cálculo aberto.'
             : 'Confirmar substitui o cálculo em edição pelo cálculo deste arquivo.'} Arquivo: {preview.name}.</p>
           {preview.version === 2 && <p>A versão 2 não registrava despesas fixas. A lista de despesas fixas deste cálculo começará vazia.</p>}
+          {(preview.version === 2 || preview.version === 3) && <p>Este arquivo não registrava despesas variáveis por uso. Essa lista começará vazia.</p>}
           <dl>
             {preview.version !== 1 && <><dt>Competência</dt><dd>{preview.after.competence ?? 'Não informada'}</dd>
-              <dt>Despesas fixas cadastradas, incluindo as excluídas</dt><dd>{Object.values(preview.after.inputs.fixedExpensesByScenario).flat().length}</dd></>}
+              <dt>Despesas fixas cadastradas, incluindo as excluídas</dt><dd>{Object.values(preview.after.inputs.fixedExpensesByScenario).flat().length}</dd>
+              <dt>Despesas variáveis cadastradas, incluindo as excluídas</dt><dd>{Object.values(preview.after.inputs.usageExpensesByScenario).flat().length}</dd></>}
             <dt>Perfil de manutenção</dt><dd>{INITIAL_PROFILE_REFERENCES.find(option => option.id === maintenance.profile)?.name}</dd>
             <dt>Hipótese histórica adotada</dt><dd>{maintenance.adopted ? 'Sim' : 'Não'}</dd>
             <dt>Fundamento</dt><dd>{maintenance.reason || 'Em branco'}</dd>

@@ -6,6 +6,7 @@ import { inspectReturnDrafts } from './components/return-drafts';
 import { inspectMaintenanceDraft, MAX_MAINTENANCE_DRAFT_LENGTH } from './components/maintenance-draft';
 import { maxSimulationTextLength } from './components/simulation-input';
 import { fields, isRecord } from './json-fields';
+import { usageRateUnits } from './domain/usage-cost';
 
 function sparseMap<T extends v.GenericSchema>(ids: readonly string[], item: T) {
   const allowed = new Set(ids);
@@ -20,6 +21,11 @@ const scenarios = ['', ...INITIAL_SCENARIOS.filter(entry => entry.enabled).map(e
 const fixedExpenses = fields({
   id: v.pipe(v.string(), v.uuid()), name: text, amount: numeric,
   period: v.picklist(['day', 'week', 'month', 'year']), enabled: v.boolean(), archived: v.boolean(),
+});
+const usageUnits = Object.keys(usageRateUnits) as (keyof typeof usageRateUnits)[];
+const usageExpense = fields({
+  id: v.pipe(v.string(), v.uuid()), name: text, enabled: v.boolean(), archived: v.boolean(), unit: v.picklist(usageUnits),
+  valuesByUnit: sparseMap(usageUnits, fields({ rate: numeric, quantity: numeric })),
 });
 const cycles = ['urban', 'highway', 'mixed'] as const;
 const trial = fields({ price: numeric, efficiency: numeric });
@@ -38,10 +44,8 @@ const flow = fields({
 
 const schema = fields({
   dashboardScenarioId: v.picklist(scenarios),
-  fixedExpensesByScenario: v.pipe(sparseMap(scenarios.filter(Boolean), v.array(fixedExpenses)), v.check(map => {
-    const ids = Object.values(map).flat().map(row => row.id);
-    return new Set(ids).size === ids.length;
-  }, 'Identificação de despesa repetida.')),
+  fixedExpensesByScenario: sparseMap(scenarios.filter(Boolean), v.array(fixedExpenses)),
+  usageExpensesByScenario: sparseMap(scenarios.filter(Boolean), v.array(usageExpense)),
   maintenance: fields({ profile: v.string(), adopted: v.boolean(), reason: text, kilometers: text }),
   fuel: fields({
     ethanol: fields({ price: numeric, efficiency: numeric, usableLitres: numeric }),
@@ -69,6 +73,16 @@ export function inspectCalculationInputs(input: unknown):
     return { status: 'unavailable', reason: 'Estrutura, campo ou referência incompatível no cálculo' + (path ? ': ' + path : '') + '.' };
   }
   const raw = parsed.output;
+  const ids = new Set<string>();
+  for (const group of [raw.fixedExpensesByScenario, raw.usageExpensesByScenario]) {
+    for (const rows of Object.values(group)) {
+      for (const row of rows) {
+        const id = row.id.toLowerCase();
+        if (ids.has(id)) return { status: 'unavailable', reason: 'Identificação de despesa repetida no cálculo.' };
+        ids.add(id);
+      }
+    }
+  }
   const maintenance = inspectMaintenanceDraft({ ...raw.maintenance, schemaVersion: 1 });
   if (maintenance.status === 'unavailable') return maintenance;
   const returns = inspectReturnDrafts(raw.offer.returnsByContext, contexts);

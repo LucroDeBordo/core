@@ -7,7 +7,7 @@ import { fields, isRecord } from './json-fields';
 import { inspectMaintenanceFile } from './maintenance-file';
 
 export const maxCalculationFileBytes = 8 * 1024 * 1024;
-const identity = { applicationId: 'jcem.pro-uber', kind: 'calculation', schemaVersion: 3, exportVersion: 3 } as const;
+const identity = { applicationId: 'jcem.pro-uber', kind: 'calculation', schemaVersion: 4, exportVersion: 4 } as const;
 const headerSchema = fields({
   applicationId: v.literal(identity.applicationId), kind: v.literal(identity.kind),
   schemaVersion: v.literal(identity.schemaVersion), exportVersion: v.literal(identity.exportVersion),
@@ -60,11 +60,15 @@ export function readCalculationFile(text: string) {
     if (legacy.status === 'unavailable') return legacy;
     return { status: 'maintenance-only', header: legacy.header, maintenance: legacy.draft } as const;
   }
-  let sourceVersion: 2 | 3 = identity.schemaVersion;
-  if (isRecord(raw) && isRecord(raw.header) && raw.header.schemaVersion === 2 && raw.header.exportVersion === 2
-      && isRecord(raw.data) && !Object.hasOwn(raw.data, 'fixedExpensesByScenario')) {
-    sourceVersion = 2;
-    raw = { ...raw, header: { ...raw.header, schemaVersion: 3, exportVersion: 3 }, data: { ...raw.data, fixedExpensesByScenario: {} } };
+  let sourceVersion: 2 | 3 | 4 = identity.schemaVersion;
+  if (isRecord(raw) && isRecord(raw.header) && isRecord(raw.data) && raw.header.schemaVersion === raw.header.exportVersion
+      && !Object.hasOwn(raw.data, 'usageExpensesByScenario')) {
+    const version = raw.header.schemaVersion;
+    if (version === 3 || (version === 2 && !Object.hasOwn(raw.data, 'fixedExpensesByScenario'))) {
+      sourceVersion = version;
+      const data = version === 2 ? { ...raw.data, fixedExpensesByScenario: {} } : raw.data;
+      raw = { ...raw, header: { ...raw.header, schemaVersion: identity.schemaVersion, exportVersion: identity.exportVersion }, data: { ...data, usageExpensesByScenario: {} } };
+    }
   }
   const envelope = v.safeParse(envelopeSchema, raw);
   if (!envelope.success) return unavailable('Tipo, versão ou cabeçalho do arquivo de cálculo incompatível.');
