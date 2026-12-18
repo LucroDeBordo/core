@@ -6,3 +6,7 @@ Pedido do usuário em [FT-017](../../requests/FT-017/request.md), SHA-256 `0b30b
 2. FT-018 · Após FT-017, criar em docs/ux (livre, alternativa docs/estudos/ux) uma demonstração local com dados fictícios. Verificar telefone, tablet, desktop, transições, ajuda, painéis, navegação, foco e paridade A4. Registrar capturas, restrições e retomada. Sem migração dos editores ou motor. Conferir diff, rastreabilidade e remoto em cada etapa.
 
 As FTs 007, 012, 014 e 016 mantêm escopo e aceite próprios. A escolha de substituir a experiência do produto fica para avaliação humana.
+
+## Decisão documental
+
+A FT-017 limita o contrato à demonstração. O pedido autoriza materializá-la na FT-018. A pesquisa prioriza HTML, CSS e ícones já licenciados. React Aria fica como candidato de avaliação. Inserção modular preserva os textos anteriores e evita carregar a pesquisa ao consultar regras de produção. Destino confirmado em docs/ux. O Pages só recebe dist por despacho manual.
