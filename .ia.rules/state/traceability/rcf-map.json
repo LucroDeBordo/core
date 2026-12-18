@@ -109,6 +109,32 @@
     },
     {
       "artifacts": [
+        "src/components/RideReport.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-020",
+      "id": "ca84326d6710f3c39ae4148d",
+      "line": 19,
+      "rcf": "_RCF/gestao.md",
+      "sentenceSha256": "b6e633e8467beec4d406511aedacfeb5bb6890b6e0f6aed5f95516b3c1c355b7",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/components/RideReport.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-020",
+      "id": "831b6b24265e7bf9c024f592",
+      "line": 21,
+      "rcf": "_RCF/gestao.md",
+      "sentenceSha256": "3b9dca58fb34a5581a7b23067c4edab3d2014eaeae480e11fcaf3891948739d1",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/components/ExtraordinaryExpenses.tsx",
         "src/components/MonthlyProjection.tsx",
         "src/components/extraordinary-costs.ts"
