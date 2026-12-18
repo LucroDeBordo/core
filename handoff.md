@@ -22,3 +22,4 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-024** — Identidade reutilizável do estudo. Avaliar as identidades Mata e Íris em docs/ux/README.md.
 - **FT-026** — Entrada e conta no protótipo. Avaliar a conta simulada com o fluxo atualizado da FT-028 em docs/ux/README.md.
 - **FT-028** — Aviso e identificação no protótipo. Avaliar entrada obrigatória, aviso e atribuições em docs/ux/README.md.
+- **FT-030** — Retomada do protótipo. Avaliar a retomada do acesso em docs/ux/README.md.

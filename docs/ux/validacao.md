@@ -2,6 +2,20 @@
 
 [Galeria e roteiro de reprodução](README.md) · FT-018 · 18/12/2026
 
+## FT-030 · Retomar o acesso
+
+A [regra da FT-029](../../_RCF/identidade.md#ft-029--retomada-segura-na-mesma-aba) atualiza a FT-028. A prévia usa a chave `estudo-ft030:etapa` em sessionStorage. Ela representa a etapa de um único perfil fictício e, após aceite, a revisão do aviso. Editar esse estado pode mudar a tela da prévia. Ele não comprova autenticação e não serve de modelo para validar uma sessão Firebase.
+
+| Ensaio no Chrome 159 | Resultado observado |
+| --- | --- |
+| Recarregar antes do aceite | Retorno ao aviso. Recusa seguida de recarga voltou à entrada. Nenhuma consulta ao BCB. |
+| Simular revisão anterior | Somente o novo aviso apareceu. O aceite atualizado sobreviveu a três recargas do relatório e uma de custos. Uma consulta salarial interceptada em todo o ensaio. |
+| Outra aba independente, saída confirmada ou registro ilegível | Entrada pública. Sem dados do planejador antes da liberação. |
+| Falha ao limpar a sessão gravada | O estudo bloqueou o planejador e avisou que não confirmou a saída. Ao liberar o armazenamento e tentar novamente, voltou à entrada. |
+| Bloquear sessionStorage | Aviso sobre a perda de continuidade. Uso em memória até recarregar. |
+
+No aplicativo futuro, testar restauração pelo SDK na origem isolada, renovação de token sem perda de aceite, revogação, troca de conta, revisão inválida, falha de limpeza e histórico do navegador. Confirmar que uma preferência forjada não permite acesso sem a sessão válida. A prévia não cobre esses testes de integração.
+
 ## FT-028 · Entrada obrigatória e privacidade
 
 O [fluxo vigente](../../_RCF/identidade.md#ft-027--acesso-gratuito-e-aviso-essencial) substitui a identificação opcional da FT-026. A [demonstração](conta.js) controla as etapas em memória. A consulta do Banco Central foi interceptada com uma resposta de teste. A verificação de interface não comprova autenticação real.
@@ -10,7 +24,7 @@ O [fluxo vigente](../../_RCF/identidade.md#ft-027--acesso-gratuito-e-aviso-essen
 | --- | --- |
 | Entrada e aviso | 13 larguras de 320 a 1440 px. Aviso também em tema escuro com fonte a 125%, sem rolagem horizontal. Sobre acessível antes da entrada e no menu da conta. |
 | Recusa e falhas | Escape repetido manteve a entrada disponível. Escape durante a espera cancelou a tentativa. Recusa voltou à entrada. Janela bloqueada, cancelamento e falta de conexão não liberaram o planejador. |
-| Link direto para o relatório | Conteúdo e folha de impressão indisponíveis antes do aceite. Nenhuma consulta salarial ou gravação local no perfil limpo. Após aceite, a rota abriu o relatório. Prova analítica com uma página A4. |
+| Link direto para o relatório | Conteúdo e folha de impressão indisponíveis antes do aceite. Sem consulta salarial ou gravação do orçamento antes da liberação. Após aceite, a rota abriu o relatório. Prova analítica com uma página A4. |
 | Isolamento e saída | Nenhuma chamada ao provedor. Nome fictício ausente no JSON. Cancelar a saída preservou o acesso. Confirmar voltou à entrada. Só o cache salarial apareceu em localStorage. Uma única consulta em duas entradas no mesmo navegador. |
 
 Na integração futura, validar o projeto Spark sem faturamento em domínio autorizado, expiração, troca de conta, perda da sessão, retorno pelo histórico e falha ou indisponibilidade da biblioteca. Testar versão do aviso, ações inequívocas, recusa mesmo com categoria essencial ativa, dados gravados e limpeza. Reexaminar os limites do plano, a privacidade e as licenças dos pacotes efetivamente adotados.
