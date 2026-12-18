@@ -4,6 +4,91 @@
   "entries": [
     {
       "artifacts": [
+        "src/calculation-file.ts",
+        "src/components/PlanningDashboard.tsx",
+        "src/components/RideReport.tsx",
+        "src/domain/defaults.ts",
+        "src/domain/management.ts"
+      ],
+      "commit": "",
+      "ft": "FT-021",
+      "id": "bacf3109e8e155c0c9ab5d1e",
+      "line": 5,
+      "rcf": "_RCF/cenarios.md",
+      "sentenceSha256": "28bc08936c7b5bf2006770541aee6c30752bf7bb68e514596225615e5281667b",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/calculation-file.ts",
+        "src/components/PlanningDashboard.tsx",
+        "src/components/RideReport.tsx",
+        "src/domain/defaults.ts",
+        "src/domain/management.ts"
+      ],
+      "commit": "",
+      "ft": "FT-021",
+      "id": "2bca561a141352ac4b60b3c3",
+      "line": 7,
+      "rcf": "_RCF/cenarios.md",
+      "sentenceSha256": "5a1dcfc6cc75b9e295de5657a68bde9efc7551c094654cfbadd55c973e47af14",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/calculation-file.ts",
+        "src/components/PlanningDashboard.tsx",
+        "src/components/RideReport.tsx",
+        "src/domain/defaults.ts",
+        "src/domain/management.ts"
+      ],
+      "commit": "",
+      "ft": "FT-021",
+      "id": "3a6346d32cc0212c83a63be6",
+      "line": 9,
+      "rcf": "_RCF/cenarios.md",
+      "sentenceSha256": "30a4da95e04f847187ded0f19992be6a729266c1bc5eddcc94559445e8887609",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/calculation-file.ts",
+        "src/components/PlanningDashboard.tsx",
+        "src/components/RideReport.tsx",
+        "src/domain/defaults.ts",
+        "src/domain/management.ts"
+      ],
+      "commit": "",
+      "ft": "FT-021",
+      "id": "a7082b86923bad1a8882a699",
+      "line": 11,
+      "rcf": "_RCF/cenarios.md",
+      "sentenceSha256": "a931638e6c1ef464bb63fa1a8eaeee5b5ddbd54b98c3fb1ea7ee4c512fcb9afa",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/calculation-file.ts",
+        "src/components/PlanningDashboard.tsx",
+        "src/components/RideReport.tsx",
+        "src/domain/defaults.ts",
+        "src/domain/management.ts"
+      ],
+      "commit": "",
+      "ft": "FT-021",
+      "id": "7b113408fad43d1ef1b39c5f",
+      "line": 13,
+      "rcf": "_RCF/cenarios.md",
+      "sentenceSha256": "c77ba3e47ed39c54e017eef74efc98dcd8207408a5d31a5de4b0e8de16bea3bd",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "docs/ux/oficina.tsx",
         "src/components/FinancialPlan.tsx",
         "src/domain/management.ts"
@@ -585,6 +670,20 @@
     },
     {
       "artifacts": [
+        "src/components/PlanningDashboard.tsx",
+        "src/domain/defaults.ts"
+      ],
+      "commit": "",
+      "ft": "FT-021",
+      "id": "a9c0d9093762f31c9d30a78d",
+      "line": 41,
+      "rcf": "RCF.md",
+      "sentenceSha256": "45a6a3f72db67429b5a87e7932b47bbe2d8f1ac803a74cc02570dfcd1d65d1eb",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/components/ParameterEditor.tsx",
         "src/domain/model.ts",
         "src/state/calculation.ts",
@@ -729,6 +828,20 @@
       "line": 102,
       "rcf": "RCF.md",
       "sentenceSha256": "47c7406b2cb75fe4d1990fdb2167e079b0aeb1a18c79caeaebab3d20a9a0a188",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/components/PlanningDashboard.tsx",
+        "src/domain/defaults.ts"
+      ],
+      "commit": "",
+      "ft": "FT-021",
+      "id": "9a265e822b59aa7c0261b1e2",
+      "line": 108,
+      "rcf": "RCF.md",
+      "sentenceSha256": "b638a5c8e294a564bc0653eb3a245b365b4db03d4142e3bf4e0fc306e330db89",
       "state": "pending",
       "syncCommit": ""
     },
@@ -1089,6 +1202,20 @@
       "line": 170,
       "rcf": "RCF.md",
       "sentenceSha256": "dbc2aa1419b4281ad2fed2cb8ce5e7019fc070606713df7e77a4db4059163809",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/components/PlanningDashboard.tsx",
+        "src/domain/defaults.ts"
+      ],
+      "commit": "",
+      "ft": "FT-021",
+      "id": "8f4ff2e618358c1215636333",
+      "line": 170,
+      "rcf": "RCF.md",
+      "sentenceSha256": "f9b3f5d5d0a34cd26a236cefcee113d4764f80ccec0756bd96d150ae5ff0f3b5",
       "state": "pending",
       "syncCommit": ""
     },
