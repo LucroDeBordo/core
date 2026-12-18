@@ -10,13 +10,13 @@
         "src/ui/planejador.js",
         "src/ui/referencia.ts"
       ],
-      "commit": "",
+      "commit": "9db3a932e9ce69d2f47bbd773fb1ce14610f6e65",
       "ft": "FT-034",
       "id": "bacf3109e8e155c0c9ab5d1e",
       "line": 5,
       "rcf": "_RCF/cenarios.md",
       "sentenceSha256": "28bc08936c7b5bf2006770541aee6c30752bf7bb68e514596225615e5281667b",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -27,13 +27,13 @@
         "src/ui/planejador.js",
         "src/ui/referencia.ts"
       ],
-      "commit": "",
+      "commit": "9db3a932e9ce69d2f47bbd773fb1ce14610f6e65",
       "ft": "FT-034",
       "id": "2bca561a141352ac4b60b3c3",
       "line": 7,
       "rcf": "_RCF/cenarios.md",
       "sentenceSha256": "5a1dcfc6cc75b9e295de5657a68bde9efc7551c094654cfbadd55c973e47af14",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -44,13 +44,13 @@
         "src/ui/planejador.js",
         "src/ui/referencia.ts"
       ],
-      "commit": "",
+      "commit": "9db3a932e9ce69d2f47bbd773fb1ce14610f6e65",
       "ft": "FT-034",
       "id": "3a6346d32cc0212c83a63be6",
       "line": 9,
       "rcf": "_RCF/cenarios.md",
       "sentenceSha256": "30a4da95e04f847187ded0f19992be6a729266c1bc5eddcc94559445e8887609",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -91,13 +91,13 @@
         "src/ui/planejador.js",
         "src/ui/referencia.ts"
       ],
-      "commit": "",
+      "commit": "9db3a932e9ce69d2f47bbd773fb1ce14610f6e65",
       "ft": "FT-034",
       "id": "ed20262b1c7c21f6530d2b01",
       "line": 11,
       "rcf": "_RCF/cenarios.md",
       "sentenceSha256": "2418b462f60f7190768158b7f0fd9458d8f3599a0e65c445c7bdf7aa5f3209eb",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -108,13 +108,13 @@
         "src/ui/planejador.js",
         "src/ui/referencia.ts"
       ],
-      "commit": "",
+      "commit": "9db3a932e9ce69d2f47bbd773fb1ce14610f6e65",
       "ft": "FT-034",
       "id": "7b113408fad43d1ef1b39c5f",
       "line": 13,
       "rcf": "_RCF/cenarios.md",
       "sentenceSha256": "c77ba3e47ed39c54e017eef74efc98dcd8207408a5d31a5de4b0e8de16bea3bd",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -125,13 +125,13 @@
         "src/ui/arquivo.ts",
         "src/ui/planejador.js"
       ],
-      "commit": "",
+      "commit": "9db3a932e9ce69d2f47bbd773fb1ce14610f6e65",
       "ft": "FT-034",
       "id": "d63e492398060430955a3c81",
       "line": 7,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "82b8b311e5c1f08fc9e2f8ebdc629c7b6da712e35e4f9e21304226c6f0470c18",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -142,13 +142,13 @@
         "src/ui/arquivo.ts",
         "src/ui/planejador.js"
       ],
-      "commit": "",
+      "commit": "9db3a932e9ce69d2f47bbd773fb1ce14610f6e65",
       "ft": "FT-034",
       "id": "90bbe889a23b48e802c47d97",
       "line": 9,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "24da3ffb8cf1b30ed4942f9826ab3cbd7e9f398499b08c3c5a27e32749c0f577",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -159,13 +159,13 @@
         "src/ui/arquivo.ts",
         "src/ui/planejador.js"
       ],
-      "commit": "",
+      "commit": "9db3a932e9ce69d2f47bbd773fb1ce14610f6e65",
       "ft": "FT-034",
       "id": "4a1f37c39e5e6b903d9ba502",
       "line": 11,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "a7a30f5d497a8f9e4d59144f7dc365e42f3cee6856f68c598eed0f22dc8a2a46",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -176,13 +176,13 @@
         "src/ui/arquivo.ts",
         "src/ui/planejador.js"
       ],
-      "commit": "",
+      "commit": "9db3a932e9ce69d2f47bbd773fb1ce14610f6e65",
       "ft": "FT-034",
       "id": "90942e3cd4e9e0de49ed1ff7",
       "line": 13,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "93019d2af457bbb240f1b34de69283d21f12dcfab4fcda2f17c48513593aecaa",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -193,13 +193,13 @@
         "src/ui/arquivo.ts",
         "src/ui/planejador.js"
       ],
-      "commit": "",
+      "commit": "9db3a932e9ce69d2f47bbd773fb1ce14610f6e65",
       "ft": "FT-034",
       "id": "7323500a54ed1d7f9a2979cd",
       "line": 15,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "f5c0e9cc3225d11bd53f823d87663db0dfdf4ed1f49313d89e06f3a10fe8d00a",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -210,13 +210,13 @@
         "src/ui/arquivo.ts",
         "src/ui/planejador.js"
       ],
-      "commit": "",
+      "commit": "9db3a932e9ce69d2f47bbd773fb1ce14610f6e65",
       "ft": "FT-034",
       "id": "53553ebdb2a4fef21e0a4fb6",
       "line": 17,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "82240c55e37d58b94657a9f87f1a10c12ae319d657652b2d6f65c8e0c763e464",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
