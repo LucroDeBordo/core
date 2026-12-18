@@ -75,12 +75,15 @@ dialog.about-screen details[open]>summary::after { transform:rotate(225deg) }
   padding:1rem 1.2rem 1.2rem; color:var(--ink); background:var(--paper);
   border:1px solid var(--line); border-radius:1.25rem; box-shadow:0 .7rem 2rem var(--depth);
 }
+#falha-saida { max-width:32rem; margin:10vh auto }
 #menu-conta:popover-open { animation:entrada .16s ease-out }
 .identificacao { display:flex; align-items:center; gap:.75rem; margin:.75rem 0 1rem }
 .identificacao .monograma { height:3rem; width:3rem; font-size:1.1rem; flex:none }
 #nome-conta { font-size:1.16rem }
 #origem-conta { font-size:.85rem }
 #situacao-conta { padding-top:1rem; border-top:1px solid var(--line); font-size:.9rem }
+#situacao-conta strong { display:block; color:var(--ink); margin-bottom:.2rem }
+#menu-conta .lembrete-conta { margin:.6rem 0 0; font-size:.88rem; line-height:1.45 }
 #acao-conta { width:100%; margin-top:1.15rem }
 @media (max-width:76rem) {
   #perfil-conta .quem { display:none }

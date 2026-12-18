@@ -146,15 +146,16 @@
               <button type="button" data-estado="cancelada">Entrada cancelada</button>
               <button type="button" data-estado="bloqueada">Janela bloqueada</button>
               <button type="button" data-estado="rede">Sem conexão</button>
+              <button type="button" data-estado="revisao">Sessão ativa com aviso atualizado</button>
             </div>
           </details>
         </div>
         <div id="aviso-essencial" class="entrada-painel" hidden>
           <span class="selo-demo">Ana Martins · Perfil fictício</span>
           <h2 id="titulo-aviso" tabindex="-1">Sua privacidade</h2>
-          <p>O planejador é gratuito e não coleta estatísticas. Confira o que é necessário para usar o app.</p>
+          <p id="resumo-aviso">O planejador é gratuito e não coleta estatísticas. Confira o que é necessário para usar o app.</p>
           <ul class="essenciais">
-            <li><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg><div><strong>Entrada temporária</strong>Ao sair ou recarregar, você precisará entrar e aceitar de novo.</div></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg><div><strong>Sessão nesta aba</strong><span id="duracao-conta">Recarregar mantém sua entrada e o aceite. Em um dispositivo compartilhado, saia ao terminar.</span></div></li>
             <li><svg class="icon" aria-hidden="true"><use href="#FileText"/></svg><div><strong>Cálculos no dispositivo</strong>O app não coleta seu orçamento. O que você salvar fica neste navegador ou no arquivo que exportar.</div></li>
             <li><svg class="icon" aria-hidden="true"><use href="#Clock3"/></svg><div><strong>Salário mínimo atualizado</strong>Consultamos o salário mínimo no Banco Central e guardamos o valor por até 30 dias.</div></li>
           </ul>
@@ -165,6 +166,11 @@
       <div class="entrada-rodape">Planejador · Estudo de interface <button type="button" data-act="privacidade">Sobre e privacidade <svg class="icon" aria-hidden="true"><use href="#ChevronRight"/></svg></button></div>
     </div>
   </dialog>
+  <section id="falha-saida" class="entrada-painel" hidden>
+    <h2>Saída não confirmada</h2>
+    <p role="alert">O navegador impediu a limpeza da sessão. Tente novamente ou feche esta aba sem restaurá-la.</p>
+    <button type="button" class="primary" id="repetir-saida">Tentar novamente</button>
+  </section>
   <section id="menu-conta" popover aria-labelledby="nome-conta">
     <div class="row"><span class="selo-demo">Demonstração</span>
       <button type="button" class="square" popovertarget="menu-conta" popovertargetaction="hide" aria-label="Fechar conta"><svg class="icon" aria-hidden="true"><use href="#X"/></svg></button>
@@ -173,7 +179,8 @@
       <span class="monograma" aria-hidden="true">AM</span>
       <div><h2 id="nome-conta">Ana Martins</h2><p id="origem-conta">Google · Perfil fictício</p></div>
     </div>
-    <p id="situacao-conta">Sessão simulada. Seus cálculos ficam neste dispositivo, sem sincronização.</p>
+    <p id="situacao-conta"><strong>Sessão nesta aba</strong><span id="estado-sessao">Ao recarregar, sua entrada e o aceite continuam válidos.</span></p>
+    <p class="lembrete-conta">Salve o cálculo antes de recarregar. O rascunho não é salvo automaticamente.</p>
     <button type="button" data-act="privacidade" class="text">Rever privacidade</button>
     <button type="button" id="acao-conta" class="secondary">Sair da conta</button>
   </section>
@@ -182,6 +189,7 @@
       <summary>Privacidade e integrações previstas</summary>
       <p>O planejador é gratuito. O orçamento é calculado no navegador, sem envio para a nuvem ou coleta de estatísticas. Quem usa o mesmo perfil do navegador pode acessar os arquivos locais. Limpar os dados do site pode apagá-los.</p>
       <p>Após o aceite, o navegador guarda por até 30 dias o salário mínimo consultado no Banco Central. A requisição não inclui o orçamento. Na versão hospedada, o GitHub Pages registra o IP de acesso.</p>
+      <p>Esta prévia guarda na aba apenas a etapa da simulação e a versão aceita. Se o aviso mudar, você poderá revisá-lo sem entrar de novo. Em um dispositivo compartilhado, use <strong>Sair da conta</strong> antes de fechar a aba.</p>
       <p>Esta prévia simula a entrada e o aviso. As duas integrações abaixo ainda não estão instaladas.</p>
       <p><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noreferrer">Firebase Authentication</a> · Google. Na entrada real, esses serviços processam dados de conta e conexão para identificar você e proteger a sessão.</p>
       <p><a href="https://github.com/orestbida/cookieconsent" target="_blank" rel="noreferrer">vanilla-cookieconsent</a> · Orest Bida · MIT. Biblioteca prevista para o aviso de privacidade.</p>
