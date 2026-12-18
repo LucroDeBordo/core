@@ -135,6 +135,19 @@
     },
     {
       "artifacts": [
+        "src/components/About.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-020",
+      "id": "5efc72f85362b94f60fad554",
+      "line": 23,
+      "rcf": "_RCF/gestao.md",
+      "sentenceSha256": "0542393aa8edc1e9abb4f70221542ab73d557342ca2faa66a73d213699a942dc",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/components/ExtraordinaryExpenses.tsx",
         "src/components/MonthlyProjection.tsx",
         "src/components/extraordinary-costs.ts"
