@@ -38,13 +38,13 @@
         "docs/ux/index.html",
         "docs/ux/interacoes.js"
       ],
-      "commit": "",
+      "commit": "0c283ab6a1ae109b6a351a775aaf515961e779c3",
       "ft": "FT-018",
       "id": "22b86677abac337283d36e2f",
       "line": 5,
       "rcf": "_RCF/prototipo-responsivo.md",
       "sentenceSha256": "f9f0c32d773ffa116e14a5a611c0b311b8b6608817a631ddd7b222fa1b20528c",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -53,13 +53,13 @@
         "docs/ux/index.html",
         "docs/ux/interacoes.js"
       ],
-      "commit": "",
+      "commit": "0c283ab6a1ae109b6a351a775aaf515961e779c3",
       "ft": "FT-018",
       "id": "946376367b4e8d8faae37c1f",
       "line": 7,
       "rcf": "_RCF/prototipo-responsivo.md",
       "sentenceSha256": "b9c3275cfde6866d36c18c9322605d400bcecc859819685c5f6e8f85bfde27a5",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -68,13 +68,13 @@
         "docs/ux/index.html",
         "docs/ux/interacoes.js"
       ],
-      "commit": "",
+      "commit": "0c283ab6a1ae109b6a351a775aaf515961e779c3",
       "ft": "FT-018",
       "id": "a30f74c464747c3e1e903c0d",
       "line": 9,
       "rcf": "_RCF/prototipo-responsivo.md",
       "sentenceSha256": "b0cd598b2a7a0eeff7950b5a3a8abd1df3291b7d937fa056e520e2643c1c61f3",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -83,13 +83,13 @@
         "docs/ux/index.html",
         "docs/ux/interacoes.js"
       ],
-      "commit": "",
+      "commit": "0c283ab6a1ae109b6a351a775aaf515961e779c3",
       "ft": "FT-018",
       "id": "a8d20245ab41574bb4639adf",
       "line": 11,
       "rcf": "_RCF/prototipo-responsivo.md",
       "sentenceSha256": "1496152d2637e0f59e901e082b5f358eb7b2ea9fbd06c4d8275974a2213f0e12",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -98,13 +98,13 @@
         "docs/ux/index.html",
         "docs/ux/interacoes.js"
       ],
-      "commit": "",
+      "commit": "0c283ab6a1ae109b6a351a775aaf515961e779c3",
       "ft": "FT-018",
       "id": "8b24c8fb9e2e5e669798bfa3",
       "line": 13,
       "rcf": "_RCF/prototipo-responsivo.md",
       "sentenceSha256": "e12d805f28655190fdaf0c0b9e71a5eed7896f1f779671fb4ed69949b922f1de",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
