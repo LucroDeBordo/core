@@ -1,0 +1,1 @@
+Não faz sentido exigir nova autenticação e aceite a cada recarregamento da página. Avalie a persistência segura de ambos, normatize e ajuste o protótipo UI, mantendo o produto intacto. Normatize.
