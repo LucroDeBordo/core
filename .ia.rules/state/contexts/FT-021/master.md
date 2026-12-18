@@ -1,0 +1,6 @@
+# Cenários por cálculo · 18/12/2026
+
+[Pedido do usuário](../../requests/FT-021/request.md) no chat, SHA-256 61125289e3053088661469aad1330d3a1d42e27cb69c97151d75cc5cca8cefb4. Sem recusa anterior. Autorização conjunta, sem publicação.
+
+1. FT-021 · Atualizar RCF e gestão para as quatro jornadas, três metas, combinações configuráveis com mínimo de uma válida, cache de 30 dias e duas colunas. Distinguir os padrões antigos e a referência do cálculo salvo.
+2. FT-022 · Após a norma, integrar catálogo por documento, validação e migração, editores em ambas as interfaces, dependentes, consulta em segundo plano e impressão. Conferir round-trip, isolamento, casos inválidos e falha de rede. Verificar no navegador e PDF a legibilidade e o conteúdo completo. Preservar dist e os dados anteriores.
