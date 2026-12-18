@@ -15,7 +15,8 @@
   <script defer src="editores.js"></script>
   <script defer src="conta.js"></script>
 </head>
-<body>
+<body class="bloqueado">
+  <noscript>Ative o JavaScript para abrir a demonstração de entrada.</noscript>
   <!-- Lucide React 1.91.0 · seleção estática · licença em LICENCA-ICONES.txt -->
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
     <symbol id="Target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></symbol>
@@ -72,8 +73,8 @@
       </nav>
       <div class="tools">
         <span class="demo">Demonstração</span>
-        <button type="button" id="perfil-conta" popovertarget="menu-conta" aria-label="Conta local, abrir menu">
-          <span class="monograma" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg></span><span class="quem">Sem conta</span><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg>
+        <button type="button" id="perfil-conta" popovertarget="menu-conta" aria-label="Ana Martins, conta simulada, abrir menu">
+          <span class="monograma" aria-hidden="true">AM</span><span class="quem">Ana</span><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg>
         </button>
         <button type="button" class="square" data-act="config" aria-label="Configurações" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#Settings2"/></svg></button>
       </div>
@@ -114,7 +115,6 @@
       <button data-act="budget"><svg class="icon" aria-hidden="true"><use href="#SlidersHorizontal"/></svg>Mais ferramentas</button>
     </div>
     <div id="aviso" role="status" hidden></div>
-    <noscript><p>Exemplo fictício do perfil equilibrado, 6 h/dia. Repasse projetado de R$ 4.820,00 e custos de R$ 2.978,00 deixam R$ 1.842,00 de lucro líquido.</p><a href="mockups/relatorio.pdf">Consultar o exemplo A4</a>. Ative o JavaScript para simular ajustes.</noscript>
     <div id="pendencia" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#CircleAlert"/></svg><span><strong>Resultados desatualizados</strong> <span>Calcule para atualizar o relatório.</span></span><button data-act="calcular">Recalcular</button></div>
     <div id="painel"></div>
     <article id="folha" aria-label="Orçamento para impressão"></article>
@@ -122,7 +122,7 @@
   </main>
   <footer class="wrap">Protótipo local · Salve o JSON antes de fechar. O arquivo não é enviado a um servidor. <a href="https://www.jeancarloem.com" target="_blank" rel="noreferrer">JeanCarloEM</a> · <button data-act="sobre" class="about-link">Sobre</button></footer>
   <!-- Estudo de identificação. Nenhuma credencial é solicitada ou verificada. -->
-  <dialog id="entrada" aria-labelledby="titulo-entrada">
+  <dialog id="entrada" closedby="none" aria-labelledby="titulo-entrada">
     <div class="entrada-shell">
       <div class="entrada-bar">
         <div class="brand"><span><svg class="icon" aria-hidden="true"><use href="#Route"/></svg></span>Planejador</div>
@@ -133,14 +133,13 @@
           <div class="chamada">Quanto sobra <em>no fim do mês?</em></div>
           <p>Compare jornadas, organize seus custos e veja o que falta para atingir sua meta.</p>
         </div>
-        <div class="entrada-painel">
+        <div id="login" class="entrada-painel">
           <span class="selo-demo">Demonstração</span>
           <h2 id="titulo-entrada" tabindex="-1" autofocus>Vamos começar?</h2>
-          <p>Experimente com um perfil fictício ou use o planejador sem conta.</p>
+          <p>O planejador é gratuito. Entre para comparar jornadas e calcular seu resultado no navegador.</p>
           <button id="identificar" class="primary" type="button">Simular entrada com Google <svg class="icon" aria-hidden="true"><use href="#ArrowRight"/></svg></button>
-          <button id="visitante" class="secondary" type="button">Continuar sem conta</button>
           <div id="retorno-conta" role="status" aria-live="polite" hidden></div>
-          <div class="entrada-privada"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg><p>Esta prévia não acessa sua conta Google. Seus cálculos ficam no dispositivo.</p></div>
+          <div class="entrada-privada"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg><p>Seus cálculos ficam no dispositivo. Esta prévia usa um perfil fictício. Na entrada real, Google e Firebase processam dados da conta e da conexão.</p></div>
           <details id="estados-conta">
             <summary>Testar outros estados</summary>
             <div>
@@ -150,8 +149,20 @@
             </div>
           </details>
         </div>
+        <div id="aviso-essencial" class="entrada-painel" hidden>
+          <span class="selo-demo">Ana Martins · Perfil fictício</span>
+          <h2 id="titulo-aviso" tabindex="-1">Sua privacidade</h2>
+          <p>O planejador é gratuito e não coleta estatísticas. Confira o que é necessário para usar o app.</p>
+          <ul class="essenciais">
+            <li><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg><div><strong>Entrada temporária</strong>Ao sair ou recarregar, você precisará entrar e aceitar de novo.</div></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#FileText"/></svg><div><strong>Cálculos no dispositivo</strong>O app não coleta seu orçamento. O que você salvar fica neste navegador ou no arquivo que exportar.</div></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#Clock3"/></svg><div><strong>Salário mínimo atualizado</strong>Consultamos o salário mínimo no Banco Central e guardamos o valor por até 30 dias.</div></li>
+          </ul>
+          <button id="aceitar-aviso" class="primary" type="button">Aceitar e continuar</button>
+          <button id="recusar-aviso" class="secondary" type="button">Recusar e sair</button>
+        </div>
       </div>
-      <div class="entrada-rodape">Planejador · Estudo de interface <button type="button" data-act="sobre">Sobre <svg class="icon" aria-hidden="true"><use href="#ChevronRight"/></svg></button></div>
+      <div class="entrada-rodape">Planejador · Estudo de interface <button type="button" data-act="privacidade">Sobre e privacidade <svg class="icon" aria-hidden="true"><use href="#ChevronRight"/></svg></button></div>
     </div>
   </dialog>
   <section id="menu-conta" popover aria-labelledby="nome-conta">
@@ -159,12 +170,23 @@
       <button type="button" class="square" popovertarget="menu-conta" popovertargetaction="hide" aria-label="Fechar conta"><svg class="icon" aria-hidden="true"><use href="#X"/></svg></button>
     </div>
     <div class="identificacao">
-      <span class="monograma" aria-hidden="true"></span>
-      <div><h2 id="nome-conta"></h2><p id="origem-conta"></p></div>
+      <span class="monograma" aria-hidden="true">AM</span>
+      <div><h2 id="nome-conta">Ana Martins</h2><p id="origem-conta">Google · Perfil fictício</p></div>
     </div>
-    <p id="situacao-conta"></p>
-    <button type="button" id="acao-conta" class="secondary"></button>
+    <p id="situacao-conta">Sessão simulada. Seus cálculos ficam neste dispositivo, sem sincronização.</p>
+    <button type="button" data-act="privacidade" class="text">Rever privacidade</button>
+    <button type="button" id="acao-conta" class="secondary">Sair da conta</button>
   </section>
+  <template id="info-estudo">
+    <details id="privacidade-estudo">
+      <summary>Privacidade e integrações previstas</summary>
+      <p>O planejador é gratuito. O orçamento é calculado no navegador, sem envio para a nuvem ou coleta de estatísticas. Quem usa o mesmo perfil do navegador pode acessar os arquivos locais. Limpar os dados do site pode apagá-los.</p>
+      <p>Após o aceite, o navegador guarda por até 30 dias o salário mínimo consultado no Banco Central. A requisição não inclui o orçamento. Na versão hospedada, o GitHub Pages registra o IP de acesso.</p>
+      <p>Esta prévia simula a entrada e o aviso. As duas integrações abaixo ainda não estão instaladas.</p>
+      <p><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noreferrer">Firebase Authentication</a> · Google. Na entrada real, esses serviços processam dados de conta e conexão para identificar você e proteger a sessão.</p>
+      <p><a href="https://github.com/orestbida/cookieconsent" target="_blank" rel="noreferrer">vanilla-cookieconsent</a> · Orest Bida · MIT. Biblioteca prevista para o aviso de privacidade.</p>
+    </details>
+  </template>
   <div id="creditos"></div>
   <div id="oficina" role="region" aria-label="Ferramentas completas" hidden></div>
   <dialog id="converter" aria-label="Conversão pelo salário mínimo"><button class="close secondary">Fechar</button><div id="conversao"></div></dialog>

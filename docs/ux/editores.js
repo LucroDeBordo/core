@@ -537,6 +537,15 @@ document.addEventListener("click",evento=>{
     }
     return;
   }
+  if(["sobre","privacidade"].includes(b.dataset.act)){
+    Motor.about(el("creditos"));
+    const sobre=el("about-screen");
+    if(!el("privacidade-estudo"))sobre.querySelector("h3").before(el("info-estudo").content.cloneNode(true));
+    el("privacidade-estudo").open=b.dataset.act==="privacidade";
+    sobre.scrollTop=0;
+    return;
+  }
+  if(!doc)return;
   if(b.matches(".close")||b.dataset.act==="fechar") return b.closest("dialog").close();
   if(b.dataset.open==="ajuda"){b.parentElement.classList.add("dismissed");return el("ajuda").showModal()}
   if(b.dataset.help){
@@ -559,7 +568,6 @@ document.addEventListener("click",evento=>{
     return;
   }
   if(["finance","budget","offer","flow","fuel","maintenance","files"].includes(a))return ferramentas(a);
-  if(a==="sobre")return Motor.about(el("creditos"));
   if(a==="converter")return converterValor(b.dataset.field);
   switch(a){
     case "cenarios":return gerenciar();
@@ -606,6 +614,7 @@ function selecionar() {
 }
 el("perfil").onchange=el("horas").onchange=el("objetivo").onchange=selecionar;
 window.onhashchange=()=>{
+  if(!doc)return;
   el("aviso").hidden=true;
   mostrar();
   document.querySelector("h1").focus({preventScroll:true});
@@ -635,8 +644,13 @@ document.addEventListener("focusin",e=>{
   if(nav.top>innerHeight/2&&e.target.getBoundingClientRect().bottom>nav.top-6)
     e.target.scrollIntoView({block:"center"});
 });
-mostrar();
-consultarSalario();
+/** O estudo só cria o exemplo e consulta o BCB após o aceite desta sessão. */
+function iniciarPlanejador(){
+  doc=amostra();
+  resultados=matriz();
+  mostrar();
+  consultarSalario();
+}
 
 /** Reserva o mesmo documento para as ferramentas completas e o resumo. */
 function ferramentas(destino) {

@@ -57,7 +57,7 @@ function amostra() {
   return doc;
 }
 let analitico=false;
-let doc=amostra(), origem="Exemplo", pendente=false;
+let doc, origem="Exemplo", pendente=false;
 const dados = () => doc.inputs;
 const atual = () => dados().projectionsByContext[contexto()];
 const mes = () => doc.competence ? new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(new Date(doc.competence+"-01T12:00:00")) : "Mês pendente";
@@ -72,7 +72,7 @@ function situacao(saldo) {
 function matriz(fonte=doc) {
   return grade.hours.map((_,j)=>grade.goals.map((_,o)=>Motor.projetar(fonte,perfil(),contexto(j,o))));
 }
-let resultados=matriz();
+let resultados;
 /** Mantém os números essenciais à vista, reservando a ajuda para a definição. */
 function destaque(d) {
   const saldo = numero(d.saldo);
