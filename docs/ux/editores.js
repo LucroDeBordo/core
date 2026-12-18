@@ -190,10 +190,10 @@ function listaCustos(d) {
     ${visiveis.map(r=>`<div class="lancamento">
       <div><b>${esc(origemItem(r).name||"Sem nome")}</b><small>${descricao(r)}</small></div>
       <strong>${r.archived?"Arquivado":!r.enabled?"Inativo":excluida?"Excluído":reais(Motor.exibir(Motor.mensal(r,perfil(),doc.competence)))+" / mês"}</strong>
-      <div class="rowControls">${r.archived?acao("restaurar","Restaurar","RotateCcw","text",`data-id="${r.id}"`):`
-        <input type="checkbox" role="switch" aria-label="Ativar ${esc(origemItem(r).name)}" data-toggle="${r.id}" ${r.enabled?"checked":""}>
-        ${acao("editar","","Pencil","square",`data-id="${r.id}" aria-label="Editar ${esc(origemItem(r).name)}"`)}
-        ${acao("remover","","Trash2","square",`data-id="${r.id}" aria-label="Remover ${esc(origemItem(r).name)}"`)}`}</div></div>`).join("")||'<p class="empty">Nenhum item visível. Adicione um custo ou reveja o filtro.</p>'}
+      <div class="rowControls">${r.archived?acao("restaurar","Restaurar","RotateCcw","text",`data-id="${esc(r.id)}"`):`
+        <input type="checkbox" role="switch" aria-label="Ativar ${esc(origemItem(r).name)}" data-toggle="${esc(r.id)}" ${r.enabled?"checked":""}>
+        ${acao("editar","","Pencil","square",`data-id="${esc(r.id)}" aria-label="Editar ${esc(origemItem(r).name)}"`)}
+        ${acao("remover","","Trash2","square",`data-id="${esc(r.id)}" aria-label="Remover ${esc(origemItem(r).name)}"`)}`}</div></div>`).join("")||'<p class="empty">Nenhum item visível. Adicione um custo ou reveja o filtro.</p>'}
     ${avancado(`<p>Os fixos e recorrentes compartilham o grupo de despesas fixas no arquivo. Desligar o item mantém o cadastro. O filtro só muda esta lista.</p>${acao("opcoes","Grupos do cálculo","Settings2","text")}`)}
     </section><aside>${d.status==="ready"?custos(d).replace('href="#custos"','href="#resumo"').replace(">Editar ",">Resumo "):painelVazio()}${veiculo()}</aside>`;
 }
@@ -437,7 +437,7 @@ function retorno() {
       el("previa").textContent="Apenas para esta jornada e objetivo.";
     },"Aplicar",true);
 }
-/** O download usa o envelope do estudo. Nunca grava no cadastro do aplicativo. */
+/** O download usa o envelope versionado, sem gravar no acervo. */
 function serializar() {
   return Motor.writeCalculationFile(dados(),{calculationId:doc.calculationId,competence:doc.competence,exportedAt:new Date().toISOString()});
 }
@@ -461,7 +461,8 @@ el("arquivo").onchange=async e=>{
   if(!arquivo) return;
   try {
     if(arquivo.size>Motor.maxCalculationFileBytes) throw Error("O arquivo excede 8 MiB.");
-    const r=Motor.readCalculationFile(await arquivo.text());
+    const texto=new TextDecoder("utf-8",{fatal:true}).decode(await arquivo.arrayBuffer());
+    const r=Motor.readCalculationFile(texto);
     if(r.status==="unavailable") throw Error(r.reason);
     const parcial=r.status==="maintenance-only";
     mensagem("Abrir cálculo",`<b>${esc(arquivo.name)}</b><p>Versão ${r.header.schemaVersion} · ${r.header.competence||"Mês pendente"}</p>
@@ -484,7 +485,7 @@ el("arquivo").onchange=async e=>{
       });
   } catch(erro) { mensagem("Arquivo não aberto",esc(erro.message)+" O cálculo atual foi preservado.") }
 };
-/** Processa o cenário em etapas. As pausas são só para observar o mockup.
+/** Processa o cenário em etapas. Ceder o controle entre etapas permite cancelar.
  * O percentual avança exclusivamente ao concluir uma etapa, sem estimar tempo. */
 async function calcular() {
   const novas=[];
@@ -603,7 +604,7 @@ document.addEventListener("change",e=>{
   if(!id) return;
   linhas(grupo).find(r=>r.id===id).enabled=e.target.checked;
   mudou();
-  document.querySelector(`[data-toggle="${id}"]`)?.focus();
+  document.querySelector(`[data-toggle="${CSS.escape(id)}"]`)?.focus();
 });
 /** Selecionar um contexto já calculado não invalida suas entradas. */
 function selecionar() {

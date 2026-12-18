@@ -1,6 +1,8 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
  * github.com/jcempro/uber · FT-020 · _RCF/gestao.md
  */
+import {glyph} from '../assets/icons'
+export {icone} from '../assets/icons'
 import {About,openAbout} from '../components/About'
 import {createRoot, type Root} from 'react-dom/client'
 import {flushSync} from 'react-dom'
@@ -52,15 +54,13 @@ const destinations:Record<Page,[string,string]>={
   maintenance:['Settings','Perfil e custo por km'],
   files:['FolderOpen','Abrir e salvar neste navegador']
 }
-function glyph(name:string){
-  return <svg className="icon" aria-hidden="true"><use href={'#'+name}/></svg>
-}
+
 type Exit=(doc:CalculationDocument,changed:boolean)=>void
 let area:Root|undefined, report:Root|undefined, allocation:Allocation|undefined
 let version=0
 let enter:(doc:CalculationDocument,page:Page)=>void
 
-/** Os editores compartilham o rascunho da demonstração, com aplicação explícita ao sair. */
+/** Os editores compartilham o rascunho ativo, com aplicação explícita ao sair. */
 function Workspace({initial,start,exit}:{initial:CalculationDocument;start:Page;exit:Exit}){
   const state=useState(initial),[active,update]=state
   const [original,remember]=useState(initial)

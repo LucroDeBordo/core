@@ -1,7 +1,7 @@
 /*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
 "use strict";
 const el = id => document.getElementById(id);
-const icone = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
+const icone = Motor.icone;
 const destinos = {resumo:"Resumo do mês", jornadas:"Comparar jornadas", custos:"Custos do mês", relatorio:"Relatório mensal"};
 const destino = () => Object.hasOwn(destinos,location.hash.slice(1)) ? location.hash.slice(1) : "resumo";
 let grade=Motor.defaults();

@@ -12,7 +12,7 @@ export * from '../domain/initial-scenarios'
 export {offerPolicyFor} from '../components/offer-context'
 export type {OfferPolicy} from '../components/offer-context'
 
-/** Identidades estáveis do estudo. Nunca usar a posição para vincular lançamentos. */
+/** Identidades estáveis para a grade. Nunca usar a posição para vincular lançamentos. */
 export const slots=(prefix:string,legacy:string[])=>Array.from({length:12},(_,i)=>legacy[i]??prefix+i)
 export const hIds=slots('demo-h-',base.INITIAL_WORK_SCHEDULES.map(s=>s.id))
 export const gIds=slots('demo-g-',base.INITIAL_FINANCIAL_OBJECTIVES.map(s=>s.id))
@@ -30,7 +30,7 @@ export const INITIAL_TIME_PARAMETERS:NumericParameter[]=[]
 export const INITIAL_EVALUATION_CONTEXTS:EvaluationContext[]=[]
 export const offerContexts:{id:string;scenarioId:string;label:string}[]=[]
 
-/** Atualiza somente as listas privadas da janela de demonstração. Os catálogos do produto são imutáveis. */
+/** Troca as listas desta janela preservando as tabelas imutáveis da v16. */
 export function activate(grid:Grid){
   const {hours,goals,salary}=grid
   const times=base.INITIAL_TIME_PARAMETERS, finance=base.INITIAL_FINANCIAL_PARAMETERS

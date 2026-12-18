@@ -29,3 +29,12 @@ for (const item of readdirSync(root, { recursive: true, withFileTypes: true })) 
   assert.ok(item.isFile() && expected.has(name), 'Arquivo inesperado em dist: ' + name);
 }
 console.log('Saída validada com ' + assets.size + ' recursos e caminhos relativos.');
+
+/** A publicação deve conter a navegação real, sem controles exclusivos da prévia. */
+for(const id of ['resumo','jornadas','custos','relatorio']) assert.ok(html.includes('href="#'+id+'"'),id);
+assert.match(html,/class="bloqueado"/);
+assert.doesNotMatch(html,/Simular entrada|Ana Martins|id="biblioteca"|acervo\.js|docs\/ux/);
+const symbols=new Set(Array.from(html.matchAll(/<symbol id="(\w+)"/g),m=>m[1]));
+assert.ok(symbols.has('Route'));
+for(const match of html.matchAll(/<use href="#(\w+)"/g))assert.ok(symbols.has(match[1]),match[1]);
+for(const file of assets)if(file.endsWith('.js'))assert.doesNotMatch(readFileSync(resolve(root,file),'utf8'),/estudo-ft035|estudo-ft032|Simular entrada com Google/);
