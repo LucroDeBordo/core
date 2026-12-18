@@ -597,7 +597,13 @@ function dispensar() {
   document.querySelectorAll(".hint").forEach(h=>h.classList.add("dismissed"));
 }
 for(const d of [el("ajuda"),el("guia")]) d.onclose=dispensar;
-document.addEventListener("keydown",e=>{if(e.key==="Escape") dispensar()});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape") return;
+  // Escape dispensa primeiro a dica de foco, preservando a edição no diálogo.
+  const dica=editor.querySelector(".hint:not(.dismissed):is(:hover,:focus-within) [role=tooltip]");
+  if(editor.open&&!el("guia").open&&dica?.getClientRects().length) e.preventDefault();
+  dispensar();
+});
 for(const evento of ["pointerenter","focusin"]) {
   document.addEventListener(evento,e=>{
     if(e.target.matches?.(".hint, .hint button")) e.target.closest(".hint").classList.remove("dismissed");
