@@ -8,24 +8,57 @@ Abra [index.html](index.html) no navegador a partir da cópia local, mantendo os
 
 ![Resumo no desktop com lucro, decomposição dos custos e seis comparações](mockups/desktop.png)
 
-## Experimente uma decisão
+## Crie ou abra um cálculo
 
-1. No perfil **Equilibrado**, compare 3, 6 e 8 h/dia. A linha selecionada atualiza o resumo. O botão de ajuda junto ao lucro mostra a conta.
-2. Em **Custos**, abra as deduções. Em **Editar preço**, troque o etanol de R$ 4,00 para R$ 5,00 por litro. Com 6 h/dia, os 250 litros projetados reduzem o lucro de R$ 1.842,00 para R$ 1.592,00. Cancelar preserva o valor original.
-3. Aplique a alteração e selecione **8 h/dia**. Em **Relatório**, o lucro passa a R$ 2.031,00. Use **Imprimir ou salvar PDF** com papel A4. Compare o [orçamento inicial](mockups/relatorio.pdf) com o [orçamento ajustado](mockups/ajuste.pdf).
-4. Abra **Configurações** para testar o tema escuro e a redução de movimento. Recarregue para restaurar a amostra.
+- **Novo** abre um orçamento independente para o perfil, a jornada e a meta selecionados. Informe mês, repasse, distância, origem da estimativa e preço por litro. Em **Opções avançadas**, escolha se as duas metas usam os mesmos dados. Confirme a substituição em **Criar cálculo**.
+- **Abrir** valida e mostra a prévia do JSON antes de substituir o rascunho. Experimente os arquivos fictícios [inicial](exemplos/inicial.json) e [com custos editados](exemplos/custos.json).
+- **Salvar** solicita o download das entradas no formato v16. Confira o arquivo na pasta de downloads. Recarregar a página restaura a amostra. O protótipo não consulta nem modifica o cadastro do navegador.
+- **Editar dados** abre as configurações. Jornada, dízimo e demais opções pertencem à combinação de perfil, jornada e meta indicada. A competência e o etanol são compartilhados. A aparência fica no fim desse painel.
+- **Calcular** valida o rascunho e percorre as três jornadas do perfil. A barra reflete as etapas concluídas. Pausas curtas permitem acompanhar a demonstração. Uma falha no contexto selecionado ou cancelamento mantém o aviso de pendência.
 
-Os dados são fictícios. Os nove exemplos cruzam três perfis com três jornadas. Em cada exemplo, as metas de 15% e 100% do salário mínimo usam a mesma projeção para tornar visível a diferença entre os objetivos. No motor de produção, a aceitação de ofertas pode mudar as próprias premissas de cada objetivo.
+| Criar | Configurar | Abrir |
+| --- | --- | --- |
+| ![Formulário de novo cálculo](mockups/novo.png) | ![Painéis por finalidade](mockups/config.png) | ![Confirmação de abertura de arquivo](mockups/abrir.png) |
+
+## Inclua uma despesa
+
+Em **Custos**, escolha **Fixos**, **Variáveis** ou **Recorrentes** e use **Adicionar**. O ponto de interrogação explica o campo por toque, foco ou ponteiro. Escape dispensa a dica antes de fechar o editor.
+
+![Cadastro de garagem por quinzena com equivalente mensal](mockups/quinzena.png)
+
+Digite a cobrança no período contratado. Por exemplo, R$ 80,25 por quinzena aparecem como R$ 160,50 por mês. Ao editar novamente, a interface recupera o valor de R$ 80,25 e o período quinzenal. [Confira as oito periodicidades e como o JSON guarda a origem](validacao.md#valor-e-período). As variáveis usam uma tarifa por km, hora, viagem, dia trabalhado, passagem ou ocorrência e a quantidade mensal do perfil.
+
+O lápis abre a edição. A chave desativa um item sem apagar os valores. **Só ativos** esconde itens sem mudar a soma. A lixeira pede confirmação e permite restaurar depois. **Opções avançadas** oferece cálculo percentual nos períodos nativos. Para desligar um grupo ou o dízimo, use **Editar dados → Dízimo e outros ajustes**.
+
+| Lista de custos | Tarifa por hora | Dízimo e opcionais |
+| --- | --- | --- |
+| ![Ações por rubrica](mockups/lista.png) | ![Oito horas de estacionamento](mockups/variavel.png) | ![Configuração sem dízimo](mockups/dizimo.png) |
+
+## Confira se o resultado está atualizado
+
+Assim que você altera um dado, o painel avisa que o resultado ainda reflete as entradas anteriores. Cancelar descarta essa edição. Ao aplicar, o aviso acompanha todas as seções. As [prévias](mockups/previa.png) ajudam a estimar o efeito. Salvar o JSON preserva as entradas e mantém a pendência. Execute o cálculo para liberar a impressão.
+
+[![Aviso persistente e despesa com período original](mockups/pendente.png)](mockups/pendente.png)
+
+![Cálculo em andamento com três de cinco etapas concluídas](mockups/progresso.png)
+
+## Reproduza o exemplo de impressão
+
+1. Abra [o arquivo inicial](exemplos/inicial.json) e calcule o perfil **Equilibrado**, 6 h/dia, meta de 100%. O repasse de R$ 4.820,00 deixa R$ 1.842,00.
+2. Em **Editar dados → Veículo e combustível**, troque o preço de R$ 4,00 para R$ 5,00 por litro. Os 250 litros projetados reduzem o lucro para R$ 1.592,00.
+3. Aplique, selecione **8 h/dia** e use **Calcular**. O lucro passa a R$ 2.175,00. Em **Relatório**, use **Imprimir ou salvar PDF** com papel A4. Compare os dois documentos no fim da galeria.
+
+A amostra cruza três perfis, três jornadas e duas metas, com premissas editáveis por objetivo. As quantidades de despesas por uso pertencem ao perfil e são independentes da distância da jornada, como no arquivo de cálculo.
 
 ## Galeria
 
 | Celular · resumo | Ajuda por toque | Ajuste com prévia |
 | --- | --- | --- |
-| ![Barra inferior e resumo](mockups/celular.png) | ![Fórmula e ressalva em diálogo](mockups/ajuda.png) | ![Edição do etanol com impacto no lucro](mockups/edicao.png) |
+| ![Barra inferior e resumo](mockups/celular.png) | ![Fórmula e ressalva em diálogo](mockups/ajuda.png) | ![Edição do etanol com impacto no custo](mockups/edicao.png) |
 
 | Configurações | Custos no tema escuro | Fonte ampliada a 125% |
 | --- | --- | --- |
-| ![Aparência e veículo](mockups/ajustes.png) | ![Custos com combustível expandido](mockups/custos.png) | ![Resumo a 320 pixels com fonte ampliada](mockups/ampliado.png) |
+| ![Aparência e veículo](mockups/ajustes.png) | ![Despesas ativas no tema escuro](mockups/custos.png) | ![Resumo a 320 pixels com fonte ampliada](mockups/ampliado.png) |
 
 | Tablet · navegação lateral | Desktop · comparação em déficit |
 | --- | --- |
@@ -35,6 +68,6 @@ Os dados são fictícios. Os nove exemplos cruzam três perfis com três jornada
 | --- | --- |
 | [![Seis horas com etanol a quatro reais](mockups/folha.png)](mockups/relatorio.pdf) | [![Oito horas com etanol a cinco reais](mockups/folha-ajustada.png)](mockups/ajuste.pdf) |
 
-A ilustração [Estrada](estrada.svg) é original deste estudo. Os 29 símbolos do HTML vêm do Lucide React 1.91.0 já instalado no projeto, com [avisos locais de licença](LICENCA-ICONES.txt). O JavaScript de demonstração permite abertura direta por arquivo. A aplicação mantém TypeScript, TSX, Sass e o catálogo central.
+A ilustração [Estrada](estrada.svg) é original deste estudo. Os 41 símbolos do HTML vêm do Lucide React 1.91.0 já instalado no projeto, com [avisos locais de licença](LICENCA-ICONES.txt). O JavaScript de demonstração permite abertura direta por arquivo. O [adaptador do estudo](modelo.ts) usa as rotinas atuais do projeto e suas [licenças](LICENCAS.md). A aplicação mantém TypeScript, TSX, Sass e o catálogo central.
 
 [Projeto de JeanCarloEM](https://github.com/jcempro/uber) · [MPL-2.0](https://www.mozilla.org/MPL/2.0/) · [Governança](../../AGENTS.md) · [RCF](../../RCF.md)

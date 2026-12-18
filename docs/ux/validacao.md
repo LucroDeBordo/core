@@ -2,7 +2,58 @@
 
 [Galeria e roteiro de reprodução](README.md) · FT-018 · 18/12/2026
 
-## Evidência local
+## Edição e atualização dos resultados
+
+Verificação dos adendos 2 a 4 no Chrome local. As quatro seções couberam em 19 larguras de 320 a 1440 CSS px, incluindo 385 px e os limites da lista de larguras abaixo. Seis painéis também foram verificados em 320, 390 e 820 px. No menor tamanho, a fonte raiz a 125% manteve o documento dentro da janela. Ao dispensar uma dica com Escape, o editor ficava fechado junto com ela. Após a correção o primeiro Escape fecha só a dica.
+
+| Ação | Resultado conferido |
+| --- | --- |
+| Alterar uma entrada e descartar | O editor avisa desde a primeira alteração. Descartar restaura o estado anterior. |
+| Aplicar e navegar | O aviso **Resultados desatualizados** acompanha a prévia em Resumo, Jornadas, Custos e Relatório. A troca de jornada e o download preservam a pendência. |
+| Cancelar o cálculo ou falhar por falta de dados de retorno | O aviso permanece. A impressão pelo navegador mostra uma orientação no lugar dos números. |
+| Calcular com dados válidos | A barra avança após validar, projetar os dois objetivos de cada jornada e conferir o resultado escolhido. São cinco etapas com 480 ms de pausa cada para demonstração. Só o sucesso libera a folha e dispensa o aviso. |
+| Salvar, abrir e salvar novamente | Os dados do JSON v16 coincidiram. O arquivo inválido `{}` e o cancelamento da substituição preservaram o rascunho. |
+| Filtrar, desativar, remover e restaurar | O filtro muda a lista. A desativação e a remoção confirmada retiram a despesa do cálculo, preservando a possibilidade de recuperação. |
+
+Na [amostra editada](exemplos/custos.json), a retirada do dízimo devolve R$ 482,00 ao saldo de R$ 1.842,00. Garagem de R$ 80,25 por quinzena, oito horas de estacionamento a R$ 7,25 e recorrência de R$ 240,00 ao ano descontam R$ 160,50, R$ 58,00 e R$ 20,00 por mês. Restam **R$ 2.085,50**. A reabertura recuperou o valor quinzenal. Em **Novo**, o caso independente de R$ 5.000,00 com 1.700 km, 6,8 km/L, R$ 4,00/L e dízimo ativo resultou em R$ 3.500,00.
+
+## Valor e período
+
+Ensaio com uma cobrança de R$ 80,00 por período. Os equivalentes mensais são arredondados para exibição. A unidade informada no editor continua disponível ao reabrir o arquivo.
+
+| Entrada | Equivalente mensal | Representação em v16 |
+| --- | ---: | --- |
+| Diária | R$ 2.400,00 | Diária, 30 dias por mês |
+| Semanal | R$ 342,86 | Semanal, 30 ÷ 7 semanas por mês |
+| Quinzenal | R$ 160,00 | Mensal, valor × 2 |
+| Mensal | R$ 80,00 | Mensal |
+| Bimestral | R$ 40,00 | Anual, valor × 6 |
+| Trimestral | R$ 26,67 | Anual, valor × 4 |
+| Semestral | R$ 13,33 | Anual, valor × 2 |
+| Anual | R$ 6,67 | Anual, 12 meses por ano |
+
+Nos quatro períodos adaptados, o nome guarda a origem legível, como em `Garagem · Quinzenal R$ 80,25`. O editor confere a correspondência com o total gravado antes de recuperar a entrada. O sufixo ` · Recorrente` separa recorrências dos demais fixos. Editar esses sufixos em outro programa pode perder a identificação. É uma convenção do estudo. Nenhuma extensão do formato publicado foi introduzida.
+
+## Reprodução do adaptador local
+
+O [adaptador](modelo.ts) usa as rotinas do projeto para abrir, normalizar e projetar dados. Para conferir o [artefato local](motor.js) a partir da raiz, usar a API de Vite instalada, sem gravar a saída no diretório de publicação.
+
+```js
+import { build } from "vite"
+const [{ output }] = await build({
+  configFile: false, publicDir: false, logLevel: "error",
+  build: {
+    write: false, target: "es2024", minify: true, license: true,
+    lib: { entry: "docs/ux/modelo.ts", name: "Motor", formats: ["iife"] }
+  }
+})
+```
+
+Comparar o código do único bloco JavaScript após a primeira linha de atribuição de `motor.js` e o texto do ativo de [licenças](LICENCAS.md). Normalizar para LF com uma quebra final e retirar espaços no fim das linhas. A reconstrução em memória coincidiu com ambos os arquivos.
+
+## Verificação visual inicial
+
+Os registros desta seção descrevem a primeira versão. Na ampliação, o preço do veículo passou a ser compartilhado e as quantidades por uso são definidas por perfil. As provas de impressão a seguir já refletem essa mudança.
 
 Windows, Node 24.24.0, Playwright do ambiente e Chrome 159.0.8154.110 em modo headless, via arquivo local. Dados e ativos próprios da demonstração. O navegador não requisitou recursos externos. Para repetir, abrir o arquivo, usar o modo responsivo, seguir o roteiro e comparar com as capturas na mesma largura.
 
@@ -20,12 +71,12 @@ No desktop, nenhum controle visível do resumo mediu menos de 44 CSS px de altur
 
 ## Paridade do orçamento
 
-Em cada perfil e jornada, confrontar o lucro do cartão com o da folha e os dois saldos da linha selecionada com os dois saldos da tabela de objetivos. Conferência automatizada dos nove lucros e de 18 saldos. Em seguida imprimir com fundos desativados e sem cabeçalhos do navegador. Cada PDF ocupou uma página A4 retrato, 594,96 × 841,92 pontos, com margem CSS de 15 mm. O texto continuou selecionável.
+Em cada perfil e jornada, confrontar o lucro do cartão com o da folha e os dois saldos da linha selecionada com os dois saldos da tabela de objetivos. Conferência automatizada de 18 combinações de perfil, jornada e objetivo. Em seguida imprimir com fundos desativados e sem cabeçalhos do navegador. Cada PDF ocupou uma página A4 retrato, 594,96 × 841,92 pontos, com margem CSS de 15 mm. O texto continuou selecionável.
 
 | Perfil equilibrado | Repasse | Deduções | Lucro | Margem |
 | --- | ---: | ---: | ---: | ---: |
 | [6 h/dia a R$ 4,00/L](mockups/relatorio.pdf) | R$ 4.820,00 | R$ 2.978,00 | R$ 1.842,00 | 38,2% |
-| [8 h/dia a R$ 5,00/L](mockups/ajuste.pdf) | R$ 5.940,00 | R$ 3.909,00 | R$ 2.031,00 | 34,2% |
+| [8 h/dia a R$ 5,00/L](mockups/ajuste.pdf) | R$ 5.940,00 | R$ 3.765,00 | R$ 2.175,00 | 36,6% |
 
 ## Onde o redesenho pode afetar a impressão
 

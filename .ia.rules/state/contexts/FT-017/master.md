@@ -35,3 +35,9 @@ A importação em src/styles.scss:7 resolve src/_offer-report.scss. A [revisão 
 [Terceiro adendo](../../requests/FT-017/adendo-03.md) de 18/12/2026, SHA-256 `6904fe8be36d9d8fe05152b771e4245c523fba4d3f14f0ef3aab917a53c99115`. O item 8 exige valor e período na interface. Manter ambos ao reabrir. Converter automaticamente só quando o formato não tiver a periodicidade. Permanecem FT-017/018 e prototipação exclusiva.
 
 [Quarto adendo](../../requests/FT-017/adendo-04.md) de 18/12/2026, SHA-256 `2398030630290db952842e8aa5db41b1734328599bed2bcd776f193f70ab115d`. FT-017/018, item 11. Verificar aviso imediato e persistente inclusive em navegação, download, cancelamento e erro. Trabalho anterior preservado.
+
+## Entrega para validação dos adendos 2 a 4
+
+Base 7f2bb83 → registro eb937bd → critérios 4390b49, d99f67b e 58064bd → interface e provas e6dd51b → rastreabilidade 57efcd7 → foco e ícone e813753. A folha do estudo passou de 2.499 bytes na base Git 7f2bb83 a 5.274 bytes UTF-8 LF. Acréscimo de 2.775 bytes, aproximadamente 694 tokens por estimativa de quatro bytes por token, sem novo módulo de leitura. Permanecem os cinco itens anteriores e as entradas fora de FT-018. Seis critérios adicionais vinculados pelo gerador oficial ao código de demonstração.
+
+A [galeria](../../../../docs/ux/README.md) e a [verificação](../../../../docs/ux/validacao.md) incluem edição, oito períodos, reabertura v16, pendência até sucesso, cancelamento, erro, teclado, responsividade e paridade A4. A preservação de períodos adicionais pelo nome é uma convenção do protótipo. A FT-018 aguarda avaliação do usuário. Nenhuma adoção no produto, modificação de dependências ou publicação.
