@@ -1,0 +1,1 @@
+Normatize apenas, o foco aqui é apenas prototipar UI e normatizar o produjto no que coubner. A implementação do produto é escopo posterior.
