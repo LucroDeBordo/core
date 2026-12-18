@@ -4,6 +4,8 @@
 
 ## 1. Escopo, precedência e integridade
 
+A [identidade visual e a decisão sobre acesso](_RCF/identidade.md) regem a evolução dos temas e os limites da identificação federada. O estudo de entrada é exclusivamente visual.
+
 Integram este contrato os módulos de [interface e resultados](_RCF/interface-resultados.md), [painéis por domínio](_RCF/paineis-de-configuracao.md) e [custos e arquivo do cálculo](_RCF/custos-e-arquivo-do-calculo.md). Eles especificam a apresentação, a organização dos editores e o intercâmbio, preservando as definições financeiras e os critérios verificáveis das seções seguintes.
 
 1. O produto DEVE planejar e simular a operação **UberX** com veículo configurável, calcular receitas efetivamente creditadas ao motorista, produtividade operacional (sem confundi-la com rentabilidade), consumo, custos, provisões, lucro, equilíbrio, metas, sensibilidade e **configurações recomendadas do Rota Pro para cada contexto**; avaliar propostas de corridas por critérios econômicos e de segurança. Não simular acesso real à Uber ou escrita/leitura no Rota Pro sem integração comprovada, expressamente autorizada e especificada em outro contrato compatível. [PENDENTE-CODIGO]

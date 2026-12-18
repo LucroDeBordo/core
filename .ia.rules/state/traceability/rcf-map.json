@@ -233,6 +233,90 @@
     },
     {
       "artifacts": [
+        "src/App.tsx",
+        "src/styles.scss"
+      ],
+      "commit": "",
+      "ft": "FT-023",
+      "id": "5ed213a223b42c79836357d4",
+      "line": 7,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "0d764abaf8e38160965b4fdbace9e491297bd5ee0b242f0ff6a91e4e3b553e7d",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx",
+        "src/styles.scss"
+      ],
+      "commit": "",
+      "ft": "FT-023",
+      "id": "785063388c13a6b1e167dd70",
+      "line": 9,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "b60672654e2cc6523bf510aab89ca08ef83f40086bbcedb06f1ee6190417e5d1",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx",
+        "src/styles.scss"
+      ],
+      "commit": "",
+      "ft": "FT-023",
+      "id": "4a5c8548a162b4d249cb67c3",
+      "line": 15,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "8f90a2cf843a3e437146c1e3ac12f346a0939cd5747db28ab29000676e32081d",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx",
+        "src/styles.scss"
+      ],
+      "commit": "",
+      "ft": "FT-023",
+      "id": "65a167750fef58dc5835c9d7",
+      "line": 24,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "efc48e4b0490cb27b366596b08d7301ea40132ef81e681c2b3d56c84c8363b79",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx",
+        "src/styles.scss"
+      ],
+      "commit": "",
+      "ft": "FT-023",
+      "id": "41888bf21ce590d9975fe2e1",
+      "line": 26,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "d760954a6f22dad9413e6901c438462ca130fab9d011d9135345da1dade9ebef",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx",
+        "src/styles.scss"
+      ],
+      "commit": "",
+      "ft": "FT-023",
+      "id": "c4d204134f07df872f2a1e7f",
+      "line": 28,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "da02eed9395c43e591db6eb8022ce282d5e06ff5517dc5ff89ce31313683ad9b",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/components/ExtraordinaryExpenses.tsx",
         "src/components/MonthlyProjection.tsx",
         "src/components/extraordinary-costs.ts"
