@@ -20,4 +20,5 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-020** — Gestão e paridade de interface. Avaliar as duas interfaces, o relatório, as hipóteses financeiras e os créditos em docs/ux/README.md.
 - **FT-022** — Cenários por cálculo e A4. Avaliar cenários, cache e A4 em docs/ux/README.md.
 - **FT-024** — Identidade reutilizável do estudo. Avaliar as identidades Mata e Íris em docs/ux/README.md.
-- **FT-026** — Entrada e conta no protótipo. Avaliar a entrada, o modo local e a conta simulada em docs/ux/README.md.
+- **FT-026** — Entrada e conta no protótipo. Avaliar a conta simulada com o fluxo atualizado da FT-028 em docs/ux/README.md.
+- **FT-028** — Aviso e identificação no protótipo. Avaliar entrada obrigatória, aviso e atribuições em docs/ux/README.md.

@@ -6,21 +6,21 @@ Abra [index.html](index.html) no navegador a partir da cópia local, mantendo os
 
 [Pesquisa e bibliotecas](pesquisa.md) · [Critérios do protótipo](../../_RCF/prototipo-responsivo.md) · [Verificação e migração](validacao.md)
 
-## Entrar ou continuar sem conta
+## Entrada e privacidade
 
 [![Entrada do Planejador no desktop](mockups/entrada-desktop.png)](index.html)
 
-**Simular entrada com Google** abre o resumo como Ana Martins, um perfil fictício. Selecione **AM** no topo para ver a origem do perfil e a opção de saída. Salve o rascunho antes de confirmar a saída. Os arquivos já salvos neste navegador permanecem disponíveis no dispositivo.
+1. Selecione **Simular entrada com Google**. O perfil fictício de Ana Martins permite testar a experiência sem fornecer credenciais. **Sobre e privacidade** fica disponível mesmo antes da entrada.
+2. Confira o aviso. **Recusar e sair** volta à entrada. **Aceitar e continuar** abre o planejador e libera a consulta salarial. Em **Testar outros estados**, experimente cancelamento, janela bloqueada ou falta de conexão.
+3. Abra **AM** para rever a privacidade e sair. Salve o rascunho antes de confirmar a saída. Os arquivos locais continuam no dispositivo. Recarregar exige nova entrada e aceite.
 
-**Continuar sem conta** abre o mesmo planejador em modo local. O botão de conta permite voltar à entrada sem perder o rascunho. Em **Testar outros estados**, experimente cancelamento, janela bloqueada e falta de conexão.
-
-| Entrar | Menu da conta | Falha de rede |
+| Entrar | Conferir o aviso | Conta |
 | --- | --- | --- |
-| ![Entrada no celular](mockups/entrada.png) | ![Perfil fictício no menu](mockups/conta.png) | ![Continuar sem conexão](mockups/conta-falha.png) |
+| ![Entrada no celular](mockups/entrada.png) | ![Aviso essencial](mockups/privacidade.png) | ![Perfil fictício no menu](mockups/conta.png) |
 
-[Tablet em tema escuro](mockups/entrada-tablet.png) · [Conta no desktop](mockups/conta-desktop.png) · [Decisão de arquitetura e fontes](../../_RCF/identidade.md#ft-025--conta-da-instância-oficial)
+[Tablet em tema escuro](mockups/entrada-tablet.png) · [Aviso no desktop](mockups/privacidade-desktop.png) · [Falha de conexão](mockups/conta-falha.png) · [Conta no desktop](mockups/conta-desktop.png) · [Sobre e privacidade](mockups/sobre-privacidade.png)
 
-Esta prévia funciona sem credenciais e não chama o Firebase ou o Google. A integração futura usará o Firebase Authentication básico no plano Spark para identificar uma conta na instância oficial. O código pode continuar público. Os orçamentos não passam a pertencer à conta e não são sincronizados.
+O uso é gratuito. Os cálculos rodam no navegador, sem coleta de orçamentos ou estatísticas. A prévia simula as [integrações previstas](../../_RCF/identidade.md#ft-027--acesso-gratuito-e-aviso-essencial) com Firebase Authentication e vanilla-cookieconsent. A tela Sobre separa essas previsões dos créditos e das licenças dos componentes em uso.
 
 ## Resumo do mês
 
@@ -68,7 +68,7 @@ Em **Mais ferramentas**, toque no nome da seção no topo para trocar de painel.
 
 - **Novo** abre um orçamento independente para o perfil selecionado, com os padrões restaurados em 6 h/d e 1S. Informe mês, repasse, distância, origem da estimativa e preço por litro. Em **Opções avançadas**, escolha se todas as metas usam os mesmos dados. Confirme a substituição em **Criar cálculo**.
 - **Abrir** valida e mostra a prévia do JSON antes de substituir o rascunho. Experimente os arquivos anteriores da v16 [inicial](exemplos/inicial.json) e [com custos editados](exemplos/custos.json).
-- **Salvar** solicita o download das entradas no formato exclusivo do estudo `estudo-cenarios-1`. O aplicativo atual não abre esse formato. Confira o arquivo na pasta de downloads. Depois de recarregar, escolha a forma de entrada para abrir a amostra. A coleção local em **Arquivos** fica separada da aplicação. Salve o plano gerencial em **Reservas** se quiser recuperar essas hipóteses.
+- **Salvar** solicita o download das entradas no formato exclusivo do estudo `estudo-cenarios-1`. O aplicativo atual não abre esse formato. Confira o arquivo na pasta de downloads. Depois de recarregar, simule a entrada e aceite o aviso para abrir a amostra. A coleção local em **Arquivos** fica separada da aplicação. Salve o plano gerencial em **Reservas** se quiser recuperar essas hipóteses.
 - **Editar dados** abre as configurações. Jornada, dízimo e demais opções pertencem à combinação de perfil, jornada e meta indicada. A competência e o etanol são compartilhados. A aparência fica no fim desse painel.
 - **Calcular** valida o rascunho e percorre as jornadas cadastradas do perfil. A barra reflete as etapas concluídas. Pausas curtas permitem acompanhar a demonstração. Uma falha no contexto selecionado ou cancelamento mantém o aviso de pendência.
 

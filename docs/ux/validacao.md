@@ -2,25 +2,25 @@
 
 [Galeria e roteiro de reprodução](README.md) · FT-018 · 18/12/2026
 
-## FT-026 · Identificação opcional
+## FT-028 · Entrada obrigatória e privacidade
 
-Objetivo revisado na [FT-025](../../_RCF/identidade.md). Reconhecer a conta autenticada na instância oficial é compatível com a distribuição pública do código. A [prévia](index.html) exercita somente o fluxo de interface. A [lógica de demonstração](conta.js) não importa o SDK e mantém o estado em memória.
+O [fluxo vigente](../../_RCF/identidade.md#ft-027--acesso-gratuito-e-aviso-essencial) substitui a identificação opcional da FT-026. A [demonstração](conta.js) controla as etapas em memória. A consulta do Banco Central foi interceptada com uma resposta de teste. A verificação de interface não comprova autenticação real.
 
 | Ensaio no Chrome 159 | Resultado observado |
 | --- | --- |
-| Entrada e conta entre 320 e 1440 px | As escolhas permaneceram acessíveis nos dois temas. Em 320 px e fonte a 125%, a entrada não apresentou rolagem horizontal. |
-| Teclado e recuperação | Escape interrompeu a simulação em andamento. Enter abriu o menu e Escape devolveu o foco ao botão. A janela bloqueada e a falta de conexão permitiram prosseguir sem conta. |
-| Saída | Cancelar preservou o contexto. Confirmar descartou o rascunho e voltou à entrada. Em modo local, o menu permitiu iniciar nova simulação. |
-| Isolamento | Nenhuma chamada a provedor de identidade. No perfil de teste limpo, apenas a chave do cache salarial apareceu em localStorage. Nome fictício ausente do JSON. A prova analítica permaneceu em uma página A4. |
+| Entrada e aviso | 13 larguras de 320 a 1440 px. Aviso também em tema escuro com fonte a 125%, sem rolagem horizontal. Sobre acessível antes da entrada e no menu da conta. |
+| Recusa e falhas | Escape repetido manteve a entrada disponível. Escape durante a espera cancelou a tentativa. Recusa voltou à entrada. Janela bloqueada, cancelamento e falta de conexão não liberaram o planejador. |
+| Link direto para o relatório | Conteúdo e folha de impressão indisponíveis antes do aceite. Nenhuma consulta salarial ou gravação local no perfil limpo. Após aceite, a rota abriu o relatório. Prova analítica com uma página A4. |
+| Isolamento e saída | Nenhuma chamada ao provedor. Nome fictício ausente no JSON. Cancelar a saída preservou o acesso. Confirmar voltou à entrada. Só o cache salarial apareceu em localStorage. Uma única consulta em duas entradas no mesmo navegador. |
 
-Para aceitar o produto futuramente, testar em projeto Spark separado, sem faturamento e com domínio HTTPS autorizado. Confirmar a conta pelo observador do SDK, inclusive após expiração, saída e recarga. Testar origens de cópia, janela bloqueada, indisponibilidade, troca de conta, provedor vinculado e ausência de perfil público. Conferir os limites do plano, o aviso de privacidade e a separação entre arquivos locais e identidade. Essas verificações de integração real ficam fora da prévia.
+Na integração futura, validar o projeto Spark sem faturamento em domínio autorizado, expiração, troca de conta, perda da sessão, retorno pelo histórico e falha ou indisponibilidade da biblioteca. Testar versão do aviso, ações inequívocas, recusa mesmo com categoria essencial ativa, dados gravados e limpeza. Reexaminar os limites do plano, a privacidade e as licenças dos pacotes efetivamente adotados.
 
 ## FT-024 · Identidade visual
 
 1. Em [identidade.css](identidade.css), ajuste os matizes de marca, iluminação, vegetação e alerta. O seletor raiz contém Mata e o atributo `data-paleta="iris"` seleciona a segunda opção. Os papéis semânticos definem as superfícies, textos, ações, gráficos, estados, sombras, cena e impressão. As configurações de cor ficam nessa fonte. Os componentes consomem variáveis.
 2. Após uma alteração, execute `node docs/ux/gerar.mjs`. A [arte-base](estrada.base.svg) recebe as mesmas variáveis no SVG gerado para cada opção. Uma imagem de fundo externa não herda as variáveis da página. Os literais de entrada no adaptador Sass identificam estilos de terceiros ou da aplicação já existentes e os convertem em papéis do estudo. A geração acusa uma cor inesperada no Sass compartilhado ou uma referência sem definição. Não edite os derivados à mão.
 3. Use **Editar dados → Aparência**. Mude a identidade, a luminosidade e a redução de movimento separadamente. Confira foco, confirmação, avisos, estados positivos e negativos, gráfico de custos, calendário, painel de reservas, menu, papel e ilustração. A aparência não faz parte do cálculo nem da autenticação. A versão impressa mantém o fundo claro.
-4. Para adoção futura, importar os papéis diretamente nos componentes. O adaptador que traduz literais serve apenas para não modificar a aplicação durante o estudo. Não há serviço de sessão ou exigência de conta.
+4. Para adoção futura, importar os papéis diretamente nos componentes. O adaptador que traduz literais serve apenas para não modificar a aplicação durante o estudo. A entrada no estudo é simulada.
 
 No Chrome 159, a razão entre luminâncias relativas dos pares de cor computados foi medida pela fórmula (L mais clara + 0,05) ÷ (L mais escura + 0,05). O quadro registra o mínimo em cada grupo de amostras.
 
