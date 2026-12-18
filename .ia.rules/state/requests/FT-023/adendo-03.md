@@ -1,0 +1,1 @@
+Outra exigibilidade: gratuidade para o dev do produto.
