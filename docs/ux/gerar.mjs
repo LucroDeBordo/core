@@ -58,7 +58,7 @@ const palette=fs.readFileSync('docs/ux/identidade.css','utf8').split('/* Interfa
 if(!palette.includes('--hero:')||palette.includes('--paper:'))throw Error('Confira a separação da cena em identidade.css')
 const road=fs.readFileSync('docs/ux/estrada.base.svg','utf8')
 // Detecta regressões na fonte humana e referências ausentes antes de gerar as variantes.
-const ui=fs.readFileSync('docs/ux/estudo.css','utf8')+fs.readFileSync('docs/ux/oficina.scss','utf8')
+const ui=fs.readFileSync('docs/ux/conta.css','utf8')+fs.readFileSync('docs/ux/estudo.css','utf8')+fs.readFileSync('docs/ux/oficina.scss','utf8')
 const definitions=fs.readFileSync('docs/ux/identidade.css','utf8')
 for(const ref of (ui+road).matchAll(/var\((--[\w-]+)\)/g)){
   if(!definitions.includes(ref[1]+':'))throw Error('Papel ausente em identidade.css: '+ref[1])

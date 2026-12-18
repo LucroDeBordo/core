@@ -8,10 +8,12 @@
   <link rel="stylesheet" href="identidade.css">
   <link rel="stylesheet" href="estudo.css">
   <link rel="stylesheet" href="oficina.css">
+  <link rel="stylesheet" href="conta.css">
   <script defer src="motor.js"></script>
   <script defer src="interacoes.js"></script>
   <script defer src="cenarios.js"></script>
   <script defer src="editores.js"></script>
+  <script defer src="conta.js"></script>
 </head>
 <body>
   <!-- Lucide React 1.91.0 · seleção estática · licença em LICENCA-ICONES.txt -->
@@ -70,6 +72,9 @@
       </nav>
       <div class="tools">
         <span class="demo">Demonstração</span>
+        <button type="button" id="perfil-conta" popovertarget="menu-conta" aria-label="Conta local, abrir menu">
+          <span class="monograma" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg></span><span class="quem">Sem conta</span><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg>
+        </button>
         <button type="button" class="square" data-act="config" aria-label="Configurações" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#Settings2"/></svg></button>
       </div>
     </div>
@@ -116,6 +121,50 @@
     <p role="status" class="sr"></p>
   </main>
   <footer class="wrap">Protótipo local · Salve o JSON antes de fechar. O arquivo não é enviado a um servidor. <a href="https://www.jeancarloem.com" target="_blank" rel="noreferrer">JeanCarloEM</a> · <button data-act="sobre" class="about-link">Sobre</button></footer>
+  <!-- Estudo de identificação. Nenhuma credencial é solicitada ou verificada. -->
+  <dialog id="entrada" aria-labelledby="titulo-entrada">
+    <div class="entrada-shell">
+      <div class="entrada-bar">
+        <div class="brand"><span><svg class="icon" aria-hidden="true"><use href="#Route"/></svg></span>Planejador</div>
+        <button id="tema-entrada" type="button" aria-pressed="false"><i aria-hidden="true"></i>Tema escuro</button>
+      </div>
+      <div class="entrada-card">
+        <div class="entrada-cena">
+          <div class="chamada">Quanto sobra <em>no fim do mês?</em></div>
+          <p>Compare jornadas, organize seus custos e veja o que falta para atingir sua meta.</p>
+        </div>
+        <div class="entrada-painel">
+          <span class="selo-demo">Demonstração</span>
+          <h2 id="titulo-entrada" tabindex="-1" autofocus>Vamos começar?</h2>
+          <p>Experimente com um perfil fictício ou use o planejador sem conta.</p>
+          <button id="identificar" class="primary" type="button">Simular entrada com Google <svg class="icon" aria-hidden="true"><use href="#ArrowRight"/></svg></button>
+          <button id="visitante" class="secondary" type="button">Continuar sem conta</button>
+          <div id="retorno-conta" role="status" aria-live="polite" hidden></div>
+          <div class="entrada-privada"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg><p>Esta prévia não acessa sua conta Google. Seus cálculos ficam no dispositivo.</p></div>
+          <details id="estados-conta">
+            <summary>Testar outros estados</summary>
+            <div>
+              <button type="button" data-estado="cancelada">Entrada cancelada</button>
+              <button type="button" data-estado="bloqueada">Janela bloqueada</button>
+              <button type="button" data-estado="rede">Sem conexão</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="entrada-rodape">Planejador · Estudo de interface <button type="button" data-act="sobre">Sobre <svg class="icon" aria-hidden="true"><use href="#ChevronRight"/></svg></button></div>
+    </div>
+  </dialog>
+  <section id="menu-conta" popover aria-labelledby="nome-conta">
+    <div class="row"><span class="selo-demo">Demonstração</span>
+      <button type="button" class="square" popovertarget="menu-conta" popovertargetaction="hide" aria-label="Fechar conta"><svg class="icon" aria-hidden="true"><use href="#X"/></svg></button>
+    </div>
+    <div class="identificacao">
+      <span class="monograma" aria-hidden="true"></span>
+      <div><h2 id="nome-conta"></h2><p id="origem-conta"></p></div>
+    </div>
+    <p id="situacao-conta"></p>
+    <button type="button" id="acao-conta" class="secondary"></button>
+  </section>
   <div id="creditos"></div>
   <div id="oficina" role="region" aria-label="Ferramentas completas" hidden></div>
   <dialog id="converter" aria-label="Conversão pelo salário mínimo"><button class="close secondary">Fechar</button><div id="conversao"></div></dialog>
