@@ -17,4 +17,5 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-014** — Painéis por domínio. Validar a navegação pelos painéis e a composição do orçamento por cenário.
 - **FT-016** — Custos configuráveis e cálculo persistido. Validar a recuperação do cálculo v16, seus custos e a leitura dos arquivos legados.
 - **FT-018** — Protótipo responsivo e A4. Avaliar edição, arquivos, atualização de resultados e provas A4 em docs/ux/README.md.
+- **FT-019** — Orientação financeira e cobertura do estudo. Especificar provisões, fontes e cobertura das interfaces.
 - **FT-020** — Gestão e paridade de interface. Integrar simulador gerencial e complementar o protótipo.
