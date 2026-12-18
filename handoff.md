@@ -24,3 +24,6 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-028** — Aviso e identificação no protótipo. Avaliar entrada obrigatória, aviso e atribuições em docs/ux/README.md.
 - **FT-030** — Retomada do protótipo. Avaliar a retomada do acesso em docs/ux/README.md.
 - **FT-032** — Retomada entre visitas. Avaliar a permanência opcional em docs/ux/README.md.
+- **FT-034** — Integração do planejador. Integrar UI, cálculo e acesso sem gestão nova de dados em produção.
+- **FT-035** — Acervo da demonstração. Simular retomada privada e biblioteca nomeada somente no estudo.
+- **FT-036** — Verificação e Pages. Verificar a integração e publicar pelo fluxo existente.

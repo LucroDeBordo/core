@@ -1,10 +1,20 @@
 # Planejador UberX
 
-Aplicativo web em desenvolvimento para planejar custos, receitas e metas do motorista. A interface atual exibe a estrutura inicial. As frentes de implementação e os critérios de aceite estão no [resumo de andamento](handoff.md), no [TODO](TODO.ia.md) e no [RCF](RCF.md).
+O [Planejador UberX](https://uber.jcem.pro/) compara receitas, custos e metas do motorista. A tela inicial mostra um exemplo fictício. Use **Novo** para informar seus dados e **Calcular** para atualizar o relatório. As frentes de implementação e os critérios de aceite estão no [resumo de andamento](handoff.md), no [TODO](TODO.ia.md) e no [RCF](RCF.md).
 
-O [guia de ferramentas e gestão](docs/ux/ferramentas.md) explica reservas, hipóteses de tributação, consulta opcional ao Banco Central e critérios do relatório. A simulação gerencial usa um arquivo próprio. O cálculo principal continua em JSON v16. A tela Sobre reúne autoria e licenças.
+O [guia de ferramentas e gestão](docs/ux/ferramentas.md) explica reservas, hipóteses de tributação, consulta do salário mínimo ao Banco Central e critérios do relatório. A simulação gerencial usa um arquivo próprio. O JSON do cálculo inclui a grade de cenários e os dados v16. Arquivos anteriores continuam aceitos. A tela Sobre reúne autoria e licenças.
 
-O [estudo de interface responsiva](docs/ux/README.md) reúne o protótipo local, os mockups e exemplos A4 com dados fictícios. A proposta está em avaliação e fica fora do site publicado.
+O [estudo de interface responsiva](docs/ux/README.md) reúne o protótipo local, os mockups e exemplos A4 com dados fictícios. O app compartilha a interface e o motor. A retomada automática por perfil e a biblioteca nomeada ficam só no estudo. Para recuperar entradas no app, use **Salvar** ou **Editar dados → Cálculos salvos**.
+
+## Acesso e privacidade
+
+O acesso livre exige o aceite essencial por navegador e revisão. Retire-o em **Menu → Retirar aceite**. O planejador não envia orçamentos nem registra estatísticas. A consulta à série 1619 do Banco Central usa cache local por até 30 dias na mesma competência. O navegador e a hospedagem processam dados de conexão. Em perfil compartilhado, os cálculos locais ficam acessíveis a quem usar esse perfil.
+
+O [controle central](src/config/acesso.ts) entrega `exigirLogin: false`. Para exigir identificação, registre a origem HTTPS isolada no Firebase Authentication, habilite o Google, informe a configuração pública Web do projeto em `firebase`, confira `origem` e altere a opção para `true`. Recompile e teste com o projeto autorizado. Sem configuração válida a entrada permanece bloqueada. Não insira segredos. O SDK controla a sessão da aba e, mediante escolha explícita, a permanência por até 30 dias. Consulte o [contrato de integração](_RCF/evolucao.md).
+
+## Desenvolvimento e publicação
+
+A paleta está em [identidade.css](src/ui/identidade.css). Após alterar cores, ilustração ou estilos, execute `node docs/ux/gerar.mjs` para sincronizar os derivados e o estudo. O build de produção só usa a fonte do produto. Veja a [auditoria e os ensaios](docs/ux/validacao.md#ft-036--integração).
 
 Com a versão de Node indicada em `.node-version`, execute `npm ci` e `npm run dev` para abrir o servidor de desenvolvimento. Use `npm run check`, `npm run lint` e `npm test` para verificar o projeto. O comando `npm run build` gera o site estático em `dist/`.
 

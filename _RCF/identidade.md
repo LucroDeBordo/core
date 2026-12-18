@@ -1,6 +1,6 @@
 # Identidade e limites do acesso federado
 
-[RCF](../RCF.md) §§1, 2 e 10 · [FT-023](../.ia.rules/state/requests/FT-023/request.md) e [escopo da FT-024](../.ia.rules/state/requests/FT-023/adendo-01.md) · 18/12/2026. A etapa cobre norma e demonstração isolada em docs/ux.
+[RCF](../RCF.md) §§1, 2 e 10 · [FT-023](../.ia.rules/state/requests/FT-023/request.md) e [escopo da FT-024](../.ia.rules/state/requests/FT-023/adendo-01.md) · 18/12/2026. Histórico das decisões de acesso. A [FT-033](evolucao.md) rege a versão integrada. A exigência de identificação e as regras de sessão abaixo aplicam-se ao modo autenticado. O modo livre é o padrão e requer apenas o aviso essencial.
 
 ## Identidade
 

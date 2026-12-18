@@ -6,6 +6,16 @@ Abra [index.html](index.html) no navegador a partir da cópia local, mantendo os
 
 [Pesquisa e bibliotecas](pesquisa.md) · [Critérios do protótipo](../../_RCF/prototipo-responsivo.md) · [Verificação e migração](validacao.md)
 
+## Biblioteca e rascunho · somente no protótipo
+
+Experimente **Ana Martins** e **Rui Costa** na entrada simulada. Use só dados fictícios. O protótipo guarda o último cálculo aplicado por perfil e o recupera como prévia. Recalcule antes de imprimir. Sair preserva cópias. O navegador pode limpar ou restringir o armazenamento. A separação entre perfis na interface não oferece sigilo contra quem controla o dispositivo.
+
+| Escolha do destino | Biblioteca deste perfil |
+| --- | --- |
+| ![Baixar ou salvar no navegador](mockups/salvar-opcoes.png) | ![Nome, data, identificação e exclusão](mockups/acervo.png) |
+
+Use **Abrir** para escolher arquivo ou biblioteca. **Salvar** oferece download com o nome escolhido ou uma de até vinte cópias locais, conforme o espaço disponível. O nome abaixo da barra também abre a biblioteca. Em conflito, baixe o JSON antes de substituir ou excluir qualquer cópia. O cadastro anterior de **Arquivos** é independente. O produto mantém esse cadastro, sem a biblioteca experimental nem a retomada automática do cálculo.
+
 ## Entrada e privacidade
 
 [![Entrada do Planejador no desktop](mockups/entrada-desktop.png)](index.html)
@@ -48,9 +58,9 @@ Em **Editar dados → Aparência**, alterne entre Mata e Íris e combine com o t
 | --- | --- | --- | --- |
 | ![Mata clara](mockups/mata-claro.png) | ![Mata escura](mockups/mata-escuro.png) | ![Íris clara](mockups/iris-claro.png) | ![Íris escura](mockups/iris-escuro.png) |
 
-[Íris no desktop](mockups/iris.png) · [Painel de reservas](mockups/iris-gestao.png) · [Fonte da paleta](identidade.css) · [Validação](validacao.md#ft-024--identidade-visual)
+[Íris no desktop](mockups/iris.png) · [Painel de reservas](mockups/iris-gestao.png) · [Fonte da paleta](../../src/ui/identidade.css) · [Validação](validacao.md#ft-024--identidade-visual)
 
-O tema escolhido na entrada também se aplica ao resumo e aos editores. Recarregar repõe o exemplo e o tema inicial. Salve o cálculo antes de recarregar.
+O tema escolhido na entrada também se aplica ao resumo e aos editores. Recarregar repõe o tema inicial e tenta retomar o rascunho aplicado.
 
 ## Cenários e relatório de leitura
 
@@ -64,7 +74,7 @@ Use **Cenários → Ciclo de referência** para informar a distância e o tempo.
 
 [![Proposta de uma página A4 com os 36 resultados](mockups/analitico.png)](mockups/analitico.pdf)
 
-[Proposta analítica em A4](mockups/analitico.pdf) · [Critérios e escopo futuro](../../_RCF/cenarios.md) · [Amostra de 36 contextos](exemplos/cenarios.json)
+[Proposta analítica em A4](mockups/analitico.pdf) · [Critérios de cenários](../../_RCF/cenarios.md) · [Amostra de 36 contextos](exemplos/cenarios.json)
 
 ## Ferramentas e gestão financeira
 
@@ -82,7 +92,7 @@ Em **Mais ferramentas**, toque no nome da seção no topo para trocar de painel.
 
 - **Novo** abre um orçamento independente para o perfil selecionado, com os padrões restaurados em 6 h/d e 1S. Informe mês, repasse, distância, origem da estimativa e preço por litro. Em **Opções avançadas**, escolha se todas as metas usam os mesmos dados. Confirme a substituição em **Criar cálculo**.
 - **Abrir** valida e mostra a prévia do JSON antes de substituir o rascunho. Experimente os arquivos anteriores da v16 [inicial](exemplos/inicial.json) e [com custos editados](exemplos/custos.json).
-- **Salvar** solicita o download das entradas no formato exclusivo do estudo `estudo-cenarios-1`. O aplicativo atual não abre esse formato. Confira o arquivo na pasta de downloads. Depois de recarregar, use **Abrir** para recuperar o arquivo salvo. A coleção local em **Arquivos** fica separada da aplicação. Salve o plano gerencial em **Reservas** se quiser recuperar essas hipóteses.
+- **Salvar → Baixar arquivo JSON** exporta a grade e as entradas em `planejador-cenarios-1`. O produto também lê a versão anterior `estudo-cenarios-1`. As hipóteses gerenciais são salvas à parte em **Reservas**.
 - **Editar dados** abre as configurações. Jornada, dízimo e demais opções pertencem à combinação de perfil, jornada e meta indicada. A competência e o etanol são compartilhados. A aparência fica no fim desse painel.
 - **Calcular** valida o rascunho e percorre as jornadas cadastradas do perfil. A barra reflete as etapas concluídas. Pausas curtas permitem acompanhar a demonstração. Uma falha no contexto selecionado ou cancelamento mantém o aviso de pendência.
 
