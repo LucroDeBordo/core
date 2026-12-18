@@ -24,3 +24,10 @@ LocalWorker em leitura para riscos A4 retornou WORKER_INCOMPLETE após repetiç�
 Recibo original examinado uma vez. Q8S registrada pelo Supervisor, revisão 1, nota 2/10. O Worker encontrou OfferReport.tsx e print-report.ts, buscou o SCSS no diretório de componentes e repetiu leituras sem entregar os riscos. WORKER_INCOMPLETE no passo 5, após quatro ações consecutivas sem progresso. O escopo era somente leitura. O estado Git determinístico do retorno indicou main limpa e alinhada a origin/main, confirmado também na retomada em 91cbb36. Sem reinício ou nova delegação.
 
 A importação em src/styles.scss:7 resolve src/_offer-report.scss. A [revisão direta](../../../../docs/ux/validacao.md) localiza os quatro riscos e seus testes para a futura integração. A proposta continua pendente de validação humana. A sessão não disponibilizou operação nativa de compactação N7C.
+
+## Ampliação de 18/12/2026 · base 7f2bb83
+
+[Segundo adendo do usuário](../../requests/FT-017/adendo-02.md), SHA-256 `bac7be24061e7d437aec6dd952dcf6bf11397d8ab6cf4132b407d675e8c902d8`. Retomar as mesmas FTs e o escopo exclusivo do estudo. Nenhuma recusa indexada. Preservar visual, navegação, amostra, A4, isolamento da publicação e os cinco critérios do contrato anterior.
+
+1. FT-017 · Ampliar a folha por referência ao formato vigente e aos painéis. Tratar quinzenas sem mudar o contrato v16. Distinguir ocultar, desativar e remover. Destinatários e rota de leitura permanecem os mesmos.
+2. FT-018 · Reutilizar validação oficial e apuração local, sem alterar src ou dist. Demonstrar novo, abrir, salvar, execução com progresso real, parâmetros, ajuda, custos fixos, por uso e recorrentes, dízimo e opcionais por escopo. Verificar ida e volta do JSON, cancelamento, rejeição, edição, impressão e responsividade. Capturar telas de orientação.
