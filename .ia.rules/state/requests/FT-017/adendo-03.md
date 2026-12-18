@@ -1,0 +1,1 @@
+Aqui estamos fazendo apenas a prototipação UI, mas o usuário DEVE poder informar o custo por um período específico na UI quando se trtata de custo por período, e se houver necessidade, o sistema deve converter caso não seja capaz de lidar no calculo com cada variação de periodicidade.

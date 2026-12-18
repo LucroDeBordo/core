@@ -173,6 +173,19 @@
     },
     {
       "artifacts": [
+        "docs/ux/editores.js"
+      ],
+      "commit": "",
+      "ft": "FT-018",
+      "id": "9a09158fb35be21207056510",
+      "line": 25,
+      "rcf": "_RCF/prototipo-responsivo.md",
+      "sentenceSha256": "6bdd5739c120c0d1a5863994c3fb26984a61086a99bf4e7d395897b79db7f83e",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/domain/model.ts",
         "src/main.tsx"
       ],
