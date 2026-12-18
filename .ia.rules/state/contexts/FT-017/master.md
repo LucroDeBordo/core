@@ -10,3 +10,11 @@ As FTs 007, 012, 014 e 016 mantêm escopo e aceite próprios. A escolha de subst
 ## Decisão documental
 
 A FT-017 limita o contrato à demonstração. O pedido autoriza materializá-la na FT-018. A pesquisa prioriza HTML, CSS e ícones já licenciados. React Aria fica como candidato de avaliação. Inserção modular preserva os textos anteriores e evita carregar a pesquisa ao consultar regras de produção. Destino confirmado em docs/ux. O Pages só recebe dist por despacho manual.
+
+## Integração da FT-018
+
+[Adendo de autorização](../../requests/FT-017/adendo-01.md) do usuário em 18/12/2026, SHA-256 `977bc6fc501069cf39613adc0c6cc0a93c68460a07d9359cf46239616ffa50ef`. Commits e pushes para origin/main sem Pages. O sandbox impediu o link físico de registro e a gravação do índice Git. Operações concluídas com revisão e autorização de destino.
+
+Base bb47fbb → registro e28d683 → contrato f621aac → demonstração 0c283ab → sincronização bd6466d. O gerador oficial preparou e finalizou os itens 1–5 pelo recorte FT-018 (mapPath), conservando as 66 pendências e duas entradas sincronizadas anteriores. Validação integral por `npm run agent:rcf:trace -- validate`. A entrada passou de 100.193 a 100.373 bytes UTF-8 LF, uma leitura adicional de 2.539 bytes apenas para o estudo. Aproximadamente 45 e 635 tokens adicionais por estimativa de quatro bytes por token, sem tokenizer ou medição de latência e custo. Incorporar a folha na entrada ampliaria todas as consultas. Os três módulos de produção ficaram intactos.
+
+LocalWorker em leitura para riscos A4 retornou WORKER_INCOMPLETE após repetição sem progresso. Revisão direta de print-report.ts, ScenarioExpenseOverview.tsx, OfferReport.tsx e _offer-report.scss. [Resultados, limites e ordem de migração](../../../../docs/ux/validacao.md). Nenhuma alteração em src, dist, dependências ou publicação. Próxima decisão humana sobre a [galeria](../../../../docs/ux/README.md). A FT-018 continua pendente de validação, sem autorizar integrar o protótipo.
