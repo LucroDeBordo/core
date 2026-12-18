@@ -27,6 +27,17 @@ Em cada perfil e jornada, confrontar o lucro do cartão com o da folha e os dois
 | [6 h/dia a R$ 4,00/L](mockups/relatorio.pdf) | R$ 4.820,00 | R$ 2.978,00 | R$ 1.842,00 | 38,2% |
 | [8 h/dia a R$ 5,00/L](mockups/ajuste.pdf) | R$ 5.940,00 | R$ 3.909,00 | R$ 2.031,00 | 34,2% |
 
+## Onde o redesenho pode afetar a impressão
+
+Referências da revisão `91cbb36`. São riscos para a migração futura. As provas acima exercitam o orçamento do protótipo.
+
+| Ponto de integração | Risco e teste de aceite |
+| --- | --- |
+| [Orçamento condicional](../../src/components/ScenarioExpenseOverview.tsx#L34) e [seletores de orçamento](../../src/_offer-report.scss#L84-L96) | A classe `budget-report` depende de `contextReturn`. Uma camada extra entre o painel e o relatório pode ocultar o orçamento inteiro. Testar a presença e a ausência do contexto e conferir que só o orçamento selecionado aparece quando disponível. |
+| [Detalhes e última coluna](../../src/_offer-report.scss#L90-L92) | A impressão oculta `details` e a última célula de cada linha de despesas. Mover um total para um painel retrátil ou reordenar a coluna de ações pode eliminar valores do papel. Comparar as rubricas e o total com os painéis abertos e fechados. |
+| [Oferta](../../src/components/OfferReport.tsx#L14-L26) e [estrutura do simulador](../../src/_offer-report.scss#L105-L112) | Se a oferta migrar para uma janela fora de `.offer-simulator`, os seletores podem esconder o resultado. Imprimir uma oferta após um orçamento e verificar que os indicadores da corrida aparecem sozinhos. |
+| [Seleção e limpeza](../../src/components/print-report.ts#L2-L15) | O tipo de relatório fica no elemento raiz até `afterprint` ou erro. Cancelar a prévia, trocar de aba interna e imprimir o outro tipo. Conferir a remoção do atributo e a restauração dos controles. |
+
 ## Ordem proposta para adoção futura
 
 1. **Preservar as entradas.** Adaptar a navegação ao cabeçalho global, à barra de arquivos e aos editores existentes. Manter identidade, competência, seleção, origem, pendências e retorno ao controle editado. Reservar acesso à avaliação de ofertas. Não levar as amostras nem a aritmética do protótipo para o produto.
