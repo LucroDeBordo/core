@@ -2,17 +2,29 @@
 
 **Quanto sobra no mês se eu mudar de jornada?** O resumo relaciona essa decisão ao repasse previsto, aos custos e às duas metas de lucro. A mesma escolha acompanha a consulta das despesas e a impressão.
 
-Abra [index.html](index.html) no navegador a partir da cópia local, mantendo os arquivos da pasta juntos. A demonstração funciona sem instalação, servidor ou rede. No GitHub, use as imagens e os PDFs abaixo. O produto publicado permanece separado.
+Abra [index.html](index.html) no navegador a partir da cópia local, mantendo os arquivos da pasta juntos. A demonstração funciona sem instalação ou servidor. A consulta voluntária do mínimo requer internet. Há uma referência documental para 2026. No GitHub, use as imagens e os PDFs abaixo. O produto publicado permanece separado.
 
 [Pesquisa e bibliotecas](pesquisa.md) · [Critérios do protótipo](../../_RCF/prototipo-responsivo.md) · [Verificação e migração](validacao.md)
 
 ![Resumo no desktop com lucro, decomposição dos custos e seis comparações](mockups/desktop.png)
 
+## Ferramentas e gestão financeira
+
+[Comparação com o produto, fontes e fórmulas](ferramentas.md) · [Relatório resumido em duas colunas](mockups/relatorio.pdf) · [Impressão detalhada do aplicativo](mockups/aplicativo.pdf)
+
+Em **Mais ferramentas**, toque no nome da seção no topo para trocar de painel. No desktop, escolha uma aba. As alterações do orçamento valem após **Aplicar** e exigem recálculo. Para testar o relatório, informe 10 km e 30 minutos no ciclo e compare os dois pisos de repasse. Use **Sobre** no menu de edição ou no rodapé para consultar autoria, repositório e licenças.
+
+| Acesso compacto | Ferramentas | Oferta |
+| --- | --- | --- |
+| ![Reservas e provisões](mockups/gestao.png) | ![Seletor de seção](mockups/menu.png) | ![Simulação de corrida](mockups/oferta.png) |
+
+[Demanda e capacidade](mockups/demanda.png) · [Sobre e atribuições](mockups/sobre.png) · [Critérios compartilhados](../../_RCF/gestao.md)
+
 ## Crie ou abra um cálculo
 
 - **Novo** abre um orçamento independente para o perfil, a jornada e a meta selecionados. Informe mês, repasse, distância, origem da estimativa e preço por litro. Em **Opções avançadas**, escolha se as duas metas usam os mesmos dados. Confirme a substituição em **Criar cálculo**.
 - **Abrir** valida e mostra a prévia do JSON antes de substituir o rascunho. Experimente os arquivos fictícios [inicial](exemplos/inicial.json) e [com custos editados](exemplos/custos.json).
-- **Salvar** solicita o download das entradas no formato v16. Confira o arquivo na pasta de downloads. Recarregar a página restaura a amostra. O protótipo não consulta nem modifica o cadastro do navegador.
+- **Salvar** solicita o download das entradas no formato v16. Confira o arquivo na pasta de downloads. Recarregar a página restaura a amostra. A coleção local em **Arquivos** fica separada da aplicação. Salve o plano gerencial em **Reservas** se quiser recuperar essas hipóteses.
 - **Editar dados** abre as configurações. Jornada, dízimo e demais opções pertencem à combinação de perfil, jornada e meta indicada. A competência e o etanol são compartilhados. A aparência fica no fim desse painel.
 - **Calcular** valida o rascunho e percorre as três jornadas do perfil. A barra reflete as etapas concluídas. Pausas curtas permitem acompanhar a demonstração. Uma falha no contexto selecionado ou cancelamento mantém o aviso de pendência.
 
@@ -46,7 +58,7 @@ Assim que você altera um dado, o painel avisa que o resultado ainda reflete as 
 
 1. Abra [o arquivo inicial](exemplos/inicial.json) e calcule o perfil **Equilibrado**, 6 h/dia, meta de 100%. O repasse de R$ 4.820,00 deixa R$ 1.842,00.
 2. Em **Editar dados → Veículo e combustível**, troque o preço de R$ 4,00 para R$ 5,00 por litro. Os 250 litros projetados reduzem o lucro para R$ 1.592,00.
-3. Aplique, selecione **8 h/dia** e use **Calcular**. O lucro passa a R$ 2.175,00. Em **Relatório**, use **Imprimir ou salvar PDF** com papel A4. Compare os dois documentos no fim da galeria.
+3. Aplique, selecione **8 h/dia** e use **Calcular**. O lucro passa a R$ 2.175,00. Em **Relatório**, digite 10 km e 30 min para reproduzir a combinação da prova. Use **Imprimir ou salvar PDF** com papel A4. Compare os dois documentos no fim da galeria.
 
 A amostra cruza três perfis, três jornadas e duas metas, com premissas editáveis por objetivo. As quantidades de despesas por uso pertencem ao perfil e são independentes da distância da jornada, como no arquivo de cálculo.
 

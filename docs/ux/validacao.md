@@ -34,22 +34,35 @@ Ensaio com uma cobrança de R$ 80,00 por período. Os equivalentes mensais são 
 
 Nos quatro períodos adaptados, o nome guarda a origem legível, como em `Garagem · Quinzenal R$ 80,25`. O editor confere a correspondência com o total gravado antes de recuperar a entrada. O sufixo ` · Recorrente` separa recorrências dos demais fixos. Editar esses sufixos em outro programa pode perder a identificação. É uma convenção do estudo. Nenhuma extensão do formato publicado foi introduzida.
 
-## Reprodução do adaptador local
+## Verificação conjunta · FT-020
 
-O [adaptador](modelo.ts) usa as rotinas do projeto para abrir, normalizar e projetar dados. Para conferir o [artefato local](motor.js) a partir da raiz, usar a API de Vite instalada, sem gravar a saída no diretório de publicação.
+Na base de desenvolvimento com Node 24.24.0, TypeScript da aplicação e da entrada do estudo, ESLint e 911 testes em 133 arquivos passaram. No Chrome headless, as quatro rotas foram verificadas em 19 larguras entre 320 e 1440 px, incluindo os 18 contextos da amostra, e as sete ferramentas em 320, 390, 820 e 1280 px. A abertura do seletor não empurra o formulário para baixo. A interface fechada mede cerca de 62 px no celular de 390 px. Escape fechou Sobre e restaurou o foco no rodapé.
+
+O BCB retornou 1621.00 para dezembro de 2026 na consulta real feita pelo navegador. Os testes incluem referência vencida, duplicada, inválida e rede indisponível. Teste do modo híbrido nas duas interfaces com R$ 9.000 de receita, R$ 4.500 de custos e R$ 500 de compromissos, tributáveis informados separadamente em R$ 6.000 e desconto simplificado. Separados R$ 295,91, saldo R$ 3.704,09, diferença de IR descoberta R$ 98,63. Editar a reserva desfez a revisão. Na amostra vinculada, R$ 100 adicionais reduziram o saldo escolhido de R$ 1.842 a R$ 1.742. Salvar localmente no protótipo gravou apenas a chave com prefixo do estudo.
+
+Comparação em modo de impressão com 180 mm de largura útil, ciclo de 10 km e 30 min. A pilha ocupou 966 CSS px de altura. Composição e limites em paralelo, com a comparação abaixo, ocuparam 824 CSS px na segunda medição, economia aproximada de 15%. O ajuste incluiu espaçamentos e aumento da fonte da comparação. As duas provas finais da demonstração têm uma página cada. No [aplicativo](mockups/aplicativo.pdf), o detalhamento e os equivalentes permaneceram em duas páginas. Conferir a [composição](mockups/app-1.png) e a [avaliação de corridas](mockups/app-2.png). Renderização com Poppler e contagem com pypdf. Listas extensas podem continuar em páginas seguintes.
+
+### Reprodução dos arquivos locais
+
+O [adaptador](modelo.ts) e as [ferramentas](oficina.tsx) usam as fontes da aplicação, inclusive o [cálculo compartilhado](../../src/components/plan-snapshot.ts). Com as dependências travadas instaladas e a partir da raiz, executar o trecho em módulo Node para comparar a saída em memória. Manter o cabeçalho de atribuição na primeira linha de cada saída de código. Normalizar fins de linha para LF e remover espaços no fim das linhas. A geração não escreve em dist.
 
 ```js
-import { build } from "vite"
-const [{ output }] = await build({
-  configFile: false, publicDir: false, logLevel: "error",
-  build: {
-    write: false, target: "es2024", minify: true, license: true,
-    lib: { entry: "docs/ux/modelo.ts", name: "Motor", formats: ["iife"] }
+import { build } from 'vite'
+import { compile } from 'sass'
+const [{output}] = await build({
+  configFile:false, publicDir:false, logLevel:'error',
+  define:{'process.env.NODE_ENV':'"production"'},
+  build:{
+    write:false, target:'es2024', minify:true, license:true,
+    lib:{entry:'docs/ux/oficina.tsx',name:'Motor',formats:['iife']}
   }
 })
+const motor = output.find(o=>o.type==='chunk').code
+const licenses = output.find(o=>o.fileName.endsWith('.md')).source
+const style = compile('docs/ux/oficina.scss',{charset:false}).css
 ```
 
-Comparar o código do único bloco JavaScript após a primeira linha de atribuição de `motor.js` e o texto do ativo de [licenças](LICENCAS.md). Normalizar para LF com uma quebra final e retirar espaços no fim das linhas. A reconstrução em memória coincidiu com ambos os arquivos.
+Conferir [motor.js](motor.js), [licenças](LICENCAS.md) e [oficina.css](oficina.css). O inventário Vite das duas entradas confirmou dez pacotes. Os avisos locais de React, React DOM, Scheduler, Decimal.js, Fraction.js e Valibot são lidos dos pacotes instalados. Os símbolos de Fluent, Bootstrap via Iconify, Font Awesome e Lucide usam o [catálogo e avisos de ícones](../../src/assets/icon-licenses.txt). A [tela Sobre](../../src/components/About.tsx) os expõe offline. A compilação da aplicação foi feita em memória e exercitada diretamente no navegador, com cerca de 155 kB de JavaScript gzip. Não houve deploy.
 
 ## Verificação visual inicial
 
