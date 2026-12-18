@@ -2,6 +2,19 @@
 
 [Galeria e roteiro de reprodução](README.md) · FT-018 · 18/12/2026
 
+## FT-026 · Identificação opcional
+
+Objetivo revisado na [FT-025](../../_RCF/identidade.md). Reconhecer a conta autenticada na instância oficial é compatível com a distribuição pública do código. A [prévia](index.html) exercita somente o fluxo de interface. A [lógica de demonstração](conta.js) não importa o SDK e mantém o estado em memória.
+
+| Ensaio no Chrome 159 | Resultado observado |
+| --- | --- |
+| Entrada e conta entre 320 e 1440 px | As escolhas permaneceram acessíveis nos dois temas. Em 320 px e fonte a 125%, a entrada não apresentou rolagem horizontal. |
+| Teclado e recuperação | Escape interrompeu a simulação em andamento. Enter abriu o menu e Escape devolveu o foco ao botão. A janela bloqueada e a falta de conexão permitiram prosseguir sem conta. |
+| Saída | Cancelar preservou o contexto. Confirmar descartou o rascunho e voltou à entrada. Em modo local, o menu permitiu iniciar nova simulação. |
+| Isolamento | Nenhuma chamada a provedor de identidade. No perfil de teste limpo, apenas a chave do cache salarial apareceu em localStorage. Nome fictício ausente do JSON. A prova analítica permaneceu em uma página A4. |
+
+Para aceitar o produto futuramente, testar em projeto Spark separado, sem faturamento e com domínio HTTPS autorizado. Confirmar a conta pelo observador do SDK, inclusive após expiração, saída e recarga. Testar origens de cópia, janela bloqueada, indisponibilidade, troca de conta, provedor vinculado e ausência de perfil público. Conferir os limites do plano, o aviso de privacidade e a separação entre arquivos locais e identidade. Essas verificações de integração real ficam fora da prévia.
+
 ## FT-024 · Identidade visual
 
 1. Em [identidade.css](identidade.css), ajuste os matizes de marca, iluminação, vegetação e alerta. O seletor raiz contém Mata e o atributo `data-paleta="iris"` seleciona a segunda opção. Os papéis semânticos definem as superfícies, textos, ações, gráficos, estados, sombras, cena e impressão. As configurações de cor ficam nessa fonte. Os componentes consomem variáveis.
