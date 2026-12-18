@@ -1,11 +1,11 @@
-/** MPL-2.0 · RCF §7 · FT-004.5b. */
+/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §7 · FT-004.7b. */
 import { projectOfferFlow } from '../domain/offer-flow';
 import { maxSimulationTextLength, parseSimulationInput } from './simulation-input';
 
 export const emptyFlowDraft = {
   offers: '', rating: '', zone: '', green: '', occupancy: '', pickup: '', trip: '', reposition: '', other: '',
   zoneBasis: 'conditional' as 'conditional' | 'marginal', greenBasis: 'conditional' as 'conditional' | 'marginal',
-  zoneAssumption: '', greenAssumption: '', monthlyLostDays: '',
+  zoneAssumption: '', greenAssumption: '', monthlyLostDays: '', averageDriverPayout: '',
 };
 export type FlowDraft = typeof emptyFlowDraft;
 

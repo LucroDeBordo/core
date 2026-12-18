@@ -1,4 +1,7 @@
-/** MPL-2.0 · RCF §§7 e 10 · FT-004.5b. */
+/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §§7, 8 e 10 · FT-004.7b. */
+import type { Metric } from '../domain/planning-arithmetic';
+import { projectDriverRevenue } from '../domain/projected-driver-revenue';
+import { maxSimulationTextLength, parseSimulationInput } from './simulation-input';
 import type { InputState } from './input-state';
 import { previewScheduledFlow } from './scheduled-flow';
 import { formatAmount } from './format-amount';
@@ -21,10 +24,17 @@ const outputs = [
   ['executablePerHour', 'Viagens executáveis por hora sob as premissas'],
 ] as const;
 
+/** Projeta somente viagens executáveis do contexto. Não altera a decisão da oferta ou a receita mensal informada. */
 export function OfferFlowProjection({ contextId, state: [drafts, setDrafts] }: Readonly<{ contextId: string; state: InputState<Record<string, FlowDraft>> }>) {
   const draft = drafts[contextId] ?? emptyFlowDraft;
   const result = previewOfferFlow(draft);
   const scheduled = previewScheduledFlow(contextId, result.executablePerHour, draft.monthlyLostDays);
+  const payout = parseSimulationInput(draft.averageDriverPayout);
+  /** Aplica o repasse às viagens exatas de cada período antes de formatar centavos. */
+  function revenue(trips: Metric) {
+    const amount = projectDriverRevenue(trips, payout, { maxInputLength: maxSimulationTextLength, maxDigits: 256 });
+    return amount.status === 'ready' ? 'R$ ' + formatAmount(amount.value, 2) : amount.reason;
+  }
   function edit(change: Partial<FlowDraft>) {
     setDrafts(previous => ({ ...previous, [contextId]: { ...(previous[contextId] ?? emptyFlowDraft), ...change } }));
   }
@@ -69,13 +79,24 @@ export function OfferFlowProjection({ contextId, state: [drafts, setDrafts] }: R
           {cycleFields.map(field)}
         </fieldset>
       </div>
+      <label>Repasse médio por viagem executável (R$, opcional)
+        <input id="flow-averageDriverPayout" inputMode="decimal" maxLength={maxSimulationTextLength}
+          aria-describedby="flow-payout-help" value={draft.averageDriverPayout}
+          onChange={event => edit({ averageDriverPayout: event.currentTarget.value })} />
+      </label>
+      <p id="flow-payout-help">Informe quanto espera receber por viagem após as retenções da plataforma.
+        A projeção multiplica essa média pelas viagens executáveis, antes das despesas.
+        Ela não representa crédito recebido nem lucro e não altera a oferta ou o orçamento mensal.</p>
       <h3>Projeção sob as premissas informadas</h3>
       <dl aria-live="polite">{outputs.map(([key, label]) => {
         const metric = result[key];
         return <div key={key}><dt>{label}</dt><dd id={'flow-result-' + key}>
           {metric.status === 'ready' ? formatAmount(metric.value, 2) : metric.reason}
         </dd></div>;
-      })}</dl>
+      })}
+        <div><dt>Receita projetada por hora conectada</dt>
+          <dd id="flow-revenue-hour">{revenue(result.executablePerHour)}</dd></div>
+      </dl>
       {result.assumptions.length > 0 && <ul aria-label="Hipóteses sobre as taxas marginais">
         {result.assumptions.map(reason => <li key={reason}>{reason}</li>)}
       </ul>}
@@ -91,6 +112,7 @@ export function OfferFlowProjection({ contextId, state: [drafts, setDrafts] }: R
           return <div key={key}><dt>{label}</dt>
             <dd id={'flow-hours-' + key}>Horas conectadas: {hours.status === 'ready' ? formatAmount(hours.value, 2) : hours.reason}</dd>
             <dd id={'flow-trips-' + key}>Viagens executáveis: {trips.status === 'ready' ? formatAmount(trips.value, 2) : trips.reason}</dd>
+            <dd id={'flow-revenue-' + key}>Receita projetada · {revenue(trips)}</dd>
           </div>;
         })}</dl>
       </> : <p><a href="#offer-context">Selecione um contexto com jornada</a> para projetar os períodos.</p>}

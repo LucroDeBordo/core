@@ -1,4 +1,4 @@
-/* MPL-2.0 · FT-016.6. */
+/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §4.2 · FT-016. */
 import * as v from 'valibot';
 import type { CalculationInputs } from './calculation-inputs';
 import { INITIAL_EVALUATION_CONTEXTS, INITIAL_SCENARIOS } from './domain/initial-scenarios';
@@ -48,11 +48,14 @@ const policy = fields({
   caps: fields({ pickupKm: numeric, pickupMinutes: numeric, tripKm: numeric, tripMinutes: numeric }),
   disabledCaps: fields({ pickupKm: v.boolean(), pickupMinutes: v.boolean(), tripKm: v.boolean(), tripMinutes: v.boolean() }),
 });
-const flow = fields({
+const flowFields = {
   offers: numeric, rating: numeric, zone: numeric, green: numeric, occupancy: numeric,
   pickup: numeric, trip: numeric, reposition: numeric, other: numeric, monthlyLostDays: numeric,
   zoneBasis: basis, greenBasis: basis, zoneAssumption: text, greenAssumption: text,
-});
+};
+const legacyFlows = sparseMap(contexts, v.pipe(fields(flowFields),
+  v.transform(draft => ({ ...draft, averageDriverPayout: '' }))));
+const flow = fields({ ...flowFields, averageDriverPayout: numeric });
 
 const projectionFields = {
   revenue: numeric, assumption: text, extraordinary: numeric, fixedTaxes: numeric,
@@ -96,7 +99,8 @@ const schema = fields({
   }),
 });
 
-export function inspectCalculationInputs(input: unknown, sourceVersion = 15):
+/** Valida os campos da versão declarada antes de converter cada rascunho para o contrato ativo. */
+export function inspectCalculationInputs(input: unknown, sourceVersion = 16):
   | { status: 'ready'; inputs: CalculationInputs }
   | { status: 'unavailable'; reason: string } {
   if (sourceVersion < 7 && isRecord(input)) {
@@ -108,6 +112,12 @@ export function inspectCalculationInputs(input: unknown, sourceVersion = 15):
     const legacy = v.safeParse(legacyProjections, input.projectionsByContext);
     if (!legacy.success) return { status: 'unavailable', reason: 'As premissas mensais são incompatíveis com a versão 7.' };
     input = { ...input, projectionsByContext: legacy.output };
+  }
+  // A versão anterior não conhecia o repasse por viagem. Ausência não autoriza presumir zero.
+  if (sourceVersion < 16 && isRecord(input) && isRecord(input.offer)) {
+    const legacy = v.safeParse(legacyFlows, input.offer.flowByContext);
+    if (!legacy.success) return { status: 'unavailable', reason: 'Premissas de demanda incompatíveis com a versão informada.' };
+    input = { ...input, offer: { ...input.offer, flowByContext: legacy.output } };
   }
   const parsed = v.safeParse(schema, input);
   if (!parsed.success) {

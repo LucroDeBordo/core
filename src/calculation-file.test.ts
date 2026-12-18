@@ -1,4 +1,5 @@
-/* MPL-2.0 · FT-016. */
+/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §4.2 · FT-016. */
+import { emptyFlowDraft } from './components/offer-flow-draft';
 import { expect, it } from 'vitest';
 import { maxCalculationFileBytes, newCalculationDocument, readCalculationFile, writeCalculationFile } from './calculation-file';
 import { inspectCalculationInputs } from './calculation-validation';
@@ -10,6 +11,25 @@ import { writeMaintenanceFile } from './maintenance-file';
 import { pirassunungaToll } from './components/usage-expense-references';
 
 const exportedAt = '2026-12-14T00:00:00.000Z';
+
+it('preserva o repasse médio na v16 e migra a v15 sem inventar um valor por viagem', () => {
+  const { inputs, calculationId } = newCalculationDocument();
+  const id = INITIAL_EVALUATION_CONTEXTS[0].id;
+  inputs.offer.flowByContext[id] = { ...emptyFlowDraft, averageDriverPayout: '12,50', offers: '6' };
+  inputs.offer.flowByContext[''] = { ...emptyFlowDraft, averageDriverPayout: '0' };
+  const file = writeCalculationFile(inputs, { calculationId, exportedAt, competence: '2026-12' });
+  if (file.status !== 'ready') throw Error(file.reason);
+  expect(readCalculationFile(file.text)).toMatchObject({ status: 'preview', inputs });
+  const raw = JSON.parse(file.text);
+  raw.header.schemaVersion = raw.header.exportVersion = 15;
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+  delete raw.data.offer.flowByContext[id].averageDriverPayout;
+  delete raw.data.offer.flowByContext[''].averageDriverPayout;
+  expect(readCalculationFile(JSON.stringify(raw))).toMatchObject({ status: 'preview', header: { schemaVersion: 15 },
+    inputs: { offer: { flowByContext: { [id]: { offers: '6', averageDriverPayout: '' }, '': { averageDriverPayout: '' } } } } });
+  raw.header.schemaVersion = raw.header.exportVersion = 16;
+  expect(readCalculationFile(JSON.stringify(raw)).status).toBe('unavailable');
+});
 
 it('preserva eventos por mês e rejeita meses, categorias e versões incompatíveis', () => {
   const { inputs, calculationId } = newCalculationDocument();
@@ -153,7 +173,7 @@ it('preserva entradas incompletas, metadados e valores fora do painel ativo em u
   if (saved.status !== 'ready') throw Error(saved.reason);
   const opened = readCalculationFile(saved.text);
   if (opened.status !== 'preview') throw Error('Prévia completa esperada.');
-  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 15, exportVersion: 15 });
+  expect(opened.header).toMatchObject({ ...metadata, kind: 'calculation', schemaVersion: 16, exportVersion: 16 });
   expect(opened.inputs).toEqual(inputs);
   inputs.offer.returnsByContext[''] = emptyReturnDraft;
   expect(opened.inputs.offer.returnsByContext[''].alreadyCountedCost).toBe('0');

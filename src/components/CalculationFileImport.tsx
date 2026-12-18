@@ -1,4 +1,4 @@
-/** MPL-2.0 · RCF §§4.2 e 10 · FT-006.4b. */
+/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §§4.2 e 10 · FT-006/016. */
 import { useRef, useState, type ChangeEvent } from 'react';
 import { Icon } from './Icon';
 import { INITIAL_PROFILE_REFERENCES } from '../domain/defaults';
@@ -81,6 +81,8 @@ export function CalculationFileImport({ active, onImport, maxBytes }: Props) {
           {preview.version === 2 && <p>A versão 2 não registrava despesas fixas. A lista de despesas fixas deste cálculo começará vazia.</p>}
           {preview.version >= 2 && preview.version < 7 && <p>Este arquivo preserva os dados da versão original. As premissas da projeção financeira mensal começarão em branco.</p>}
           {preview.version === 7 && <p>As projeções mensais serão preservadas. A versão 7 não registrava a distância total projetada de cada contexto.</p>}
+          {preview.version >= 2 && preview.version < 16 && <p>Este arquivo não registrava o repasse médio por viagem.
+            Preencha esse campo em Demanda e capacidade para estimar a receita das viagens executáveis.</p>}
           {(preview.version === 2 || preview.version === 3) && <p>Este arquivo não registrava despesas variáveis por uso. Essa lista começará vazia.</p>}
           {preview.version >= 2 && preview.version < 6 && Object.keys(preview.after.inputs.offer.returnsByContext).length > 0 &&
             <p>As estimativas de retorno serão preservadas. A quantidade mensal de retornos ficará em branco porque o arquivo não incluía esse dado.</p>}
