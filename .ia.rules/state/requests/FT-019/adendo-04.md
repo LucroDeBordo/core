@@ -1,0 +1,1 @@
+O trecho destacado em vermelho está feio (mal formulado).

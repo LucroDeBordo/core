@@ -1,7 +1,7 @@
 # Preserva os bytes das fontes e hashes normativos em Windows/Linux.
 RCF.md text eol=lf
 .ia.rules/state/** text eol=lf
-/.ia.rules/state/requests/FT-019/composicao.png binary !eol
+/.ia.rules/state/requests/FT-019/*.png binary !eol
 /.ia.rules/continue.ia text eol=lf
 /TODO.ia.md text eol=lf
 /src/** text eol=lf
