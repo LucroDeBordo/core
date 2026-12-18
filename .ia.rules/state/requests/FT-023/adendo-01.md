@@ -1,0 +1,1 @@
+Norma e protótipo reutilizável, mantendo src intacto

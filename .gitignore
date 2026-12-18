@@ -293,3 +293,8 @@
 !/.ia.rules/state/requests/FT-021/adendo-02.md
 !/.ia.rules/state/requests/FT-021/adendo-03.md
 !/.ia.rules/state/requests/FT-021/ciclo.png
+
+!/.ia.rules/state/requests/FT-023/
+!/.ia.rules/state/requests/FT-023/*.md
+!/.ia.rules/state/contexts/FT-023/
+!/.ia.rules/state/contexts/FT-023/master.md
