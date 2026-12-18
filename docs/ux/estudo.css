@@ -489,3 +489,123 @@ progress::-webkit-progress-value { background:var(--main); transition:width .16s
   body:has(#mudanca:not([hidden])):has(#editor[open]) main::after { content:"Edição em curso. Aplique ou descarte as mudanças antes de imprimir." }
   #pendencia:not([hidden]) { display:none!important }
 }
+
+/* FT-022 · catálogos variáveis e edição fora da folha */
+.scenario-strip { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.2rem .6rem;margin-top:.7rem }
+.scenario-strip>button,.axis button { color:var(--main);font-weight:650;gap:.38rem;min-height:44px }
+.scenario-strip>button { padding:.5rem .85rem;border-radius:.8rem;background:var(--mint) }
+#salario { font-size:.81rem;color:var(--sub) }
+#salario button { display:inline-flex }
+#salario[aria-busy=true]::before { content:"";display:inline-block;width:.75rem;height:.75rem;border:2px solid var(--line);border-top-color:var(--main);border-radius:50%;margin-right:.5rem;animation:consultando 1s linear infinite }
+@keyframes consultando { to { transform:rotate(360deg) } }
+.axis .row { align-items:center }
+#editor .axis h3 { font-size:1rem;margin:0 }
+#editor .axis-row input[aria-invalid=true] { border-color:var(--warn) }
+.axis+.axis { margin-top:.7rem }
+.axis small { display:block;color:var(--sub);margin-bottom:.5rem }
+.options { border:1px solid var(--line);border-radius:.9rem;padding:.15rem .7rem }
+.axis-row { display:grid;grid-template-columns:minmax(6.2rem,1fr) 1.6fr 44px;gap:.55rem;align-items:center;padding:.32rem 0 }
+.axis-row+.axis-row { border-top:1px solid var(--line) }
+.axis .axis-row label { gap:.25rem;flex-direction:row;align-items:center;font-weight:600 }
+.axis-row label span { width:2.1rem;font-size:.8rem;color:var(--sub) }
+#editor .axis-row input { font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);min-width:0;width:100%;padding:.55rem;text-align:center;min-height:44px;border-radius:.65rem }
+.axis-row button { justify-content:center;border-radius:50%;color:var(--sub) }
+.axis-row button:hover:enabled { color:var(--warn);background:var(--bg) }
+.axis-row button:disabled { opacity:.25 }
+.equiv { font-size:.86rem;color:var(--main);font-weight:600;text-align:right;overflow-wrap:anywhere }
+.wage-note { background:var(--mint);padding:.75rem;border-radius:.75rem;font-size:.88rem }
+button.matrix { grid-template-columns:1fr 1fr;gap:.55rem;padding:.7rem; border-color:var(--line);margin:.55rem 0 }
+.matrix strong { text-align:right }
+.matrix strong small { display:none }
+.matrix .goal-list { grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.8rem),1fr));gap:.4rem;text-align:left }
+.matrix .goal-list span { text-align:left;font-size:.82rem;overflow-wrap:anywhere }
+.matrix .goal-list small { display:block;font-weight:500;color:var(--sub);font-size:.76rem }
+@media screen and (max-width:38rem) {
+  .selectors { grid-template-columns:1fr 1fr }
+  .selectors label:last-child { grid-column:1/-1 }
+  .matrix .goal-list { grid-template-columns:1fr }
+  .matrix .goal-list span { display:flex;align-items:baseline;justify-content:space-between;gap:.25rem }
+  #folha .comparison { table-layout:fixed;width:100% }
+  #folha .comparison :is(th,td) { padding-inline:.13rem;white-space:normal;overflow-wrap:anywhere }
+}
+@media screen and (max-width:26rem) {
+  .axis-row { gap:.2rem }
+  .options { padding:.15rem .35rem }
+  .equiv { font-size:.79rem }
+}
+@media print { .scenario-strip { display:none } #folha tr { break-inside:avoid } }
+
+#painel.relatorio { flex-wrap:wrap;gap:.5rem }
+.analysis-grid { display:grid;gap:1.3rem;align-items:start }
+.analysis-grid small { display:block;font-weight:400 }
+#folha .analysis-grid th { overflow-wrap:anywhere }
+#folha .analysis-grid td { white-space:nowrap }
+@media print, screen and (min-width:56rem) {
+  #folha .analysis-grid { grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);margin-top:.8rem }
+}
+@media print {
+  #folha:has(.analysis-grid) { line-height:1.12 }
+  #folha .analysis-grid { margin-top:2mm;column-gap:4mm }
+  #folha .analysis-grid :is(p,small) { font-size:8.6pt;line-height:1.15 }
+  #folha .analysis-grid small { display:inline }
+  #folha .analysis-grid small::before { content:" · " }
+  #folha .analysis-grid :is(th,td) { padding:.55mm 0 }
+  #folha .analysis-grid table { font-size:9pt }
+  #folha:has(.analysis-grid) .ride-guide .comparison :is(th,td) { padding:.55mm 0 }
+  #folha:has(.analysis-grid) .sheet-grid { margin-block:2mm }
+  #folha:has(.analysis-grid) .result { padding:1mm;margin-block:1mm }
+  #folha:has(.analysis-grid) .ride-guide .comparison { margin-top:2mm }
+}
+
+#folha .analysis-grid .budget-expense-breakdown th:first-child { width:68% }
+#folha .analysis-grid .budget-expense-breakdown tbody tr:last-child>* { font-weight:400 }
+#folha .analysis-grid a { display:none }
+#folha .analysis-grid .projection-periods th:first-child { width:auto }
+#folha .analysis-grid table { table-layout:auto }
+#folha .analysis-grid .projection-periods :is(th,td) { white-space:normal;overflow-wrap:anywhere }
+.analysis-grid>* { min-width:0 }
+@media print {
+  #folha:has(.analysis-grid) .sheet-grid>table :is(th,td) { padding:.85mm 0 }
+  #folha:has(.analysis-grid) .levels p { margin:.65mm 0 }
+  #folha:has(.analysis-grid) .levels { line-height:1.13 }
+  #folha:has(.analysis-grid) .analysis-grid p { margin:.5mm 0 }
+  #folha:has(.analysis-grid) .note { padding-top:1mm }
+  #folha:has(.analysis-grid) > h3 { display:inline;font-size:9pt }
+  #folha:has(.analysis-grid) > h3::after { content:" · " }
+  #folha:has(.analysis-grid) > h3 ~ p:not(.note) { display:inline }
+  #folha:has(.analysis-grid) > h3 ~ p:not(.note)::after { content:" " }
+}
+
+/* A folha fica separada dos controles de edição também na tela. */
+@media screen {
+  main:has(#painel.relatorio) :is(.selectors,.scenario-strip,.quick-tools,.workbar) { display:none }
+  main:has(#painel.relatorio) .heading { margin-bottom:.8rem }
+  main:has(#painel.relatorio) #painel { display:flex;justify-content:flex-start;flex-wrap:wrap }
+  #editor .axis-row label { margin:0;padding:0 }
+  #editor .axis-row input { scroll-margin:1rem }
+  #hours .options { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.75rem }
+  #hours .axis-row { grid-template-columns:minmax(0,1fr) 44px;gap:.1rem }
+  #hours .axis-row:nth-child(2) { border-top:0 }
+  #hours .equiv { display:none }
+  #goals .axis-row { min-height:56px }
+  .running ol { overflow-y:auto;max-height:36dvh }
+  #folha .analysis-grid .budget-expense-breakdown small { font-size:.94em }
+}
+@media screen and (min-width:64rem) {
+  .scenario-strip { float:right;margin:.4rem 0 .55rem 1rem }
+  .quick-tools { margin-block:.4rem .55rem;min-height:44px }
+  #painel { clear:both }
+}
+@media screen and (max-width:23rem) {
+  #hours .options { grid-template-columns:1fr }
+  #hours .axis-row:nth-child(2) { border-top:1px solid var(--line) }
+}
+@media screen and (max-width:36rem) {
+  #folha .ride-guide .comparison { display:block;margin-top:1.2rem }
+  #folha .comparison :is(caption,tbody) { display:block }
+  #folha .comparison thead { position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden }
+  #folha .comparison tr { display:block;margin:.5rem 0 1rem;break-inside:avoid }
+  #folha .comparison tr th:first-child { display:block;width:auto;background:var(--bg);padding:.42rem .35rem;font-weight:650 }
+  #folha .comparison td { display:flex;justify-content:space-between;gap:.5rem;padding:.38rem .25rem;font-size:.82rem }
+  #folha .comparison td::before { content:attr(data-meta);text-align:left;font-weight:500;color:var(--sub) }
+}

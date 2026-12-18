@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="oficina.css">
   <script defer src="motor.js"></script>
   <script defer src="interacoes.js"></script>
+  <script defer src="cenarios.js"></script>
   <script defer src="editores.js"></script>
 </head>
 <body>
@@ -80,8 +81,8 @@
       </div>
       <div class="selectors">
         <label><svg class="icon" aria-hidden="true"><use href="#ChartNoAxesCombined"/></svg><select id="perfil" aria-label="Perfil do cenário"><option>Otimista</option><option selected>Equilibrado</option><option>Pessimista</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
-        <label><svg class="icon" aria-hidden="true"><use href="#Clock3"/></svg><select id="horas" aria-label="Jornada diária"><option>3 h/dia</option><option selected>6 h/dia</option><option>8 h/dia</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
-        <label><svg class="icon" aria-hidden="true"><use href="#Target"/></svg><select id="objetivo" aria-label="Objetivo"><option>Meta de 15%</option><option selected>Meta de 100%</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
+        <label><svg class="icon" aria-hidden="true"><use href="#Clock3"/></svg><select id="horas" aria-label="Jornada diária"><option>4 h/dia</option><option selected>6 h/dia</option><option>8 h/dia</option><option>10 h/dia</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
+        <label><svg class="icon" aria-hidden="true"><use href="#Target"/></svg><select id="objetivo" aria-label="Objetivo"><option>15% · 0,15S</option><option selected>100% · 1S</option><option>200% · 2S</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
       </div>
     </div>
     <div id="barra" class="workbar">
@@ -96,6 +97,10 @@
         <button class="secondary" data-act="config"><svg class="icon" aria-hidden="true"><use href="#Settings2"/></svg>Editar dados</button>
         <button class="primary" data-act="calcular"><svg class="icon" aria-hidden="true"><use href="#Calculator"/></svg>Calcular</button>
       </div>
+    </div>
+    <div class="scenario-strip">
+      <button data-act="cenarios"><svg class="icon" aria-hidden="true"><use href="#SlidersHorizontal"/></svg>Cenários</button>
+      <span id="salario" role="status" aria-busy="true">Consultando salário mínimo…</span>
     </div>
     <div class="quick-tools">
       <button data-act="finance"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg>Reservas e provisões</button>

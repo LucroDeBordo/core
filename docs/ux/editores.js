@@ -302,10 +302,10 @@ function configuracoes() {
   el("tema").onchange=e=>document.body.classList.toggle("dark",e.target.checked);
   el("movimento").onchange=e=>document.body.classList.toggle("quiet",e.target.checked);
 }
-/** Somente campos expressamente agrupados podem alcançar o segundo objetivo. */
+/** Somente campos expressamente agrupados podem ser copiados para as demais metas. */
 function aplicarContexto(modificar) {
   const ids=[contexto()];
-  if(el("ambas")?.checked) ids.push(contexto(jornada(),1-objetivo()));
+  if(el("ambas")?.checked) grade.goals.forEach((_,i)=>{if(i!==objetivo()) ids.push(contexto(jornada(),i))});
   const novos=ids.map(id=>{
     const r=structuredClone(dados().projectionsByContext[id]||inicial());
     modificar(r);
@@ -322,9 +322,9 @@ function editarDados(novo=false) {
     campo("km","Distância no mês (km)",x.totalDistanceKm,"Some embarque, viagem e deslocamentos vazios. O consumo em litros usa essa distância dividida pela eficiência.")+
     campo("fonte","Como estimou o repasse?",x.assumption,"Descreva a origem da estimativa. Exemplo: média dos últimos três extratos.","text")+
     (novo?campo("novoPreco","Preço do etanol (R$/L)","","Informe o preço local por litro. A eficiência inicial é 6,8 km/L, editável em Veículo."):"")+
-    avancado(liga("ambas","Usar nos dois objetivos",novo,"Copia repasse, distância e justificativa desta jornada, preservando as demais configurações.")+
+    avancado(liga("ambas","Usar em todas as metas",novo,"Copia repasse, distância e justificativa desta jornada, preservando as demais configurações.")+
     liga("incluirEtanol","Incluir combustível",!!x.sources?.ethanol?.enabled,"O custo estimado é distância ÷ consumo × preço."));
-  painel(novo?"Novo cálculo":"Jornada e receita",resumoContexto(),
+  painel(novo?"Novo cálculo":"Jornada e receita",novo?cenario().name+" · 6 h/d · 100% · 1S":resumoContexto(),
     (novo?'<p class="nota">Novo orçamento sem despesas cadastradas. Ao criar, o rascunho atual será substituído. Salve o JSON se quiser mantê-lo.</p>':"")+
     campos,()=>{
       const competencia=el("mes").value;
@@ -334,6 +334,9 @@ function editarDados(novo=false) {
       if(novo) {
         const preco=decimal("novoPreco",el("incluirEtanol").checked,true);
         doc=Motor.newCalculationDocument();
+        dados().grid=Motor.defaults();
+        if(referencia?.month===competencia) dados().grid.salary=referencia;
+        carregarGrade();
         dados().fuel.ethanol.price=preco;
         dados().dashboardScenarioId=cenario().id;
         dados().offer.contextId=contexto();
@@ -431,7 +434,7 @@ function retorno() {
       el("previa").textContent="Apenas para esta jornada e objetivo.";
     },"Aplicar",true);
 }
-/** O download usa o codec oficial. Nunca grava no cadastro do aplicativo. */
+/** O download usa o envelope do estudo. Nunca grava no cadastro do aplicativo. */
 function serializar() {
   return Motor.writeCalculationFile(dados(),{calculationId:doc.calculationId,competence:doc.competence,exportedAt:new Date().toISOString()});
 }
@@ -440,7 +443,7 @@ function salvar() {
   const arq=serializar();
   if(arq.status!=="ready") return mensagem("Não foi possível salvar",esc(arq.reason));
   const a=document.createElement("a");
-  a.download=`planejador-${doc.competence||"rascunho"}-${doc.calculationId.slice(0,8)}.json`;
+  a.download=`estudo-cenarios-${doc.competence||"rascunho"}-${doc.calculationId.slice(0,8)}.json`;
   a.href=URL.createObjectURL(new Blob([arq.text],{type:"application/json"}));
   document.body.append(a);
   a.click();
@@ -459,17 +462,18 @@ el("arquivo").onchange=async e=>{
     if(r.status==="unavailable") throw Error(r.reason);
     const parcial=r.status==="maintenance-only";
     mensagem("Abrir cálculo",`<b>${esc(arquivo.name)}</b><p>Versão ${r.header.schemaVersion} · ${r.header.competence||"Mês pendente"}</p>
-      <p>${parcial?"Arquivo parcial. Substituir apenas a configuração de manutenção?":
+      <p>${r.legacy?"Migração de 3 h para 4 h. Revise a receita e recalcule. ":""}${parcial?"Arquivo parcial. Substituir apenas a configuração de manutenção?":
         Object.keys(r.inputs.projectionsByContext).length+" contextos. Substituir o rascunho atual? Salve antes se quiser guardá-lo."}</p>`,"Confirmar abertura",()=>{
         if(parcial) dados().maintenance=r.maintenance;
         else {
           doc={calculationId:r.header.calculationId,competence:r.header.competence,inputs:r.inputs};
+          carregarGrade();
           const c=Motor.contextos.find(x=>x.id===dados().offer.contextId && x.scenarioId===dados().dashboardScenarioId)
             ||Motor.contextos.find(x=>x.scenarioId===dados().dashboardScenarioId&&dados().projectionsByContext[x.id]);
           el("perfil").selectedIndex=Math.max(0,Motor.cenarios.findIndex(s=>s.id===dados().dashboardScenarioId));
           if(c) {
-            el("horas").selectedIndex=["schedule-short","schedule-medium","schedule-long"].indexOf(c.scheduleId);
-            el("objetivo").selectedIndex=Number(c.objectiveId==="objective-full-salary");
+            el("horas").selectedIndex=grade.hours.findIndex(x=>x.id===c.scheduleId);
+            el("objetivo").selectedIndex=grade.goals.findIndex(x=>x.id===c.objectiveId);
           }
           origem="Arquivo";
         }
@@ -481,11 +485,11 @@ el("arquivo").onchange=async e=>{
  * O percentual avança exclusivamente ao concluir uma etapa, sem estimar tempo. */
 async function calcular() {
   const novas=[];
-  const etapas=["Validar o arquivo","Projetar 3 h/dia","Projetar 6 h/dia","Projetar 8 h/dia","Conferir o resultado"];
+  const etapas=["Validar o arquivo",...grade.hours.map(h=>"Projetar "+duracao(h)+" h/dia"),"Conferir o resultado"];
   operacao.innerHTML=`<div class="running"><span class="stamp">${icone("Calculator")}</span>
     <h2 id="opTitle">Calculando seu mês</h2><p>${resumoContexto()}</p>
     <div class="row"><b id="etapa" role="status"></b><strong id="porcento">0%</strong></div>
-    <progress value="0" max="5" aria-label="Etapas concluídas"></progress>
+    <progress value="0" max="${etapas.length}" aria-label="Etapas concluídas"></progress>
     <ol>${etapas.map(t=>`<li>${icone("Check")}${t}</li>`).join("")}</ol>
     <small>Execução local · Etapas em ritmo de demonstração</small>
     ${acao("fechar","Cancelar cálculo","X","secondary")}</div>`;
@@ -504,14 +508,14 @@ async function calcular() {
       if(n===0) {
         const validado=serializar();
         if(validado.status!=="ready") throw Error(validado.reason);
-      } else if(n<4) novas.push([0,1].map(o=>Motor.projetar(doc,perfil(),contexto(n-1,o))));
+      } else if(n<etapas.length-1) novas.push(grade.goals.map((_,o)=>Motor.projetar(doc,perfil(),contexto(n-1,o))));
       else {
         const d=novas[jornada()][objetivo()];
         if(d.status!=="ready") throw Error(d.reason);
       }
       itens[n].className="done";
       barra.value=n+1;
-      el("porcento").textContent=(n+1)*20+"%";
+      el("porcento").textContent=Math.round((n+1)*100/etapas.length)+"%";
     }
     resultados=novas; pendente=false; mostrar();
     operacao.close();
@@ -556,6 +560,8 @@ document.addEventListener("click",evento=>{
   if(a==="sobre")return Motor.about(el("creditos"));
   if(a==="converter")return converterValor(b.dataset.field);
   switch(a){
+    case "cenarios":return gerenciar();
+    case "tentar":return consultarSalario();
     case "config":return configuracoes();
     case "dados":return editarDados();
     case "veiculo":return editarVeiculo();
@@ -565,6 +571,7 @@ document.addEventListener("click",evento=>{
     case "abrir":return el("arquivo").click();
     case "salvar":return salvar();
     case "calcular":return calcular();
+    case "analitico":analitico=!analitico;mostrar();el("painel").querySelector("button").focus();return;
     case "imprimir":return window.print();
     case "incluir":return painel("Adicionar custo",cenario().name+" · Escolha a forma de cobrança",
       Object.entries(grupos).map(([k,[i,n]],j)=>acao(k,`<span>${n}<small>${["Seguro, aluguel, financiamento","Km, hora, viagem ou evento","Assinaturas, limpeza, telefone"][j]}</small></span>${icone("ChevronRight")}`,i,"atalho")).join(""));
@@ -627,6 +634,7 @@ document.addEventListener("focusin",e=>{
     e.target.scrollIntoView({block:"center"});
 });
 mostrar();
+consultarSalario();
 
 /** Reserva o mesmo documento para as ferramentas completas e o resumo. */
 function ferramentas(destino) {
@@ -640,15 +648,16 @@ function ferramentas(destino) {
     document.body.classList.remove("tools");
     if(alterado){
       doc=valor;
+      carregarGrade();
       const c=Motor.contextos.find(x=>x.id===dados().offer.contextId);
       const grupo=dados().dashboardScenarioId||c?.scenarioId;
       el("perfil").selectedIndex=Math.max(0,Motor.cenarios.findIndex(s=>s.id===grupo));
       if(c&&c.scenarioId===grupo){
-        el("horas").selectedIndex=["schedule-short","schedule-medium","schedule-long"].indexOf(c.scheduleId);
-        el("objetivo").selectedIndex=Number(c.objectiveId==="objective-full-salary");
+        el("horas").selectedIndex=grade.hours.findIndex(x=>x.id===c.scheduleId);
+        el("objetivo").selectedIndex=grade.goals.findIndex(x=>x.id===c.objectiveId);
       }
       mudou();
-    }else mostrar();
+    }else {Motor.activate(grade);mostrar();}
     window.scrollTo(0,0);
     document.querySelector(".quick-tools button").focus({preventScroll:true});
   });

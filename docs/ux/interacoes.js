@@ -4,7 +4,9 @@ const el = id => document.getElementById(id);
 const icone = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
 const destinos = {resumo:"Resumo do mês", jornadas:"Comparar jornadas", custos:"Custos do mês", relatorio:"Relatório mensal"};
 const destino = () => Object.hasOwn(destinos,location.hash.slice(1)) ? location.hash.slice(1) : "resumo";
-const horas = [3,6,8];
+let grade=Motor.defaults();
+grade.cycle={km:"10",minutes:"30"};
+const duracao=h=>String(h.value).replace(".",",");
 const nomes = ["Combustível","Fixos e recorrentes","Variáveis","Dízimo","Extraordinárias","Encargos fixos","Imposto simulado","Manutenção vinculada","Retorno"];
 const perfil = () => el("perfil").selectedIndex;
 const jornada = () => el("horas").selectedIndex;
@@ -19,8 +21,8 @@ const esc = x => String(x ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 /** Localiza a identidade real sem depender da posição na lista de contextos. */
 function contexto(j=jornada(),o=objetivo(),p=perfil()) {
   return Motor.contextos.find(c=>c.scenarioId===Motor.cenarios[p].id &&
-    c.scheduleId===["schedule-short","schedule-medium","schedule-long"][j] &&
-    c.objectiveId===(o?"objective-full-salary":"objective-partial-salary")).id;
+    c.scheduleId===grade.hours[j].id &&
+    c.objectiveId===grade.goals[o].id).id;
 }
 /** Cria uma projeção editável sem presumir despesas não cadastradas. */
 function inicial() {
@@ -31,16 +33,17 @@ function inicial() {
 function amostra() {
   const doc=Motor.newCalculationDocument(), x=doc.inputs;
   doc.competence="2026-12";
+  x.grid=grade;
   x.fuel.ethanol.price="4,00";
   x.offer.contextId=contexto(1,1,1);
-  const valores=[[[3020,118],[5460,239],[6580,312]],[[2560,125],[4820,250],[5940,335]],[[2110,137],[3950,267],[4830,370]]];
+  const valores=[[[3020,118],[5460,239],[6580,312],[7700,374]],[[2560,125],[4820,250],[5940,335],[7060,412]],[[2110,137],[3950,267],[4830,370],[5710,455]]];
   Motor.cenarios.forEach((c,p)=>{
     x.fixedExpensesByScenario[c.id]=[["Seguro","275"],["Financiamento","550"],["Lavagem · Recorrente","105"],["Plano de dados · Recorrente","80"]]
       .map(([name,amount])=>({id:Motor.newPlannerId(),name,amount,period:"month",enabled:true,archived:false}));
     x.usageExpensesByScenario[c.id]=[{id:Motor.newPlannerId(),name:"Reserva de manutenção",unit:"km",
       valuesByUnit:{km:{rate:"0,30",quantity:["1400","1620","1750"][p]}},enabled:true,archived:false}];
     valores[p].forEach(([r,l],j)=>{
-      for(const o of [0,1]) {
+      for(const o of grade.goals.keys()) {
         const id=contexto(j,o,p);
         x.offer.flowByContext[id]={offers:"6",rating:"90",zone:"85",green:"65",occupancy:"75",
           pickup:"5",trip:"13",reposition:"4",other:"3",zoneBasis:"conditional",greenBasis:"conditional",
@@ -53,20 +56,21 @@ function amostra() {
   });
   return doc;
 }
+let analitico=false;
 let doc=amostra(), origem="Exemplo", pendente=false;
 const dados = () => doc.inputs;
 const atual = () => dados().projectionsByContext[contexto()];
 const mes = () => doc.competence ? new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(new Date(doc.competence+"-01T12:00:00")) : "Mês pendente";
-const resumoContexto = () => `${cenario().name} · ${horas[jornada()]} h/dia · Meta de ${objetivo()?100:15}%`;
+const resumoContexto = () => `${cenario().name} · ${duracao(grade.hours[jornada()])} h/d · ${Motor.label(grade.goals[objetivo()].value)}`;
 /** Mostra faltas e sobras com palavras, sem depender da cor. */
 function situacao(saldo) {
   if(saldo==null) return "Meta pendente";
   if(numero(saldo)===0) return "Na meta";
   return (numero(saldo)>0?"Sobra ":"Falta ")+reais(saldo.replace("-",""));
 }
-/** Uma versão da seleção alimenta o cartão, os dois objetivos e o papel. */
+/** Uma versão da seleção alimenta o cartão, as metas e o papel. */
 function matriz(fonte=doc) {
-  return horas.map((_,j)=>[0,1].map(o=>Motor.projetar(fonte,perfil(),contexto(j,o))));
+  return grade.hours.map((_,j)=>grade.goals.map((_,o)=>Motor.projetar(fonte,perfil(),contexto(j,o))));
 }
 let resultados=matriz();
 /** Mantém os números essenciais à vista, reservando a ajuda para a definição. */
@@ -82,7 +86,7 @@ function destaque(d) {
       </div>
       <strong class="profit">${reais(d.lucro)}</strong>
       <p class="balance ${saldo < 0 ? "low" : ""}">${icone(saldo < 0 ? "CircleMinus" : "CircleCheck")}${d.saldo==null ? "Verifique a referência salarial" : saldo === 0 ? "Meta atingida" : reais(d.saldo.replace("-","")) + (saldo < 0 ? " abaixo" : " acima") + " da meta"}</p>
-      <p class="target">Meta de ${objetivo()?100:15}% do salário mínimo · ${reais(d.meta)}</p>
+      <p class="target">Meta de ${Motor.label(grade.goals[objetivo()].value)} · ${reais(d.meta)}</p>
     </div>
     <div class="stats">
       <div>${icone("TrendingUp")}Repasse<strong>${reais(d.receita)}</strong></div>
@@ -97,13 +101,12 @@ function destaque(d) {
 function comparacao(lista, resumo) {
   return `<section class="card comparison">
     <div class="row"><h2>${resumo?"Comparar jornadas":"Objetivos mensais"}</h2>
-    ${resumo?'<a href="#jornadas">Ver detalhes '+icone("ArrowRight")+'</a>':acao("config","Editar dados","Pencil","text")}</div>
-    <p>Lucro da meta de ${objetivo()?100:15}% e saldo de cada objetivo.</p>
-    <div class="matrix labels"><span>Jornada</span><span>Lucro líquido</span><span>Meta de 15%</span><span>Meta de 100%</span></div>
+    ${resumo?'<a href="#jornadas">Ver detalhes '+icone("ArrowRight")+'</a>':acao("cenarios","Gerenciar","SlidersHorizontal","text")}</div>
+    <p>Lucro para ${Motor.label(grade.goals[objetivo()].value)} e saldo por meta.</p>
     ${lista.map((par,j)=>`<button class="matrix" data-choice="${j}" aria-pressed="${j===jornada()}">
-      <b>${icone(j===jornada()?"CircleCheck":"Clock3")}${horas[j]} h/dia</b>
+      <b>${icone(j===jornada()?"CircleCheck":"Clock3")}${duracao(grade.hours[j])} h/dia</b>
       <strong><small>Lucro líquido</small>${reais(par[objetivo()].lucro)}</strong>
-      ${par.map((r,i)=>`<span class="${r.saldo==null?"":numero(r.saldo)>=0?"good":"bad"}"><small>Meta de ${i?100:15}%</small>${situacao(r.saldo)}</span>`).join("")}
+      <span class="goal-list">${par.map((r,i)=>`<span class="${r.saldo==null?"":numero(r.saldo)>=0?"good":"bad"}"><small>${Motor.label(grade.goals[i].value)}</small>${r.status==="ready"?situacao(r.saldo):"Sem dados"}</span>`).join("")}</span>
     </button>`).join("")}
     ${resumo?"":"<p>Selecione a jornada e a meta no topo para editar suas premissas. Os custos cadastrados pertencem ao perfil.</p>"}</section>`;
 }
@@ -143,9 +146,9 @@ function relatorio(d,par) {
   const linhas=parcelas(d);
   const extras=x.excludedGroups?.extraordinary?{}:x.extraordinaryByMonth?.[doc.competence]||{};
   return `<div class="letterhead">${icone("Route")}Planejador <small>${origem} · ${mes()}</small></div>
-    <h2>Orçamento mensal</h2><p>${resumoContexto()}</p>
+    <h2>Orçamento mensal</h2><p>${resumoContexto()} · S = ${moeda(grade.salary.amount)} (${grade.salary.month})</p>
     <div class="result">Lucro líquido projetado <strong>${reais(d.lucro)}</strong></div>
-    <p>${d.margem==null?"Margem indefinida":'Margem de '+d.margem+'%'} sobre o repasse projetado ao motorista.</p>
+    <p>${d.margem==null?"Margem indefinida":'Margem de '+d.margem+'%'} sobre o repasse projetado ao motorista. ${analitico?"Meta · "+reais(d.meta)+" · "+situacao(d.saldo):""}</p>
     <div class="sheet-grid"><table><caption>Composição do resultado</caption><thead><tr><th>Item</th><th>Valor mensal</th></tr></thead>
       <tbody><tr><th scope="row">Repasse projetado</th><td>${reais(d.receita)}</td></tr>
       ${linhas.filter(r=>r.incluida).map(r=>`<tr><th scope="row">${r.nome}</th><td>${reais(r.valor)}</td></tr>`).join("")}
@@ -155,7 +158,7 @@ function relatorio(d,par) {
     ${x.sources?.ethanol?.enabled?`<p>Etanol a ${esc(e.price)} R$/L · Consumo de ${esc(e.efficiency)} km/L.</p>`:""}
     ${Object.entries(extras).filter(([,a])=>a.enabled).map(([key,a])=>`<p>${Motor.extraordinaryLabels[key]} · ${esc(a.basis)} · R$ ${esc(a.amount)} previstos, R$ ${esc(a.covered)} cobertos.</p>`).join("")}
     <p>Fora do cálculo · ${linhas.filter(r=>!r.incluida).map(r=>r.nome).join(", ")||"nenhum grupo"}.</p>
-    <p class="note">Estimativas condicionais. Confira coberturas, demanda e exclusões de cada contexto.</p>`;
+    <p class="note">Estimativas condicionais. Pendências podem alterar o lucro. Imposto simulado apenas para planejamento.</p>`;
 }
 /** Explica onde concluir o orçamento em vez de imprimir um valor desatualizado. */
 function falta(d) {
@@ -182,12 +185,12 @@ function mostrar() {
   if(rota==="resumo") painel.innerHTML=cartao+(ok?custos(d):painelVazio())+comparacao(lista,true)+veiculo();
   if(rota==="jornadas") painel.innerHTML=comparacao(lista,false)+cartao+veiculo();
   if(rota==="custos") painel.innerHTML=listaCustos(d);
-  if(rota==="relatorio") painel.innerHTML=pendente||!ok?falta(d):acao("imprimir","Imprimir ou salvar PDF","Printer","primary");
+  if(rota==="relatorio") painel.innerHTML=pendente||!ok?falta(d):acao("analitico",analitico?"Ver síntese":"Ver detalhamento","ChartNoAxesCombined")+acao("imprimir","Imprimir ou salvar PDF","Printer","primary");
   el("folha").hidden=rota!=="relatorio"||pendente||!ok;
   el("folha").innerHTML=!pendente&&ok?relatorio(d,par):"<p>Orçamento pendente. Revise os dados e execute o cálculo antes de imprimir.</p>";
   if(rota==="relatorio"&&ok&&!pendente){
     const view={...doc,inputs:{...dados(),offer:{...dados().offer,contextId:contexto()}}};
-    Motor.showGuide(el("limites-corrida"),view);
+    Motor.showGuide(el("limites-corrida"),view,analitico);
   }
   el("conta").textContent=ok?`${reais(d.receita)} − ${reais(d.total)} = ${reais(d.lucro)}.`:"";
   document.querySelector(".sr").textContent=resumoContexto()+". "+el("estado").textContent+". "+reais(d.lucro);

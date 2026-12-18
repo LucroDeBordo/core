@@ -15,7 +15,8 @@ import {CalculationFileImport} from '../../src/components/CalculationFileImport'
 import {maxCalculationFileBytes} from '../../src/calculation-file'
 import {SavedCalculations} from '../../src/components/SavedCalculations'
 import {FinancialPlan,SalaryTool} from '../../src/components/FinancialPlan'
-import {RideReport,type Allocation} from '../../src/components/RideReport'
+import {RideReport,type Allocation} from './leitura'
+import {activate,type Grid} from './catalogo'
 import {inputField} from '../../src/components/input-state'
 import type {CalculationDocument} from '../../src/calculation-file'
 export * from './modelo'
@@ -50,7 +51,7 @@ let area:Root|undefined, report:Root|undefined, allocation:Allocation|undefined
 let version=0
 let enter:(doc:CalculationDocument,page:Page)=>void
 
-/** Os editores usam o documento v16 compartilhado, com aplicação explícita ao sair. */
+/** Os editores compartilham o rascunho da demonstração, com aplicação explícita ao sair. */
 function Workspace({initial,start,exit}:{initial:CalculationDocument;start:Page;exit:Exit}){
   const state=useState(initial),[active,update]=state
   const [original,remember]=useState(initial)
@@ -60,8 +61,13 @@ function Workspace({initial,start,exit}:{initial:CalculationDocument;start:Page;
   const fuel=inputField(fields,'fuel')
   const offer=inputField(fields,'offer')
   const [,setContext]=inputField(offer,'contextId')
-  enter=(next,dest)=>{update(next);remember(next);move(dest)}
+  enter=(next,dest)=>{activate((next.inputs as typeof next.inputs & {grid:Grid}).grid);update(next);remember(next);move(dest)}
   const changed=active!==original
+  /** A confirmação de abertura substitui o catálogo antes de renderizar o orçamento. */
+  function load(next:CalculationDocument){
+    activate((next.inputs as typeof next.inputs & {grid:Grid}).grid)
+    update(next)
+  }
   const maintenance=inputField(fields,'maintenance')
   function change(dest:Page){
     move(dest);window.scrollTo(0,0)
@@ -108,11 +114,11 @@ function Workspace({initial,start,exit}:{initial:CalculationDocument;start:Page;
       {page==='maintenance'&&<MaintenancePreview draft={maintenance[0]} legacySession={false} notice="" edit={change=>maintenance[1](prev=>({...prev,...change}))}/>}
       <div hidden={page!=='files'}>
         <h2>Cálculos neste navegador</h2>
-        <p>Acervo exclusivo do protótipo. Novo, Abrir e Salvar JSON ficam na barra principal. O plano gerencial tem arquivo próprio em Reservas.</p>
+        <p>Acervo exclusivo do protótipo. Novo, Abrir e Salvar JSON ficam na barra principal. O plano gerencial tem arquivo próprio em Reservas. Na abertura de arquivos antigos, a jornada de 3 h passa a 4 h. Recalcule após aplicar.</p>
         <details><summary>Importar com prévia detalhada e opção de desfazer</summary>
-          <CalculationFileImport active={active} maxBytes={maxCalculationFileBytes} onImport={update}/>
+          <CalculationFileImport active={active} maxBytes={maxCalculationFileBytes} onImport={load}/>
         </details>
-        <SavedCalculations active={active} storage={catalog} onOpen={update}/>
+        <SavedCalculations active={active} storage={catalog} onOpen={load}/>
       </div>
     </div>
   </>
@@ -126,10 +132,10 @@ export function openTools(host:HTMLElement,active:CalculationDocument,start:Page
     flushSync(()=>area!.render(<Workspace initial={active} start={start} exit={exit}/>))
   }else flushSync(()=>enter(active,start))
 }
-export function showGuide(host:HTMLElement,active:CalculationDocument){
+export function showGuide(host:HTMLElement,active:CalculationDocument,details=false){
   report?.unmount()
   report=createRoot(host)
-  flushSync(()=>report!.render(<RideReport key={++version} active={active} allocation={allocation} compact/>))
+  flushSync(()=>report!.render(<RideReport key={++version} active={active} allocation={allocation} details={details} compact/>))
 }
 export function convert(host:HTMLElement,apply:(v:string)=>void){
   const root=createRoot(host)
