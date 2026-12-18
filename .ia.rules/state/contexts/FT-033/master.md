@@ -13,4 +13,4 @@ WEB-BROWSER e WEB-STATIC por RCF §2 e Pages. Sem conteúdo editorial nem releas
 
 FT-033 em 85e1c36, integração em 9db3a93 e 25ecb30, acervo do estudo em 5ffe5c2 e 41e346d, recursos e validação em 08b930a. [Matriz e limites](../../../../docs/ux/validacao.md#ft-036--integração). O pedido autoriza implementação e publicação. A alteração de persistência experimental ficou em docs/ux. Sem homologação OAuth da instância externa.
 
-Localworker determinístico, sem inferência. Inventário 4301ee2f, norma 218a208d, tipagem f9c86c72, acervo a933fe90 e dist cd1896f3. Revisões registradas com recibos após confronto local. Verificar Pages no workflow da revisão de main.
+Localworker determinístico, sem inferência. Inventário 4301ee2f, norma 218a208d, tipagem f9c86c72, acervo a933fe90 e dist cd1896f3. Revisões registradas com recibos após confronto local. O job 1c0a6c74 confirmou as referências Git alinhadas em a71e018 antes deste registro. [Pages verificado](https://github.com/jcempro/uber/actions/runs/50411396153) e testes públicos registrados na matriz. Pendentes validação humana e eventual homologação em projeto Firebase habilitado.

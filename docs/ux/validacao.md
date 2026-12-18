@@ -180,3 +180,11 @@ No orçamento novo de dezembro com repasse de R$ 4.000, 1.700 km e etanol a R$ 4
 Node 24.24.0, verificação da governança, TypeScript, ESLint, 913 testes em 134 arquivos, build Vite e seis recursos no manifesto. O arquivo principal ficou em 615,56 kB (192,68 kB gzip), com aviso de tamanho do Vite. O módulo de login separado, 35,60 kB gzip, só é solicitado no modo autenticado com configuração. O SDK modular evita manter os outros serviços do metapacote. Versões travadas de @firebase/app 0.16.8 e @firebase/auth 1.13.13 (Apache 2.0), vanilla-cookieconsent 3.3.1 (MIT). npm audit --omit=dev retornou zero avisos no recorte instalado.
 
 A revisão local não comprova login Google de ponta a ponta, revogação remota, compatibilidade em todos os navegadores ou todos os critérios históricos das FTs. Para ativação, testar popup, saída entre abas, expiração e recuperação com projeto e domínio autorizados. Não há segredos ou conta de produção cadastrados no repositório.
+
+### Verificação do GitHub Pages
+
+Em 18/12/2026 o [workflow 50411396153](https://github.com/jcempro/uber/actions/runs/50411396153) publicou [a71e018](https://github.com/jcempro/uber/commit/a71e01804527a84ae6391865df1f6d4d3595c123) em [uber.jcem.pro](https://uber.jcem.pro/). Resultado success nas etapas de build e implantação. A abertura sem parâmetros e a consulta por revisão devolveram HTTP 200 e o mesmo SHA-256 do HTML, `35da4a59674b2508b9b40c3c4fb82b2e778302784b6e210f60088b9b3563172e`.
+
+O pacote github-pages 17277835771 teve SHA-256 `b0994ea840645b3a03089a72a8f44ea5051efdc4b7f3a18d66ccd765d7358626`, igual ao digest do GitHub. Os oito arquivos servidos coincidiram byte a byte com o conteúdo do pacote, incluindo JavaScript principal e Firebase. Esses dois arquivos e o HTML que referencia o principal diferiram do build Windows local. A verificação da implantação usou o artefato do runner.
+
+No Chrome 159, sem interceptação de rede, o aceite liberou o exemplo de R$ 1.842,00. A recarga aproveitou a única consulta ao BCB, que indicou R$ 1.621,00 para 2026-12. A matriz de dez larguras passou nos quatro destinos e nas sete ferramentas, sem erros de página ou de requisições observadas. Conferidos também troca de meta para 20%, bloqueio até recálculo, download e reabertura do JSON, Sobre e impressão em uma folha A4 nas duas variantes do exemplo.
