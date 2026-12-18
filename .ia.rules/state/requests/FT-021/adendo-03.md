@@ -1,0 +1,1 @@
+O relatório atual está com campos preenchíveis o que é imcompatível com o conceito de relatório.

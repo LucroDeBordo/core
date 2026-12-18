@@ -9,3 +9,4 @@ RCF.md text eol=lf
 /tsconfig.json text eol=lf
 /eslint.config.mjs text eol=lf
 /scripts/check-runtime.mts text eol=lf
+/.ia.rules/state/requests/FT-021/ciclo.png binary
