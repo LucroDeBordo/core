@@ -1,0 +1,6 @@
+# Gestão financeira e cobertura comparativa · 18/12/2026
+
+[Solicitação do usuário](../../requests/FT-019/request.md), SHA-256 `636b0d2bbdc4c31cb4c975a154255488733169ee03900b9e7a44dcc59f273f1f`. Base 282191b. Repositório Final. Sem recusa indexada. A determinação expressa de implementar conjuntamente abrange norma, cálculos e UI do aplicativo e estudo. A revisão de paridade do layout fica restrita ao estudo. Sem deploy, mudança do dist ou migração do produto para o novo layout.
+
+1. FT-019, RCF §§2, 4, 8, 10 e 11. Pesquisar regras oficiais brasileiras, documentar vigência, padrões, hipóteses, duplicidades e limites. Preservar o fluxo offline e o esquema legado. Vínculo em RCF.md para _RCF/gestao.md. Conferir fontes, cobertura e requisitos anteriores antes do código.
+2. FT-020 após FT-019. Implementar cálculos e painel compartilhados em src, com integração em docs/ux. Confrontar App, CalculationInputs e editores com o estudo, reutilizar controles ausentes, isolar armazenamento. Provar cenários de renda, custos, provisões, recolhimentos, híbrido, salário e falhas, comparação de campos, teclado, janela estreita e relatórios. Validar TypeScript, testes, build em memória, diff, mapa e estado. Preservar as demais FTs. Risco residual de enquadramento e revisão anual exige parâmetros explícitos e bloqueio fora da vigência.
