@@ -1,0 +1,23 @@
+# Interface, acesso e continuidade
+
+[RCF](../RCF.md) · [solicitação](../.ia.rules/state/requests/FT-033/request.md) · [decisão do DEV](../.ia.rules/state/requests/FT-033/adendo-01.md). Revisão FT-033. Prevalece sobre o adiamento do produto e a obrigatoriedade incondicional de login. A [identidade](identidade.md) rege o modo autenticado. A [demonstração](prototipo-responsivo.md) é referência de interação, sem levar perfis fictícios, falhas simuladas ou temporizações artificiais ao produto.
+
+## Princípios permanentes e integração · FT-034
+
+1. A interface DEVE manter uma composição comum de navegação, contexto, ação principal, conteúdo e estado. Cada destino tem título e foco próprios. Trocar de destino preserva o documento e a seleção por identidade. Uma edição admite confirmação e cancelamento sem efeitos colaterais. Telas ocultas não interceptam foco, rolagem, atalhos ou impressão. Abertura direta respeita as mesmas condições de entrada. [PENDENTE-CODIGO]
+
+2. Arte, papéis de cor, tipografia, ícones, contraste, temas, espaçamento, áreas de toque e movimentos DEVEM ter origem compartilhada. Distribuir conteúdo pela largura útil, empilhar sem perda, manter navegação ao alcance e trocar abas extensas por seletor compacto. Usar controles semânticos com rótulos, retorno de foco, dicas por teclado e toque, estado textual independente de cor e redução de movimento. Validar em 320 px, telefone, tablet, desktop, ampliação e A4. [PENDENTE-CODIGO]
+
+3. Resumo, Jornadas, Custos, Relatório, configurações e ferramentas DEVEM consumir o mesmo documento, catálogo e resultado. Aplicam-se [cenários](cenarios.md), [gestão](gestao.md) e [custos](custos-e-arquivo-do-calculo.md). Distinguir exemplo de dados pessoais, edição de resultado confirmado e reserva de despesa. Invalidar após alteração, informar causas, permitir correção e cancelamento, medir progresso pelo trabalho feito. Comparar valores exatos antes de formatar. Relatório de leitura em duas colunas na folha com paginação íntegra. [PENDENTE-CODIGO]
+
+4. Preservar os serviços de arquivo, salvamento explícito e conflito em uso. O adaptador de cenários DEVE ler a v16 e antecessoras suportadas, converter 3 para 4 h por identidade e preservar o documento v16 dentro do envelope versionado de grade, aceitando também o envelope do estudo. Validar tamanho total, forma, valores e todos os vínculos antes da troca. Sem renomeação, limite novo, retomada automática ou migração destrutiva do acervo no produto. Não atribuir acervo anônimo a conta. [PENDENTE-CODIGO]
+
+5. A configuração central versionada DEVE iniciar com login desligado, sem inicializar provedor, exigir chaves ou fingir sessão. Com login obrigatório usar exclusivamente o SDK Firebase Authentication e Google em origem isolada autorizada. Exigir configuração pública válida e identidade confirmada antes do aviso. Falha mantém bloqueio com orientação. Aplicar itens 21–29 da identidade. Não solicitar segredo nem serializar credenciais. Separar o acesso aos dados locais por conta. [PENDENTE-CODIGO]
+
+6. Em ambos os modos o aviso essencial DEVE anteceder cálculo, leitura do acervo e consulta externa. Aplicar vanilla-cookieconsent local e recibo afirmativo separado. Sem login, memorizar por origem, perfil do navegador e revisão, sem identificador pessoal. Reabrir na revisão nova, remoção, recusa ou invalidação. Se o armazenamento estiver bloqueado, informar e limitar o aceite explícito à página. Recusar mantém as funções bloqueadas, com opção de retornar. Sobre, privacidade e tema continuam acessíveis. Sem estatísticas. [PENDENTE-CODIGO]
+
+## Gestão experimental · somente FT-035
+
+7. Somente o estudo DEVE demonstrar retomada por identidade e biblioteca local. Separar por projeto e usuário confirmado, iniciar após o aceite e descartar o estado em memória ao sair ou trocar. Guardar o último documento aplicado e válido, não digitação incompleta, com data, revisão e seleção. Restaurar como prévia que exige recálculo. Nunca substituir uma cópia inválida ou concorrente silenciosamente. Manter alternativa por arquivo. Separação lógica não protege contra acesso ao perfil do navegador ou scripts da origem. A simulação usa apenas perfis fictícios e dados de teste. [PENDENTE-CODIGO]
+
+8. Distinguir abrir arquivo, baixar JSON com nome escolhido, abrir da biblioteca e salvar na biblioteca. Exibir nome, data e identificação. Validar nomes e documentos, confirmar substituição e exclusão. Limitar a vinte entradas por conta, além do rascunho, para facilitar seleção e conter consumo. A cota real do navegador prevalece. Falhas não expulsam outros cálculos nem impedem download. O arquivo exportado permanece sob guarda de quem o baixou. [PENDENTE-CODIGO]

@@ -4,7 +4,7 @@
 
 ## 1. Escopo, precedência e integridade
 
-A [identidade visual e a decisão sobre acesso](_RCF/identidade.md) regem a evolução dos temas e os limites da identificação federada. Na instância oficial a FT-027 exige identificação e aceite do aviso essencial antes de qualquer função do planejador. A FT-028 demonstra o fluxo em docs/ux. O cálculo permanece local.
+A [identidade visual e a decisão sobre acesso](_RCF/identidade.md) regem a evolução dos temas e os limites da identificação federada. A [revisão de integração](_RCF/evolucao.md) exige aceite essencial e torna a identificação configurável, desativada por padrão. O cálculo permanece local.
 
 Integram este contrato os módulos de [interface e resultados](_RCF/interface-resultados.md), [painéis por domínio](_RCF/paineis-de-configuracao.md) e [custos e arquivo do cálculo](_RCF/custos-e-arquivo-do-calculo.md). Eles especificam a apresentação, a organização dos editores e o intercâmbio, preservando as definições financeiras e os critérios verificáveis das seções seguintes.
 
@@ -14,9 +14,9 @@ Integram este contrato os módulos de [interface e resultados](_RCF/interface-re
 4. **Escopo de inspeção:** foram acessíveis a conversa disponibilizada, a especificação técnica anterior, o texto operacional integral originalmente fornecido e os artefatos locais das versões produzidas. **Não foi inspecionado código-fonte de um projeto web existente, nem a instalação/configuração pessoal efetiva do Rota Pro ou comprovantes da operação**; resultados que dependam disso são condicionais. Anexos históricos são consulta não vinculante, jamais fonte executável ou arquitetura. Especificação humana futura expressamente autorizada pode evoluir este RCF mediante conciliação rastreável; dados e exemplos continuam sujeitos à sua origem e evidência. [PENDENTE-CODIGO]
 5. Designar como **PENDÊNCIA** toda condição não comprovada que altere regra, correspondência funcional, valor ou integração. Uma pendência não dispensa as partes independentes dos requisitos nem autoriza defaults silenciosos. Qualquer artefato de implementação deve ser reexecutável, verificável e idempotente nas operações de reprocessamento, migração e publicação. [PENDENTE-CODIGO]
 
-A revisão [Cenários, salário e relatório](_RCF/cenarios.md) prevalece sobre as cardinalidades fixas, os horários, os objetivos, o formato de intercâmbio, a consulta exclusivamente manual e os controles de relatório anteriores, inclusive nos módulos e em F01. Padrão vigente para a próxima entrega e para o estudo de UI — 4, 6, 8 e 10 h/d × 15%, 100% e 200% de S, em três perfis (36 contextos). As referências de compatibilidade da v16 identificam o produto anterior, ainda em uso. A implementação no aplicativo fica para etapa posterior.
+A revisão [Cenários, salário e relatório](_RCF/cenarios.md) prevalece sobre as cardinalidades fixas, os horários, os objetivos, o formato de intercâmbio, a consulta exclusivamente manual e os controles de relatório anteriores, inclusive nos módulos e em F01. Padrão vigente para a próxima entrega e para o estudo de UI — 4, 6, 8 e 10 h/d × 15%, 100% e 200% de S, em três perfis (36 contextos). As referências de compatibilidade da v16 identificam o produto anterior, ainda em uso. A FT-034 integra o catálogo ao aplicativo.
 
-A [gestão financeira](_RCF/gestao.md) especifica a simulação opcional e a única consulta pública autorizada para o salário mínimo, em complemento aos §§2 e 11. O [estudo de interface responsiva](_RCF/prototipo-responsivo.md) rege exclusivamente a demonstração documental das FTs 017 e 018. A adoção no produto continua em avaliação.
+A [gestão financeira](_RCF/gestao.md) especifica a simulação opcional e a única consulta pública autorizada para o salário mínimo, em complemento aos §§2 e 11. O [estudo de interface responsiva](_RCF/prototipo-responsivo.md) rege exclusivamente a demonstração documental das FTs 017 e 018. A FT-034 adota sua interface, preservando a segregação das experiências da FT-035.
 
 ## 2. Plataforma, governança técnica e publicação
 
