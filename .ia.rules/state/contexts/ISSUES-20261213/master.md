@@ -2,6 +2,10 @@
 
 ## Retomada de 18/12/2026
 
+O [adendo 06](../../requests/FT-001/adendo-06.md), SHA-256 `eaaf09c674cb252ad59e1757ca5bd7f6b7ceae4a1c01cc134357ef999efd69ed`, exige a integração LocalWorker. O job c84ab802-6990-447c-9d6b-01c3e3c3d5ca valida o mapa. O job 5e04a219-f930-4e1e-9702-a73ab9c41890 tem como alvo exclusivo o teste de cobertura da FT-016 em monthly-projection.test.ts.
+
+Em paralelo, a [FT-004.7b](../FT-001/fts/FT-004.md) usa a operação de 324ec9c e o fluxo de jornadas existente, conforme RCF §§4.2, 7 e 8 e F09. A entrada independente de repasse médio por viagem pertence ao rascunho de cada contexto. A projeção não altera a oferta nem soma receita automática ao orçamento manual. O contrato de arquivo da FT-016 exige nova versão, prévia do legado e testes de migração, zero, ausência e independência entre períodos.
+
 O [adendo 05 da FT-001](../../requests/FT-001/adendo-05.md), recebido no chat em 18/12/2026, tem SHA-256 `0dc8f0be9e630618819e1da61389f7bc2ddf28b97d8495a9e409ccb642ad2840`. Retoma as FTs 012, 014 e 016 e o aceite da FT-009 com os contratos das FTs 011, 013 e 015. A consulta ao GitHub confirmou as mesmas três issues abertas. Sem recusa registrada. Base local 7e222aa, remoto 7135b77. Preservar o registro da entrega v15, reconciliar o mapa do RCF, integrar a composição de despesas à projeção e conferir os critérios por issue antes de publicar. O LocalWorker revisa os contratos e a apresentação em leitura no job c652c053-7b3a-4ef8-a3e8-5176a4939a89.
 
 Base `dcfc9df`, main sincronizada com origin em jcempro/uber, governança instalada 0.1.20. O rastreador paginado de todos os estados retornou #1–3 abertas, zero fechadas, zero PRs misturados, página 2 vazia. Sem comentários, eventos de timeline, subissues ou dependências declaradas pelas APIs consultadas. Nenhum release retornado. As dependências abaixo decorrem do produto. As fontes completas de cada critério estão em ../../requests/ISSUES-20261213/. Não há índice local de decisões recusadas. A identificação do conjunto Microsoft como Fluent UI System Icons foi preservada da FT-010.

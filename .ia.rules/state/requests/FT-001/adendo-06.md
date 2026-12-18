@@ -1,0 +1,1 @@
+A utilização da integração localworker não é opcional.
