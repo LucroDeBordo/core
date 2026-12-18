@@ -54,6 +54,15 @@ dialog.about-screen details[open]>summary::after { transform:rotate(225deg) }
 @media (max-width:52rem) {
   .entrada-card:has(#aviso-essencial:not([hidden])) .entrada-cena { display:none }
 }
+#entrada .lembrar-conta {
+  display:flex; align-items:flex-start; gap:.75rem; padding:.9rem; cursor:pointer;
+  border:1px solid var(--line); border-radius:1rem; margin:0 0 .5rem;
+  font-size:.96rem; line-height:1.35; transition:background .15s,border-color .15s
+}
+.lembrar-conta input { flex:none; width:1.25rem; height:1.25rem; margin:0; accent-color:var(--main) }
+.lembrar-conta small { display:block; font-size:.85rem; line-height:1.4; font-weight:400; color:var(--sub); margin-top:.22rem }
+#entrada .lembrar-conta:has(:checked) { background:var(--mint); border-color:var(--main) }
+@media (prefers-reduced-motion:reduce) { #entrada .lembrar-conta { transition:none } }
 #identificar[aria-busy=true] .icon { visibility:hidden }
 #identificar[aria-busy=true]::after { content:""; width:.85rem; height:.85rem; border:2px solid; border-right-color:transparent; border-radius:50%; animation:consultando 1s linear infinite }
 #retorno-conta { font-size:.9rem; margin:.8rem 0; padding:.8rem; color:var(--notice-ink); background:var(--notice); border-radius:.7rem }

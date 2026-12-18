@@ -1,5 +1,5 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-030 · _RCF/identidade.md · demonstração isolada
+ * github.com/jcempro/uber · FT-032 · _RCF/identidade.md · demonstração isolada
  */
 "use strict";
 /** Máquina visual isolada. Nenhuma URL, cookie ou dado persistido autentica um visitante. */
@@ -12,56 +12,110 @@
     bloqueada:"Janela bloqueada. Libere as janelas deste site e tente novamente.",
     rede:"Sem conexão. Tente entrar novamente quando a rede voltar."
   };
-  // Apenas posição da prévia de perfil único. A aplicação futura depende do SDK.
-  const chave="estudo-ft030:etapa", revisao=2;
-  const aceito="aviso-"+revisao, pendente="aguardando";
-  const resumo=el("resumo-aviso").textContent;
+  // A prévia tem um único perfil fictício. Estes valores nunca autenticam alguém.
+  const chave="estudo-ft030:etapa", pessoal="estudo-ft032:pessoal", revisao=3;
+  const aceito="aviso-"+revisao, pendente="aguardando", prazo=30*86400000;
+  const opcao=el("permanecer"), resumo=el("resumo-aviso").textContent;
   const restrito="O navegador bloqueou o armazenamento da sessão. Ao recarregar, talvez seja preciso entrar e aceitar de novo.";
-  let espera, emMemoria=false;
+  const soAba="Não foi possível manter a entrada após fechar o navegador. A sessão vale só nesta aba.";
   const duracaoPadrao=el("duracao-conta").textContent;
+  let espera, emMemoria=false, registro=null, alarme;
+  opcao.checked=false;
 
-  /** Um registro único evita combinar o aceite anterior com uma nova entrada. */
   function ler(){
     try{return sessionStorage.getItem(chave)}
     catch{return null}
   }
   function guardar(valor){
     try{
-      sessionStorage.removeItem(chave);
       if(valor)sessionStorage.setItem(chave,valor);
+      else sessionStorage.removeItem(chave);
       return true;
     }catch{return false}
   }
+  function esquecer(){
+    try{localStorage.removeItem(pessoal);return true}
+    catch{return false}
+  }
+  function vigente(item){
+    const agora=Date.now();
+    return Number.isSafeInteger(item?.desde)&&item.desde>0&&item.desde<=agora&&agora-item.desde<prazo
+      &&Number.isSafeInteger(item.revisao)&&item.revisao>0;
+  }
+  function lerPessoal(){
+    try{
+      const bruto=localStorage.getItem(pessoal);
+      if(!bruto)return null;
+      const item=JSON.parse(bruto);
+      if(vigente(item))return item;
+    }catch{ /* Registro ilegível ou armazenamento indisponível. */ }
+    esquecer();
+    return null;
+  }
+  function limite(){
+    return new Date(registro.desde+prazo).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+  }
+  function acompanhar(){
+    clearTimeout(alarme);
+    if(!registro)return;
+    if(!vigente(registro))return encerrar();
+    // Um único temporizador de 30 dias excede o limite dos navegadores.
+    alarme=setTimeout(acompanhar,Math.min(86400000,registro.desde+prazo-Date.now()));
+  }
+  function mostrarModo(){
+    emMemoria=false;
+    el("modo-conta").textContent="Dispositivo pessoal";
+    el("estado-sessao").textContent="Entrada e aceite mantidos neste navegador até "+limite()+".";
+    el("acao-conta").textContent="Sair e esquecer";
+    acompanhar();
+  }
   function revisar(atualizado=false){
-    emMemoria=!guardar(atualizado?"aviso-"+(revisao-1):pendente);
+    const estado=atualizado?"aviso-"+(revisao-1):pendente;
+    if(!registro)emMemoria=!guardar(opcao.checked?"pessoal:"+estado:estado);
     el("titulo-aviso").textContent=atualizado?"O aviso mudou":"Sua privacidade";
     el("resumo-aviso").textContent=atualizado
-      ?"Sua sessão continua ativa. Revise como a entrada e o aceite ficam salvos nesta aba para continuar."
+      ?"Sua sessão continua ativa. Revise como a entrada e o aceite ficam salvos para continuar."
       :resumo;
-    el("duracao-conta").textContent=emMemoria?restrito:duracaoPadrao;
+    el("tipo-acesso").textContent=opcao.checked?"Dispositivo pessoal":"Sessão nesta aba";
+    el("duracao-conta").textContent=registro?"Seu acesso continua válido até "+limite()+". O novo aceite mantém esse prazo."
+      :opcao.checked?"Ao aceitar, você continuará conectado neste navegador por até 30 dias. Para encerrar antes, use Sair e esquecer."
+      :emMemoria?restrito:duracaoPadrao;
     etapa(true);
   }
-  function liberar(){
+  function liberar(alerta=""){
+    if(registro)mostrarModo();
     iniciarPlanejador();
     document.body.classList.remove("bloqueado");
     if(inicio.open)inicio.close();
     el("conteudo").focus({preventScroll:true});
-    if(emMemoria){
-      el("estado-sessao").textContent=restrito;
-      avisar(restrito);
+    if(alerta){
+      el("estado-sessao").textContent=alerta;
+      avisar(alerta);
     }
   }
   function retomar(){
+    registro=lerPessoal();
+    if(registro){
+      guardar(null);
+      opcao.checked=true;
+      if(registro.revisao===revisao)return liberar();
+      acompanhar();
+      return revisar(true);
+    }
     const valor=ler();
     if(valor===aceito)return liberar();
-    if(valor===pendente)return revisar();
-    if(/^aviso-[1-9]\d*$/.test(valor))return revisar(true);
+    opcao.checked=valor?.startsWith("pessoal:")??false;
+    const etapaSalva=opcao.checked?valor.slice(8):valor;
+    if(etapaSalva===pendente)return revisar();
+    if(/^aviso-[1-9]\d*$/.test(etapaSalva))return revisar(true);
     if(valor!==null)guardar(null);
+    opcao.checked=false;
     etapa(false);
   }
   /** Cancela também uma tentativa em curso. */
   function informar(texto){
     clearTimeout(espera);
+    opcao.disabled=false;
     entrar.disabled=false;
     entrar.removeAttribute("aria-busy");
     retorno.hidden=!texto;
@@ -85,7 +139,7 @@
   };
   inicio.oncancel=event=>event.preventDefault();
   inicio.onclose=()=>{
-    if(!doc)etapa(false);
+    if(!doc&&el("falha-saida").hidden)etapa(false);
   };
   document.addEventListener("keydown",event=>{
     if(event.key!=="Escape"||!inicio.open||el("about-screen")?.open)return;
@@ -94,17 +148,34 @@
     else if(!aviso.hidden)recusar();
   });
   function recusar(){
+    if(registro)return encerrar();
     guardar(null);
+    opcao.checked=false;
     etapa(false,"Você saiu sem aceitar. Para usar o planejador, entre e aceite o aviso.");
   }
   el("recusar-aviso").onclick=recusar;
   el("aceitar-aviso").onclick=()=>{
     if(!inicio.open||aviso.hidden)return;
+    if(opcao.checked){
+      if(registro&&!vigente(registro))return encerrar();
+      const escolha={desde:registro?.desde??Date.now(),revisao};
+      try{
+        localStorage.setItem(pessoal,JSON.stringify(escolha));
+        registro=escolha;
+      }catch{
+        if(registro)return encerrar();
+      }
+      if(registro){
+        guardar(null);
+        return liberar();
+      }
+    }
     emMemoria=!guardar(aceito);
-    liberar();
+    liberar(emMemoria?restrito:opcao.checked?soAba:"");
   };
   entrar.onclick=()=>{
     informar("Simulando a identificação…");
+    opcao.disabled=true;
     entrar.disabled=true;
     entrar.setAttribute("aria-busy","true");
     espera=setTimeout(()=>revisar(),650);
@@ -116,12 +187,14 @@
       entrar.focus();
     };
   }
-  /** Se um registro salvo não puder ser removido, não o reabra pela recarga. */
+  /** Se a limpeza falhar, bloquear até uma nova tentativa. */
   function encerrar(){
+    clearTimeout(alarme);
     document.body.classList.add("bloqueado");
-    const limpo=guardar(null);
-    if(!limpo&&!emMemoria){
-      el("falha-saida").hidden=false;
+    if(inicio.open)inicio.close();
+    el("falha-saida").hidden=false;
+    const limpo=registro?esquecer():guardar(null);
+    if(!limpo&&(registro||!emMemoria)){
       el("repetir-saida").focus();
       return;
     }
@@ -130,17 +203,39 @@
   el("repetir-saida").onclick=encerrar;
   el("acao-conta").onclick=()=>{
     menu.hidePopover();
-    mensagem("Sair da conta?","O rascunho aberto será descartado. Salve o JSON antes de sair. Os cálculos já salvos neste navegador continuarão acessíveis neste dispositivo.","Sair e descartar",encerrar);
+    const avisoSaida=registro?"O acesso terminará nas abas deste perfil do navegador. Salve seus rascunhos antes de sair.":"O rascunho aberto será descartado. Salve o JSON antes de sair.";
+    mensagem(registro?"Sair e esquecer este dispositivo?":"Sair da conta?",avisoSaida+" Os cálculos já salvos serão mantidos.",registro?"Sair e esquecer":"Sair e descartar",encerrar);
   };
-  // O histórico pode devolver uma página anterior à saída da conta.
+  /** As abas da prévia compartilham o mesmo perfil fictício no modo pessoal. */
+  function atualizar(){
+    if(!el("falha-saida").hidden)return;
+    const item=lerPessoal();
+    if(registro&&(!item||item.desde!==registro.desde||item.revisao!==registro.revisao)){
+      document.body.classList.add("bloqueado");
+      location.reload();
+      return;
+    }
+    if(!registro&&item){
+      guardar(null);
+      if(!doc||item.revisao!==revisao)return location.reload();
+      registro=item;
+      mostrarModo();
+    }
+    if(doc)document.body.classList.remove("bloqueado");
+  }
+  window.addEventListener("storage",event=>{
+    if(event.key===pessoal||event.key===null)atualizar();
+  });
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden)atualizar();
+  });
   window.addEventListener("pagehide",event=>{
     if(event.persisted)document.body.classList.add("bloqueado");
   });
   window.addEventListener("pageshow",event=>{
     if(!event.persisted)return;
-    if(!el("falha-saida").hidden)return;
-    if(doc&&ler()===aceito)document.body.classList.remove("bloqueado");
-    else location.reload();
+    if(!registro&&ler()!==aceito)return location.reload();
+    atualizar();
   });
   retomar();
 })();
