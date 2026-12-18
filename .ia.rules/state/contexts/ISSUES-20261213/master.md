@@ -2,6 +2,40 @@
 
 ## Retomada de 18/12/2026
 
+### Aceite integrado de 18/12/2026
+
+A numeração abaixo acompanha os critérios originais das três issues, em ordem. A conferência reúne provas desta rodada e os ensaios da campanha registrados neste plano. O aceite técnico do fluxo de publicação não encerra a validação humana nem a matriz completa da FT-002.
+
+| #1 · FT-011/012 | Evidência e alcance |
+| --- | --- |
+| 1–2 | TypeScript estrito, TSX, SCSS, HTML e build minificado pelo Vite. O RCF §2 define o equivalente de ESNext menos duas edições em 2026. TypeScript e Vite usam ES2024, com módulos ESNext. |
+| 3–4 | Seleção e licenças em docs/toolchain.md e no lockfile. O build serve JS, CSS e avisos dos quatro ícones verificados. Sem CDN no ensaio. |
+| 5–6 | Barra de ações, navegação por seção e editores recolhíveis separam premissas, simulador e resultados. Conferência visual e por teclado a 320 e 1024 px. A preferência estética permanece sujeita ao usuário. |
+| 7–8 | Rótulos com unidade, referência e origem. A falta de cobertura gera uma pendência identificada. Cobertura integral conserva o total das demais despesas. |
+| 9–10 | Estados de leitura, confirmação, cancelamento e gravação. Teste aguardou a confirmação antes de ler o armazenamento. Edição offline no Chrome com CPU limitada em 4× e redução de movimento. Não foi uma medição em todo hardware. |
+| 11–13 | Tabelas da oferta e do orçamento. PDF de três páginas A4 com cabeçalho e primeira despesa juntos, sem controles. Reparo de R$ 120 menos R$ 70 e outros R$ 30 resultaram em R$ 80 no mês, na impressão e após reimportação. |
+| 14–15 | Texto visível sem marca do avaliador. Identificadores legados preservados para leitura. Testes de racionais, independência dos contextos e arredondamento só na saída. |
+
+| #2 · FT-013/014 | Evidência e alcance |
+| --- | --- |
+| 1–3 | App, PlanningDashboard, OfferFlowProjection e os editores separam veículo, combustíveis, manutenção, custos, jornada, território, oferta e metas. A competência é comum ao documento. |
+| 4–6 | Cenário com fixos, uso, retorno e fontes vinculadas. Acesso do agregado aos painéis, desativação, arquivamento e restauração. Cinco grupos preservam as escolhas ao alternar contextos. |
+| 7–9 | Sequência de implementação e contratos por domínio definidos antes da integração. Quatro ações com ícone e nome, instruções nos campos e detalhes nativos. Inspeção a 320 px sem rolagem horizontal. |
+| 10–12 | Testes de IDs, troca de unidade, atualização encadeada e reabertura. O subtotal de R$ 343,50 com rubricas de uso e fontes sobreviveu à troca de contexto e à reimportação. |
+
+| #3 · FT-015/016 | Evidência e alcance |
+| --- | --- |
+| 1–3 | Inventário em cost-requirements.ts. Retorno por distância ou tempo do trecho vazio, com piso, teto e dedução. Testes de zero, limites invertidos, trechos curtos e longos e independência do cartão. |
+| 4–6 | Ativação individual e por grupo. Dois serviços de lavagem a R$ 37,50 somaram R$ 75. Estacionamento por hora, tributo por evento, custo por dia e adicional por km somaram R$ 102,50. Referências públicas e hipóteses identificadas. Preços contratuais ou específicos do local exigem dados do usuário. |
+| 7–9 | Novo cálculo com identidade independente e confirmação. Salvar, abrir, exportar e importar usam o mesmo documento com versões explícitas. Testes de quota, registros incompatíveis e edição concorrente. |
+| 10–12 | Importação parcial de manutenção v1, migrações das versões anteriores do cálculo, prévia, cancelamento e recusa de estruturas incompatíveis. Ensaios de cobertura parcial, integral, excessiva e ausente. Nenhuma falha nos casos verificados. |
+
+O commit db78770 integrou a FT-004.7b ao documento v16 após o teste da FT-016 em 44278e5. No Windows, Node 24.24.0 e npm 10.9.4, passaram agent:verify, app:verify (tipagem, lint, 904 testes em 131 arquivos, build e validação de dist) e agent:rcf:trace validate. No ensaio de produção local, o Chrome abriu um arquivo v15 gerado antes da mudança, sem atribuir receita média. O v16 restaurou R$ 12,50 por viagem e R$ 22,50 por hora, sem tocar no orçamento manual. A prova A4 foi repetida após a migração.
+
+As FTs 012, 014 e 016 seguem para validação humana. A FT-009 usa a execução de Planejador no Pages vinculada ao SHA de main como registro da publicação. Uma execução só comprova a entrega se finalizar com sucesso e o domínio servir o HTML do artefato. O estado remoto das issues permanece separado. Não houve autorização para comentários ou fechamento.
+
+O histórico de retomada anterior está no blob Git 8d7f956634d70a1c092897649376a77c642cf247 de db78770, caminho .ia.rules/continue.ia. Os dez registros ativos preservam ordem e identidade no estado global. As decisões, jobs e verificações anteriores continuam recuperáveis por esse blob, inclusive os apontamentos anteriores à campanha. As três frentes técnicas desta campanha passam a constar também no resumo global.
+
 ### Conferência dos retornos e recuperação da FT-016
 
 O LocalWorker leu os contratos e a apresentação no job c652c053-7b3a-4ef8-a3e8-5176a4939a89. Q8S 3/10, revisão 1. O relatório da oferta recebe a tabela como conteúdo, o relatório do orçamento discrimina as extraordinárias e o JSON restaura as entradas. As sugestões confundiram essas saídas. A competência ausente é um estado explícito. Na base ef4e19a o Chrome mostrou o orçamento a 320 px e a impressão gerou três páginas A4. O cabeçalho passou a acompanhar a primeira despesa. A sincronização das duas sentenças em 000771f preservou os registros anteriores.

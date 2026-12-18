@@ -1,5 +1,13 @@
 # Toolchain — FT-002.1
 
+## Validação de 18/12/2026
+
+O build de db78770 usou Node 24.24.0 no Windows, npm 10.9.4 e Vite 8.3.5. O arquivo `.node-version` fixa 24.22.1 para o CI. A janela anual de duas edições do RCF §2 corresponde a ES2024 em 2026. O TypeScript verifica os tipos com `target: ES2024` e `module: ESNext`. O Vite gera JavaScript ES2024 com caminhos relativos. O build minificado produziu 466,45 kB de JS (139,99 kB gzip), 15,67 kB de CSS (3,45 kB gzip) e 12,20 kB de licenças. A verificação do produto aprovou 904 testes em 131 arquivos e conferiu os três recursos do HTML.
+
+O Chrome carregou o build, imprimiu o orçamento A4 e reabriu arquivos v15 e v16. A edição com CPU limitada, rede desligada após a carga e redução de movimento exercitou a versão desktop em janela estreita. A FT-009 documenta os ensaios anteriores em Edge e Firefox. Safari/iOS e a matriz completa de versões mínimas seguem pendentes na FT-002.
+
+## Histórico da primeira verificação
+
 Node24.22.1; npm10.9.4. Tipos estritos, build técnico ES2023/produção, Sass/CSS e lint foram verificados via APIs Node24. A suíte atual passou em281/281 testes, incluindo núcleos numéricos, calendário, custos, projeção financeira direta e escopos. Motor financeiro completo, metas/inversas, ledger, interface integrada e navegadores permanecem pendentes; resultados simulados não comprovam realização financeira.
 
 React favorece maturidade e compatibilidade nativa com Fluent; Preact/compat exigiria validação adicional; renderizador próprio acrescentaria manutenção e o fator comparativo1,25 do RCF, nunca aplicado aos custos do motorista. Sem framework de componentes, router ou backend.

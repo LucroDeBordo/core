@@ -13,3 +13,6 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-007** — Interface e acessibilidade. Integrar editores, painel, acessibilidade e catálogo de ícones.
 - **FT-008** — Referência histórica da planilha. Validar a análise das nove abas e o arquivamento com SHA-256 preservado.
 - **FT-009** — Integração e aceite global. Comprovar a integração, a publicação de dist e os critérios do RCF.
+- **FT-012** — Interface e relatório do cálculo. Validar as tabelas de resultados, o fluxo por teclado e a impressão em A4.
+- **FT-014** — Painéis por domínio. Validar a navegação pelos painéis e a composição do orçamento por cenário.
+- **FT-016** — Custos configuráveis e cálculo persistido. Validar a recuperação do cálculo v16, seus custos e a leitura dos arquivos legados.
