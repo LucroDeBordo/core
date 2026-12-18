@@ -1,0 +1,1 @@
+Utilizando o localworker, continue de forma consolidada as FTs em andamentos em conjunto com a normatização e implementação efetiva das issues do repositorio e TODOs, mantendo a árvore git limpa, fazendo commit e push, e ao concluir publicando o site no github pages.
