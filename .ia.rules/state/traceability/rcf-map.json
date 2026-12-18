@@ -275,6 +275,19 @@
     },
     {
       "artifacts": [
+        "src/App.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-023",
+      "id": "372e88f8d4e782063ba9c46f",
+      "line": 15,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "6ac73f494d29d3941cd1397969e616b67a394c10b38fc1042974a0c7d1895446",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/App.tsx",
         "src/styles.scss"
       ],
@@ -312,6 +325,58 @@
       "line": 28,
       "rcf": "_RCF/identidade.md",
       "sentenceSha256": "da02eed9395c43e591db6eb8022ce282d5e06ff5517dc5ff89ce31313683ad9b",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-023",
+      "id": "17899a227e4f8a33b2d19cd3",
+      "line": 32,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "b10e5a4131a9d51dd92d97dcd4413ee7fb371b74354cea53018591b46adac4de",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-023",
+      "id": "a84440c6f086402b4554cbf0",
+      "line": 34,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "a9db45edc73cd7857862e714967885606a9487169aa8fb260abea94a36d8ec3e",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-023",
+      "id": "7a1a71edeb06590012cd66cd",
+      "line": 38,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "69b40ab51e00f8221b9f06311f0d94ca4f68fd1867c7e83a541d427f1fe099fb",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-023",
+      "id": "883908accc28a7a1bb79adef",
+      "line": 40,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "51c8e156a9e953a03f71c4645979bc0346bb2f2edea535aac97b29cd01d9d9df",
       "state": "pending",
       "syncCommit": ""
     },
