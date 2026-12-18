@@ -6,6 +6,7 @@
  * @see RCF§2, RCF§10
  */
 
+import { About, openAbout } from './About';
 import type { JSX, ReactNode } from 'react';
 import iconLicenses from '../assets/icon-licenses.txt?no-inline';
 
@@ -24,11 +25,13 @@ export function AppShell({ children, actions }: Readonly<{ children: ReactNode; 
       <nav role="toolbar" aria-label="Ferramentas globais">
         <a href="#conteudo">Planejamento</a>
         {actions}
+        <button className="about-link" type="button" aria-haspopup="dialog" onClick={openAbout}>Sobre</button>
       </nav>
       <main id="conteudo" tabIndex={-1}>
         {children}
       </main>
-      <footer><a href={iconLicenses} target="_blank" rel="noreferrer">Licenças dos ícones</a></footer>
+      <About />
+      <footer><a href="https://www.jeancarloem.com" target="_blank" rel="noreferrer">JeanCarloEM</a> · <button className="about-link" type="button" onClick={openAbout}>Sobre</button> · <a href={iconLicenses} target="_blank" rel="noreferrer">Licenças dos ícones</a></footer>
     </>
   );
 }

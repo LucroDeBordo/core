@@ -40,9 +40,15 @@ function amostra() {
     x.usageExpensesByScenario[c.id]=[{id:Motor.newPlannerId(),name:"Reserva de manutenção",unit:"km",
       valuesByUnit:{km:{rate:"0,30",quantity:["1400","1620","1750"][p]}},enabled:true,archived:false}];
     valores[p].forEach(([r,l],j)=>{
-      for(const o of [0,1]) x.projectionsByContext[contexto(j,o,p)]={...inicial(),revenue:String(r),
+      for(const o of [0,1]) {
+        const id=contexto(j,o,p);
+        x.offer.flowByContext[id]={offers:"6",rating:"90",zone:"85",green:"65",occupancy:"75",
+          pickup:"5",trip:"13",reposition:"4",other:"3",zoneBasis:"conditional",greenBasis:"conditional",
+          zoneAssumption:"Exemplo fictício",greenAssumption:"Exemplo fictício",monthlyLostDays:"2",averageDriverPayout:""};
+        x.projectionsByContext[id]={...inicial(),revenue:String(r),
         assumption:"Exemplo fictício de repasse mensal ao motorista",totalDistanceKm:String(l*68/10).replace(".",","),
         excludedGroups:{returns:true}};
+      }
     });
   });
   return doc;
@@ -140,17 +146,16 @@ function relatorio(d,par) {
     <h2>Orçamento mensal</h2><p>${resumoContexto()}</p>
     <div class="result">Lucro líquido projetado <strong>${reais(d.lucro)}</strong></div>
     <p>${d.margem==null?"Margem indefinida":'Margem de '+d.margem+'%'} sobre o repasse projetado ao motorista.</p>
-    <table><caption>Composição do resultado</caption><thead><tr><th>Item</th><th>Valor mensal</th></tr></thead>
+    <div class="sheet-grid"><table><caption>Composição do resultado</caption><thead><tr><th>Item</th><th>Valor mensal</th></tr></thead>
       <tbody><tr><th scope="row">Repasse projetado</th><td>${reais(d.receita)}</td></tr>
       ${linhas.filter(r=>r.incluida).map(r=>`<tr><th scope="row">${r.nome}</th><td>${reais(r.valor)}</td></tr>`).join("")}
       <tr><th scope="row">Total de deduções</th><td>${reais(d.total)}</td></tr></tbody></table>
-    <table><caption>Objetivos de lucro líquido</caption><thead><tr><th>Salário mínimo</th><th>Meta</th><th>Projeção</th></tr></thead>
-      <tbody>${par.map((r,i)=>`<tr><th scope="row">${i?100:15}%</th><td>${reais(r.meta)}</td><td>${situacao(r.saldo)}</td></tr>`).join("")}</tbody></table>
+    <div id="limites-corrida"></div></div>
     <h3>Premissas da simulação</h3><p>${esc(x.assumption)} · ${esc(x.totalDistanceKm||"—")} km no mês.</p>
     ${x.sources?.ethanol?.enabled?`<p>Etanol a ${esc(e.price)} R$/L · Consumo de ${esc(e.efficiency)} km/L.</p>`:""}
     ${Object.entries(extras).filter(([,a])=>a.enabled).map(([key,a])=>`<p>${Motor.extraordinaryLabels[key]} · ${esc(a.basis)} · R$ ${esc(a.amount)} previstos, R$ ${esc(a.covered)} cobertos.</p>`).join("")}
     <p>Fora do cálculo · ${linhas.filter(r=>!r.incluida).map(r=>r.nome).join(", ")||"nenhum grupo"}.</p>
-    <p class="note">Estudo de interface. A cobertura integral dos custos não foi verificada. Cada meta usa as premissas de seu contexto.</p>`;
+    <p class="note">Estimativas condicionais. Confira coberturas, demanda e exclusões de cada contexto.</p>`;
 }
 /** Explica onde concluir o orçamento em vez de imprimir um valor desatualizado. */
 function falta(d) {
@@ -180,6 +185,10 @@ function mostrar() {
   if(rota==="relatorio") painel.innerHTML=pendente||!ok?falta(d):acao("imprimir","Imprimir ou salvar PDF","Printer","primary");
   el("folha").hidden=rota!=="relatorio"||pendente||!ok;
   el("folha").innerHTML=!pendente&&ok?relatorio(d,par):"<p>Orçamento pendente. Revise os dados e execute o cálculo antes de imprimir.</p>";
+  if(rota==="relatorio"&&ok&&!pendente){
+    const view={...doc,inputs:{...dados(),offer:{...dados().offer,contextId:contexto()}}};
+    Motor.showGuide(el("limites-corrida"),view);
+  }
   el("conta").textContent=ok?`${reais(d.receita)} − ${reais(d.total)} = ${reais(d.lucro)}.`:"";
   document.querySelector(".sr").textContent=resumoContexto()+". "+el("estado").textContent+". "+reais(d.lucro);
 }

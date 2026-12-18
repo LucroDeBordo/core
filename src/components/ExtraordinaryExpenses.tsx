@@ -1,4 +1,5 @@
 /** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · FT-012/014/016 · RCF §§8.1 e 10. */
+import { SalaryEntry } from './FinancialPlan';
 import type { Metric } from '../domain/planning-arithmetic';
 import { extraordinaryBreakdown, extraordinaryCategories, extraordinaryItemCost, extraordinaryLabels, monthlyExtraordinaryCost,
   type ExtraordinaryCategory, type ExtraordinaryItem,
@@ -67,6 +68,8 @@ export function ExtraordinaryExpenses({ month, items, disabled, onEdit }: {
             <label>Parte já coberta por provisão, reembolso ou outro lançamento (R$)
               <input id={'event-covered-' + key} value={item.covered} inputMode="decimal" maxLength={maxSimulationTextLength}
                 onChange={e => onEdit(key, { covered: e.currentTarget.value })} /></label>
+            <SalaryEntry label="Total previsto" tip="Um evento já coberto pelo fundo ou seguro exige só a diferença." apply={amount=>onEdit(key,{amount})}/>
+            <SalaryEntry label="Parte coberta" tip="Confira a franquia antes de informar o reembolso." apply={covered=>onEdit(key,{covered})}/>
             <small>Informe zero se todo o valor ficar a seu cargo neste orçamento.</small>
             <p>{metric?.status === 'ready' ? 'Parcela adicional no mês · R$ ' + formatAmount(metric.value, 2) : metric?.reason}</p>
           </>}

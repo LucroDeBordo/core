@@ -1,4 +1,5 @@
 /** MPL-2.0 · RCF §§7, 8 e 10 · FT-007.1. */
+import type { ReactNode } from 'react';
 import type { InputState } from './input-state';
 import { INITIAL_FINANCIAL_OBJECTIVES, INITIAL_FINANCIAL_PARAMETERS, INITIAL_WORK_SCHEDULES } from '../domain/defaults';
 import { INITIAL_COST_REQUIREMENTS, INITIAL_EVALUATION_CONTEXTS, INITIAL_SCENARIOS } from '../domain/initial-scenarios';
@@ -23,10 +24,10 @@ import { planningArithmetic } from '../domain/planning-arithmetic';
 const limits = { maxInputLength: 128, maxDigits: 256 };
 const scenarios = INITIAL_SCENARIOS.filter(scenario => scenario.enabled);
 
-type DashboardProps = Readonly<{ onSelectOfferContext: (id: string) => void }>;
+type DashboardProps = Readonly<{ report?: ReactNode; onSelectOfferContext: (id: string) => void }>;
 
-function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, contextReturn, contextId, projections, monthlyLostDays, operating }: {
-  scenario: OperationalScenario; expenses: InputState<FixedExpensesByScenario>;
+function ScenarioExpenses({ report, scenario, expenses, usageExpenses, competence, contextReturn, contextId, projections, monthlyLostDays, operating }: {
+  report?: ReactNode; scenario: OperationalScenario; expenses: InputState<FixedExpensesByScenario>;
   usageExpenses: InputState<UsageExpensesByScenario>; competence: string | null;
   contextReturn?: ContextReturn;
   contextId?: string; projections: InputState<CalculationInputs['projectionsByContext']>;
@@ -71,6 +72,7 @@ function ScenarioExpenses({ scenario, expenses, usageExpenses, competence, conte
       {contextId && includedReturn && <MonthlyProjection contextId={contextId} competence={competence}
         state={projections} fixed={includedFixed} usage={allUsage} returns={includedReturn.monthly} monthlyLostDays={monthlyLostDays}
         sourceCosts={{ ethanol, maintenance }} maintenanceProfile={operating.maintenance.profile} />}
+      {includedReturn && report}
     </ScenarioExpenseOverview>
     <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} competence={competence} />
     <ScenarioUsageExpenses scenario={scenario} state={usageExpenses} monthly={usage} competence={competence} />
@@ -108,7 +110,7 @@ function ScenarioGoals({ scenario, onSelectOfferContext }: DashboardProps & Read
 }
 
 /** Primeira visão da matriz, com as metas dos cadastros de referência. */
-export function PlanningDashboard({ selection: [selected, setSelected], expenses, usageExpenses, projections, competence, offer, operating, onSelectOfferContext }: DashboardProps & {
+export function PlanningDashboard({ report, selection: [selected, setSelected], expenses, usageExpenses, projections, competence, offer, operating, onSelectOfferContext }: DashboardProps & {
   selection: InputState<string>; expenses: InputState<FixedExpensesByScenario>;
   usageExpenses: InputState<UsageExpensesByScenario>; competence: string | null;
   projections: InputState<CalculationInputs['projectionsByContext']>;
@@ -139,7 +141,7 @@ export function PlanningDashboard({ selection: [selected, setSelected], expenses
       {visible.map(scenario => (
         <div key={scenario.id}>
           <ScenarioGoals scenario={scenario} onSelectOfferContext={onSelectOfferContext} />
-          <ScenarioExpenses scenario={scenario} expenses={expenses} usageExpenses={usageExpenses} competence={competence} operating={operating}
+          <ScenarioExpenses report={report} scenario={scenario} expenses={expenses} usageExpenses={usageExpenses} competence={competence} operating={operating}
             projections={projections} contextId={context?.id}
             monthlyLostDays={offer.flowByContext[offer.contextId]?.monthlyLostDays ?? ''}
             contextReturn={context?.scenarioId === scenario.id ? { label: context.label, monthly } : undefined} />

@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Planejador · Estudo de orçamento</title>
   <link rel="stylesheet" href="estudo.css">
+  <link rel="stylesheet" href="oficina.css">
   <script defer src="motor.js"></script>
   <script defer src="interacoes.js"></script>
   <script defer src="editores.js"></script>
@@ -96,6 +97,11 @@
         <button class="primary" data-act="calcular"><svg class="icon" aria-hidden="true"><use href="#Calculator"/></svg>Calcular</button>
       </div>
     </div>
+    <div class="quick-tools">
+      <button data-act="finance"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg>Reservas e provisões</button>
+      <button data-act="offer"><svg class="icon" aria-hidden="true"><use href="#Route"/></svg>Avaliar corrida</button>
+      <button data-act="budget"><svg class="icon" aria-hidden="true"><use href="#SlidersHorizontal"/></svg>Mais ferramentas</button>
+    </div>
     <div id="aviso" role="status" hidden></div>
     <noscript><p>Exemplo fictício do perfil equilibrado, 6 h/dia. Repasse projetado de R$ 4.820,00 e custos de R$ 2.978,00 deixam R$ 1.842,00 de lucro líquido.</p><a href="mockups/relatorio.pdf">Consultar o exemplo A4</a>. Ative o JavaScript para simular ajustes.</noscript>
     <div id="pendencia" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#CircleAlert"/></svg><span><strong>Resultados desatualizados</strong> <span>Calcule para atualizar o relatório.</span></span><button data-act="calcular">Recalcular</button></div>
@@ -103,7 +109,10 @@
     <article id="folha" aria-label="Orçamento para impressão"></article>
     <p role="status" class="sr"></p>
   </main>
-  <footer class="wrap">Protótipo local · Salve o JSON antes de fechar. O arquivo não é enviado a um servidor.</footer>
+  <footer class="wrap">Protótipo local · Salve o JSON antes de fechar. O arquivo não é enviado a um servidor. <a href="https://www.jeancarloem.com" target="_blank" rel="noreferrer">JeanCarloEM</a> · <button data-act="sobre" class="about-link">Sobre</button></footer>
+  <div id="creditos"></div>
+  <div id="oficina" role="region" aria-label="Ferramentas completas" hidden></div>
+  <dialog id="converter" aria-label="Conversão pelo salário mínimo"><button class="close secondary">Fechar</button><div id="conversao"></div></dialog>
   <dialog id="editor" aria-labelledby="edTitle"></dialog>
   <dialog id="operacao" aria-labelledby="opTitle"></dialog>
   <dialog id="guia" aria-labelledby="dicaTitle"></dialog>

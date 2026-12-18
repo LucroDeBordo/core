@@ -7,7 +7,7 @@ import { listLocalCalculations, loadLocalCalculation, saveLocalCalculation } fro
 type Catalog = Extract<ReturnType<typeof listLocalCalculations>, { status: 'ready' }>;
 type Entry = Extract<ReturnType<typeof loadLocalCalculation>, { status: 'ready' }>;
 
-export function SavedCalculations({ active, onOpen }: { active: CalculationDocument; onOpen: (value: CalculationDocument) => void }) {
+export function SavedCalculations({ active, onOpen, storage }: { storage?: Storage; active: CalculationDocument; onOpen: (value: CalculationDocument) => void }) {
   const baseline = useRef<{ id: string; text: string } | null>(null);
   const [saved, setSaved] = useState<{ document: CalculationDocument; message: string } | null>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -17,7 +17,7 @@ export function SavedCalculations({ active, onOpen }: { active: CalculationDocum
 
   async function save() {
     const expected = baseline.current?.id === active.calculationId ? baseline.current.text : null;
-    const write = () => saveLocalCalculation(window.localStorage, active, new Date().toISOString(), expected);
+    const write = () => saveLocalCalculation(storage ?? window.localStorage, active, new Date().toISOString(), expected);
     setSaving(true);
     setMessage('');
     try {
@@ -44,7 +44,7 @@ export function SavedCalculations({ active, onOpen }: { active: CalculationDocum
     setCatalog(null);
     setMessage('');
     try {
-      const result = listLocalCalculations(window.localStorage);
+      const result = listLocalCalculations(storage ?? window.localStorage);
       if (result.status === 'ready') setCatalog(result);
       else setMessage(result.reason);
     } catch {
@@ -54,7 +54,7 @@ export function SavedCalculations({ active, onOpen }: { active: CalculationDocum
 
   function open(id: string, confirmation = false) {
     try {
-      const latest = loadLocalCalculation(window.localStorage, id);
+      const latest = loadLocalCalculation(storage ?? window.localStorage, id);
       if (latest.status !== 'ready') {
         setPreview(null);
         setMessage(latest.reason);

@@ -60,7 +60,7 @@ function rotulo(id,nome,ajuda) {
 function campo(id,nome,valor,ajuda,tipo="decimal",opcional=false) {
   const attrs=tipo==="decimal"?'type="text" inputmode="decimal" maxlength="128"':`type="${tipo}" maxlength="32768"`;
   return `<div class="campo">${rotulo(id,nome,ajuda)}<input id="${id}" name="${id}" ${attrs} value="${esc(valor)}"
-    aria-describedby="tip-${id}" ${opcional?"":"required"}></div>`;
+    aria-describedby="tip-${id}" ${opcional?"":"required"}>${nome.includes("R$")?acao("converter","Usar % do mínimo","Calculator","wage-edit",'data-field="'+id+'"'):""}</div>`;
 }
 /** Seleção com pares de chave persistida e rótulo local. */
 function escolha(id,nome,atual,opcoes,ajuda) {
@@ -285,7 +285,15 @@ function configuracoes() {
     ["veiculo","Fuel","Veículo e combustível","Preço, consumo e tanque"],
     ["opcoes","SlidersHorizontal","Dízimo e outros ajustes","Despesas, impostos e grupos opcionais"],
     ["retorno","Route","Retorno sem passageiro","Distância, tempo e custo adicional"],
-    ["incluir","Plus","Adicionar custo","Fixo, por uso ou recorrente"]
+    ["incluir","Plus","Adicionar custo","Fixo, por uso ou recorrente"],
+    ["finance","ShieldCheck","Reservas e provisões","Fundo, INSS, proteção e tributos"],
+    ["budget","SlidersHorizontal","Orçamento completo","Metas, coberturas, referências e eventos"],
+    ["offer","Route","Avaliar corrida","Faixas, destino, nota e retorno"],
+    ["flow","Calculator","Demanda e jornada","Ofertas, ciclo e dias perdidos"],
+    ["fuel","Fuel","Comparar combustíveis","Ciclos, preços e misturas"],
+    ["maintenance","Settings2","Manutenção","Perfil e fundamento da provisão"],
+    ["files","Download","Cálculos salvos","Acervo local exclusivo deste estudo"],
+    ["sobre","CircleHelp","Sobre","Autoria, repositório e licenças"]
   ];
   painel("Editar dados",resumoContexto(),atalhos.map(([a,i,t,d])=>
     acao(a,`<span>${t}<small>${d}</small></span>${icone("ChevronRight")}`,i,"atalho")).join("")+
@@ -544,6 +552,9 @@ document.addEventListener("click",evento=>{
     else {mostrar();document.querySelector(".tab[aria-pressed=true]").focus()}
     return;
   }
+  if(["finance","budget","offer","flow","fuel","maintenance","files"].includes(a))return ferramentas(a);
+  if(a==="sobre")return Motor.about(el("creditos"));
+  if(a==="converter")return converterValor(b.dataset.field);
   switch(a){
     case "config":return configuracoes();
     case "dados":return editarDados();
@@ -564,7 +575,7 @@ document.addEventListener("click",evento=>{
       const vazio=!linhas(grupo).some(i=>!i.archived);
       r.archived=false; ajustarGrupo(grupo,vazio); mudou();return;
     }
-    case "remover":return mensagem("Remover custo?",`<b>${esc(origemItem(r).name)}</b><p>O custo sairá de todas as jornadas deste perfil. Você poderá restaurá-lo na lista.</p>`,"Remover",()=>{
+    case "remover":return mensagem("Remover custo?",`<b>${esc(origemItem(r).name)}</b><p>O custo sairá de todas as jornadas deste perfil. Confira se o compromisso ainda existe e se há uma reserva vinculada. Você poderá restaurá-lo na lista.</p>`,"Remover",()=>{
       r.archived=true; ajustarGrupo(grupo,false); mudou();
     });
   }
@@ -616,3 +627,42 @@ document.addEventListener("focusin",e=>{
     e.target.scrollIntoView({block:"center"});
 });
 mostrar();
+
+/** Reserva o mesmo documento para as ferramentas completas e o resumo. */
+function ferramentas(destino) {
+  editor.close();
+  const host=el("oficina");
+  host.hidden=false;
+  document.body.classList.add("tools");
+  window.scrollTo(0,0);
+  Motor.openTools(host,doc,destino,(valor,alterado)=>{
+    host.hidden=true;
+    document.body.classList.remove("tools");
+    if(alterado){
+      doc=valor;
+      const c=Motor.contextos.find(x=>x.id===dados().offer.contextId);
+      const grupo=dados().dashboardScenarioId||c?.scenarioId;
+      el("perfil").selectedIndex=Math.max(0,Motor.cenarios.findIndex(s=>s.id===grupo));
+      if(c&&c.scenarioId===grupo){
+        el("horas").selectedIndex=["schedule-short","schedule-medium","schedule-long"].indexOf(c.scheduleId);
+        el("objetivo").selectedIndex=Number(c.objectiveId==="objective-full-salary");
+      }
+      mudou();
+    }else mostrar();
+    window.scrollTo(0,0);
+    document.querySelector(".quick-tools button").focus({preventScroll:true});
+  });
+  host.querySelector("button").focus();
+}
+/** A conversão só altera o campo depois da confirmação explícita. */
+function converterValor(id) {
+  const dialog=el("converter"),field=el(id);
+  const dispose=Motor.convert(el("conversao"),valor=>{
+    field.value=valor;
+    field.dispatchEvent(new Event("input",{bubbles:true}));
+    dialog.close();
+    field.focus();
+  });
+  dialog.addEventListener("close",dispose,{once:true});
+  dialog.showModal();
+}

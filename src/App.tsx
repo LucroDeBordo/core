@@ -9,6 +9,8 @@
 import { useRef, useState, type JSX } from 'react';
 import { safeParse } from 'valibot';
 import { fileDateFields } from './domain/planner-file-header';
+import { RideReport, type Allocation } from './components/RideReport';
+import { FinancialPlan } from './components/FinancialPlan';
 import { AppShell } from './components/AppShell';
 import { PlanningDashboard } from './components/PlanningDashboard';
 import { OfferFlowProjection } from './components/OfferFlowProjection';
@@ -79,7 +81,7 @@ function useMaintenanceEditor(initial: ReturnType<typeof loadMaintenanceEditor>,
   return { draft, edit, notice: legacySession ? notice : '', legacySession };
 }
 
-function MaintenancePreview({ draft, edit, notice, legacySession }: ReturnType<typeof useMaintenanceEditor>): JSX.Element {
+export function MaintenancePreview({ draft, edit, notice, legacySession }: ReturnType<typeof useMaintenanceEditor>): JSX.Element {
   const { adopted, profile, reason, kilometers } = draft;
   const preview = maintenancePreview(profile, adopted, reason, kilometers);
   const pendingField = preview.status === 'pending' ? preview.field : null;
@@ -136,6 +138,7 @@ function App(): JSX.Element {
     active.inputs.maintenance = maintenance.draft;
     return { active, maintenance };
   });
+  const [allocation,allocate]=useState<Allocation>();
   const documentState = useState(initial.active);
   const [active, setActive] = documentState;
   const [competence, setCompetence] = inputField(documentState, 'competence');
@@ -155,6 +158,7 @@ function App(): JSX.Element {
     </>}>
       <h1>Planejamento financeiro</h1>
       <nav aria-label="Seções do planejamento" className="planning-sections">
+        <a href="#gestao">Reservas e provisões</a>
         <a href="#dashboard-title">Orçamento e metas</a>
         <a href="#simulador-oferta">Avaliar oferta</a>
         <a href="#flow-title">Demanda e jornada</a>
@@ -171,11 +175,12 @@ function App(): JSX.Element {
           }} />
         <small id="calculation-competence-hint">Escolha o mês do orçamento. Você pode deixar este campo em branco enquanto simula.</small>
       </div>
-      <PlanningDashboard selection={inputField(state, 'dashboardScenarioId')} expenses={inputField(state, 'fixedExpensesByScenario')}
+      <PlanningDashboard report={<RideReport key={active.inputs.offer.contextId} active={active} allocation={allocation}/>} selection={inputField(state, 'dashboardScenarioId')} expenses={inputField(state, 'fixedExpensesByScenario')}
         operating={{ ethanol: fuel[0].ethanol, maintenance: active.inputs.maintenance }}
         projections={inputField(state, 'projectionsByContext')}
         usageExpenses={inputField(state, 'usageExpensesByScenario')} competence={active.competence}
         offer={offer[0]} onSelectOfferContext={setOfferContext} />
+      <FinancialPlan allocate={allocate} key={active.calculationId} active={active} />
       <OfferSimulator state={offer} competence={active.competence} />
       <OfferFlowProjection contextId={offerContext} state={inputField(offer, 'flowByContext')} />
       <EthanolPreview state={inputField(fuel, 'ethanol')} />

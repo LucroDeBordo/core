@@ -1,4 +1,5 @@
 /** MPL-2.0 · FT-014 · RCF §§8 e 10. */
+import { SalaryEntry } from './FinancialPlan';
 import type { UsageExpensesByScenario } from '../calculation-inputs';
 import { newPlannerId } from '../calculation-file';
 import type { OperationalScenario } from '../domain/scenario';
@@ -83,6 +84,7 @@ export function ScenarioUsageExpenses({ scenario, competence, monthly, state: [b
         </select></label>
         <label>Taxa por {units[row.unit]} (R$)<input type="text" inputMode="decimal" value={values?.rate ?? ''} maxLength={maxSimulationTextLength}
           onChange={event => setValue(row.id, row.unit, 'rate', event.currentTarget.value)} /></label>
+        <SalaryEntry label="Tarifa" tip="Multiplique pelo uso do mês. Antes de excluir, veja se combustível ou manutenção já cobrem este item." apply={v=>setValue(row.id,row.unit,'rate',v)} />
         <label>Quantidade no mês ({units[row.unit]})<input type="text" inputMode="decimal" value={values?.quantity ?? ''} maxLength={maxSimulationTextLength}
           onChange={event => setValue(row.id, row.unit, 'quantity', event.currentTarget.value)} /></label>
         <label><input type="checkbox" checked={row.enabled} onChange={event => edit(row.id, { enabled: event.currentTarget.checked })} /> Ativa</label>

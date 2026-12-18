@@ -1,4 +1,5 @@
 /** MPL-2.0 · FT-014 · RCF §§7.2 e 8.1. */
+import { SalaryEntry } from './FinancialPlan';
 import type { FixedExpenseDraft } from './fixed-expense-row';
 import { maxSimulationTextLength } from './simulation-input';
 import { MAX_MAINTENANCE_DRAFT_LENGTH } from './maintenance-draft';
@@ -39,5 +40,6 @@ export function FixedExpenseIncidence({ row, onEdit }: Props) {
       <input type="text" inputMode="decimal" maxLength={maxSimulationTextLength} value={row.amount}
         onChange={event => onEdit(row.id, { amount: event.currentTarget.value })} placeholder="0,00" />
     </label>}
+    <SalaryEntry label={percentage.enabled?'Base':'Valor por período'} tip="Considere só o compromisso ainda sem cobertura. Ao excluir, confira se o contrato segue ativo." apply={value=>percentage.enabled?edit({baseAmount:value}):onEdit(row.id,{amount:value})} />
   </div>;
 }

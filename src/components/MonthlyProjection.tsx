@@ -1,4 +1,5 @@
 /** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · FT-012/014/016 · RCF §§8.2 e 10. */
+import { SalaryEntry } from './FinancialPlan';
 import type { CalculationInputs } from '../calculation-inputs';
 import type { Metric } from '../domain/planning-arithmetic';
 import { formatAmount } from './format-amount';
@@ -103,12 +104,15 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
       <label>Como estimou o repasse mensal?
         <input value={draft.assumption} maxLength={MAX_MAINTENANCE_DRAFT_LENGTH} onChange={e => edit({ assumption: e.currentTarget.value })} />
       </label>
-      {amounts.map(([key, label]) => <label key={key}>{label}
+      {amounts.map(([key, label]) => <div key={key}><label>{label}
         <input id={'projection-' + key} inputMode="decimal" maxLength={maxSimulationTextLength} value={draft[key]}
           disabled={key !== 'revenue' && draft.excludedGroups?.[key]}
           onChange={e => edit({ [key]: e.currentTarget.value })} />
         {key !== 'revenue' && draft.excludedGroups?.[key] && <small>{budgetGroupLabels[key]} fora deste orçamento. O valor digitado foi preservado.</small>}
-      </label>)}
+      </label>
+      {(key==='revenue'||!draft.excludedGroups?.[key])&&<SalaryEntry label={label} apply={v=>edit({[key]:v})}
+        tip={key==='revenue'?'Confira o repasse após retenções. Use a base fiscal adequada no painel de provisões.':'Evite repetir despesas, encargos e coberturas ao reservar dinheiro.'}/>}
+      </div>)}
       <ExtraordinaryExpenses month={competence} items={items}
         disabled={Boolean(draft.excludedGroups?.extraordinary)} onEdit={editExtraordinary} />
       <label>Distância total projetada no mês (km)

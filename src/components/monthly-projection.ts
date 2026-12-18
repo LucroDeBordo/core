@@ -95,7 +95,7 @@ export function projectMonth(contextId: string, competence: string | null, draft
   if (projection.status !== 'ready') return projection;
   const goal = monthlyGoal(contextId, competence);
   const gap = arithmetic('subtract', { status: 'ready', value: projection.value.netProfit }, goal);
-  return { ...projection, goal, gap, value: { ...projection.value, revenue: revenue.value,
+  return { ...projection, goal, gap, taxRate:taxRate.value, titheRate:tithe.value, value: { ...projection.value, revenue: revenue.value,
     extraordinary: extraordinary.value, fixedTaxes: fixedTaxes.value } };
 }
 
