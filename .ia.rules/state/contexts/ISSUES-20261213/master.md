@@ -2,7 +2,15 @@
 
 ## Retomada de 18/12/2026
 
-O [adendo 06](../../requests/FT-001/adendo-06.md), SHA-256 `eaaf09c674cb252ad59e1757ca5bd7f6b7ceae4a1c01cc134357ef999efd69ed`, exige a integração LocalWorker. O job c84ab802-6990-447c-9d6b-01c3e3c3d5ca valida o mapa. O job 5e04a219-f930-4e1e-9702-a73ab9c41890 tem como alvo exclusivo o teste de cobertura da FT-016 em monthly-projection.test.ts.
+### Conferência dos retornos e recuperação da FT-016
+
+O LocalWorker leu os contratos e a apresentação no job c652c053-7b3a-4ef8-a3e8-5176a4939a89. Q8S 3/10, revisão 1. O relatório da oferta recebe a tabela como conteúdo, o relatório do orçamento discrimina as extraordinárias e o JSON restaura as entradas. As sugestões confundiram essas saídas. A competência ausente é um estado explícito. Na base ef4e19a o Chrome mostrou o orçamento a 320 px e a impressão gerou três páginas A4. O cabeçalho passou a acompanhar a primeira despesa. A sincronização das duas sentenças em 000771f preservou os registros anteriores.
+
+O job c84ab802-6990-447c-9d6b-01c3e3c3d5ca executou apenas validar-mapa, sem inferência, código 0, 68 registros e 58 sentenças materiais. Q8S 10/10, revisão 1. No job 5e04a219-f930-4e1e-9702-a73ab9c41890 houve WORKER_INCOMPLETE no passo 5, após 401,039 s. Q8S 2/10, revisão 1. O Worker leu monthly-projection.test.ts, tentou leitura e subdelegação não autorizadas, usou caminho absoluto e falhou ao substituir trecho ausente ou não único pelo caminho relativo. Nenhum arquivo alterado ou teste executado. Havia 27 threads, 12.473.475.072 bytes de RAM e 2.747 MiB de GPU disponíveis. Ambos os resultados Git coincidem com main limpa em 6e82f43, seis commits à frente de origin/main. O diagnóstico é de seleção do trecho, sem evidência de falha de infraestrutura.
+
+Recuperação sem repetir a exploração. A constante parts e os casos de cobertura parcial e excessiva já existem. Na primeira etapa, usar o SHA-256 d77697a173e1d98594b2cbeaf9be0e078aa2788c35c1d99984d5f4aa3838d68d e uma única ocorrência da declaração do teste de reparo para inserir o caso especificado. Na segunda, executar a prova focal de cobertura integral e ausente, preservar os testes anteriores e conferir o diff. O job original não será reiniciado.
+
+Após confirmar o hash e a âncora única, o supervisor inseriu o caso sem alterar as expectativas anteriores. Passaram os cinco testes de monthly-projection.test.ts. Com R$ 120 de reparo totalmente coberto, restaram os R$ 30 já previstos. Sem informar a cobertura, a projeção explicou a pendência. O [adendo 06](../../requests/FT-001/adendo-06.md), SHA-256 `eaaf09c674cb252ad59e1757ca5bd7f6b7ceae4a1c01cc134357ef999efd69ed`, exige a integração LocalWorker. Os três recibos da retomada foram revisados. N7C indisponível no catálogo do cliente.
 
 Em paralelo, a [FT-004.7b](../FT-001/fts/FT-004.md) usa a operação de 324ec9c e o fluxo de jornadas existente, conforme RCF §§4.2, 7 e 8 e F09. A entrada independente de repasse médio por viagem pertence ao rascunho de cada contexto. A projeção não altera a oferta nem soma receita automática ao orçamento manual. O contrato de arquivo da FT-016 exige nova versão, prévia do legado e testes de migração, zero, ausência e independência entre períodos.
 

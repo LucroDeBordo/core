@@ -9,6 +9,19 @@ const draft = { ...emptyMonthlyProjection, revenue: '1000', assumption: '20 dias
   fixedTaxes: '10', taxMode: 'on', taxPercent: '5' } as const;
 const parts = [metric('21', '2'), metric('0'), metric('14')] as const;
 
+it('distingue cobertura integral de cobertura ausente', () => {
+  const repair = { enabled: true, basis: 'Oficina', amount: '120', covered: '120' };
+  const items = { 'specific-repairs': repair };
+  const withRepair = { ...draft, extraordinaryByMonth: { '2026-12': items } };
+  expect(projectMonth(context, '2026-12', withRepair, ...parts))
+    .toMatchObject({ status: 'ready', value: { extraordinary: metric('30').value } });
+  const missing = { ...draft, extraordinaryByMonth: {
+    '2026-12': { 'specific-repairs': { ...repair, covered: '' } },
+  } };
+  expect(projectMonth(context, '2026-12', missing, ...parts))
+    .toMatchObject({ status: 'unavailable', reason: expect.stringContaining('valor já coberto') });
+});
+
 it('deduz a cobertura do reparo apenas no mês e contexto escolhidos', () => {
   const repair = { enabled: true, amount: '120', covered: '70', basis: 'Orçamento da oficina' };
   const withRepair = { ...draft, extraordinaryByMonth: { '2026-12': { 'specific-repairs': repair } } };
