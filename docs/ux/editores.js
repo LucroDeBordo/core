@@ -1,0 +1,612 @@
+/* MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md */
+"use strict";
+const editor=el("editor"), operacao=el("operacao");
+let grupo="fixos", ocultar=false, temporizador;
+const grupos={fixos:["ShieldCheck","Fixos"],variaveis:["Gauge","Variáveis"],recorrentes:["Repeat2","Recorrentes"]};
+const periodos={day:"Diário",week:"Semanal",fortnight:"Quinzenal",month:"Mensal",bim:"Bimestral",tri:"Trimestral",sem:"Semestral",year:"Anual"};
+// Períodos sem representação direta usam o múltiplo exato mais curto da v16.
+const adaptar={fortnight:["month",2],bim:["year",6],tri:["year",4],sem:["year",2]};
+const recorrencia=" · Recorrente";
+const chave = g => g==="variaveis"?"usage":"fixed";
+const colecao = g => chave(g)==="usage"?"usageExpensesByScenario":"fixedExpensesByScenario";
+const linhas = g => dados()[colecao(g)][cenario().id]||[];
+const pertence = (item,g) => item.unit ? g==="variaveis" :
+  (item.name.endsWith(recorrencia)?"recorrentes":"fixos")===g;
+const daAba = g => linhas(g).filter(r=>pertence(r,g));
+/** Mantém texto e nome de controle juntos, inclusive para ícones compactos. */
+function acao(id,texto,iconeId,classe="secondary",extra="") {
+  return `<button type="button" class="${classe}" data-act="${id}" ${extra}>${icone(iconeId)}${texto}</button>`;
+}
+/** Mensagem não bloqueante, separada do aviso persistente de recálculo. */
+function avisar(texto) {
+  clearTimeout(temporizador);
+  el("aviso").hidden=false;
+  el("aviso").textContent=texto;
+  temporizador=setTimeout(()=>el("aviso").hidden=true,5200);
+}
+/** Indicação redundante em texto junto à edição e ao último resultado. */
+function sinalizar() {
+  el("pendencia").hidden=!pendente;
+  document.body.classList.toggle("pending",pendente);
+  if(pendente) el("estado").textContent="Desatualizado";
+}
+/** Invalida inclusive o papel. Salvar entradas não confirma resultados. */
+function mudou() {
+  pendente=true;
+  el('aviso').hidden=true;
+  mostrar();
+}
+/** Diálogo auxiliar para confirmação, leitura, falha ou conclusão. */
+function mensagem(titulo,corpo,rotulo,confirmar) {
+  operacao.innerHTML=`<div class="row"><h2 id="opTitle">${titulo}</h2>${fechar()}</div>
+    <div class="opBody">${corpo}</div><div class="actions">
+    ${confirmar?acao("fechar","Cancelar","X"):""}
+    <button class="primary" id="confirmar">${rotulo||"Entendi"}</button></div>`;
+  el("confirmar").onclick=()=>{operacao.close(); confirmar?.()};
+  if(!operacao.open) operacao.showModal();
+  el("confirmar").focus();
+}
+/** Ação explícita em todas as camadas. */
+function fechar() {
+  return acao("fechar","","X","square",'aria-label="Fechar"');
+}
+/** Dica transitória com equivalente de leitura persistente por toque. */
+function rotulo(id,nome,ajuda) {
+  return `<div class="fieldName"><label for="${id}">${nome}</label>
+    <span class="hint"><button type="button" class="square" data-help="${id}" aria-label="Ajuda sobre ${nome}" aria-describedby="tip-${id}">${icone("CircleHelp")}</button>
+    <span role="tooltip" id="tip-${id}">${esc(ajuda)}</span></span></div>`;
+}
+/** Usa vírgula decimal no arquivo, com unidade no nome acessível do campo. */
+function campo(id,nome,valor,ajuda,tipo="decimal",opcional=false) {
+  const attrs=tipo==="decimal"?'type="text" inputmode="decimal" maxlength="128"':`type="${tipo}" maxlength="32768"`;
+  return `<div class="campo">${rotulo(id,nome,ajuda)}<input id="${id}" name="${id}" ${attrs} value="${esc(valor)}"
+    aria-describedby="tip-${id}" ${opcional?"":"required"}></div>`;
+}
+/** Seleção com pares de chave persistida e rótulo local. */
+function escolha(id,nome,atual,opcoes,ajuda) {
+  return `<div class="campo">${rotulo(id,nome,ajuda)}<select id="${id}" name="${id}">
+    ${Object.entries(opcoes).map(([k,v])=>`<option value="${k}" ${k===atual?"selected":""}>${v}</option>`).join("")}</select></div>`;
+}
+/** Alternância com efeito explicado permanentemente, inclusive sem hover. */
+function liga(id,nome,ligado,ajuda) {
+  return `<label class="toggle"><span>${nome}<small>${ajuda}</small></span>
+    <input type="checkbox" role="switch" name="${id}" id="${id}" ${ligado?"checked":""}></label>`;
+}
+/** Um disclosure nunca altera a inclusão da rubrica. */
+function avancado(conteudo,nome="Opções avançadas") {
+  return `<details class="advanced"><summary>${icone("SlidersHorizontal")}${nome}${icone("ChevronDown")}</summary>${conteudo}</details>`;
+}
+/** Monta o painel e mantém o rodapé de ações visível. */
+function painel(titulo,sub,corpo,aplicar,prever,botao="Aplicar",voltar=false) {
+  el('aviso').hidden=true;
+  if(!pendente) el('estado').textContent=resultados[jornada()][objetivo()].status==='ready'?'Cálculo atualizado':'Dados pendentes';
+  editor.innerHTML=`<form novalidate><div class="cap"><div class="row"><h2 id="edTitle">${titulo}</h2>${fechar()}</div>
+    <p>${esc(sub)}</p><div id="mudanca" role="status" hidden>Resultados desatualizados para esta edição. Aplique e recalcule.</div></div>
+    <div class="campos">${corpo}</div>
+    ${aplicar?`<div class="base"><div id="previa" aria-live="polite"></div><div class="actions">
+      ${acao(voltar?"config":"fechar",voltar?"Voltar":"Cancelar",voltar?"ArrowLeft":"X")}
+      <button class="primary">${icone("Check")}${botao}</button></div></div>`:""}</form>`;
+  const form=editor.querySelector("form");
+  if(!editor.open) editor.showModal();
+  editor.scrollTop=0;
+  editor.querySelector(".square").focus({preventScroll:true});
+  if(!aplicar) return;
+  form.oninput=e=>{
+    e.target.removeAttribute("aria-invalid");
+    el("mudanca").hidden=false;
+    const area=editor.querySelector('.campos');
+    if(e.target.getBoundingClientRect().bottom>area.getBoundingClientRect().bottom-8) e.target.scrollIntoView({block:'center'});
+    el("estado").textContent="Edição em curso";
+    el("previa").classList.remove("bad");
+    prever?.();
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    try { aplicar(form) }
+    catch(erro) {
+      el("previa").textContent=erro.message;
+      el("previa").classList.add("bad");
+    }
+  };
+  prever?.();
+}
+editor.addEventListener("close",()=>{
+  if(editor.open) return;
+  el("estado").textContent=pendente?"Desatualizado":resultados[jornada()][objetivo()].status==="ready"?"Cálculo atualizado":"Dados pendentes";
+});
+/** Sinaliza o campo exato e revela seu grupo ao validar. */
+function erro(id,texto) {
+  const campo=el(id);
+  campo.setAttribute("aria-invalid","true");
+  const grupo=campo.closest("details");
+  if(grupo) grupo.open=true;
+  campo.focus();
+  throw Error(texto);
+}
+/** Valida a escrita antes de construir o rascunho, sem converter vazio em zero. */
+function decimal(id,obrigatorio=true,positivo=false,casas=6) {
+  const v=el(id).value.trim().replace(".",",");
+  if(!v&&!obrigatorio) return "";
+  if(!/^\d+(,\d+)?$/.test(v)||(v.split(",")[1]||"").length>casas || (positivo&&numero(v)===0))
+    erro(id,`${el(id).labels[0].innerText} · Use um valor ${positivo?"positivo":"não negativo"} com até ${casas} casas decimais.`);
+  return v;
+}
+/** Conserva a representação do valor de origem sem multiplicação binária. */
+function multiplo(texto,fator) {
+  const [inteiro,frac=""]=texto.split(",");
+  const produto=(BigInt(inteiro+frac)*BigInt(fator)).toString().padStart(frac.length+1,"0");
+  return frac ? produto.slice(0,-frac.length)+","+produto.slice(-frac.length) : produto;
+}
+/** Decodifica só marcas coerentes com o valor normalizado, preservando nomes livres. */
+function origemItem(r) {
+  let name=r.name;
+  if(!r.unit&&name.endsWith(recorrencia)) name=name.slice(0,-recorrencia.length);
+  const marca=name.match(/ · (Quinzenal|Bimestral|Trimestral|Semestral) R\$ (\d+(?:,\d+)?)$/);
+  if(marca) {
+    const period=Object.keys(adaptar).find(k=>periodos[k]===marca[1]);
+    const [unidade,fator]=adaptar[period];
+    if(unidade===r.period && marca[2].length<=128 && multiplo(marca[2],fator)===r.amount)
+      return {name:name.slice(0,marca.index),period,amount:marca[2]};
+  }
+  return {name,period:r.period,amount:r.amount};
+}
+/** Adapta a periodicidade na fronteira v16. Nenhum período adicional entra no motor. */
+function porPeriodo(g,r,nome,valor,periodo) {
+  const [period,fator]=adaptar[periodo]||[periodo,1];
+  const name=nome+(fator>1?` · ${periodos[periodo]} R$ ${valor}`:"")+(g==="recorrentes"?recorrencia:"");
+  return {...r,name,period,amount:fator>1?multiplo(valor,fator):valor};
+}
+/** Libera ou exclui grupos em orçamentos que ficaram sem itens. */
+function ajustarGrupo(g,primeiro) {
+  const haItens=linhas(g).some(r=>!r.archived);
+  for(const c of Motor.contextos.filter(c=>c.scenarioId===cenario().id)) {
+    const d=dados().projectionsByContext[c.id];
+    if(!d) continue;
+    d.excludedGroups??={};
+    if(!haItens||primeiro) d.excludedGroups[chave(g)]=!haItens;
+  }
+}
+/** Mostra a cobrança original e a incidência estimada por mês. */
+function descricao(r) {
+  const item=origemItem(r);
+  if(r.unit) {
+    const v=r.valuesByUnit[r.unit];
+    return `${esc(v?.quantity)} × R$ ${esc(v?.rate)} / ${Motor.usageUnitNames[r.unit]}`;
+  }
+  if(r.percentage?.enabled) return `${esc(r.percentage.rate)}% de R$ ${esc(r.percentage.baseAmount)} · ${periodos[r.period]}`;
+  return `${/^\d+(,\d{1,2})?$/.test(item.amount)?moeda(item.amount):"R$ "+esc(item.amount)} · ${periodos[item.period]}`;
+}
+/** Lista rubricas do perfil, mantendo disponíveis as pausadas e arquivadas. */
+function listaCustos(d) {
+  const rows=daAba(grupo);
+  const ativas=rows.filter(r=>r.enabled&&!r.archived);
+  const excluida=atual()?.excludedGroups?.[chave(grupo)];
+  const visiveis=rows.filter(r=>!ocultar||ativas.includes(r));
+  return `<section class="card ledger"><div class="row"><h2>Meus custos</h2>${acao("adicionar","Adicionar","Plus","primary")}</div>
+    <div class="grupos">${Object.entries(grupos).map(([k,[i,n]])=>acao(k,n,i,"tab",`aria-pressed="${k===grupo}"`)).join("")}</div>
+    <div class="row filtro"><small>${ativas.length} ativos · ${cenario().name}</small>
+    ${acao("filtrar",ocultar?"Mostrar todos":"Só ativos","ListFilter","text",`aria-pressed="${ocultar}"`)}</div>
+    ${excluida?'<p class="nota">Grupo excluído deste contexto. '+acao("opcoes","Rever inclusão","Settings2","text")+'</p>':""}
+    ${visiveis.map(r=>`<div class="lancamento">
+      <div><b>${esc(origemItem(r).name||"Sem nome")}</b><small>${descricao(r)}</small></div>
+      <strong>${r.archived?"Arquivado":!r.enabled?"Inativo":excluida?"Excluído":reais(Motor.exibir(Motor.mensal(r,perfil(),doc.competence)))+" / mês"}</strong>
+      <div class="rowControls">${r.archived?acao("restaurar","Restaurar","RotateCcw","text",`data-id="${r.id}"`):`
+        <input type="checkbox" role="switch" aria-label="Ativar ${esc(origemItem(r).name)}" data-toggle="${r.id}" ${r.enabled?"checked":""}>
+        ${acao("editar","","Pencil","square",`data-id="${r.id}" aria-label="Editar ${esc(origemItem(r).name)}"`)}
+        ${acao("remover","","Trash2","square",`data-id="${r.id}" aria-label="Remover ${esc(origemItem(r).name)}"`)}`}</div></div>`).join("")||'<p class="empty">Nenhum item visível. Adicione um custo ou reveja o filtro.</p>'}
+    ${avancado(`<p>Os fixos e recorrentes compartilham o grupo de despesas fixas no arquivo. Desligar o item mantém o cadastro. O filtro só muda esta lista.</p>${acao("opcoes","Grupos do cálculo","Settings2","text")}`)}
+    </section><aside>${d.status==="ready"?custos(d).replace('href="#custos"','href="#resumo"').replace(">Editar ",">Resumo "):painelVazio()}${veiculo()}</aside>`;
+}
+/** Atalhos também disponíveis em uma projeção ainda vazia. */
+function painelVazio() {
+  return `<section class="card costs"><h2>Custos do perfil</h2><p>Inclua as despesas ou revise os grupos opcionais.</p>${acao("incluir","Adicionar custo","Plus","primary")}${acao("opcoes","Configurar grupos","Settings2")}</section>`;
+}
+
+/** Mantém os dados numéricos por unidade e só confirma a edição após validar a prévia. */
+function editarItem(r) {
+  const variavel=grupo==="variaveis";
+  const base=r||{id:Motor.newPlannerId(),name:"",enabled:true,archived:false};
+  const item=origemItem(base);
+  const pc=base.percentage||{};
+  const valores=structuredClone(base.valuesByUnit||{});
+  let unidade=base.unit||"km";
+  const campos=variavel?
+    escolha("unidade","Unidade de cobrança",unidade,Motor.usageUnitNames,"Escolha a unidade da tarifa. O custo mensal é a tarifa multiplicada pelo uso mensal.")+
+    campo("tarifa","Tarifa por unidade (R$)",valores[unidade]?.rate,"Preço de uma unidade. Para desgaste de R$ 0,12 por km, digite 0,12.")+
+    campo("quantidade","Quantidade no mês",valores[unidade]?.quantity,"Uso mensal neste perfil. Exemplo: 1.200 km devem ser digitados como 1200. A quantidade é independente da distância da jornada."):
+    escolha("periodo","Periodicidade",item.period||"month",periodos,"Escolha o intervalo real da cobrança. O padrão é mensal. O equivalente mensal será calculado para você.")+
+    campo("valor","Valor por período (R$)",item.amount,"Digite o valor de uma cobrança, sem multiplicar. R$ 80 a cada 15 dias representam R$ 160 por mês.");
+  const percentual=variavel?"":liga("percentual","Calcular por percentual",pc.enabled,"Substitui o valor direto por base × taxa no período.")+
+    `<div id="basePc">${campo("baseNome","Nome da base",pc.baseName,"Indique a origem da base, por exemplo valor do veículo.","text")}
+    ${campo("baseValor","Base (R$)",pc.baseAmount,"Valor sobre o qual a taxa incide.")}
+    ${campo("taxa","Taxa por período (%)",pc.rate,"Digite 4 para aplicar 4% sobre a base.")}</div>`;
+  /** A leitura da prévia não grava, nem move o foco em campos incompletos. */
+  function ler(validar) {
+    const valor=id=>validar?decimal(id):el(id).value.trim().replace(".",",");
+    const name=el("nome").value.trim();
+    if(validar&&!name) erro("nome","Dê um nome ao custo.");
+    const linha={...base,name,enabled:el("ativo").checked};
+    if(variavel) {
+      const unit=el("unidade").value;
+      return {...linha,unit,valuesByUnit:{...valores,[unit]:{rate:valor("tarifa"),quantity:valor("quantidade")}}};
+    }
+    const percentual=el("percentual").checked;
+    const periodo=el("periodo").value;
+    const montante=percentual?base.amount||"0":valor("valor");
+    if(adaptar[periodo]&&!/^\d+(,\d+)?$/.test(montante)) return null;
+    if(percentual&&adaptar[periodo]) {
+      if(validar) erro("periodo","Para percentual, use um período diário, semanal, mensal ou anual.");
+      return null;
+    }
+    if(percentual||base.percentage) {
+      if(percentual&&!el("baseNome").value.trim()&&validar) erro("baseNome","Indique a origem da base.");
+      linha.percentage=percentual?{enabled:true,baseName:el("baseNome").value,baseAmount:valor("baseValor"),rate:valor("taxa")}:{...pc,enabled:false};
+    }
+    return porPeriodo(grupo,linha,name,montante,periodo);
+  }
+  /** Mostra a fórmula no mesmo intervalo em que a pessoa paga. */
+  function previa() {
+    if(variavel&&el("unidade").value!==unidade) {
+      valores[unidade]={rate:el("tarifa").value,quantity:el("quantidade").value};
+      unidade=el("unidade").value;
+      el("tarifa").value=valores[unidade]?.rate||"";
+      el("quantidade").value=valores[unidade]?.quantity||"";
+    }
+    if(!variavel){
+      el("basePc").hidden=!el("percentual").checked;
+      el("valor").disabled=el("percentual").checked;
+    }
+    const item=ler(false);
+    const m=item&&Motor.exibir(Motor.mensal(item,perfil(),doc.competence));
+    const fator=variavel?"Tarifa × quantidade":({day:"30 dias",week:"30 ÷ 7 semanas",fortnight:"2 quinzenas",month:"1 mês",bim:"÷ 2 meses",tri:"÷ 3 meses",sem:"÷ 6 meses",year:"÷ 12 meses"})[el("periodo").value];
+    el("previa").textContent=m?`${fator} · ${reais(m)}/mês${item.enabled?"":" (inativo)"}`:"Preencha os valores para ver o equivalente mensal.";
+  }
+  painel(r?"Editar custo":"Adicionar custo",grupos[grupo][1]+" · Todas as jornadas do perfil "+cenario().name,
+    campo("nome","Nome do custo",item.name,"Use uma descrição fácil de reconhecer. Não repita um gasto já coberto.","text")+
+    campos+avancado(percentual+liga("ativo","Incluir no cálculo",base.enabled,"Desative para guardar sem somar.")),()=>{
+      const item=ler(true);
+      if(!item) return;
+      const m=Motor.mensal(item,perfil(),doc.competence);
+      if(m.status!=="ready") throw Error(m.reason);
+      const arr=dados()[colecao(grupo)][cenario().id]??=[];
+      const primeiro=!arr.some(r=>!r.archived);
+      arr[r?arr.indexOf(r):arr.length]=item;
+      ajustarGrupo(grupo,primeiro);
+      ocultar=false;
+      editor.close(); mudou();
+    },previa);
+  if(variavel&&r?.referenceId) el("unidade").disabled=true;
+  if(pc.enabled) editor.querySelector("details").open=true;
+}
+/** Menu de entrada sem trocar a rota principal. */
+function configuracoes() {
+  const atalhos=[
+    ["dados","Banknote","Jornada e receita","Mês, repasse, distância e origem"],
+    ["veiculo","Fuel","Veículo e combustível","Preço, consumo e tanque"],
+    ["opcoes","SlidersHorizontal","Dízimo e outros ajustes","Despesas, impostos e grupos opcionais"],
+    ["retorno","Route","Retorno sem passageiro","Distância, tempo e custo adicional"],
+    ["incluir","Plus","Adicionar custo","Fixo, por uso ou recorrente"]
+  ];
+  painel("Editar dados",resumoContexto(),atalhos.map(([a,i,t,d])=>
+    acao(a,`<span>${t}<small>${d}</small></span>${icone("ChevronRight")}`,i,"atalho")).join("")+
+    avancado(liga("tema","Tema escuro",document.body.classList.contains("dark"),"Altera só a aparência.")+
+    liga("movimento","Reduzir movimento",document.body.classList.contains("quiet"),"Respeita também a preferência do dispositivo."),"Aparência"));
+  el("tema").onchange=e=>document.body.classList.toggle("dark",e.target.checked);
+  el("movimento").onchange=e=>document.body.classList.toggle("quiet",e.target.checked);
+}
+/** Somente campos expressamente agrupados podem alcançar o segundo objetivo. */
+function aplicarContexto(modificar) {
+  const ids=[contexto()];
+  if(el("ambas")?.checked) ids.push(contexto(jornada(),1-objetivo()));
+  const novos=ids.map(id=>{
+    const r=structuredClone(dados().projectionsByContext[id]||inicial());
+    modificar(r);
+    return r;
+  });
+  ids.forEach((id,i)=>dados().projectionsByContext[id]=novos[i]);
+}
+/** Diferencia a hipótese de amostra do orçamento sem valores informados. */
+function editarDados(novo=false) {
+  const x=novo?inicial():atual()||inicial();
+  const padrao=novo?new Date().toLocaleDateString("sv-SE").slice(0,7):doc.competence;
+  const campos=campo("mes","Mês de referência",padrao,"Competência de todo o arquivo. Metas precisam de referência salarial válida para esse ano.","month")+
+    campo("receita","Repasse mensal (R$)",x.revenue,"Valor previsto para o motorista após retenções da plataforma, antes dos seus custos. Não é a tarifa do passageiro.")+
+    campo("km","Distância no mês (km)",x.totalDistanceKm,"Some embarque, viagem e deslocamentos vazios. O consumo em litros usa essa distância dividida pela eficiência.")+
+    campo("fonte","Como estimou o repasse?",x.assumption,"Descreva a origem da estimativa. Exemplo: média dos últimos três extratos.","text")+
+    (novo?campo("novoPreco","Preço do etanol (R$/L)","","Informe o preço local por litro. A eficiência inicial é 6,8 km/L, editável em Veículo."):"")+
+    avancado(liga("ambas","Usar nos dois objetivos",novo,"Copia repasse, distância e justificativa desta jornada, preservando as demais configurações.")+
+    liga("incluirEtanol","Incluir combustível",!!x.sources?.ethanol?.enabled,"O custo estimado é distância ÷ consumo × preço."));
+  painel(novo?"Novo cálculo":"Jornada e receita",resumoContexto(),
+    (novo?'<p class="nota">Novo orçamento sem despesas cadastradas. Ao criar, o rascunho atual será substituído. Salve o JSON se quiser mantê-lo.</p>':"")+
+    campos,()=>{
+      const competencia=el("mes").value;
+      if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(competencia)) erro("mes","Escolha um mês válido.");
+      const revenue=decimal("receita"),totalDistanceKm=decimal("km"),assumption=el("fonte").value.trim();
+      if(!assumption) erro("fonte","Descreva como estimou o repasse.");
+      if(novo) {
+        const preco=decimal("novoPreco",el("incluirEtanol").checked,true);
+        doc=Motor.newCalculationDocument();
+        dados().fuel.ethanol.price=preco;
+        dados().dashboardScenarioId=cenario().id;
+        dados().offer.contextId=contexto();
+        origem="Rascunho";
+      }
+      doc.competence=competencia;
+      aplicarContexto(r=>{
+        Object.assign(r,{revenue,totalDistanceKm,assumption});
+        r.sources??={};
+        r.sources.ethanol={counted:"0",...r.sources.ethanol,enabled:el("incluirEtanol").checked};
+      });
+      editor.close(); mudou();
+      if(novo) location.hash="resumo";
+    },()=>el("previa").textContent=novo?"Depois de criar, adicione custos e configure os opcionais.":"A competência é comum a todo o arquivo.",novo?"Criar cálculo":"Aplicar",!novo);
+}
+/** A fonte de etanol é única no contrato v16. */
+function editarVeiculo() {
+  const e=dados().fuel.ethanol;
+  painel("Veículo e combustível","Toyota Yaris · Compartilhado por todos os perfis",
+    campo("preco","Preço do etanol (R$/L)",e.price,"Preço por litro do abastecimento. Sem cotação automática. A amostra usa R$ 4,00.")+
+    campo("consumo","Consumo (km/L)",e.efficiency,"Quantos quilômetros percorre com um litro. A referência é 6,8. Maior eficiência reduz o custo por km.")+
+    avancado(campo("tanque","Tanque utilizável (L)",e.usableLitres,"Opcional. Ajuda a estimar autonomia. Não muda a despesa mensal.","decimal",true)),()=>{
+      const price=decimal("preco",true,true),efficiency=decimal("consumo",true,true),usableLitres=decimal("tanque",false,true);
+      dados().fuel.ethanol={price,efficiency,usableLitres};
+      editor.close(); mudou();
+    },()=>{
+      const custo=Number(el("preco").value.replace(",","."))/Number(el("consumo").value.replace(",","."));
+      el("previa").textContent=Number.isFinite(custo)&&custo>0?moeda(custo)+"/km · "+moeda(custo*numero(atual()?.totalDistanceKm||"0"))+" antes de abatimentos":"Informe preço e consumo positivos.";
+    },"Aplicar",true);
+}
+
+/** Mantém valores de grupos excluídos para que possam ser reativados. */
+function opcoes() {
+  const x=atual()||inicial(), ex=x.excludedGroups||{};
+  const nomesGrupos={fixed:"Fixos e recorrentes",usage:"Variáveis",extraordinary:"Despesas extraordinárias",fixedTaxes:"Encargos fixos",returns:"Retorno sem passageiro"};
+  const controles=Object.entries(nomesGrupos).map(([k,v])=>liga(k,v,!ex[k],"Inclui este grupo só no contexto selecionado.")).join("");
+  painel("Dízimo e outros ajustes",resumoContexto(),
+    liga("dizimo","Incluir dízimo de 10%",x.titheEnabled,"Incide sobre o repasse antes das despesas. Ativo por padrão.")+
+    liga("tributo","Simular imposto",x.taxMode==="on","Percentual hipotético do repasse. Desativado no novo cálculo.")+
+    campo("aliquota","Alíquota simulada (%)",x.taxPercent||"0","De 0 a 100. O exemplo não apura imposto legal.")+
+    campo("extra","Outras despesas do mês (R$)",x.extraordinary,"Parcela avulsa fora dos itens já cadastrados. Padrão de R$ 0.")+
+    campo("encargo","Encargos fixos adicionais (R$)",x.fixedTaxes,"Adicione somente a parte ainda não incluída em outras rubricas. Padrão de R$ 0.")+
+    avancado(controles,"Grupos incluídos")+
+    avancado(liga("etanol","Incluir combustível",x.sources?.ethanol?.enabled,"Usa distância e preço do etanol.")+
+      campo("contado","Combustível já coberto (R$)",x.sources?.ethanol?.counted||"0","Parcela já computada em outro item, descontada uma única vez.")+
+      liga("manut","Provisão histórica",x.sources?.maintenance?.enabled,"Habilite só com hipótese adotada. Evite somar com uma reserva manual.")+
+      campo("coberto","Manutenção já coberta (R$)",x.sources?.maintenance?.counted||"0","Reduz a provisão pelo valor já lançado.")+
+      campo("motivo","Motivo da adoção",dados().maintenance.reason,"Ao ativar, justifique a hipótese de manutenção compartilhada pelo veículo.","text",true)),
+    ()=>{
+      const taxPercent=decimal("aliquota",el("tributo").checked);
+      if(numero(taxPercent)>100) erro("aliquota","O percentual máximo é 100.");
+      const extraordinary=decimal("extra",el("extraordinary").checked);
+      const fixedTaxes=decimal("encargo",el("fixedTaxes").checked);
+      const etanol=decimal("contado",el("etanol").checked), manut=decimal("coberto",el("manut").checked);
+      const motivo=el("motivo").value.trim();
+      if(el("manut").checked&&!motivo) erro("motivo","Descreva a origem da provisão.");
+      aplicarContexto(r=>{
+        Object.assign(r,{titheEnabled:el("dizimo").checked,taxPercent,taxMode:el("tributo").checked?"on":"off",extraordinary,fixedTaxes});
+        r.excludedGroups=Object.fromEntries(Object.keys(nomesGrupos).map(k=>[k,!el(k).checked]));
+        r.sources={ethanol:{enabled:el("etanol").checked,counted:etanol},
+          maintenance:{...r.sources?.maintenance,enabled:el("manut").checked,counted:manut}};
+      });
+      if(el("manut").checked) Object.assign(dados().maintenance,{adopted:true,reason:motivo});
+      editor.close(); mudou();
+    },()=>{
+      el("aliquota").disabled=!el("tributo").checked;
+      el("extra").disabled=!el("extraordinary").checked;
+      el("encargo").disabled=!el("fixedTaxes").checked;
+      el("previa").textContent=el("dizimo").checked?
+        (x.revenue?"Dízimo previsto · "+moeda(numero(x.revenue)*0.1):"Informe o repasse para prever o dízimo."):"Dízimo fora do cálculo.";
+    },"Aplicar",true);
+}
+/** Separa o custo do trecho vazio de parcelas anteriormente apropriadas. */
+function retorno() {
+  const r=dados().offer.returnsByContext[contexto()]||Motor.emptyReturnDraft;
+  painel("Retorno sem passageiro",resumoContexto(),
+    liga("volta","Incluir retorno",!!atual()&&!atual().excludedGroups?.returns,"Considere apenas o trecho adicional sem passageiro.")+
+    escolha("base","Base de cobrança",r.basis,{distance:"Por km",time:"Por hora"},"Escolha uma só base para evitar duplicação.")+
+    campo("n","Retornos no mês",r.monthlyEquivalentReturns,"Quantidade estimada de trechos equivalentes no mês.")+
+    campo("dist","Distância por retorno (km)",r.distanceKm,"Informe só o deslocamento vazio.")+
+    campo("minutos","Duração por retorno (min)",r.durationMinutes,"Usada ao cobrar por hora. Não inclua o tempo da corrida.")+
+    campo("porKm","Tarifa (R$/km)",r.variableCostPerKm,"Custo adicional por quilômetro de retorno.")+
+    campo("porHora","Tarifa (R$/h)",r.timeRatePerHour,"Multiplicada pelos minutos divididos por 60.")+
+    avancado(campo("abatido","Já coberto por retorno (R$)",r.alreadyCountedCost,"Opcional. Desconta o valor já calculado em outro grupo.","decimal",true)),()=>{
+      const on=el("volta").checked, basis=el("base").value;
+      const obj={...r,basis,monthlyEquivalentReturns:decimal("n",on),distanceKm:decimal("dist",on),
+        durationMinutes:decimal("minutos",on),variableCostPerKm:decimal("porKm",on&&basis==="distance"),
+        timeRatePerHour:decimal("porHora",on&&basis==="time"),alreadyCountedCost:decimal("abatido",false)};
+      dados().offer.returnsByContext[contexto()]=obj;
+      aplicarContexto(x=>{x.excludedGroups={...x.excludedGroups,returns:!on}});
+      editor.close(); mudou();
+    },()=>{
+      el("porKm").disabled=el("base").value!=="distance";
+      el("porHora").disabled=!el("porKm").disabled;
+      el("previa").textContent="Apenas para esta jornada e objetivo.";
+    },"Aplicar",true);
+}
+/** O download usa o codec oficial. Nunca grava no cadastro do aplicativo. */
+function serializar() {
+  return Motor.writeCalculationFile(dados(),{calculationId:doc.calculationId,competence:doc.competence,exportedAt:new Date().toISOString()});
+}
+/** Não presume que o navegador concluiu o download. */
+function salvar() {
+  const arq=serializar();
+  if(arq.status!=="ready") return mensagem("Não foi possível salvar",esc(arq.reason));
+  const a=document.createElement("a");
+  a.download=`planejador-${doc.competence||"rascunho"}-${doc.calculationId.slice(0,8)}.json`;
+  a.href=URL.createObjectURL(new Blob([arq.text],{type:"application/json"}));
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  avisar("Download JSON solicitado. Confira os arquivos do navegador.");
+}
+/** Inspeciona antes da confirmação. Cancelar mantém arquivo e projeção anteriores. */
+el("arquivo").onchange=async e=>{
+  const arquivo=e.target.files[0];
+  e.target.value="";
+  if(!arquivo) return;
+  try {
+    if(arquivo.size>Motor.maxCalculationFileBytes) throw Error("O arquivo excede 8 MiB.");
+    const r=Motor.readCalculationFile(await arquivo.text());
+    if(r.status==="unavailable") throw Error(r.reason);
+    const parcial=r.status==="maintenance-only";
+    mensagem("Abrir cálculo",`<b>${esc(arquivo.name)}</b><p>Versão ${r.header.schemaVersion} · ${r.header.competence||"Mês pendente"}</p>
+      <p>${parcial?"Arquivo parcial. Substituir apenas a configuração de manutenção?":
+        Object.keys(r.inputs.projectionsByContext).length+" contextos. Substituir o rascunho atual? Salve antes se quiser guardá-lo."}</p>`,"Confirmar abertura",()=>{
+        if(parcial) dados().maintenance=r.maintenance;
+        else {
+          doc={calculationId:r.header.calculationId,competence:r.header.competence,inputs:r.inputs};
+          const c=Motor.contextos.find(x=>x.id===dados().offer.contextId && x.scenarioId===dados().dashboardScenarioId)
+            ||Motor.contextos.find(x=>x.scenarioId===dados().dashboardScenarioId&&dados().projectionsByContext[x.id]);
+          el("perfil").selectedIndex=Math.max(0,Motor.cenarios.findIndex(s=>s.id===dados().dashboardScenarioId));
+          if(c) {
+            el("horas").selectedIndex=["schedule-short","schedule-medium","schedule-long"].indexOf(c.scheduleId);
+            el("objetivo").selectedIndex=Number(c.objectiveId==="objective-full-salary");
+          }
+          origem="Arquivo";
+        }
+        mudou(); location.hash="resumo";
+      });
+  } catch(erro) { mensagem("Arquivo não aberto",esc(erro.message)+" O cálculo atual foi preservado.") }
+};
+/** Processa o cenário em etapas. As pausas são só para observar o mockup.
+ * O percentual avança exclusivamente ao concluir uma etapa, sem estimar tempo. */
+async function calcular() {
+  const novas=[];
+  const etapas=["Validar o arquivo","Projetar 3 h/dia","Projetar 6 h/dia","Projetar 8 h/dia","Conferir o resultado"];
+  operacao.innerHTML=`<div class="running"><span class="stamp">${icone("Calculator")}</span>
+    <h2 id="opTitle">Calculando seu mês</h2><p>${resumoContexto()}</p>
+    <div class="row"><b id="etapa" role="status"></b><strong id="porcento">0%</strong></div>
+    <progress value="0" max="5" aria-label="Etapas concluídas"></progress>
+    <ol>${etapas.map(t=>`<li>${icone("Check")}${t}</li>`).join("")}</ol>
+    <small>Execução local · Etapas em ritmo de demonstração</small>
+    ${acao("fechar","Cancelar cálculo","X","secondary")}</div>`;
+  const painel=operacao.firstElementChild;
+  operacao.showModal();
+  const barra=painel.querySelector("progress");
+  const itens=painel.querySelectorAll("li");
+  let cancelado=false;
+  operacao.addEventListener("close",()=>{cancelado=true},{once:true});
+  try {
+    for(let n=0;n<etapas.length;n++) {
+      el("etapa").textContent=etapas[n];
+      itens[n].className="working";
+      await new Promise(resolve=>setTimeout(resolve,480));
+      if(cancelado||!operacao.open||!painel.isConnected) return;
+      if(n===0) {
+        const validado=serializar();
+        if(validado.status!=="ready") throw Error(validado.reason);
+      } else if(n<4) novas.push([0,1].map(o=>Motor.projetar(doc,perfil(),contexto(n-1,o))));
+      else {
+        const d=novas[jornada()][objetivo()];
+        if(d.status!=="ready") throw Error(d.reason);
+      }
+      itens[n].className="done";
+      barra.value=n+1;
+      el("porcento").textContent=(n+1)*20+"%";
+    }
+    resultados=novas; pendente=false; mostrar();
+    operacao.close();
+    avisar("Cálculo atualizado. Relatório disponível.");
+  } catch(erro) {
+    operacao.close();
+    mensagem("Revise os dados",esc(erro.message),"Editar dados",configuracoes);
+  }
+}
+/** Encaminha apenas ações conhecidas a partir do controle acionado. */
+document.addEventListener("click",evento=>{
+  const b=evento.target.closest("button");
+  if(!b) {
+    if(evento.target.matches("dialog")){
+      const r=evento.target.getBoundingClientRect();
+      if(evento.clientX<r.left||evento.clientX>r.right||evento.clientY<r.top||evento.clientY>r.bottom) evento.target.close();
+    }
+    return;
+  }
+  if(b.matches(".close")||b.dataset.act==="fechar") return b.closest("dialog").close();
+  if(b.dataset.open==="ajuda"){b.parentElement.classList.add("dismissed");return el("ajuda").showModal()}
+  if(b.dataset.help){
+    b.parentElement.classList.add("dismissed");
+    el("guia").innerHTML=`<div class="row"><h2 id="dicaTitle">${esc(el(b.dataset.help).labels[0].textContent)}</h2>${fechar()}</div><p>${esc(el("tip-"+b.dataset.help).textContent)}</p>`;
+    return el("guia").showModal();
+  }
+  if(b.dataset.choice!==undefined){
+    el("horas").selectedIndex=Number(b.dataset.choice);
+    selecionar();document.querySelector('[data-choice][aria-pressed="true"]').focus();
+    return;
+  }
+  const a=b.dataset.act;
+  if(!a) return;
+  const r=linhas(grupo).find(item=>item.id===b.dataset.id);
+  if(Object.hasOwn(grupos,a)){
+    grupo=a;
+    if(editor.open) editarItem();
+    else {mostrar();document.querySelector(".tab[aria-pressed=true]").focus()}
+    return;
+  }
+  switch(a){
+    case "config":return configuracoes();
+    case "dados":return editarDados();
+    case "veiculo":return editarVeiculo();
+    case "opcoes":return opcoes();
+    case "retorno":return retorno();
+    case "novo":return editarDados(true);
+    case "abrir":return el("arquivo").click();
+    case "salvar":return salvar();
+    case "calcular":return calcular();
+    case "imprimir":return window.print();
+    case "incluir":return painel("Adicionar custo",cenario().name+" · Escolha a forma de cobrança",
+      Object.entries(grupos).map(([k,[i,n]],j)=>acao(k,`<span>${n}<small>${["Seguro, aluguel, financiamento","Km, hora, viagem ou evento","Assinaturas, limpeza, telefone"][j]}</small></span>${icone("ChevronRight")}`,i,"atalho")).join(""));
+    case "adicionar":return editarItem();
+    case "editar":return editarItem(r);
+    case "filtrar":ocultar=!ocultar;mostrar();return;
+    case "restaurar":{
+      const vazio=!linhas(grupo).some(i=>!i.archived);
+      r.archived=false; ajustarGrupo(grupo,vazio); mudou();return;
+    }
+    case "remover":return mensagem("Remover custo?",`<b>${esc(origemItem(r).name)}</b><p>O custo sairá de todas as jornadas deste perfil. Você poderá restaurá-lo na lista.</p>`,"Remover",()=>{
+      r.archived=true; ajustarGrupo(grupo,false); mudou();
+    });
+  }
+});
+document.addEventListener("change",e=>{
+  const id=e.target.dataset.toggle;
+  if(!id) return;
+  linhas(grupo).find(r=>r.id===id).enabled=e.target.checked;
+  mudou();
+  document.querySelector(`[data-toggle="${id}"]`)?.focus();
+});
+/** Selecionar um contexto já calculado não invalida suas entradas. */
+function selecionar() {
+  dados().dashboardScenarioId=cenario().id;
+  dados().offer.contextId=contexto();
+  el("aviso").hidden=true;
+  if(!pendente) resultados=matriz();
+  mostrar();
+}
+el("perfil").onchange=el("horas").onchange=el("objetivo").onchange=selecionar;
+window.onhashchange=()=>{
+  el("aviso").hidden=true;
+  mostrar();
+  document.querySelector("h1").focus({preventScroll:true});
+  window.scrollTo(0,0);
+};
+
+/** Evita manter dicas abertas ao sair pelo teclado. */
+function dispensar() {
+  document.querySelectorAll(".hint").forEach(h=>h.classList.add("dismissed"));
+}
+for(const d of [el("ajuda"),el("guia")]) d.onclose=dispensar;
+document.addEventListener("keydown",e=>{if(e.key==="Escape") dispensar()});
+for(const evento of ["pointerenter","focusin"]) {
+  document.addEventListener(evento,e=>{
+    if(e.target.matches?.(".hint, .hint button")) e.target.closest(".hint").classList.remove("dismissed");
+  },true);
+}
+document.addEventListener("focusin",e=>{
+  if(!e.target.closest("main")) return;
+  const nav=document.querySelector("nav").getBoundingClientRect();
+  if(nav.top>innerHeight/2&&e.target.getBoundingClientRect().bottom>nav.top-6)
+    e.target.scrollIntoView({block:"center"});
+});
+mostrar();

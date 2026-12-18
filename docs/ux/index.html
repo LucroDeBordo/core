@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Planejador · Estudo de orçamento</title>
   <link rel="stylesheet" href="estudo.css">
+  <script defer src="motor.js"></script>
   <script defer src="interacoes.js"></script>
+  <script defer src="editores.js"></script>
 </head>
 <body>
   <!-- Lucide React 1.91.0 · seleção estática · licença em LICENCA-ICONES.txt -->
@@ -28,18 +30,29 @@
     <symbol id="ArrowRight" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
     <symbol id="CarFront" viewBox="0 0 24 24"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></symbol>
     <symbol id="Fuel" viewBox="0 0 24 24"><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5"></path><path d="M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16"></path><path d="M2 21h13"></path><path d="M3 9h11"></path></symbol>
-    <symbol id="Wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></symbol>
     <symbol id="ShieldCheck" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></symbol>
-    <symbol id="HandCoins" viewBox="0 0 24 24"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"></path><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"></path><path d="m2 16 6 6"></path><circle cx="16" cy="9" r="2.9"></circle><circle cx="6" cy="5" r="3"></circle></symbol>
-    <symbol id="HeartHandshake" viewBox="0 0 24 24"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"></path></symbol>
     <symbol id="Pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></symbol>
     <symbol id="X" viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></symbol>
     <symbol id="Check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
     <symbol id="Printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></symbol>
     <symbol id="CircleCheck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></symbol>
     <symbol id="CircleMinus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path></symbol>
-    <symbol id="Moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></symbol>
     <symbol id="SlidersHorizontal" viewBox="0 0 24 24"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></symbol>
+    <symbol id="FilePlus2" viewBox="0 0 24 24"><path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M14 19h6"></path><path d="M17 16v6"></path></symbol>
+    <symbol id="FolderOpen" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"></path></symbol>
+    <symbol id="Download" viewBox="0 0 24 24"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></symbol>
+    <symbol id="Calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></symbol>
+    <symbol id="Plus" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5v14"></path></symbol>
+    <symbol id="Trash2" viewBox="0 0 24 24"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></symbol>
+    <symbol id="RotateCcw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></symbol>
+    <symbol id="ChevronRight" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+    <symbol id="ListFilter" viewBox="0 0 24 24"><path d="M2 5h20"></path><path d="M6 12h12"></path><path d="M9 19h6"></path></symbol>
+    <symbol id="Repeat2" viewBox="0 0 24 24"><path d="m2 9 3-3 3 3"></path><path d="M13 18H7a2 2 0 0 1-2-2V6"></path><path d="m22 15-3 3-3-3"></path><path d="M11 6h6a2 2 0 0 1 2 2v10"></path></symbol>
+    <symbol id="Banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></symbol>
+    <symbol id="Settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></symbol>
+    <symbol id="CircleAlert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></symbol>
+    <symbol id="Gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></symbol>
+    <symbol id="ArrowLeft" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol>
   </svg>
   <a class="skip" href="#conteudo">Ir ao conteúdo</a>
   <header>
@@ -53,7 +66,7 @@
       </nav>
       <div class="tools">
         <span class="demo">Demonstração</span>
-        <button type="button" class="square" data-open="ajustes" aria-label="Configurações" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#Settings2"/></svg></button>
+        <button type="button" class="square" data-act="config" aria-label="Configurações" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#Settings2"/></svg></button>
       </div>
     </div>
   </header>
@@ -61,41 +74,38 @@
     <div class="heading">
       <div>
         <h1 tabindex="-1">Resumo do mês</h1>
-        <p class="context"><svg class="icon" aria-hidden="true"><use href="#CalendarDays"/></svg>Dezembro de 2026 <span>·</span> <svg class="icon" aria-hidden="true"><use href="#MapPin"/></svg>Pirassununga, SP</p>
+        <p class="context"><svg class="icon" aria-hidden="true"><use href="#CalendarDays"/></svg><span id="competencia">Dezembro de 2026</span> <span>·</span> <svg class="icon" aria-hidden="true"><use href="#MapPin"/></svg>Pirassununga, SP</p>
       </div>
       <div class="selectors">
         <label><svg class="icon" aria-hidden="true"><use href="#ChartNoAxesCombined"/></svg><select id="perfil" aria-label="Perfil do cenário"><option>Otimista</option><option selected>Equilibrado</option><option>Pessimista</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
         <label><svg class="icon" aria-hidden="true"><use href="#Clock3"/></svg><select id="horas" aria-label="Jornada diária"><option>3 h/dia</option><option selected>6 h/dia</option><option>8 h/dia</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
+        <label><svg class="icon" aria-hidden="true"><use href="#Target"/></svg><select id="objetivo" aria-label="Objetivo"><option>Meta de 15%</option><option selected>Meta de 100%</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
       </div>
     </div>
+    <div id="barra" class="workbar">
+      <div class="files">
+        <button data-act="novo"><svg class="icon" aria-hidden="true"><use href="#FilePlus2"/></svg>Novo</button>
+        <button data-act="abrir"><svg class="icon" aria-hidden="true"><use href="#FolderOpen"/></svg>Abrir</button>
+        <button data-act="salvar"><svg class="icon" aria-hidden="true"><use href="#Download"/></svg>Salvar</button>
+        <input hidden id="arquivo" type="file" accept=".json,application/json">
+      </div>
+      <span id="estado"></span>
+      <div class="commands">
+        <button class="secondary" data-act="config"><svg class="icon" aria-hidden="true"><use href="#Settings2"/></svg>Editar dados</button>
+        <button class="primary" data-act="calcular"><svg class="icon" aria-hidden="true"><use href="#Calculator"/></svg>Calcular</button>
+      </div>
+    </div>
+    <div id="aviso" role="status" hidden></div>
     <noscript><p>Exemplo fictício do perfil equilibrado, 6 h/dia. Repasse projetado de R$ 4.820,00 e custos de R$ 2.978,00 deixam R$ 1.842,00 de lucro líquido.</p><a href="mockups/relatorio.pdf">Consultar o exemplo A4</a>. Ative o JavaScript para simular ajustes.</noscript>
+    <div id="pendencia" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#CircleAlert"/></svg><span><strong>Resultados desatualizados</strong> <span>Calcule para atualizar o relatório.</span></span><button data-act="calcular">Recalcular</button></div>
     <div id="painel"></div>
     <article id="folha" aria-label="Orçamento para impressão"></article>
     <p role="status" class="sr"></p>
   </main>
-  <footer class="wrap">Dados fictícios para avaliar o layout. Os ajustes duram até recarregar a página.</footer>
-  <dialog id="ajustes" aria-labelledby="titulo-ajustes">
-    <div class="row"><h2 id="titulo-ajustes">Configurações</h2><button class="square close" aria-label="Fechar configurações"><svg class="icon" aria-hidden="true"><use href="#X"/></svg></button></div>
-    <h3>Aparência</h3>
-    <label class="option"><svg class="icon" aria-hidden="true"><use href="#Moon"/></svg>Tema escuro <input type="checkbox" id="tema"></label>
-    <label class="option"><svg class="icon" aria-hidden="true"><use href="#SlidersHorizontal"/></svg>Reduzir movimento <input type="checkbox" id="movimento"></label>
-    <p>A preferência de redução de movimento do dispositivo sempre prevalece.</p>
-    <h3>Veículo de referência</h3>
-    <p>Toyota Yaris Sedan 1.5 · Etanol · 6,8 km/L</p>
-    <button class="primary" data-open="editor"><svg class="icon" aria-hidden="true"><use href="#Fuel"/></svg>Ajustar preço do etanol</button>
-    <p>As alterações deste exemplo ficam apenas nesta aba até recarregar.</p>
-  </dialog>
-  <dialog id="editor" aria-labelledby="titulo-editor">
-    <form novalidate>
-      <div class="row"><h2 id="titulo-editor">Combustível</h2><button type="button" class="square close" aria-label="Cancelar edição"><svg class="icon" aria-hidden="true"><use href="#X"/></svg></button></div>
-      <p id="escopo"></p>
-      <label for="preco">Preço do etanol (R$/L)</label>
-      <input autofocus id="preco" type="text" inputmode="decimal" maxlength="6" required aria-describedby="faixa efeito">
-      <small id="faixa">De R$ 0,01 a R$ 99,99 por litro nesta demonstração.</small>
-      <p id="efeito" aria-live="polite"></p>
-      <div class="actions"><button type="button" class="secondary close">Cancelar</button><button class="primary"><svg class="icon" aria-hidden="true"><use href="#Check"/></svg>Aplicar</button></div>
-    </form>
-  </dialog>
+  <footer class="wrap">Protótipo local · Salve o JSON antes de fechar. O arquivo não é enviado a um servidor.</footer>
+  <dialog id="editor" aria-labelledby="edTitle"></dialog>
+  <dialog id="operacao" aria-labelledby="opTitle"></dialog>
+  <dialog id="guia" aria-labelledby="dicaTitle"></dialog>
   <dialog id="ajuda" aria-labelledby="titulo-ajuda">
     <div class="row"><h2 id="titulo-ajuda">Lucro líquido projetado</h2><button class="square close" aria-label="Fechar explicação"><svg class="icon" aria-hidden="true"><use href="#X"/></svg></button></div>
     <p>É o que sobraria no mês após descontar as despesas e o dízimo do repasse previsto ao motorista. A margem compara essa sobra com o repasse.</p>

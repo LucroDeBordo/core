@@ -1,267 +1,185 @@
 /* MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md */
 "use strict";
-
-// Dados de demonstração, em reais inteiros e litros. Os três perfis usam
-// premissas independentes de preço. Não há leitura do arquivo de cálculo.
-const perfis = ["Otimista", "Equilibrado", "Pessimista"];
-const horas = [3, 6, 8];
-const precos = [400, 400, 400];
-const exemplos = [
-  [[3020, 118, 291], [5460, 239, 413], [6580, 312, 544]],
-  [[2560, 125, 311], [4820, 250, 486], [5940, 335, 630]],
-  [[2110, 137, 351], [3950, 267, 512], [4830, 370, 690]]
-];
-const metas = [24315, 162100];
-const rubricas = [
-  ["Fuel", "Combustível"], ["ShieldCheck", "Custos fixos"],
-  ["Wrench", "Manutenção"], ["HeartHandshake", "Dízimo"], ["HandCoins", "Outras despesas"]
-];
-const destinos = {resumo: "Resumo do mês", jornadas: "Comparar jornadas", custos: "Custos do mês", relatorio: "Relatório mensal"};
-const moeda = new Intl.NumberFormat("pt-BR", {style: "currency", currency: "BRL"});
-const percentual = new Intl.NumberFormat("pt-BR", {style: "percent", maximumFractionDigits: 1});
-/** Busca um elemento obrigatório na estrutura estática. */
 const el = id => document.getElementById(id);
-/** Compõe só símbolos internos com identidade definida na demonstração. */
 const icone = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
-/** Formata o valor inteiro em centavos sem alterar a fonte. */
-const dinheiro = valor => moeda.format(valor / 100);
-/** Limita o fragmento a destinos conhecidos antes de montar a tela. */
-const destino = () => Object.hasOwn(destinos, location.hash.slice(1)) ? location.hash.slice(1) : "resumo";
-
-/** Projeta a amostra do perfil escolhido, usando centavos também na prévia. */
-function amostra(indice, preco) {
-  const perfil = el("perfil").selectedIndex;
-  const [repasse, litros, manutencao] = exemplos[perfil][indice];
-  const receita = repasse * 100;
-  const valores = [litros * preco, 82500, manutencao * 100, receita / 10, 18500];
-  const total = valores.reduce((soma, valor) => soma + valor, 0);
-  const lucro = receita - total;
-  return {indice, perfil: perfis[perfil], jornada: horas[indice] + " h/dia", preco, litros,
-    receita, valores, total, lucro, margem: percentual.format(lucro / receita)};
+const destinos = {resumo:"Resumo do mês", jornadas:"Comparar jornadas", custos:"Custos do mês", relatorio:"Relatório mensal"};
+const destino = () => Object.hasOwn(destinos,location.hash.slice(1)) ? location.hash.slice(1) : "resumo";
+const horas = [3,6,8];
+const nomes = ["Combustível","Fixos e recorrentes","Variáveis","Dízimo","Extraordinárias","Encargos fixos","Imposto simulado","Manutenção vinculada","Retorno"];
+const perfil = () => el("perfil").selectedIndex;
+const jornada = () => el("horas").selectedIndex;
+const objetivo = () => el("objetivo").selectedIndex;
+const cenario = () => Motor.cenarios[perfil()];
+const reais = valor => valor == null ? "Pendente" : "R$ " + valor;
+const monetario = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+const numero = texto => Number(String(texto).replaceAll(".","").replace(",","."));
+const moeda = valor => monetario.format(Number(String(valor).replace(",",".")));
+/** Nenhum texto carregado do arquivo é interpretado como marcação. */
+const esc = x => String(x ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/** Localiza a identidade real sem depender da posição na lista de contextos. */
+function contexto(j=jornada(),o=objetivo(),p=perfil()) {
+  return Motor.contextos.find(c=>c.scenarioId===Motor.cenarios[p].id &&
+    c.scheduleId===["schedule-short","schedule-medium","schedule-long"][j] &&
+    c.objectiveId===(o?"objective-full-salary":"objective-partial-salary")).id;
 }
-
-/** Nomeia inclusive a igualdade para dispensar o uso de cores na leitura. */
+/** Cria uma projeção editável sem presumir despesas não cadastradas. */
+function inicial() {
+  return {...Motor.emptyMonthlyProjection,extraordinary:"0",fixedTaxes:"0",taxMode:"off",taxPercent:"0",
+    sources:{ethanol:{enabled:true,counted:"0"}},excludedGroups:{fixed:true,usage:true,returns:true}};
+}
+/** Cenários fictícios separados por identidade, com o mesmo caso de referência a 6 h/dia. */
+function amostra() {
+  const doc=Motor.newCalculationDocument(), x=doc.inputs;
+  doc.competence="2026-12";
+  x.fuel.ethanol.price="4,00";
+  x.offer.contextId=contexto(1,1,1);
+  const valores=[[[3020,118],[5460,239],[6580,312]],[[2560,125],[4820,250],[5940,335]],[[2110,137],[3950,267],[4830,370]]];
+  Motor.cenarios.forEach((c,p)=>{
+    x.fixedExpensesByScenario[c.id]=[["Seguro","275"],["Financiamento","550"],["Lavagem · Recorrente","105"],["Plano de dados · Recorrente","80"]]
+      .map(([name,amount])=>({id:Motor.newPlannerId(),name,amount,period:"month",enabled:true,archived:false}));
+    x.usageExpensesByScenario[c.id]=[{id:Motor.newPlannerId(),name:"Reserva de manutenção",unit:"km",
+      valuesByUnit:{km:{rate:"0,30",quantity:["1400","1620","1750"][p]}},enabled:true,archived:false}];
+    valores[p].forEach(([r,l],j)=>{
+      for(const o of [0,1]) x.projectionsByContext[contexto(j,o,p)]={...inicial(),revenue:String(r),
+        assumption:"Exemplo fictício de repasse mensal ao motorista",totalDistanceKm:String(l*68/10).replace(".",","),
+        excludedGroups:{returns:true}};
+    });
+  });
+  return doc;
+}
+let doc=amostra(), origem="Exemplo", pendente=false;
+const dados = () => doc.inputs;
+const atual = () => dados().projectionsByContext[contexto()];
+const mes = () => doc.competence ? new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(new Date(doc.competence+"-01T12:00:00")) : "Mês pendente";
+const resumoContexto = () => `${cenario().name} · ${horas[jornada()]} h/dia · Meta de ${objetivo()?100:15}%`;
+/** Mostra faltas e sobras com palavras, sem depender da cor. */
 function situacao(saldo) {
-  if (saldo === 0) return "Na meta";
-  return (saldo > 0 ? "Sobra " : "Falta ") + dinheiro(Math.abs(saldo));
+  if(saldo==null) return "Meta pendente";
+  if(numero(saldo)===0) return "Na meta";
+  return (numero(saldo)>0?"Sobra ":"Falta ")+reais(saldo.replace("-",""));
 }
-
+/** Uma versão da seleção alimenta o cartão, os dois objetivos e o papel. */
+function matriz(fonte=doc) {
+  return horas.map((_,j)=>[0,1].map(o=>Motor.projetar(fonte,perfil(),contexto(j,o))));
+}
+let resultados=matriz();
 /** Mantém os números essenciais à vista, reservando a ajuda para a definição. */
 function destaque(d) {
-  const saldo = d.lucro - metas[1];
+  const saldo = numero(d.saldo);
   return `<section class="hero">
     <div class="scene">
-      <div class="concept">Lucro líquido projetado
+      <div class="concept">${pendente ? "Prévia · Lucro líquido" : "Lucro líquido projetado"}
         <span class="hint">
           <button class="square" data-open="ajuda" aria-haspopup="dialog" aria-label="Entender o lucro líquido" aria-describedby="tip">${icone("CircleHelp")}</button>
           <span id="tip" role="tooltip">Repasse do mês menos custos e dízimo. Toque para ver a conta.</span>
         </span>
       </div>
-      <strong class="profit">${dinheiro(d.lucro)}</strong>
-      <p class="balance ${saldo < 0 ? "low" : ""}">${icone(saldo < 0 ? "CircleMinus" : "CircleCheck")}${saldo === 0 ? "Meta atingida" : dinheiro(Math.abs(saldo)) + (saldo < 0 ? " abaixo" : " acima") + " da meta"}</p>
-      <p class="target">Meta de 100% do salário mínimo · ${dinheiro(metas[1])}</p>
+      <strong class="profit">${reais(d.lucro)}</strong>
+      <p class="balance ${saldo < 0 ? "low" : ""}">${icone(saldo < 0 ? "CircleMinus" : "CircleCheck")}${d.saldo==null ? "Verifique a referência salarial" : saldo === 0 ? "Meta atingida" : reais(d.saldo.replace("-","")) + (saldo < 0 ? " abaixo" : " acima") + " da meta"}</p>
+      <p class="target">Meta de ${objetivo()?100:15}% do salário mínimo · ${reais(d.meta)}</p>
     </div>
     <div class="stats">
-      <div>${icone("TrendingUp")}Repasse<strong>${dinheiro(d.receita)}</strong></div>
-      <div>${icone("TrendingDown")}Custos<strong>${dinheiro(d.total)}</strong></div>
-      <div>${icone("Percent")}Margem<strong>${d.margem}</strong></div>
+      <div>${icone("TrendingUp")}Repasse<strong>${reais(d.receita)}</strong></div>
+      <div>${icone("TrendingDown")}Custos<strong>${reais(d.total)}</strong></div>
+      <div>${icone("Percent")}Margem<strong>${d.margem==null?"Indefinida":d.margem+"%"}</strong></div>
     </div>
   </section>`;
 }
 
-/** Reaproveita a matriz em duas larguras e indica a combinação selecionada. */
-function comparacao(lista, indice, resumo) {
+
+/** Compara cada objetivo com sua própria projeção, inclusive se faltar um dos pares. */
+function comparacao(lista, resumo) {
   return `<section class="card comparison">
-    <div class="row"><h2>${resumo ? "Comparar jornadas" : "Objetivos mensais"}</h2>
-      ${resumo ? '<a href="#jornadas">Ver detalhes ' + icone("ArrowRight") + '</a>' : ""}
-    </div>
-    <p>Lucro projetado em relação a cada meta do salário mínimo.</p>
+    <div class="row"><h2>${resumo?"Comparar jornadas":"Objetivos mensais"}</h2>
+    ${resumo?'<a href="#jornadas">Ver detalhes '+icone("ArrowRight")+'</a>':acao("config","Editar dados","Pencil","text")}</div>
+    <p>Lucro da meta de ${objetivo()?100:15}% e saldo de cada objetivo.</p>
     <div class="matrix labels"><span>Jornada</span><span>Lucro líquido</span><span>Meta de 15%</span><span>Meta de 100%</span></div>
-    ${lista.map(d => `<button class="matrix" data-choice="${d.indice}" aria-pressed="${d.indice === indice}">
-      <b>${icone(d.indice === indice ? "CircleCheck" : "Clock3")}${d.jornada}</b>
-      <strong><small>Lucro líquido</small>${dinheiro(d.lucro)}</strong>
-      ${metas.map((m,i) => `<span class="${d.lucro >= m ? "good" : "bad"}"><small>Meta de ${i ? 100 : 15}%</small>${situacao(d.lucro - m)}</span>`).join("")}
+    ${lista.map((par,j)=>`<button class="matrix" data-choice="${j}" aria-pressed="${j===jornada()}">
+      <b>${icone(j===jornada()?"CircleCheck":"Clock3")}${horas[j]} h/dia</b>
+      <strong><small>Lucro líquido</small>${reais(par[objetivo()].lucro)}</strong>
+      ${par.map((r,i)=>`<span class="${r.saldo==null?"":numero(r.saldo)>=0?"good":"bad"}"><small>Meta de ${i?100:15}%</small>${situacao(r.saldo)}</span>`).join("")}
     </button>`).join("")}
-    ${resumo ? "" : `<p>Selecione uma jornada para atualizar o relatório. Metas mensais de ${dinheiro(metas[0])} e ${dinheiro(metas[1])}. As projeções usam as mesmas despesas fixas e volumes de uso distintos.</p>`}
-  </section>`;
+    ${resumo?"":"<p>Selecione a jornada e a meta no topo para editar suas premissas. Os custos cadastrados pertencem ao perfil.</p>"}</section>`;
 }
-
-/** Gera o anel proporcional com uma legenda textual independente da cor. */
+/** Identifica as rubricas incluídas, sem confundir zero com exclusão. */
+function parcelas(d) {
+  const x=atual(),sem=x.excludedGroups||{};
+  const inclui=[x.sources?.ethanol?.enabled,!sem.fixed,!sem.usage,x.titheEnabled,!sem.extraordinary,
+    !sem.fixedTaxes,x.taxMode==="on",x.sources?.maintenance?.enabled,!sem.returns];
+  return d.parcelas.map((valor,i)=>({nome:nomes[i],valor,i,incluida:inclui[i]}));
+}
+/** Mantém legenda e total legíveis quando não há deduções positivas. */
 function custos(d) {
-  let inicio = 0;
-  const arcos = d.valores.map((valor, i) => {
-    const parte = 100 * valor / d.total;
-    const arco = `<circle pathLength="100" cx="60" cy="60" r="52" stroke="var(--c${i})"
+  let inicio=0;
+  const itens=parcelas(d).filter(r=>r.incluida && numero(r.valor)>0);
+  const arcos=itens.map(({valor,i})=>{
+    const parte=100*numero(valor)/numero(d.total);
+    const arco=`<circle pathLength="100" cx="60" cy="60" r="52" stroke="var(--c${i})"
       stroke-dasharray="${parte} ${100-parte}" stroke-dashoffset="${-inicio}"/>`;
-    inicio += parte;
+    inicio+=parte;
     return arco;
   });
   return `<section class="card costs">
-    <div class="row"><h2>Custos do mês</h2><a href="#custos">Detalhar ${icone("ArrowRight")}</a></div>
-    <div class="ring">
-      <svg viewBox="0 0 120 120" aria-hidden="true">${arcos.join("")}</svg>
-      <div>Total<strong>${dinheiro(d.total)}</strong></div>
-    </div>
-    ${rubricas.map(([,nome],i) => `<div class="item"><i style="background:var(--c${i})"></i>${nome}<b>${dinheiro(d.valores[i])}</b></div>`).join("")}
-  </section>`;
+    <div class="row"><h2>Custos do mês</h2><a href="#custos">Editar ${icone("ArrowRight")}</a></div>
+    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true">${arcos.join("")}</svg><div>Total<strong>${reais(d.total)}</strong></div></div>
+    ${itens.map(({nome,valor,i})=>`<div class="item"><i style="background:var(--c${i})"></i>${nome}<b>${reais(valor)}</b></div>`).join("")}
+    ${acao("incluir","Adicionar custo","Plus","secondary")}</section>`;
 }
-
-/** Expõe a origem do combustível nos destinos que dependem desse preço. */
-function veiculo(d) {
-  return `<section class="card vehicle">
-    <div class="row"><h2>${icone("CarFront")}Toyota Yaris</h2><button class="text" data-open="editor">${icone("Pencil")}Editar preço</button></div>
-    <p>Etanol a ${dinheiro(d.preco)}/L · 6,8 km/L</p>
-  </section>`;
+/** Acesso direto à fonte compartilhada por todos os perfis. */
+function veiculo() {
+  const e=dados().fuel.ethanol;
+  return `<section class="card vehicle"><div class="row"><h2>${icone("CarFront")}Toyota Yaris</h2>
+    ${acao("veiculo","Editar","Pencil","text")}</div><p>Etanol · ${esc(e.price||"—")} R$/L · ${esc(e.efficiency||"—")} km/L</p></section>`;
 }
-
-/** Expande o detalhamento localmente sem sobrepor a consulta. */
-function detalhes(d) {
-  const origem = [`${d.litros} litros de etanol × ${dinheiro(d.preco)}/L. A mudança de preço vale para as três jornadas deste perfil.`,
-    "Seguro de R$ 275,00 e financiamento de R$ 550,00, ambos mensais.",
-    "Reserva mensal para revisões e desgaste, conforme a jornada do exemplo.",
-    "10% do repasse projetado, antes dos custos.",
-    "Lavagem de R$ 105,00 e plano de dados de R$ 80,00 por mês."];
-  return `<section class="card details"><div class="row"><h2>Deduções mensais</h2><strong>${dinheiro(d.total)}</strong></div>
-    ${rubricas.map(([id,nome],i) => `<details ${i===0 ? "open" : ""}>
-      <summary>${icone(id)}${nome}<b>${dinheiro(d.valores[i])}</b>${icone("ChevronDown")}</summary>
-      <p>${origem[i]}</p>
-    </details>`).join("")}
-  </section>`;
+/** Composição impressa a partir do resultado confirmado, sem campos interativos. */
+function relatorio(d,par) {
+  const x=atual(),e=dados().fuel.ethanol;
+  const linhas=parcelas(d);
+  const extras=x.excludedGroups?.extraordinary?{}:x.extraordinaryByMonth?.[doc.competence]||{};
+  return `<div class="letterhead">${icone("Route")}Planejador <small>${origem} · ${mes()}</small></div>
+    <h2>Orçamento mensal</h2><p>${resumoContexto()}</p>
+    <div class="result">Lucro líquido projetado <strong>${reais(d.lucro)}</strong></div>
+    <p>${d.margem==null?"Margem indefinida":'Margem de '+d.margem+'%'} sobre o repasse projetado ao motorista.</p>
+    <table><caption>Composição do resultado</caption><thead><tr><th>Item</th><th>Valor mensal</th></tr></thead>
+      <tbody><tr><th scope="row">Repasse projetado</th><td>${reais(d.receita)}</td></tr>
+      ${linhas.filter(r=>r.incluida).map(r=>`<tr><th scope="row">${r.nome}</th><td>${reais(r.valor)}</td></tr>`).join("")}
+      <tr><th scope="row">Total de deduções</th><td>${reais(d.total)}</td></tr></tbody></table>
+    <table><caption>Objetivos de lucro líquido</caption><thead><tr><th>Salário mínimo</th><th>Meta</th><th>Projeção</th></tr></thead>
+      <tbody>${par.map((r,i)=>`<tr><th scope="row">${i?100:15}%</th><td>${reais(r.meta)}</td><td>${situacao(r.saldo)}</td></tr>`).join("")}</tbody></table>
+    <h3>Premissas da simulação</h3><p>${esc(x.assumption)} · ${esc(x.totalDistanceKm||"—")} km no mês.</p>
+    ${x.sources?.ethanol?.enabled?`<p>Etanol a ${esc(e.price)} R$/L · Consumo de ${esc(e.efficiency)} km/L.</p>`:""}
+    ${Object.entries(extras).filter(([,a])=>a.enabled).map(([key,a])=>`<p>${Motor.extraordinaryLabels[key]} · ${esc(a.basis)} · R$ ${esc(a.amount)} previstos, R$ ${esc(a.covered)} cobertos.</p>`).join("")}
+    <p>Fora do cálculo · ${linhas.filter(r=>!r.incluida).map(r=>r.nome).join(", ")||"nenhum grupo"}.</p>
+    <p class="note">Estudo de interface. A cobertura integral dos custos não foi verificada. Cada meta usa as premissas de seu contexto.</p>`;
 }
-
-/** Produz a folha com os mesmos valores das seções, inclusive na impressão direta. */
-function relatorio(d) {
-  return `<div class="letterhead">${icone("Route")}Planejador <small>Exemplo fictício · Dezembro de 2026</small></div>
-    <h2>Orçamento mensal</h2>
-    <p>Pirassununga, SP · Perfil ${d.perfil.toLowerCase()} · ${d.jornada}</p>
-    <div class="result">Lucro líquido projetado <strong>${dinheiro(d.lucro)}</strong></div>
-    <p>Margem de ${d.margem} sobre o repasse projetado ao motorista.</p>
-    <table><caption>Composição do resultado</caption>
-      <thead><tr><th scope="col">Item</th><th scope="col">Valor mensal</th></tr></thead>
-      <tbody><tr><th scope="row">Repasse projetado</th><td>${dinheiro(d.receita)}</td></tr>
-        ${rubricas.map(([,nome],i) => `<tr><th scope="row">${nome}</th><td>${dinheiro(d.valores[i])}</td></tr>`).join("")}
-        <tr><th scope="row">Total de deduções</th><td>${dinheiro(d.total)}</td></tr></tbody>
-    </table>
-    <table><caption>Objetivos de lucro líquido</caption>
-      <thead><tr><th scope="col">Salário mínimo</th><th scope="col">Meta</th><th scope="col">Projeção</th></tr></thead>
-      <tbody>${metas.map((m,i) => `<tr><th scope="row">${i ? 100 : 15}%</th><td>${dinheiro(m)}</td><td>${situacao(d.lucro - m)}</td></tr>`).join("")}</tbody>
-    </table>
-    <h3>Premissas da simulação</h3>
-    <p>Toyota Yaris Sedan 1.5 · Etanol a ${dinheiro(d.preco)}/L · Consumo de 6,8 km/L · ${d.litros} L no mês.</p>
-    <p>Dízimo de 10% do repasse. Outras despesas incluem lavagem e plano de dados.</p>
-    <p class="note">Estudo de interface com dados fictícios. A projeção considera apenas as rubricas listadas. A cobertura integral dos custos não foi verificada.</p>`;
+/** Explica onde concluir o orçamento em vez de imprimir um valor desatualizado. */
+function falta(d) {
+  return `<section class="card missing">${icone("CircleAlert")}<h2>${d.status==="ready"?"Confirme a prévia":"Faltam dados"}</h2>
+    <p>${esc(d.reason||"Execute o cálculo para liberar o relatório atualizado.")}</p>
+    ${d.status==="ready"?acao("calcular","Calcular","Calculator","primary"):acao("config","Revisar dados","Pencil","primary")}</section>`;
 }
-
-/** Atualiza todas as vistas a partir de uma única seleção já confirmada. */
+/** Integra os destinos sem perder o perfil ao navegar. */
 function mostrar() {
-  const atual = destino();
-  const lista = horas.map((_,i) => amostra(i, precos[el("perfil").selectedIndex]));
-  const d = lista[el("horas").selectedIndex];
-  const painel = el("painel");
-  document.querySelector("h1").textContent = destinos[atual];
-  document.querySelectorAll("nav a").forEach(a => {
-    if (a.hash === "#" + atual) a.setAttribute("aria-current","page");
+  const rota=destino(), painel=el("painel"), lista=pendente?matriz():resultados;
+  const par=lista[jornada()],d=par[objetivo()], ok=d.status==="ready";
+  document.querySelector("h1").textContent=destinos[rota];
+  el("competencia").textContent=mes().replace(/^./,c=>c.toUpperCase());
+  el("estado").textContent=pendente?"Prévia · Recalcular":ok?"Cálculo atualizado":"Dados pendentes";
+  el("estado").classList.toggle("bad",pendente||!ok);
+  sinalizar();
+  document.querySelector(".demo").textContent=origem;
+  document.querySelectorAll("nav a").forEach(a=>{
+    if(a.hash==="#"+rota) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
   });
-  painel.className = atual;
-  if (atual === "resumo") {
-    painel.innerHTML = destaque(d) + custos(d) + comparacao(lista, d.indice, true) + veiculo(d);
-  } else if (atual === "jornadas") {
-    painel.innerHTML = comparacao(lista, d.indice, false) + destaque(d) + veiculo(d);
-  } else if (atual === "custos") {
-    painel.innerHTML = detalhes(d) + veiculo(d);
-  } else {
-    painel.innerHTML = `<button class="primary" id="imprimir">${icone("Printer")}Imprimir ou salvar PDF</button>`;
-  }
-  el("folha").innerHTML = relatorio(d);
-  el("folha").hidden = atual !== "relatorio";
-  el("conta").textContent = `${dinheiro(d.receita)} − ${dinheiro(d.total)} = ${dinheiro(d.lucro)}.`;
-  document.querySelector('[role="status"]').textContent =
-    `${d.perfil}, ${d.jornada}. Lucro projetado de ${dinheiro(d.lucro)}.`;
+  painel.className=rota;
+  const cartao=ok?destaque(d):falta(d);
+  if(rota==="resumo") painel.innerHTML=cartao+(ok?custos(d):painelVazio())+comparacao(lista,true)+veiculo();
+  if(rota==="jornadas") painel.innerHTML=comparacao(lista,false)+cartao+veiculo();
+  if(rota==="custos") painel.innerHTML=listaCustos(d);
+  if(rota==="relatorio") painel.innerHTML=pendente||!ok?falta(d):acao("imprimir","Imprimir ou salvar PDF","Printer","primary");
+  el("folha").hidden=rota!=="relatorio"||pendente||!ok;
+  el("folha").innerHTML=!pendente&&ok?relatorio(d,par):"<p>Orçamento pendente. Revise os dados e execute o cálculo antes de imprimir.</p>";
+  el("conta").textContent=ok?`${reais(d.receita)} − ${reais(d.total)} = ${reais(d.lucro)}.`:"";
+  document.querySelector(".sr").textContent=resumoContexto()+". "+el("estado").textContent+". "+reais(d.lucro);
 }
-
-/** Valida o preço sem arredondar casas extras nem converter vazio em zero. */
-function prever() {
-  const campo = el("preco");
-  const texto = campo.value.trim();
-  const centavos = /^\d{1,2}([,.]\d{1,2})?$/.test(texto)
-    ? Math.round(Number(texto.replace(",", ".")) * 100) : 0;
-  campo.setAttribute("aria-invalid", String(!centavos));
-  el("efeito").textContent = centavos
-    ? "Novo lucro mensal projetado de " + dinheiro(amostra(el("horas").selectedIndex, centavos).lucro) + "."
-    : "Informe um preço positivo com até duas casas decimais.";
-  return centavos;
-}
-
-el("preco").oninput = prever;
-el("editor").querySelector("form").onsubmit = evento => {
-  evento.preventDefault();
-  const centavos = prever();
-  if (!centavos) return el("preco").focus();
-  precos[el("perfil").selectedIndex] = centavos;
-  el("editor").close();
-  const origem = document.activeElement;
-  mostrar();
-  // A seção foi recomposta. Se o disparador antigo saiu, focar seu equivalente.
-  if (!origem.isConnected) document.querySelector('[data-open="editor"]').focus();
-};
-
-// Mantém o controle focado acima da navegação inferior no telefone.
-document.addEventListener("focusin", ({target}) => {
-  if (!target.closest("main") || target === el("conteudo")) return;
-  const nav = document.querySelector("nav").getBoundingClientRect();
-  if (nav.top > innerHeight / 2 && target.getBoundingClientRect().bottom > nav.top - 6)
-    target.scrollIntoView({block:"center"});
-});
-el("tema").onchange = e => document.body.classList.toggle("dark", e.target.checked);
-el("movimento").onchange = e => document.body.classList.toggle("quiet", e.target.checked);
-el("perfil").onchange = el("horas").onchange = mostrar;
-window.onhashchange = () => {
-  mostrar();
-  document.querySelector("h1").focus({preventScroll:true});
-  window.scrollTo(0,0);
-};
-
-// Delegação preserva os controles estáticos e dispensa listeners por linha.
-document.addEventListener("click", evento => {
-  const alvo = evento.target.closest("button");
-  if (!alvo) {
-    if (evento.target.matches("dialog")) {
-      const r = evento.target.getBoundingClientRect();
-      if (evento.clientX < r.left || evento.clientX > r.right ||
-          evento.clientY < r.top || evento.clientY > r.bottom) evento.target.close();
-    }
-    return;
-  }
-  if (alvo.matches(".close")) return alvo.closest("dialog").close();
-  if (alvo.id === "imprimir") return window.print();
-  if (alvo.hasAttribute("data-choice")) {
-    el("horas").selectedIndex = Number(alvo.dataset.choice);
-    mostrar();
-    document.querySelector('[aria-pressed="true"]').focus();
-  }
-  const nome = alvo.dataset.open;
-  if (!nome) return;
-  if (nome === "editor") {
-    const perfil = el("perfil").selectedIndex;
-    el("escopo").textContent = "Ajuste para as três jornadas do perfil " + perfis[perfil].toLowerCase() + ".";
-    el("preco").value = (precos[perfil]/100).toFixed(2).replace(".",",");
-    prever();
-  }
-  if (nome === "ajuda") alvo.parentElement.classList.add("dismissed");
-  el(nome).showModal();
-});
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") document.querySelector(".hint")?.classList.add("dismissed");
-});
-// O diálogo devolve foco ao botão. Não reabrir a dica nesse retorno.
-el("ajuda").addEventListener("close", () => {
-  document.querySelector(".hint")?.classList.add("dismissed");
-});
-for (const evento of ["pointerenter", "focusin"]) {
-  document.addEventListener(evento, e => {
-    if (e.target.matches?.(".hint, .hint button") && !document.querySelector("dialog[open]"))
-      e.target.closest(".hint").classList.remove("dismissed");
-  },true);
-}
-mostrar();

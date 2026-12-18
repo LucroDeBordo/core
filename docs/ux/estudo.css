@@ -297,3 +297,195 @@ th:not(:first-child),td { text-align:right; padding-left:.5em }
   tr,.result,.note { break-inside:avoid }
   caption,h2,h3 { break-after:avoid }
 }
+
+/* Espaço de trabalho e controles de arquivo. */
+body { --c5:#5e9acb; --c6:#ad6ca8; --c7:#98b655; --c8:#b28e78 }
+[hidden] { display:none!important }
+.workbar,.files,.commands,.rowControls,.grupos,.toggle,.fieldName,.lancamento,.running li,#pendencia:not([hidden]) {
+  display:flex; align-items:center; gap:.6rem
+}
+.workbar { background:var(--paper); border:1px solid var(--line); border-radius:1.15rem; margin-bottom:1.3rem; padding:.65rem .85rem; font-size:.92rem }
+.files { gap:.25rem }
+.files button,.tab { padding:0 .85rem; border-radius:.72rem; color:var(--sub) }
+.files button:hover,.atalho:hover,.tab:hover { background:var(--mint); color:var(--main) }
+.commands { margin-left:auto }
+#estado { font-size:.83rem; font-weight:600; color:var(--main); border-left:1px solid var(--line); padding:.4rem 1rem }
+#estado.bad { color:var(--warn) }
+#pendencia,#mudanca,.nota { background:#fff1ce; color:#653800; border:1px solid #ebc486; padding:.7rem 1rem; border-radius:.85rem; font-size:.92rem }
+#pendencia { position:sticky; top:.4rem; z-index:4; margin:.3rem 0 1rem; box-shadow:0 .25rem .85rem #4e310914 }
+#pendencia button,.nota button { color:inherit; text-decoration:underline; margin-left:auto }
+#mudanca { margin-top:.7rem; font-size:.85rem }
+#aviso { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%); max-width:90%; width:max-content; border-radius:.8rem; font-size:.9rem; padding:1rem 1.25rem; background:#113938; color:white; box-shadow:0 .7rem 2rem #0002; z-index:8; pointer-events:none }
+.pending { scroll-padding-top:6rem }
+:root:has(.pending) { scroll-padding-top:7rem }
+.grupos { background:var(--bg); padding:.28rem; margin:1.35rem 0 .45rem; border-radius:.95rem }
+.tab { flex:1; font-size:.94rem }
+.tab[aria-pressed=true] { background:var(--paper); color:var(--main); box-shadow:0 .12rem .38rem #122c3014 }
+.ledger .filtro { margin:.1rem 0 .25rem }
+.filtro [aria-pressed=true] { text-decoration:underline }
+.lancamento { border-top:1px solid var(--line); padding-block:1rem; gap:.9rem }
+.lancamento>div:first-child { flex:1; min-width:0; overflow-wrap:anywhere }
+.lancamento small,.atalho small,.toggle small { display:block; font-weight:400; line-height:1.45; margin-top:.18rem; color:var(--sub); font-size:.85rem }
+.lancamento strong { font-size:.91rem; text-align:right }
+.rowControls { gap:.15rem }
+.rowControls [data-act=remover] { color:var(--warn) }
+input[role=switch] { appearance:none; background:#637879; border-radius:2rem; margin:0; width:2.6rem; height:1.55rem; padding:.2rem; flex:none; cursor:pointer; transition:background .16s }
+input[role=switch]::before { content:""; display:block; width:1.15rem; aspect-ratio:1; border-radius:50%; background:white; transition:transform .16s }
+input[role=switch]:checked { background:#007562 }
+input[role=switch]:checked::before { transform:translateX(1.05rem) }
+.rowControls input { margin:.6rem .45rem .6rem 0; outline-offset:.18rem }
+aside { display:grid; gap:1.1rem }
+.empty,.missing p { margin:1.2rem 0 }
+.missing .icon,.stamp { color:var(--main) }
+.missing .primary .icon { color:inherit }
+.missing h2 { margin-top:.5rem }
+.costs h2+p { margin:1rem 0 }
+.costs button { margin-top:1rem; width:100% }
+.ring strong { font-size:1.24rem }
+#painel .item { flex-wrap:wrap; row-gap:.1rem }
+#painel .item b { text-align:right }
+#painel .item i { flex:none }
+.letterhead,.result,.opBody,.running,#folha p { overflow-wrap:anywhere }
+
+/* Edição progressiva em uma folha lateral ou inferior. */
+#editor { padding:0; width:min(100%,30rem); overflow:hidden }
+#editor form { display:flex; flex-direction:column; height:100%; max-height:100dvh }
+.cap,.base,.campos { padding:1.25rem 1.6rem }
+.cap { border-bottom:1px solid var(--line); background:var(--paper) }
+.cap p { margin:.3rem 0 0 }
+.cap h2,#opTitle { font-size:1.38rem }
+.campos { flex:auto; overflow:auto; overscroll-behavior:contain; padding-block:.7rem 1.5rem }
+.base { border-top:1px solid var(--line); padding-top:1rem; background:var(--paper) }
+#previa { font-weight:600; color:var(--main); font-size:.92rem }
+#previa.bad { color:var(--warn) }
+.base .actions,.opBody+.actions { margin-top:.9rem; justify-content:space-between }
+.atalho { width:100%; text-align:left; justify-content:start; padding:1.2rem .55rem; border-bottom:1px solid var(--line); gap:1rem; color:var(--ink) }
+.atalho .icon:first-child,.stamp { background:var(--mint); color:var(--main); width:2.8rem; height:2.8rem; border-radius:.85rem; padding:.7rem }
+.atalho .icon:last-child,.advanced summary .icon:last-child { margin-left:auto; width:1rem; color:var(--sub) }
+.toggle { justify-content:space-between; gap:1rem; align-items:center; padding:.92rem .1rem; margin:0; cursor:pointer; border-bottom:1px solid var(--line); font-weight:600 }
+.advanced { border:1px solid var(--line); border-radius:1rem; padding:0 .95rem; margin-top:1rem }
+.advanced summary { font-weight:600; color:var(--main); min-height:3.55rem; font-size:.96rem }
+.advanced[open] { padding-bottom:.9rem }
+.advanced p { margin:.2rem 0 .9rem }
+.fieldName { justify-content:space-between; gap:.3rem }
+.fieldName label { margin:0; font-size:.95rem }
+.fieldName .icon { color:var(--main); width:1.1rem }
+.fieldName .hint [role=tooltip] { transform:none; left:auto; right:0; width:min(16rem,65vw); border:1px solid var(--line); top:92% }
+.campo { margin:.1rem 0 .68rem }
+.campo input,.campo select { border:1px solid var(--line); background:var(--bg); color:var(--ink); width:100%; min-width:0; max-width:100%; font:inherit; padding:.79rem .85rem; border-radius:.8rem; margin:0; min-height:3rem }
+.campo select { appearance:auto }
+.campo input[aria-invalid=true] { border-color:var(--warn) }
+.campo input:disabled,.campo select:disabled { opacity:.55 }
+#operacao,#guia { width:min(92%,27rem); border-radius:1.4rem; height:fit-content; max-height:92dvh; margin:auto; padding:1.55rem }
+.running { display:grid; gap:1rem }
+.stamp { display:grid; place-items:center; width:3.6rem; height:3.6rem; border-radius:1.1rem }
+.stamp .icon { width:1.8rem; height:1.8rem }
+.running p { margin:-.7rem 0 .6rem }
+.running .row { font-size:.92rem }
+.running strong,.running .done { color:var(--main) }
+.running progress { width:100%; height:.8rem; display:block; accent-color:var(--main); appearance:none; border:0; border-radius:2rem; overflow:hidden; background:var(--line) }
+progress::-webkit-progress-bar { background:var(--line) }
+progress::-webkit-progress-value { background:var(--main); transition:width .16s }
+.running ol { display:grid; gap:.84rem; margin:.5rem 0; padding:0; font-size:.92rem }
+.running li { color:var(--sub) }
+.running li svg { color:transparent; border-radius:50%; background:var(--bg); border:1px solid var(--line); padding:.14rem; width:1.4rem; height:1.4rem }
+.running .done svg { background:var(--mint); color:var(--main) }
+.running .working { color:var(--ink); font-weight:650 }
+.running .working svg { border:.32rem solid var(--main) }
+.quiet *::before,.quiet progress::-webkit-progress-value { transition:none }
+@media (prefers-reduced-motion:reduce) {
+  *::before,progress::-webkit-progress-value { transition:none }
+}
+@media (max-width:68rem) {
+  .workbar { flex-wrap:wrap; gap:.25rem }
+  .commands { flex-wrap:wrap }
+  #estado { display:none }
+  .custos .ledger,.custos aside,.resumo .missing { grid-column:1/-1 }
+  .resumo:has(.missing) .costs { grid-column:1/-1; grid-row:3 }
+  .resumo:has(.missing) .vehicle { grid-row:4 }
+  .selectors { flex-wrap:wrap }
+  .selectors label { min-width:0 }
+  .selectors select { padding-left:2.35rem; padding-right:1.8rem }
+  .selectors svg { left:.68rem }
+  .selectors svg:last-child { left:auto; right:.55rem }
+}
+@media (max-width:54rem) {
+  .files,.commands { width:100%; justify-content:space-between }
+  .commands button { flex:1 }
+  .costs button { grid-column:1/-1 }
+}
+@media (max-width:45rem) {
+  .workbar { margin-bottom:1rem; padding:.45rem .72rem .75rem; gap:.3rem; font-size:.88rem }
+  .files button { padding:0 .36rem; gap:.36rem }
+  .workbar .icon { width:1.08rem; height:1.08rem }
+  .commands button { padding-inline:.25rem; gap:.35rem }
+  .selectors { display:grid; width:100%; grid-template-columns:1.05fr .79fr 1fr; gap:.35rem }
+  .selectors svg:first-child { display:none }
+  .selectors select { padding:.6rem 1.25rem .6rem .44rem; font-size:.84rem; font-weight:600 }
+  .selectors svg:last-child { width:.8rem; right:.35rem }
+  .demo { font-size:.7rem }
+  #aviso { bottom:5.3rem }
+  #pendencia { font-size:.8rem; gap:.4rem; padding:.46rem .72rem }
+  #pendencia .icon { display:none }
+  #pendencia strong { display:block }
+  #pendencia button { font-size:.83rem }
+  #editor { height:fit-content; max-height:96dvh; width:100% }
+  #editor form { max-height:96dvh }
+  .cap,.base,.campos { padding:.8rem 1.15rem }
+  .base { padding-bottom:calc(.95rem + env(safe-area-inset-bottom)) }
+  .cap h2 { font-size:1.18rem }
+  .cap p,#previa { font-size:.85rem }
+  .tab { font-size:.8rem; flex-direction:column; justify-content:center; padding:.45rem .15rem; gap:.28rem }
+  .ledger .row { flex-wrap:wrap }
+  .grupos { gap:.1rem; margin-top:1rem }
+  .lancamento { display:grid; grid-template-columns:1fr auto; gap:.36rem }
+  .lancamento>div:first-child { grid-column:1/-1 }
+  .lancamento strong { text-align:left; font-size:.85rem; overflow-wrap:anywhere }
+  .lancamento .rowControls { gap:0 }
+  .rowControls input { margin-right:.25rem }
+  .rowControls .square { width:2.75rem }
+  .filtro small { font-size:.8rem }
+}
+@media (max-width:24rem) {
+  .selectors { grid-template-columns:1fr 1fr }
+  .selectors label:last-child { grid-column:1/-1 }
+  .selectors select { font-size:.88rem }
+  .ledger .primary { padding-inline:.6rem; font-size:.8rem }
+  .tab { font-size:.72rem }
+  .commands button { font-size:.83rem }
+  .files button { padding:0 .15rem; font-size:.83rem }
+  .actions button { font-size:.85rem; padding-inline:.64rem }
+  #pendencia { flex-wrap:wrap; gap:0 }
+}
+@media (max-height:32rem) {
+  #editor { overflow:auto }
+  #editor form { height:auto; max-height:none }
+  .campos { overflow:visible }
+  #pendencia { position:static }
+}
+@media print {
+  #pendencia,#aviso,.workbar,#editor[open],#operacao[open],#guia[open] { display:none!important }
+}
+
+#pendencia strong { margin-right:.4rem }
+.campo input,.campo select { scroll-margin-block:2rem }
+.campos { scroll-padding-block:1rem }
+.rowControls input[role=switch] { width:2.75rem; height:2.75rem; border-block:.6rem solid transparent; background-clip:padding-box }
+.rowControls input[role=switch]:checked::before { transform:translateX(1.2rem) }
+@media (max-width:45rem) {
+  #pendencia strong { margin-right:0 }
+  .campos { padding-bottom:1rem }
+  .cap h2 { font-size:1.1rem }
+  .base { padding-block:.72rem }
+  .campos .campo { margin-bottom:.35rem }
+}
+@media (max-width:24rem) {
+  #pendencia { display:grid!important; grid-template-columns:1fr auto; gap:.3rem }
+  #pendencia[hidden] { display:none!important }
+  #pendencia span span { display:none }
+}
+@media print {
+  body:has(#mudanca:not([hidden])):has(#editor[open]) #folha { display:none!important }
+  body:has(#mudanca:not([hidden])):has(#editor[open]) main::after { content:"Edição em curso. Aplique ou descarte as mudanças antes de imprimir." }
+  #pendencia:not([hidden]) { display:none!important }
+}
