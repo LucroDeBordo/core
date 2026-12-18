@@ -1,0 +1,1 @@
+Exigir o aceite essencial uma vez por navegador e revisão, sem pedir login
