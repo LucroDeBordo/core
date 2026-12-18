@@ -598,13 +598,13 @@
         "docs/ux/index.html",
         "docs/ux/interacoes.js"
       ],
-      "commit": "",
+      "commit": "7078452c137b514579aa8ed4bca649bbe8f0f467",
       "ft": "FT-028",
       "id": "0b81e70c331f3cf8a1d91836",
       "line": 70,
       "rcf": "_RCF/identidade.md",
       "sentenceSha256": "dd763a314654cbf353e34d3bd9b34b578811d44a94f979f55d40f71f503d2028",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
