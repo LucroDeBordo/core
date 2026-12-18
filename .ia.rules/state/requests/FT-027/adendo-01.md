@@ -1,0 +1,1 @@
+LEmbrando apenas normatize, e aplique no protótipo UI, se pertinente.
