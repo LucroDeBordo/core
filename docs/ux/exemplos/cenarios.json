@@ -1,0 +1,1543 @@
+{
+  "kind": "estudo-cenarios-1",
+  "grid": {
+    "hours": [
+      {
+        "id": "schedule-short",
+        "value": 4
+      },
+      {
+        "id": "schedule-medium",
+        "value": 6
+      },
+      {
+        "id": "schedule-long",
+        "value": 8
+      },
+      {
+        "id": "demo-h-3",
+        "value": 10
+      }
+    ],
+    "goals": [
+      {
+        "id": "objective-partial-salary",
+        "value": 15
+      },
+      {
+        "id": "objective-full-salary",
+        "value": 100
+      },
+      {
+        "id": "demo-g-2",
+        "value": 200
+      }
+    ],
+    "cycle": {
+      "km": "10",
+      "minutes": "30"
+    },
+    "salary": {
+      "amount": "1621.00",
+      "month": "2026",
+      "checked": ""
+    }
+  },
+  "document": {
+    "header": {
+      "applicationId": "jcem.pro-uber",
+      "kind": "calculation",
+      "schemaVersion": 16,
+      "exportVersion": 16,
+      "calculationId": "1f26eab4-1309-4a98-ae51-83bab7bd2578",
+      "exportedAt": "2026-12-18T22:15:01.102Z",
+      "competence": "2026-12"
+    },
+    "data": {
+      "projectionsByContext": {
+        "[\"scenario-optimistic\",\"schedule-short\",\"objective-partial-salary\"]": {
+          "revenue": "3020",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "802,4",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-optimistic\",\"schedule-short\",\"objective-full-salary\"]": {
+          "revenue": "3020",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "802,4",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-optimistic\",\"schedule-short\",\"demo-g-2\"]": {
+          "revenue": "3020",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "802,4",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-optimistic\",\"schedule-medium\",\"objective-partial-salary\"]": {
+          "revenue": "5460",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "1625,2",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-optimistic\",\"schedule-medium\",\"objective-full-salary\"]": {
+          "revenue": "5460",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "1625,2",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-optimistic\",\"schedule-medium\",\"demo-g-2\"]": {
+          "revenue": "5460",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "1625,2",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-optimistic\",\"schedule-long\",\"objective-partial-salary\"]": {
+          "revenue": "6580",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2121,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-optimistic\",\"schedule-long\",\"objective-full-salary\"]": {
+          "revenue": "6580",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2121,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-optimistic\",\"schedule-long\",\"demo-g-2\"]": {
+          "revenue": "6580",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2121,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-optimistic\",\"demo-h-3\",\"objective-partial-salary\"]": {
+          "revenue": "7700",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2543,2",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-optimistic\",\"demo-h-3\",\"objective-full-salary\"]": {
+          "revenue": "7700",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2543,2",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-optimistic\",\"demo-h-3\",\"demo-g-2\"]": {
+          "revenue": "7700",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2543,2",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"schedule-short\",\"objective-partial-salary\"]": {
+          "revenue": "2560",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "850",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"schedule-short\",\"objective-full-salary\"]": {
+          "revenue": "2560",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "850",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"schedule-short\",\"demo-g-2\"]": {
+          "revenue": "2560",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "850",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"schedule-medium\",\"objective-partial-salary\"]": {
+          "revenue": "4820",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "1700",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"schedule-medium\",\"objective-full-salary\"]": {
+          "revenue": "4820",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "1700",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"schedule-medium\",\"demo-g-2\"]": {
+          "revenue": "4820",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "1700",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"schedule-long\",\"objective-partial-salary\"]": {
+          "revenue": "5940",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2278",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"schedule-long\",\"objective-full-salary\"]": {
+          "revenue": "5940",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2278",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"schedule-long\",\"demo-g-2\"]": {
+          "revenue": "5940",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2278",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"demo-h-3\",\"objective-partial-salary\"]": {
+          "revenue": "7060",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2801,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"demo-h-3\",\"objective-full-salary\"]": {
+          "revenue": "7060",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2801,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-balanced\",\"demo-h-3\",\"demo-g-2\"]": {
+          "revenue": "7060",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2801,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"schedule-short\",\"objective-partial-salary\"]": {
+          "revenue": "2110",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "931,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"schedule-short\",\"objective-full-salary\"]": {
+          "revenue": "2110",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "931,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"schedule-short\",\"demo-g-2\"]": {
+          "revenue": "2110",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "931,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"schedule-medium\",\"objective-partial-salary\"]": {
+          "revenue": "3950",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "1815,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"schedule-medium\",\"objective-full-salary\"]": {
+          "revenue": "3950",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "1815,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"schedule-medium\",\"demo-g-2\"]": {
+          "revenue": "3950",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "1815,6",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"schedule-long\",\"objective-partial-salary\"]": {
+          "revenue": "4830",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2516",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"schedule-long\",\"objective-full-salary\"]": {
+          "revenue": "4830",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2516",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"schedule-long\",\"demo-g-2\"]": {
+          "revenue": "4830",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "2516",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"demo-h-3\",\"objective-partial-salary\"]": {
+          "revenue": "5710",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "3094",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"demo-h-3\",\"objective-full-salary\"]": {
+          "revenue": "5710",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "3094",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        },
+        "[\"scenario-pessimistic\",\"demo-h-3\",\"demo-g-2\"]": {
+          "revenue": "5710",
+          "assumption": "Exemplo fictício de repasse mensal ao motorista",
+          "extraordinary": "0",
+          "fixedTaxes": "0",
+          "titheEnabled": true,
+          "taxMode": "off",
+          "taxPercent": "0",
+          "totalDistanceKm": "3094",
+          "excludedGroups": {
+            "returns": true
+          },
+          "sources": {
+            "ethanol": {
+              "enabled": true,
+              "counted": "0"
+            }
+          }
+        }
+      },
+      "dashboardScenarioId": "scenario-balanced",
+      "fixedExpensesByScenario": {
+        "scenario-optimistic": [
+          {
+            "id": "95a8b552-8c1c-4b97-b7ef-5c7f68226eac",
+            "name": "Seguro",
+            "amount": "275",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          },
+          {
+            "id": "6bebacb1-ec8d-4bd2-ab8e-18534fa3a18b",
+            "name": "Financiamento",
+            "amount": "550",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          },
+          {
+            "id": "4f989938-e3a2-4b91-b156-1c9b96257b3b",
+            "name": "Lavagem · Recorrente",
+            "amount": "105",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          },
+          {
+            "id": "abca6a6b-337d-4eb9-8c66-b7032a244a73",
+            "name": "Plano de dados · Recorrente",
+            "amount": "80",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          }
+        ],
+        "scenario-balanced": [
+          {
+            "id": "b14f0758-dfea-4af7-9757-e42b4e0a59b8",
+            "name": "Seguro",
+            "amount": "275",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          },
+          {
+            "id": "66bbb474-4bd6-4b08-a9c7-a2140cff78dd",
+            "name": "Financiamento",
+            "amount": "550",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          },
+          {
+            "id": "50f2866a-763e-4d85-ba84-d33ced5e043f",
+            "name": "Lavagem · Recorrente",
+            "amount": "105",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          },
+          {
+            "id": "094d1be1-6918-4980-a26c-be1154480285",
+            "name": "Plano de dados · Recorrente",
+            "amount": "80",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          }
+        ],
+        "scenario-pessimistic": [
+          {
+            "id": "0ec9cf35-7a83-4464-8b57-c5ca2b99e9f1",
+            "name": "Seguro",
+            "amount": "275",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          },
+          {
+            "id": "b21ca93c-248a-437c-8e29-34240bd0404a",
+            "name": "Financiamento",
+            "amount": "550",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          },
+          {
+            "id": "c72abc8f-a1f4-444c-af79-48fc3f942cf4",
+            "name": "Lavagem · Recorrente",
+            "amount": "105",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          },
+          {
+            "id": "ea126784-1671-4a75-a525-f1f70c44ae6d",
+            "name": "Plano de dados · Recorrente",
+            "amount": "80",
+            "period": "month",
+            "enabled": true,
+            "archived": false
+          }
+        ]
+      },
+      "usageExpensesByScenario": {
+        "scenario-optimistic": [
+          {
+            "id": "ce5ff8ec-e6f6-4d83-b8de-54e8a035c5fa",
+            "name": "Reserva de manutenção",
+            "enabled": true,
+            "archived": false,
+            "unit": "km",
+            "valuesByUnit": {
+              "km": {
+                "rate": "0,30",
+                "quantity": "1400"
+              }
+            }
+          }
+        ],
+        "scenario-balanced": [
+          {
+            "id": "47f4217b-4ae1-42ad-a546-ccad728c039c",
+            "name": "Reserva de manutenção",
+            "enabled": true,
+            "archived": false,
+            "unit": "km",
+            "valuesByUnit": {
+              "km": {
+                "rate": "0,30",
+                "quantity": "1620"
+              }
+            }
+          }
+        ],
+        "scenario-pessimistic": [
+          {
+            "id": "08d4ebd2-50cf-4dd8-a778-cfd45e96e9ae",
+            "name": "Reserva de manutenção",
+            "enabled": true,
+            "archived": false,
+            "unit": "km",
+            "valuesByUnit": {
+              "km": {
+                "rate": "0,30",
+                "quantity": "1750"
+              }
+            }
+          }
+        ]
+      },
+      "maintenance": {
+        "profile": "balanced",
+        "adopted": false,
+        "reason": "",
+        "kilometers": ""
+      },
+      "fuel": {
+        "ethanol": {
+          "price": "4,00",
+          "efficiency": "6,8",
+          "usableLitres": ""
+        },
+        "cycle": "",
+        "trialsByCycle": {},
+        "blendsByCycle": {}
+      },
+      "offer": {
+        "contextId": "[\"scenario-balanced\",\"schedule-medium\",\"objective-full-salary\"]",
+        "card": {
+          "driverPayout": "",
+          "rotaProCostPerKm": "",
+          "pickupKm": "",
+          "pickupMinutes": "",
+          "tripKm": "",
+          "tripMinutes": ""
+        },
+        "rating": "",
+        "destination": "",
+        "territoriesByContext": {},
+        "policiesByContext": {},
+        "returnsByContext": {},
+        "flowByContext": {
+          "[\"scenario-optimistic\",\"schedule-short\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-optimistic\",\"schedule-short\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-optimistic\",\"schedule-short\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-optimistic\",\"schedule-medium\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-optimistic\",\"schedule-medium\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-optimistic\",\"schedule-medium\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-optimistic\",\"schedule-long\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-optimistic\",\"schedule-long\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-optimistic\",\"schedule-long\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-optimistic\",\"demo-h-3\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-optimistic\",\"demo-h-3\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-optimistic\",\"demo-h-3\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"schedule-short\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"schedule-short\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"schedule-short\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"schedule-medium\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"schedule-medium\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"schedule-medium\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"schedule-long\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"schedule-long\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"schedule-long\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"demo-h-3\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"demo-h-3\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-balanced\",\"demo-h-3\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"schedule-short\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"schedule-short\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"schedule-short\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"schedule-medium\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"schedule-medium\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"schedule-medium\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"schedule-long\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"schedule-long\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"schedule-long\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"demo-h-3\",\"objective-partial-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"demo-h-3\",\"objective-full-salary\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          },
+          "[\"scenario-pessimistic\",\"demo-h-3\",\"demo-g-2\"]": {
+            "offers": "6",
+            "rating": "90",
+            "zone": "85",
+            "green": "65",
+            "occupancy": "75",
+            "pickup": "5",
+            "trip": "13",
+            "reposition": "4",
+            "other": "3",
+            "monthlyLostDays": "2",
+            "zoneBasis": "conditional",
+            "greenBasis": "conditional",
+            "zoneAssumption": "Exemplo fictício",
+            "greenAssumption": "Exemplo fictício",
+            "averageDriverPayout": ""
+          }
+        }
+      }
+    }
+  }
+}

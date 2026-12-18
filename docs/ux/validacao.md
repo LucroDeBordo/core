@@ -2,6 +2,16 @@
 
 [Galeria e roteiro de reprodução](README.md) · FT-018 · 18/12/2026
 
+## FT-022 · Matriz configurável e leitura em A4
+
+A [norma vigente](../../_RCF/cenarios.md) define o comportamento futuro. O [protótipo](index.html) mantém sua própria grade em memória. Os registros abaixo desta seção sobre v16, 18 contextos e cinco etapas documentam verificações anteriores.
+
+- No Chrome 159, a grade de 36 contextos reproduziu R$ 243,15, R$ 1.621,00 e R$ 3.242,00 para a amostra. O exemplo de 6 h, alterado para 125%, mostrou meta de R$ 2.026,25. Com 7,5 h e 50% adicionados, a grade de 60 combinações sobreviveu à reabertura. Foram testados armazenamento local, exclusão com confirmação, última opção protegida, duplicatas, relações órfãs e ciclo incompleto.
+- O estudo aceita até 12 opções por eixo e duas casas decimais, até 99.999% por meta. São limites de demonstração. Novos cruzamentos ficam sem receita até o preenchimento. O arquivo [estudo-cenarios-1](arquivo.ts) isola os dados experimentais da v16. A importação de v16 preserva os identificadores e troca a duração curta. As entradas mensais não são extrapoladas.
+- O navegador obteve R$ 1.621,00 de dezembro de 2026 diretamente do SGS 1619. Com respostas controladas, recarga e conversores compartilharam a referência válida. Data futura, 30 dias, outro mês, valor negativo, origem divergente e conteúdo ilegível exigiram nova consulta. Sem rede, a amostra permaneceu disponível. A referência consultada não substitui a salva sem confirmação.
+- A síntese e o detalhamento couberam em uma página A4 cada, com margens de 15 mm, na amostra de 36 contextos. A prova analítica inclui despesas por item, indicadores por quilômetro, equivalentes por período e limites de corrida. Um ensaio com 49 despesas fixas e uma variável usou três páginas. Sem campos de edição na folha. Larguras verificadas de 320 a 1280 px nas duas apresentações. O relatório anterior do produto continua em duas páginas.
+- Sem alterações no aplicativo ou em dist. TypeScript, lint e os 911 testes da base em 133 arquivos passaram. Esses testes da base continuam verificando a v16. Os ensaios do protótipo são distintos.
+
 ## Edição e atualização dos resultados
 
 Verificação dos adendos 2 a 4 no Chrome local. As quatro seções couberam em 19 larguras de 320 a 1440 CSS px, incluindo 385 px e os limites da lista de larguras abaixo. Seis painéis também foram verificados em 320, 390 e 820 px. No menor tamanho, a fonte raiz a 125% manteve o documento dentro da janela. Ao dispensar uma dica com Escape, o editor ficava fechado junto com ela. Após a correção o primeiro Escape fecha só a dica.
@@ -44,23 +54,7 @@ Comparação em modo de impressão com 180 mm de largura útil, ciclo de 10 km e
 
 ### Reprodução dos arquivos locais
 
-O [adaptador](modelo.ts) e as [ferramentas](oficina.tsx) usam as fontes da aplicação, inclusive o [cálculo compartilhado](../../src/components/plan-snapshot.ts). Com as dependências travadas instaladas e a partir da raiz, executar o trecho em módulo Node para comparar a saída em memória. Manter o cabeçalho de atribuição na primeira linha de cada saída de código. Normalizar fins de linha para LF e remover espaços no fim das linhas. A geração não escreve em dist.
-
-```js
-import { build } from 'vite'
-import { compile } from 'sass'
-const [{output}] = await build({
-  configFile:false, publicDir:false, logLevel:'error',
-  define:{'process.env.NODE_ENV':'"production"'},
-  build:{
-    write:false, target:'es2024', minify:true, license:true,
-    lib:{entry:'docs/ux/oficina.tsx',name:'Motor',formats:['iife']}
-  }
-})
-const motor = output.find(o=>o.type==='chunk').code
-const licenses = output.find(o=>o.fileName.endsWith('.md')).source
-const style = compile('docs/ux/oficina.scss',{charset:false}).css
-```
+Com as dependências instaladas, execute `node docs/ux/gerar.mjs` na raiz. O [gerador local](gerar.mjs) compila a demonstração com [catálogo próprio](catalogo.ts), [cache](referencia.ts) e [leitura](leitura.tsx). A resolução desses módulos se limita ao pacote do estudo. O comando não escreve em dist.
 
 Conferir [motor.js](motor.js), [licenças](LICENCAS.md) e [oficina.css](oficina.css). O inventário Vite das duas entradas confirmou dez pacotes. Os avisos locais de React, React DOM, Scheduler, Decimal.js, Fraction.js e Valibot são lidos dos pacotes instalados. Os símbolos de Fluent, Bootstrap via Iconify, Font Awesome e Lucide usam o [catálogo e avisos de ícones](../../src/assets/icon-licenses.txt). A [tela Sobre](../../src/components/About.tsx) os expõe offline. A compilação da aplicação foi feita em memória e exercitada diretamente no navegador, com cerca de 155 kB de JavaScript gzip. Não houve deploy.
 

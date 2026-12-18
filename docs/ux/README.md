@@ -1,18 +1,32 @@
 # Planejador UberX · Estudo de interface
 
-**Quanto sobra no mês se eu mudar de jornada?** O resumo relaciona essa decisão ao repasse previsto, aos custos e às duas metas de lucro. A mesma escolha acompanha a consulta das despesas e a impressão.
+**Quanto sobra no mês se eu mudar de jornada?** O resumo relaciona essa decisão ao repasse previsto, aos custos e às metas de lucro. A mesma escolha acompanha a consulta das despesas e a impressão.
 
-Abra [index.html](index.html) no navegador a partir da cópia local, mantendo os arquivos da pasta juntos. A demonstração funciona sem instalação ou servidor. A consulta voluntária do mínimo requer internet. Há uma referência documental para 2026. No GitHub, use as imagens e os PDFs abaixo. O produto publicado permanece separado.
+Abra [index.html](index.html) no navegador a partir da cópia local, mantendo os arquivos da pasta juntos. A demonstração funciona sem instalação ou servidor. A consulta automática do salário mínimo requer internet quando não há referência válida em cache. Há uma referência documental para 2026. No GitHub, use as imagens e os PDFs abaixo. O produto publicado permanece separado.
 
 [Pesquisa e bibliotecas](pesquisa.md) · [Critérios do protótipo](../../_RCF/prototipo-responsivo.md) · [Verificação e migração](validacao.md)
 
-![Resumo no desktop com lucro, decomposição dos custos e seis comparações](mockups/desktop.png)
+![Resumo no desktop com lucro, decomposição dos custos e doze comparações](mockups/desktop.png)
+
+## Cenários e relatório de leitura
+
+Em **Cenários**, ajuste as jornadas e os percentuais. O painel mantém ao menos uma opção em cada grupo. O seletor mostra 15% · 0,15S, 100% · 1S e 200% · 2S. Um S equivale a um salário mínimo. A nova matriz começa com quatro jornadas e três metas em cada um dos três perfis. As entradas de 3 h dos arquivos antigos passam para 4 h. Revise o repasse e o percurso antes de recalcular.
+
+| Gerenciar cenários | Editar o ciclo | Consultar os limites |
+| --- | --- | --- |
+| ![Jornadas e metas](mockups/cenarios.png) | ![Quilômetros e minutos](mockups/ciclo.png) | ![Limites sem formulário](mockups/leitura.png) |
+
+Use **Cenários → Ciclo de referência** para informar a distância e o tempo. Para retirar a simulação, limpe os dois campos. Depois de aplicar, use **Calcular → Relatório**. Alterne entre a síntese e **Ver detalhamento**. A folha é somente para leitura, inclusive em tela.
+
+[![Proposta de uma página A4 com os 36 resultados](mockups/analitico.png)](mockups/analitico.pdf)
+
+[Proposta analítica em A4](mockups/analitico.pdf) · [Critérios e escopo futuro](../../_RCF/cenarios.md) · [Amostra de 36 contextos](exemplos/cenarios.json)
 
 ## Ferramentas e gestão financeira
 
-[Comparação com o produto, fontes e fórmulas](ferramentas.md) · [Relatório resumido em duas colunas](mockups/relatorio.pdf) · [Impressão detalhada do aplicativo](mockups/aplicativo.pdf)
+[Comparação com o produto, fontes e fórmulas](ferramentas.md) · [Relatório resumido em duas colunas](mockups/relatorio.pdf) · [Referência anterior do aplicativo · duas páginas](mockups/aplicativo.pdf)
 
-Em **Mais ferramentas**, toque no nome da seção no topo para trocar de painel. No desktop, escolha uma aba. As alterações do orçamento valem após **Aplicar** e exigem recálculo. Para testar o relatório, informe 10 km e 30 minutos no ciclo e compare os dois pisos de repasse. Use **Sobre** no menu de edição ou no rodapé para consultar autoria, repositório e licenças.
+Em **Mais ferramentas**, toque no nome da seção no topo para trocar de painel. No desktop, escolha uma aba. As alterações do orçamento valem após **Aplicar** e exigem recálculo. O exemplo já considera um ciclo de 10 km e 30 minutos. Use **Sobre** no menu de edição ou no rodapé para consultar autoria, repositório e licenças.
 
 | Acesso compacto | Ferramentas | Oferta |
 | --- | --- | --- |
@@ -22,11 +36,11 @@ Em **Mais ferramentas**, toque no nome da seção no topo para trocar de painel.
 
 ## Crie ou abra um cálculo
 
-- **Novo** abre um orçamento independente para o perfil, a jornada e a meta selecionados. Informe mês, repasse, distância, origem da estimativa e preço por litro. Em **Opções avançadas**, escolha se as duas metas usam os mesmos dados. Confirme a substituição em **Criar cálculo**.
-- **Abrir** valida e mostra a prévia do JSON antes de substituir o rascunho. Experimente os arquivos fictícios [inicial](exemplos/inicial.json) e [com custos editados](exemplos/custos.json).
-- **Salvar** solicita o download das entradas no formato v16. Confira o arquivo na pasta de downloads. Recarregar a página restaura a amostra. A coleção local em **Arquivos** fica separada da aplicação. Salve o plano gerencial em **Reservas** se quiser recuperar essas hipóteses.
+- **Novo** abre um orçamento independente para o perfil selecionado, com os padrões restaurados em 6 h/d e 1S. Informe mês, repasse, distância, origem da estimativa e preço por litro. Em **Opções avançadas**, escolha se todas as metas usam os mesmos dados. Confirme a substituição em **Criar cálculo**.
+- **Abrir** valida e mostra a prévia do JSON antes de substituir o rascunho. Experimente os arquivos anteriores da v16 [inicial](exemplos/inicial.json) e [com custos editados](exemplos/custos.json).
+- **Salvar** solicita o download das entradas no formato exclusivo do estudo `estudo-cenarios-1`. O aplicativo atual não abre esse formato. Confira o arquivo na pasta de downloads. Recarregar a página restaura a amostra. A coleção local em **Arquivos** fica separada da aplicação. Salve o plano gerencial em **Reservas** se quiser recuperar essas hipóteses.
 - **Editar dados** abre as configurações. Jornada, dízimo e demais opções pertencem à combinação de perfil, jornada e meta indicada. A competência e o etanol são compartilhados. A aparência fica no fim desse painel.
-- **Calcular** valida o rascunho e percorre as três jornadas do perfil. A barra reflete as etapas concluídas. Pausas curtas permitem acompanhar a demonstração. Uma falha no contexto selecionado ou cancelamento mantém o aviso de pendência.
+- **Calcular** valida o rascunho e percorre as jornadas cadastradas do perfil. A barra reflete as etapas concluídas. Pausas curtas permitem acompanhar a demonstração. Uma falha no contexto selecionado ou cancelamento mantém o aviso de pendência.
 
 | Criar | Configurar | Abrir |
 | --- | --- | --- |
@@ -52,15 +66,15 @@ Assim que você altera um dado, o painel avisa que o resultado ainda reflete as 
 
 [![Aviso persistente e despesa com período original](mockups/pendente.png)](mockups/pendente.png)
 
-![Cálculo em andamento com três de cinco etapas concluídas](mockups/progresso.png)
+![Cálculo em andamento com três de seis etapas concluídas](mockups/progresso.png)
 
 ## Reproduza o exemplo de impressão
 
-1. Abra [o arquivo inicial](exemplos/inicial.json) e calcule o perfil **Equilibrado**, 6 h/dia, meta de 100%. O repasse de R$ 4.820,00 deixa R$ 1.842,00.
+1. Abra [o exemplo atualizado](exemplos/cenarios.json) e calcule o perfil **Equilibrado**, 6 h/dia, meta de 100%. O repasse de R$ 4.820,00 deixa R$ 1.842,00.
 2. Em **Editar dados → Veículo e combustível**, troque o preço de R$ 4,00 para R$ 5,00 por litro. Os 250 litros projetados reduzem o lucro para R$ 1.592,00.
-3. Aplique, selecione **8 h/dia** e use **Calcular**. O lucro passa a R$ 2.175,00. Em **Relatório**, digite 10 km e 30 min para reproduzir a combinação da prova. Use **Imprimir ou salvar PDF** com papel A4. Compare os dois documentos no fim da galeria.
+3. Aplique, selecione **8 h/dia** e use **Calcular**. O lucro passa a R$ 2.175,00. Confira os limites em **Relatório**. Use **Imprimir ou salvar PDF** com papel A4. Compare os dois documentos no fim da galeria.
 
-A amostra cruza três perfis, três jornadas e duas metas, com premissas editáveis por objetivo. As quantidades de despesas por uso pertencem ao perfil e são independentes da distância da jornada, como no arquivo de cálculo.
+A amostra cruza três perfis, quatro jornadas e três metas, com premissas editáveis por objetivo. As quantidades de despesas por uso pertencem ao perfil e são independentes da distância da jornada, como no arquivo de cálculo.
 
 ## Galeria
 
@@ -74,7 +88,7 @@ A amostra cruza três perfis, três jornadas e duas metas, com premissas editáv
 
 | Tablet · navegação lateral | Desktop · comparação em déficit |
 | --- | --- |
-| ![Layout de tablet com barra lateral](mockups/tablet.png) | ![Jornada de três horas com déficit nos dois objetivos](mockups/jornadas.png) |
+| ![Layout de tablet com barra lateral](mockups/tablet.png) | ![Jornada de quatro horas com déficit nos três objetivos](mockups/jornadas.png) |
 
 | A4 · antes | A4 · após alteração |
 | --- | --- |
