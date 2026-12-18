@@ -1,0 +1,1 @@
+Além disso, a partir do momento que houve alguma alteração de dado e enquanto os valores apresentados em tela não forem atualizado DEVE haver informação perceptível e compatível indicando que õs dados aprsentados não estão atualizados conforme as novas alterações.

@@ -33,3 +33,5 @@ A importação em src/styles.scss:7 resolve src/_offer-report.scss. A [revisão 
 2. FT-018 · Reutilizar validação oficial e apuração local, sem alterar src ou dist. Demonstrar novo, abrir, salvar, execução com progresso real, parâmetros, ajuda, custos fixos, por uso e recorrentes, dízimo e opcionais por escopo. Verificar ida e volta do JSON, cancelamento, rejeição, edição, impressão e responsividade. Capturar telas de orientação.
 
 [Terceiro adendo](../../requests/FT-017/adendo-03.md) de 18/12/2026, SHA-256 `6904fe8be36d9d8fe05152b771e4245c523fba4d3f14f0ef3aab917a53c99115`. O item 8 exige valor e período na interface. Manter ambos ao reabrir. Converter automaticamente só quando o formato não tiver a periodicidade. Permanecem FT-017/018 e prototipação exclusiva.
+
+[Quarto adendo](../../requests/FT-017/adendo-04.md) de 18/12/2026, SHA-256 `2398030630290db952842e8aa5db41b1734328599bed2bcd776f193f70ab115d`. FT-017/018, item 11. Verificar aviso imediato e persistente inclusive em navegação, download, cancelamento e erro. Trabalho anterior preservado.
