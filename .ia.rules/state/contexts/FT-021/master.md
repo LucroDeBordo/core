@@ -4,3 +4,5 @@
 
 1. FT-021 · Atualizar RCF e gestão para as quatro jornadas, três metas, combinações configuráveis com mínimo de uma válida, cache de 30 dias e duas colunas. Distinguir os padrões antigos e a referência do cálculo salvo.
 2. FT-022 · Após a norma, integrar catálogo por documento, validação e migração, editores em ambas as interfaces, dependentes, consulta em segundo plano e impressão. Conferir round-trip, isolamento, casos inválidos e falha de rede. Verificar no navegador e PDF a legibilidade e o conteúdo completo. Preservar dist e os dados anteriores.
+
+[Adendo do usuário](../../requests/FT-021/adendo-01.md) · 5d2e15883850d50b86b39e84b685b7cde6c53f5bcdf91ca56ce0e3b15518affc · FT-021/022. Converter a jornada de 3 em 4 horas também no legado, sem excluir entradas ou permitir recadastro de 3 horas.
