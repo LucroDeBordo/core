@@ -16,5 +16,4 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-012** — Interface e relatório do cálculo. Validar as tabelas de resultados, o fluxo por teclado e a impressão em A4.
 - **FT-014** — Painéis por domínio. Validar a navegação pelos painéis e a composição do orçamento por cenário.
 - **FT-016** — Custos configuráveis e cálculo persistido. Validar a recuperação do cálculo v16, seus custos e a leitura dos arquivos legados.
-- **FT-017** — Decisões de UX do estudo. Definir critérios verificáveis e avaliar bibliotecas para o protótipo.
 - **FT-018** — Protótipo responsivo e A4. Demonstrar navegação adaptativa, edição e impressão fora do produto.

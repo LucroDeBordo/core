@@ -109,6 +109,70 @@
     },
     {
       "artifacts": [
+        "docs/ux/editores.js",
+        "docs/ux/estudo.css",
+        "docs/ux/interacoes.js",
+        "docs/ux/modelo.ts"
+      ],
+      "commit": "",
+      "ft": "FT-018",
+      "id": "ffda80d1f83d2c5acc9895e2",
+      "line": 17,
+      "rcf": "_RCF/prototipo-responsivo.md",
+      "sentenceSha256": "d738bf7428b1e73180c0af14ded68c3a816fa411a4caead8abc74c6b4c08bb0b",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "docs/ux/editores.js",
+        "docs/ux/estudo.css",
+        "docs/ux/interacoes.js",
+        "docs/ux/modelo.ts"
+      ],
+      "commit": "",
+      "ft": "FT-018",
+      "id": "17c445fff29c9ca892fba6fb",
+      "line": 19,
+      "rcf": "_RCF/prototipo-responsivo.md",
+      "sentenceSha256": "9b48fe4be85fe2f9ca8c816f665f4b72e667443c9b418c48e7cd8c1bfb8e5096",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "docs/ux/editores.js",
+        "docs/ux/estudo.css",
+        "docs/ux/interacoes.js",
+        "docs/ux/modelo.ts"
+      ],
+      "commit": "",
+      "ft": "FT-018",
+      "id": "143dde7d7fcb9c773abb26f9",
+      "line": 21,
+      "rcf": "_RCF/prototipo-responsivo.md",
+      "sentenceSha256": "be35615c3b012cfd644d2ebcfa27315925b6d9ff1c8e3b788aec2220b8e92ff9",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "docs/ux/editores.js",
+        "docs/ux/estudo.css",
+        "docs/ux/interacoes.js",
+        "docs/ux/modelo.ts"
+      ],
+      "commit": "",
+      "ft": "FT-018",
+      "id": "6c084dfca728eea5526f5c23",
+      "line": 23,
+      "rcf": "_RCF/prototipo-responsivo.md",
+      "sentenceSha256": "8736a70a440a37c2bd8bc1730b56d3be3574ba9245cccbb464204c7b96f12021",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/domain/model.ts",
         "src/main.tsx"
       ],
