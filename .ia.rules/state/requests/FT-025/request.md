@@ -1,0 +1,1 @@
+Mas o objetivo é apenas identificar o usuário autenticado, não impedir que alguém execute uma cópia local do código. Nesse contexto, reavalie a viabilidade do Firebase Authentication gratuito (se ele obter o source do github) e, se pertinente, normatize e prototipe a UI.

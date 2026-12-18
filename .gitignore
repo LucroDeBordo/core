@@ -298,3 +298,8 @@
 !/.ia.rules/state/requests/FT-023/*.md
 !/.ia.rules/state/contexts/FT-023/
 !/.ia.rules/state/contexts/FT-023/master.md
+
+!/.ia.rules/state/requests/FT-025/
+!/.ia.rules/state/requests/FT-025/request.md
+!/.ia.rules/state/contexts/FT-025/
+!/.ia.rules/state/contexts/FT-025/master.md
