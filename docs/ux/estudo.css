@@ -2,15 +2,7 @@
 * { box-sizing:border-box }
 :root { font:100%/1.45 "Segoe UI",system-ui,sans-serif; scroll-padding-block:2rem 7rem }
 body {
-  --bg:#f3f6f6; --paper:#fff; --ink:#112d31; --sub:#52696c; --line:#dfe7e7;
-  --main:#006959; --mint:#e3f5ed; --warn:#a34222; --focus:#007769;
-  --c0:#027e70; --c1:#56c7ae; --c2:#ffbb57; --c3:#7883d9; --c4:#de795b;
   margin:0; background:var(--bg); color:var(--ink); font-variant-numeric:tabular-nums;
-}
-body.dark {
-  color-scheme:dark; --bg:#0e2123; --paper:#193134; --ink:#f1f9f9;
-  --sub:#b1c8c8; --line:#375355; --main:#89ebcf; --mint:#174c43;
-  --warn:#ffb28b; --focus:#ffdb77;
 }
 h1,h2,h3,p { margin:0 }
 h1 { font-size:clamp(1.65rem,3vw,2.1rem); letter-spacing:-.045em; line-height:1.2 }
@@ -38,7 +30,7 @@ header { background:var(--paper); border-bottom:1px solid var(--line) }
 .bar { min-height:4.9rem; container-type:inline-size; flex-wrap:wrap }
 .brand { color:var(--ink); font-size:1.4rem; letter-spacing:-.055em; font-weight:750 }
 .brand:hover { text-decoration:none }
-.brand span { width:2.42rem; aspect-ratio:1; background:#076c5d; color:#e4fd9e; border-radius:32%; display:grid; place-items:center }
+.brand span { width:2.42rem; aspect-ratio:1; background:var(--logo); color:var(--logo-icon); border-radius:32%; display:grid; place-items:center }
 .brand .icon { width:1.55rem; height:1.55rem; stroke-width:2.25 }
 nav { display:flex; gap:.4rem }
 nav a { padding-inline:1.1rem; color:var(--sub); border-radius:.8rem; font-size:.95rem }
@@ -66,35 +58,35 @@ select:hover { border-color:var(--main) }
 .resumo .comparison { grid-row:2/4; align-self:stretch }
 .jornadas .comparison { grid-column:1/-1 }
 .card,.hero,#folha,dialog { border-radius:1.35rem }
-.card,#folha { padding:1.55rem; border:1px solid var(--line); background:var(--paper); box-shadow:0 .24rem .65rem #123b3803 }
+.card,#folha { padding:1.55rem; border:1px solid var(--line); background:var(--paper); box-shadow:0 .24rem .65rem var(--hairline) }
 .row a,.text { font-size:.9rem; gap:.35rem; flex:none }
 .card h2 .icon { color:var(--main); width:1.46rem; height:1.46rem }
 .row + p { margin:.18rem 0 1.1rem }
 .card .row { margin-top:-.45rem }
-.hero { color:white; background:#073e3b; box-shadow:0 .5rem 1.8rem #00463712; --focus:#ffdc82 }
+.hero { color:var(--inverse); background:var(--hero); box-shadow:0 .5rem 1.8rem var(--shadow); --focus:var(--sunlight) }
 .scene {
-  background:url("estrada.svg") no-repeat right bottom; background-size:auto 100%;
+  background:var(--road) no-repeat right bottom; background-size:auto 100%;
   padding:1.5rem 2rem 1.7rem; border-radius:1.35rem 1.35rem 0 0;
 }
-.concept { font-weight:550; color:#ddf3ee; gap:.05rem }
+.concept { font-weight:550; color:var(--hero-light); gap:.05rem }
 .hint { position:relative; display:inline-block }
-.hint .square:hover { color:white; background:#ffffff26 }
+.hint .square:hover { color:var(--inverse); background:var(--glass) }
 [role=tooltip] {
   display:none; position:absolute; width:15rem; left:50%; top:100%; transform:translateX(-50%);
-  color:#102c29; font-size:.9rem; font-weight:500; padding:.86rem; background:white;
-  border-radius:.8rem; z-index:3; box-shadow:0 .5rem 1.7rem #0003;
+  color:var(--shade); font-size:.9rem; font-weight:500; padding:.86rem; background:var(--inverse);
+  border-radius:.8rem; z-index:3; box-shadow:0 .5rem 1.7rem var(--depth);
 }
 .hint:not(.dismissed):is(:hover,:focus-within) [role=tooltip] { display:block }
 .profit { display:block; font-size:clamp(2.1rem,4vw,3.45rem); font-weight:650; letter-spacing:-.05em; line-height:1.18 }
-.balance { background:#cafaad; color:#143d29; border-radius:2rem; padding:.38rem .72rem; font-size:.9rem; font-weight:650; width:fit-content; margin:1.25rem 0 .65rem; gap:.4rem }
+.balance { background:var(--gain); color:var(--gain-ink); border-radius:2rem; padding:.38rem .72rem; font-size:.9rem; font-weight:650; width:fit-content; margin:1.25rem 0 .65rem; gap:.4rem }
 .balance svg { width:1.08rem }
-.low { background:#ffdbab; color:#582b16 }
-.target { color:#e5f3f0; font-size:.84rem }
-.stats { border-top:1px solid #ffffff23; display:grid; grid-template-columns:1fr 1fr .8fr; padding:1.35rem 2rem 1.5rem }
-.stats div { font-size:.88rem; color:#c5deda }
-.stats .icon { width:1.05rem; height:1.05rem; color:#9ceacb; margin-right:.5rem; vertical-align:-.19rem }
-.stats div+div { border-left:1px solid #ffffff38; padding-left:clamp(1rem,3vw,2.8rem) }
-.stats strong { display:block; margin-top:.2rem; color:white; font-size:1.35rem; letter-spacing:-.025em }
+.low { background:var(--loss); color:var(--loss-ink) }
+.target { color:var(--hero-light); font-size:.84rem }
+.stats { border-top:1px solid var(--glass); display:grid; grid-template-columns:1fr 1fr .8fr; padding:1.35rem 2rem 1.5rem }
+.stats div { font-size:.88rem; color:var(--hero-sub) }
+.stats .icon { width:1.05rem; height:1.05rem; color:var(--hero-icon); margin-right:.5rem; vertical-align:-.19rem }
+.stats div+div { border-left:1px solid var(--divider); padding-left:clamp(1rem,3vw,2.8rem) }
+.stats strong { display:block; margin-top:.2rem; color:var(--inverse); font-size:1.35rem; letter-spacing:-.025em }
 .costs { display:flex; flex-direction:column }
 .ring { position:relative; display:grid; place-items:center; width:12.8rem; max-width:100%; margin:1rem auto 1.6rem; flex:1 }
 .ring svg { width:100%; transform:rotate(-90deg); stroke-width:14; fill:none }
@@ -126,14 +118,14 @@ footer { padding:1.5rem 0 2.3rem; font-size:.84rem }
 
 /* Diálogos modais usam o foco e a pilha do navegador. */
 dialog { margin:auto 0 auto auto; width:min(100%,26rem); max-width:100%; max-height:100dvh; height:100dvh; background:var(--paper); color:var(--ink); border:none; border-radius:1.35rem 0 0 1.35rem; padding:1.7rem }
-dialog::backdrop { background:#011c2190 }
+dialog::backdrop { background:var(--scrim) }
 dialog p,dialog label { margin:1.2rem 0 }
 dialog label { font-weight:600; margin-bottom:.5rem }
 .option { border-bottom:1px solid var(--line); min-height:3.5rem; margin:0 }
-.option input { width:1.4rem; height:1.4rem; accent-color:#007568 }
+.option input { width:1.4rem; height:1.4rem; accent-color:var(--main) }
 input[type=text] { padding:.85rem; margin-bottom:.5rem }
 .primary,.secondary { padding:.7rem 1rem; border-radius:.8rem }
-.primary { background:var(--main); color:var(--paper) }
+.primary { background:var(--main); color:var(--on-main) }
 .primary:hover { box-shadow:0 0 0 .2rem var(--line) }
 .secondary { border:1px solid var(--line) }
 .actions { justify-content:end; margin-top:1.7rem }
@@ -179,7 +171,7 @@ dialog[open] { animation:lateral .19s ease-out }
   .vehicle .row { gap:.1rem }
 }
 @media (max-width:54rem) {
-  .scene { background-size:100% 100%,auto 100%; background-image:linear-gradient(90deg,#073e3b 0%,#073e3bda 34%,transparent 82%),url(estrada.svg) }
+  .scene { background-size:100% 100%,auto 100%; background-image:linear-gradient(90deg,var(--hero) 0%,var(--hero-soft) 34%,transparent 82%),var(--road) }
   .resumo .costs,.vehicle { grid-column:1/-1 }
   .resumo .vehicle { grid-row:4 }
   .costs { display:grid; grid-template-columns:42% 1fr; column-gap:1.25rem }
@@ -204,7 +196,7 @@ dialog[open] { animation:lateral .19s ease-out }
   .selectors svg:last-child { right:.55rem }
   select { padding:.66rem 1.8rem .66rem 2.22rem }
   .context { font-size:.8rem; gap:.28rem }
-  .scene { padding:1rem 1.15rem 1.25rem; background-image:linear-gradient(90deg,#073e3b 0%,#073e3bcb 43%,transparent 76%),linear-gradient(#073e3b 25%,transparent 46%),url(estrada.svg); background-size:100% 100%,100% 100%,auto 75% }
+  .scene { padding:1rem 1.15rem 1.25rem; background-image:linear-gradient(90deg,var(--hero) 0%,var(--hero-soft) 43%,transparent 76%),linear-gradient(var(--hero) 25%,transparent 46%),var(--road); background-size:100% 100%,100% 100%,auto 75% }
   .profit { font-size:2.25rem }
   .balance { margin:1rem 0 .7rem; font-size:.8rem; gap:.3rem; padding:.27rem .58rem }
   .target { font-size:.78rem; max-width:11rem }
@@ -248,7 +240,7 @@ dialog[open] { animation:lateral .19s ease-out }
   .card { padding:.8rem }
   .row { flex-wrap:wrap; gap:.1rem }
   .matrix { padding:.5rem }
-  .scene { background-image:linear-gradient(90deg,#073e3b 0%,#073e3bcc 48%,transparent 81%),linear-gradient(#073e3b 34%,transparent 56%),url(estrada.svg); background-size:100% 100%,100% 100%,auto 66% }
+  .scene { background-image:linear-gradient(90deg,var(--hero) 0%,var(--hero-soft) 48%,transparent 81%),linear-gradient(var(--hero) 34%,transparent 56%),var(--road); background-size:100% 100%,100% 100%,auto 66% }
   .matrix span { font-size:.76rem }
   .stats strong { overflow-wrap:anywhere }
   .details summary { flex-wrap:wrap; font-size:.78rem }
@@ -261,7 +253,7 @@ dialog[open] { animation:lateral .19s ease-out }
 @media (max-width:21rem) {
   .stats { grid-template-columns:1fr 1fr; row-gap:.7rem }
   .stats div:last-child { border:0; padding-left:0; grid-column:1/-1; display:flex; gap:.5rem; align-items:baseline }
-  .scene { background-size:100% 100%,100% 100%,auto 53%; background-image:linear-gradient(90deg,#073e3b 0%,#073e3bec 57%,transparent 94%),linear-gradient(#073e3b 47%,transparent 75%),url(estrada.svg) }
+  .scene { background-size:100% 100%,100% 100%,auto 53%; background-image:linear-gradient(90deg,var(--hero) 0%,var(--hero-strong) 57%,transparent 94%),linear-gradient(var(--hero) 47%,transparent 75%),var(--road) }
   .target { max-width:9rem }
   .concept { font-size:.92rem }
   .profit { font-size:1.64rem }
@@ -290,7 +282,7 @@ th:not(:first-child),td { text-align:right; padding-left:.5em }
 }
 @page { size:A4 portrait; margin:15mm }
 @media print {
-  body,body.dark { --ink:#111; --sub:#333; --main:#103c39; --line:#a6a6a6; --paper:white; --bg:white; color-scheme:light; display:block; padding:0; overflow:visible!important }
+  body,body.dark { display:block; padding:0; overflow:visible!important }
   body > :not(main,svg),main > :not(#folha),#painel.relatorio,dialog[open],dialog::backdrop { display:none!important }
   main.wrap,#folha,#folha[hidden] { display:block!important; width:100%; max-width:none; border:0; margin:0; padding:0; box-shadow:none; font-size:11.5pt }
   thead { display:table-header-group }
@@ -299,7 +291,6 @@ th:not(:first-child),td { text-align:right; padding-left:.5em }
 }
 
 /* Espaço de trabalho e controles de arquivo. */
-body { --c5:#5e9acb; --c6:#ad6ca8; --c7:#98b655; --c8:#b28e78 }
 [hidden] { display:none!important }
 .workbar,.files,.commands,.rowControls,.grupos,.toggle,.fieldName,.lancamento,.running li,#pendencia:not([hidden]) {
   display:flex; align-items:center; gap:.6rem
@@ -311,16 +302,16 @@ body { --c5:#5e9acb; --c6:#ad6ca8; --c7:#98b655; --c8:#b28e78 }
 .commands { margin-left:auto }
 #estado { font-size:.83rem; font-weight:600; color:var(--main); border-left:1px solid var(--line); padding:.4rem 1rem }
 #estado.bad { color:var(--warn) }
-#pendencia,#mudanca,.nota { background:#fff1ce; color:#653800; border:1px solid #ebc486; padding:.7rem 1rem; border-radius:.85rem; font-size:.92rem }
-#pendencia { position:sticky; top:.4rem; z-index:4; margin:.3rem 0 1rem; box-shadow:0 .25rem .85rem #4e310914 }
+#pendencia,#mudanca,.nota { background:var(--notice); color:var(--notice-ink); border:1px solid var(--notice-line); padding:.7rem 1rem; border-radius:.85rem; font-size:.92rem }
+#pendencia { position:sticky; top:.4rem; z-index:4; margin:.3rem 0 1rem; box-shadow:0 .25rem .85rem var(--shadow) }
 #pendencia button,.nota button { color:inherit; text-decoration:underline; margin-left:auto }
 #mudanca { margin-top:.7rem; font-size:.85rem }
-#aviso { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%); max-width:90%; width:max-content; border-radius:.8rem; font-size:.9rem; padding:1rem 1.25rem; background:#113938; color:white; box-shadow:0 .7rem 2rem #0002; z-index:8; pointer-events:none }
+#aviso { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%); max-width:90%; width:max-content; border-radius:.8rem; font-size:.9rem; padding:1rem 1.25rem; background:var(--hero); color:var(--inverse); box-shadow:0 .7rem 2rem var(--depth); z-index:8; pointer-events:none }
 .pending { scroll-padding-top:6rem }
 :root:has(.pending) { scroll-padding-top:7rem }
 .grupos { background:var(--bg); padding:.28rem; margin:1.35rem 0 .45rem; border-radius:.95rem }
 .tab { flex:1; font-size:.94rem }
-.tab[aria-pressed=true] { background:var(--paper); color:var(--main); box-shadow:0 .12rem .38rem #122c3014 }
+.tab[aria-pressed=true] { background:var(--paper); color:var(--main); box-shadow:0 .12rem .38rem var(--shadow) }
 .ledger .filtro { margin:.1rem 0 .25rem }
 .filtro [aria-pressed=true] { text-decoration:underline }
 .lancamento { border-top:1px solid var(--line); padding-block:1rem; gap:.9rem }
@@ -329,9 +320,9 @@ body { --c5:#5e9acb; --c6:#ad6ca8; --c7:#98b655; --c8:#b28e78 }
 .lancamento strong { font-size:.91rem; text-align:right }
 .rowControls { gap:.15rem }
 .rowControls [data-act=remover] { color:var(--warn) }
-input[role=switch] { appearance:none; background:#637879; border-radius:2rem; margin:0; width:2.6rem; height:1.55rem; padding:.2rem; flex:none; cursor:pointer; transition:background .16s }
-input[role=switch]::before { content:""; display:block; width:1.15rem; aspect-ratio:1; border-radius:50%; background:white; transition:transform .16s }
-input[role=switch]:checked { background:#007562 }
+input[role=switch] { appearance:none; background:var(--track); border-radius:2rem; margin:0; width:2.6rem; height:1.55rem; padding:.2rem; flex:none; cursor:pointer; transition:background .16s }
+input[role=switch]::before { content:""; display:block; width:1.15rem; aspect-ratio:1; border-radius:50%; background:var(--thumb); transition:transform .16s }
+input[role=switch]:checked { background:var(--checked) }
 input[role=switch]:checked::before { transform:translateX(1.05rem) }
 .rowControls input { margin:.6rem .45rem .6rem 0; outline-offset:.18rem }
 aside { display:grid; gap:1.1rem }
@@ -609,3 +600,6 @@ button.matrix { grid-template-columns:1fr 1fr;gap:.55rem;padding:.7rem; border-c
   #folha .comparison td { display:flex;justify-content:space-between;gap:.5rem;padding:.38rem .25rem;font-size:.82rem }
   #folha .comparison td::before { content:attr(data-meta);text-align:left;font-weight:500;color:var(--sub) }
 }
+
+/* O contorno delimita os campos independentemente da cor do cartão. */
+body :is(.campo input,.campo select,.selectors select,#editor .axis-row input,button.secondary):not([aria-invalid=true]) { border-color:var(--control) }

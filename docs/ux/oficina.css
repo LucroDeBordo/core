@@ -6,11 +6,10 @@
  * github.com/jcempro/uber · FT-020 · _RCF/gestao.md
  */
 .finance {
-  --ink:#14392f;
-  --accent:#066453;
+  --accent:var(--main);
   color: var(--ink);
-  background: white;
-  border: 1px solid #c9dfd9;
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-radius: 1.2rem;
   padding: clamp(0.85rem, 3vw, 1.8rem);
   margin-block: 1rem;
@@ -41,10 +40,10 @@
   min-width: 0;
   padding: 0.6rem 0.8rem;
   font: inherit;
-  border: 1px solid #98b6ae;
+  border: 1px solid var(--control);
   border-radius: 0.68rem;
   color: var(--ink);
-  background: white;
+  background: var(--paper);
 }
 .finance :is(input:not([type=checkbox]), select) {
   display: block;
@@ -67,10 +66,10 @@
 }
 .finance button:first-of-type {
   background: var(--accent);
-  color: white;
+  color: var(--on-main);
 }
 .finance :focus-visible {
-  outline: 3px solid #1684b1;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .finance label {
@@ -94,19 +93,19 @@
 .finance small {
   display: block;
   font-size: 0.88rem;
-  color: #455e59;
+  color: var(--sub);
   font-weight: 400;
   margin: 0.3rem 0;
 }
 .finance .minimum-guide, .finance .finance-summary, .finance .finance-note {
   padding: 1rem;
-  background: #eef7f3;
+  background: var(--mint);
   border-radius: 1rem;
   margin-block: 1rem;
 }
 .finance .finance-warn {
-  color: #763a08;
-  background: #ffedc7;
+  color: var(--notice-ink);
+  background: var(--notice);
   padding: 0.75rem;
   border-radius: 0.65rem;
 }
@@ -122,7 +121,7 @@
   display: list-item;
 }
 .finance details.finance-block {
-  border-top: 1px solid #cadcd6;
+  border-top: 1px solid var(--line);
   padding-block: 0.4rem;
 }
 .finance .finance-block > summary {
@@ -149,7 +148,7 @@
   gap: 0.6rem;
   flex-wrap: wrap;
   padding: 0.5rem 0;
-  border-bottom: 1px solid #ccded8;
+  border-bottom: 1px solid var(--line);
 }
 .finance dd {
   font-weight: 700;
@@ -217,7 +216,7 @@
 .ride-guide td, .ride-guide th {
   padding: 0.32rem 0.15rem;
   text-align: right;
-  border-bottom: 1px solid #a5bcb6;
+  border-bottom: 1px solid var(--line);
 }
 .ride-guide th:first-child {
   text-align: left;
@@ -240,7 +239,7 @@
 .ride-guide input {
   min-height: 44px;
   border-radius: 0.6rem;
-  border: 1px solid #8da9a0;
+  border: 1px solid var(--control);
   padding: 0.55rem;
   background: transparent;
   color: inherit;
@@ -262,9 +261,9 @@
   }
 }
 dialog.about-screen {
-  background: #fff;
-  color: #153e35;
-  border: 1px solid #cee1da;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
   margin: auto;
   padding: 0;
   width: min(36rem, 94vw);
@@ -272,11 +271,11 @@ dialog.about-screen {
   overflow: auto;
   border-radius: 1.35rem;
   text-align: left;
-  box-shadow: 0 20px 70px rgba(0, 28, 40, 0.2509803922);
+  box-shadow: 0 20px 70px var(--depth);
   line-height: 1.5;
 }
 dialog.about-screen::backdrop {
-  background: rgba(6, 46, 43, 0.7019607843);
+  background: var(--scrim);
 }
 dialog.about-screen > div {
   padding: clamp(1rem, 4vw, 2rem);
@@ -286,7 +285,7 @@ dialog.about-screen h2, dialog.about-screen h3 {
   margin: 0.5rem 0;
 }
 dialog.about-screen small {
-  color: #057360;
+  color: var(--main);
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -296,7 +295,7 @@ dialog.about-screen p {
   margin: 0.65rem 0;
 }
 dialog.about-screen a, dialog.about-screen summary, dialog.about-screen button {
-  color: #056653;
+  color: var(--main);
   font-weight: 650;
   cursor: pointer;
 }
@@ -309,15 +308,15 @@ dialog.about-screen form {
   top: 0.6rem;
 }
 dialog.about-screen button {
-  border: 1px solid #bfd8cd;
-  background: #f2faf7;
+  border: 1px solid var(--line);
+  background: var(--mint);
   border-radius: 1rem;
   padding: 0.5rem 0.9rem;
   min-height: 44px;
 }
 dialog.about-screen details {
   border: 0;
-  border-top: 1px solid #cee1da;
+  border-top: 1px solid var(--line);
   margin: 0;
   background: none;
   padding: 0;
@@ -330,7 +329,7 @@ dialog.about-screen pre {
   font: 0.88rem/1.55 ui-monospace, monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #23403e;
+  color: var(--ink);
 }
 
 button.about-link {
@@ -352,7 +351,7 @@ button.about-link {
   html[data-print-report=budget] .budget-report {
     font-size: 9pt;
     line-height: 1.2;
-    color: #10271f;
+    color: var(--ink);
   }
   html[data-print-report=budget] .budget-report table {
     width: 100%;
@@ -416,7 +415,7 @@ button.about-link {
   }
   html[data-print-report=budget] .budget-report .ride-guide .levels {
     padding: 2mm 0;
-    border-block: 1px solid #689688;
+    border-block: 1px solid var(--line);
   }
   html[data-print-report=budget] .budget-report .ride-guide table {
     font-size: 9.5pt;
@@ -529,7 +528,7 @@ button.about-link {
   #oficina .tool-head .commit-tool {
     justify-self: end;
     background: var(--main);
-    color: var(--paper);
+    color: var(--on-main);
     border-radius: 0.85rem;
   }
   #oficina .tool-sheet {
@@ -546,7 +545,7 @@ button.about-link {
     color: var(--ink);
   }
   #oficina .tool-sheet::backdrop {
-    background: rgba(6, 46, 43, 0.5215686275);
+    background: var(--scrim);
   }
   #oficina .tool-sheet button {
     border: 0;
@@ -606,7 +605,7 @@ button.about-link {
   }
   #oficina .tool-head .commit-tool {
     background: var(--main);
-    color: var(--paper);
+    color: var(--on-main);
   }
   #oficina .tool-head :is(.go-back, .commit-tool) span {
     display: none;
@@ -619,8 +618,8 @@ button.about-link {
 }
 @media screen {
   #oficina .dock p {
-    background: #ffedc7;
-    color: #763a08;
+    background: var(--notice);
+    color: var(--notice-ink);
     padding: 0.5rem;
     margin: 0;
     border-radius: 0.7rem;
@@ -725,10 +724,7 @@ button.about-link {
     color: var(--main);
   }
   #oficina .finance a {
-    color: #066453;
-  }
-  #oficina .finance, #converter .finance {
-    color-scheme: light;
+    color: var(--main);
   }
   #oficina .expense-context button:last-child {
     display: none;
@@ -945,4 +941,7 @@ body.tools {
   #folha .sheet-grid small {
     font-size: 8.7pt;
   }
+}
+#oficina .surface :is(input:not([type=checkbox], [type=radio]), select, textarea):not(.finance *) {
+  border-color: var(--control);
 }

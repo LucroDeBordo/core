@@ -1,0 +1,118 @@
+<!-- MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md -->
+<svg data-paleta="iris" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 270" fill="none">
+  <style><![CDATA[/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
+ * github.com/jcempro/uber · FT-024 · _RCF/identidade.md · demonstração isolada
+ */
+/* Ajuste os matizes em graus. A raiz é compartilhada pelo documento e pela arte. */
+:root {
+  --brand: 171;
+  --sun: 42;
+  --leaf: 103;
+  --alert: 17;
+  --road: url("estrada.svg");
+}
+:root[data-paleta="iris"] {
+  --brand: 244;
+  --sun: 29;
+  --leaf: 164;
+  --alert: 8;
+  --road: url("estrada-iris.svg");
+}
+
+/* Cena original e elementos sobre fundo de marca. */
+:root {
+  --hero:hsl(calc(var(--brand) + 6) 80% 13%);
+  --hero-soft:color-mix(in srgb,var(--hero) 80%,transparent);
+  --hero-strong:color-mix(in srgb,var(--hero) 93%,transparent);
+  --hero-light:hsl(var(--brand) 48% 92%);
+  --hero-sub:hsl(var(--brand) 29% 82%);
+  --hero-icon:hsl(calc(var(--brand) - 14) 66% 77%);
+  --inverse:white;
+  --sunlight:hsl(var(--sun) 100% 76%);
+  --canopy:hsl(var(--brand) 55% 29%);
+  --valley:hsl(calc(var(--brand) - 15) 37% 59%);
+  --ridge:hsl(var(--leaf) 24% 55%);
+  --grove:hsl(calc(var(--brand) - 22) 42% 35%);
+  --pine:hsl(calc(var(--brand) - 2) 51% 23%);
+  --shade:hsl(calc(var(--brand) + 10) 60% 12%);
+  --grass:hsl(calc(var(--leaf) - 20) 40% 51%);
+  --gold:hsl(var(--sun) 68% 68%);
+  --dusk:hsl(calc(var(--brand) - 10) 17% 46%);
+  --cloud:hsl(calc(var(--sun) + 5) 100% 87%);
+  --headlight:hsl(calc(var(--sun) + 6) 100% 79%);
+  --car:hsl(calc(var(--sun) - 7) 94% 62%);
+  --taillight:hsl(var(--alert) 76% 54%);
+  --logo:hsl(var(--brand) 81% 22%);
+  --logo-icon:hsl(calc(var(--leaf) - 29) 97% 82%);
+  --gain:hsl(calc(var(--leaf) - 7) 85% 83%);
+  --gain-ink:hsl(151 54% 15%);
+  --loss:hsl(calc(var(--alert) + 17) 98% 84%);
+  --loss-ink:hsl(var(--alert) 63% 21%);
+  --glass:color-mix(in srgb,var(--inverse) 15%,transparent);
+  --divider:color-mix(in srgb,var(--inverse) 22%,transparent);
+  --scrim:hsl(var(--brand) 70% 8% / .58);
+  --depth:hsl(var(--brand) 40% 8% / .2);
+  --shadow:hsl(var(--brand) 55% 15% / .08);
+  --hairline:hsl(var(--brand) 55% 15% / .015);
+}
+
+]]></style>
+  <defs>
+    <linearGradient id="ceu" x2="0" y2="1">
+      <stop stop-color="var(--canopy)"/><stop offset=".39" stop-color="var(--valley)"/><stop offset=".62" stop-color="var(--sunlight)"/>
+    </linearGradient>
+    <linearGradient id="sombra">
+      <stop stop-color="var(--hero)"/><stop offset=".24" stop-color="var(--hero)" stop-opacity=".87"/><stop offset=".7" stop-color="var(--hero)" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="asfalto" x2=".3" y2="1">
+      <stop stop-color="var(--gold)"/><stop offset="1" stop-color="var(--dusk)"/>
+    </linearGradient>
+    <radialGradient id="luz"><stop stop-color="var(--cloud)"/><stop offset="1" stop-color="var(--headlight)" stop-opacity="0"/></radialGradient>
+    <g id="pinheiro">
+      <path d="M0 0l-8 21 4-2-8 15 6-1-11 20 15-4v10h4V49l14 3-10-19 6 2-8-16 5 2z"/>
+    </g>
+    <g id="bosque">
+      <use href="#pinheiro" x="0" y="12"/><use href="#pinheiro" x="19"/><use href="#pinheiro" x="33" y="19"/><use href="#pinheiro" x="48" y="7"/>
+    </g>
+  </defs>
+  <path fill="url(#ceu)" d="M0 0h550v270H0z"/>
+  <circle fill="url(#luz)" cx="392" cy="103" r="135"/>
+  <circle cx="392" cy="103" r="48" fill="var(--sunlight)"/>
+  <path fill="var(--cloud)" opacity=".48" d="M271 66h83l-21-3c-8-10-22-8-26-5l-9-1-14 6zm151 15h99l-32-5q-12-12-30 0zm-128 11h78l-15-3h-45z"/>
+  <path stroke="var(--pine)" stroke-width="2" stroke-linecap="round" d="M298 45q6 0 9 4 4-6 11-7m10-14q5 0 7 4 3-5 8-5m6 16 5 3 5-4"/>
+  <path fill="var(--ridge)" d="m0 136 211-41 55 13 37-9 81 30 24-10 29 3 83-42 30 10v96H0z"/>
+  <path fill="var(--valley)" d="m0 93 199-21 94 46 32-3 83 29 33-7 47-30 62-11v82H0z"/>
+  <path fill="var(--canopy)" d="M0 55q100-11 190 37l126 46 81 14 73-22 80-28v108H0z"/>
+  <path fill="var(--grass)" d="M0 155q170-25 311-7l94 3q94-9 145-43v129H0z"/>
+  <path fill="var(--ridge)" d="M243 172q82-3 149-17l158-13v128H0z"/>
+  <g fill="var(--grove)">
+    <use href="#bosque" transform="translate(457 122) scale(.53)"/>
+    <use href="#bosque" transform="translate(492 94) scale(.92)"/>
+    <use href="#bosque" transform="translate(266 105) scale(.8)"/>
+  </g>
+  <path fill="var(--grove)" d="M0 124c219-23 266 43 419 51l131-15v110H0z"/>
+  <path fill="var(--pine)" d="M550 143q-58-1-138 42l-143 85h281z"/>
+  <path fill="url(#asfalto)" stroke="var(--gold)" stroke-width="2" d="M378 150c41 3 91 6 7 19-133 20-121 49-58 101h172c-160-53-207-67-109-92 82-21 43-25-12-28Z"/>
+  <path stroke="var(--headlight)" stroke-width="3" stroke-dasharray="18 14" d="M401 270c-115-59-123-74-13-97"/>
+  <path stroke="var(--headlight)" stroke-dasharray="7 6" d="M388 173q100-18-2-23"/>
+  <g fill="var(--hero)">
+    <use href="#bosque" transform="translate(495 91) scale(1.55)"/>
+    <use href="#pinheiro" transform="translate(533 45) scale(2.4)"/>
+    <use href="#bosque" transform="translate(133 63) scale(2.1)"/>
+    <use href="#pinheiro" transform="translate(248 98) scale(1.4)"/>
+  </g>
+  <path fill="var(--hero)" d="M0 126q189 13 260 92l50 52H0zm550 57q-33-7-104 51l87 36h17z"/>
+  <path fill="url(#sombra)" d="M0 0h550v270H0z"/>
+  <!-- Hatch visto de trás na entrada da curva. -->
+  <g transform="translate(338 170) rotate(-5)">
+    <ellipse fill="var(--hero)" opacity=".6" cx="27" cy="41" rx="42" ry="6"/>
+    <g fill="var(--shade)"><rect y="22" width="10" height="21" rx="4"/><rect x="45" y="26" width="10" height="20" rx="4"/></g>
+    <path fill="var(--car)" d="M-6 23 5 6q2-5 10-5h25q7 0 10 6l6 13v16q0 4-5 4H7q-9 0-13-8Z"/>
+    <path fill="var(--sunlight)" d="M5 19 14 4h31l8 16zM3 22h51v12H3z"/>
+    <path fill="var(--pine)" d="M10 17 16 6h27l6 12zM-3 18l10-12 3-1-6 12z"/>
+    <path fill="var(--dusk)" d="M23 7h19l4 8z"/>
+    <path stroke="var(--hero)" stroke-width="5" d="M3 36h50"/>
+    <path fill="var(--taillight)" d="M3 23h13l3 5H5zm51 0H41l-3 5h15z"/>
+    <rect x="23" y="26" width="12" height="5" rx="1" fill="var(--cloud)"/>
+  </g>
+</svg>

@@ -298,7 +298,9 @@ function configuracoes() {
   painel("Editar dados",resumoContexto(),atalhos.map(([a,i,t,d])=>
     acao(a,`<span>${t}<small>${d}</small></span>${icone("ChevronRight")}`,i,"atalho")).join("")+
     avancado(liga("tema","Tema escuro",document.body.classList.contains("dark"),"Altera só a aparência.")+
+    escolha("paleta","Identidade visual",document.documentElement.dataset.paleta||"mata",{mata:"Mata · verde",iris:"Íris · índigo"},"Troca a paleta da demonstração nesta página. Não altera os valores do cálculo.")+
     liga("movimento","Reduzir movimento",document.body.classList.contains("quiet"),"Respeita também a preferência do dispositivo."),"Aparência"));
+  el("paleta").onchange=e=>document.documentElement.dataset.paleta=e.target.value;
   el("tema").onchange=e=>document.body.classList.toggle("dark",e.target.checked);
   el("movimento").onchange=e=>document.body.classList.toggle("quiet",e.target.checked);
 }
