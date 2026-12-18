@@ -8,13 +8,13 @@
         "src/components/FinancialPlan.tsx",
         "src/domain/management.ts"
       ],
-      "commit": "",
+      "commit": "26b3733701dc7b86caf89c6cd850db8dad820b19",
       "ft": "FT-020",
       "id": "cb8a3c64fb2a0c530ab0ced5",
       "line": 5,
       "rcf": "_RCF/gestao.md",
       "sentenceSha256": "0d9167bf5388b42da0244db8388e12e3dadc871b11dcf55859c0c611f997f94e",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -23,13 +23,13 @@
         "src/components/FinancialPlan.tsx",
         "src/domain/management.ts"
       ],
-      "commit": "",
+      "commit": "26b3733701dc7b86caf89c6cd850db8dad820b19",
       "ft": "FT-020",
       "id": "cc29af4f5656136a2ea967c6",
       "line": 7,
       "rcf": "_RCF/gestao.md",
       "sentenceSha256": "654399700a1266231676c60091288dc0e111f1c1e7838a35192196d9c4961725",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -38,13 +38,13 @@
         "src/components/FinancialPlan.tsx",
         "src/domain/management.ts"
       ],
-      "commit": "",
+      "commit": "26b3733701dc7b86caf89c6cd850db8dad820b19",
       "ft": "FT-020",
       "id": "fc5ffdbd730bf395c5325c7d",
       "line": 9,
       "rcf": "_RCF/gestao.md",
       "sentenceSha256": "9693a6e9b06772d7695d5eecf1710dee268e672cd325ad3b5e94f1afa6f7657e",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -53,13 +53,13 @@
         "src/components/FinancialPlan.tsx",
         "src/domain/management.ts"
       ],
-      "commit": "",
+      "commit": "26b3733701dc7b86caf89c6cd850db8dad820b19",
       "ft": "FT-020",
       "id": "27a62aa0d8a6c3a27944e12d",
       "line": 11,
       "rcf": "_RCF/gestao.md",
       "sentenceSha256": "0fa0651df1147ad986989f333002bd0680b74db08527bfc033d296ea836e97b3",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -68,13 +68,13 @@
         "src/components/FinancialPlan.tsx",
         "src/domain/management.ts"
       ],
-      "commit": "",
+      "commit": "26b3733701dc7b86caf89c6cd850db8dad820b19",
       "ft": "FT-020",
       "id": "1f2f05a9444ce03e916d2c5e",
       "line": 13,
       "rcf": "_RCF/gestao.md",
       "sentenceSha256": "e4d78802049f7cdb7495dd746731be8d51030a0383679b4fa0bcfaf6de6354f8",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -83,13 +83,13 @@
         "src/components/FinancialPlan.tsx",
         "src/domain/management.ts"
       ],
-      "commit": "",
+      "commit": "26b3733701dc7b86caf89c6cd850db8dad820b19",
       "ft": "FT-020",
       "id": "a24eea1df8639a5d17e6e470",
       "line": 15,
       "rcf": "_RCF/gestao.md",
       "sentenceSha256": "fa505b0c7583971ce3456a6c5946730dd4729350005c21dd83bfa508753c74fc",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -98,52 +98,52 @@
         "src/components/FinancialPlan.tsx",
         "src/domain/management.ts"
       ],
-      "commit": "",
+      "commit": "26b3733701dc7b86caf89c6cd850db8dad820b19",
       "ft": "FT-020",
       "id": "05a9d27dbec4b7ef0f5b1412",
       "line": 17,
       "rcf": "_RCF/gestao.md",
       "sentenceSha256": "5a603e10ad10eddfb4198c9d33755b49db1802c515fb9238b4042fe5ac223f04",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
       "artifacts": [
         "src/components/RideReport.tsx"
       ],
-      "commit": "",
+      "commit": "26b3733701dc7b86caf89c6cd850db8dad820b19",
       "ft": "FT-020",
       "id": "ca84326d6710f3c39ae4148d",
       "line": 19,
       "rcf": "_RCF/gestao.md",
       "sentenceSha256": "b6e633e8467beec4d406511aedacfeb5bb6890b6e0f6aed5f95516b3c1c355b7",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
       "artifacts": [
         "src/components/RideReport.tsx"
       ],
-      "commit": "",
+      "commit": "26b3733701dc7b86caf89c6cd850db8dad820b19",
       "ft": "FT-020",
       "id": "831b6b24265e7bf9c024f592",
       "line": 21,
       "rcf": "_RCF/gestao.md",
       "sentenceSha256": "3b9dca58fb34a5581a7b23067c4edab3d2014eaeae480e11fcaf3891948739d1",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
       "artifacts": [
         "src/components/About.tsx"
       ],
-      "commit": "",
+      "commit": "26b3733701dc7b86caf89c6cd850db8dad820b19",
       "ft": "FT-020",
       "id": "5efc72f85362b94f60fad554",
       "line": 23,
       "rcf": "_RCF/gestao.md",
       "sentenceSha256": "0542393aa8edc1e9abb4f70221542ab73d557342ca2faa66a73d213699a942dc",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
