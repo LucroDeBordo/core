@@ -810,13 +810,13 @@
         "docs/ux/conta.js",
         "docs/ux/index.html"
       ],
-      "commit": "",
+      "commit": "bfbeee1856852d7dc073188acf4b7a33bc28601d",
       "ft": "FT-032",
       "id": "fc80b94879481be75d69f5b2",
       "line": 105,
       "rcf": "_RCF/identidade.md",
       "sentenceSha256": "901aace6978d5d61d5977beb4d6d66cc9531d97faeaf8976c2cb4fa135a1f246",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
