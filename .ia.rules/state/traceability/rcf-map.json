@@ -224,13 +224,27 @@
         "docs/ux/acervo.js",
         "docs/ux/index.html"
       ],
-      "commit": "",
+      "commit": "5ffe5c25b1407aab45b7637364186e6192d24a63",
       "ft": "FT-035",
       "id": "c5cac047c246ceb28cd680a5",
       "line": 21,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "f6c50cb5df32a9889a7e17e74300cfcf3e03c04b25155ccbf4bc8ba33e8bc24b",
-      "state": "pending",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "docs/ux/acervo.js",
+        "docs/ux/index.html"
+      ],
+      "commit": "5ffe5c25b1407aab45b7637364186e6192d24a63",
+      "ft": "FT-035",
+      "id": "d93c6f42c286eac4331ea096",
+      "line": 23,
+      "rcf": "_RCF/evolucao.md",
+      "sentenceSha256": "e68c6d9a250f66e9ba0767450b717d84ea87e77251823aa4663603d3456d450f",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
