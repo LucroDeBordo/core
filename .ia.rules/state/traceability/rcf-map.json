@@ -8,13 +8,13 @@
         "src/components/MonthlyProjection.tsx",
         "src/components/extraordinary-costs.ts"
       ],
-      "commit": "",
+      "commit": "ef4e19a9565610256566d6d41e112ab573fdc7e3",
       "ft": "FT-012",
       "id": "d841b5f4486760a1de0d4657",
       "line": 10,
       "rcf": "_RCF/interface-resultados.md",
       "sentenceSha256": "82669661f06687562c00924b330cf88fde5ce3070a62e78a9141aa1ffd6265e7",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -23,13 +23,13 @@
         "src/components/MonthlyProjection.tsx",
         "src/components/PlanningDashboard.tsx"
       ],
-      "commit": "",
+      "commit": "ef4e19a9565610256566d6d41e112ab573fdc7e3",
       "ft": "FT-014",
       "id": "4bbcc85c1ff4571061089ed9",
       "line": 9,
       "rcf": "_RCF/paineis-de-configuracao.md",
       "sentenceSha256": "8abe3644921307184f2923b4d7263e0c23b7dbb54d0b732abb74e7483afbf94e",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
