@@ -27,7 +27,7 @@ import { inputField, type InputState } from './components/input-state';
 const draftKey = 'jcem.pro-uber:maintenance-preview';
 const sessionOnly = 'As alterações desta sessão ficam apenas nesta aba.';
 
-function loadMaintenanceEditor(emptyDraft: MaintenanceDraft): { draft: MaintenanceDraft; stored: string | null | undefined; notice: string } {
+export function loadMaintenanceEditor(emptyDraft: MaintenanceDraft): { draft: MaintenanceDraft; stored: string | null | undefined; notice: string } {
   if (typeof window === 'undefined') return { draft: emptyDraft, stored: undefined, notice: '' };
   try {
     const stored = window.localStorage.getItem(draftKey);
@@ -41,7 +41,7 @@ function loadMaintenanceEditor(emptyDraft: MaintenanceDraft): { draft: Maintenan
   }
 }
 
-function useMaintenanceEditor(initial: ReturnType<typeof loadMaintenanceEditor>, [draft, setDraft]: InputState<MaintenanceDraft>, legacySession: boolean) {
+export function useMaintenanceEditor(initial: ReturnType<typeof loadMaintenanceEditor>, [draft, setDraft]: InputState<MaintenanceDraft>, legacySession: boolean) {
   const [notice, setNotice] = useState(initial.notice);
   const lastStored = useRef(initial.stored);
 

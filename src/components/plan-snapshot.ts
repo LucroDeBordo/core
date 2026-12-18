@@ -42,6 +42,7 @@ export function projetar(doc: CalculationDocument, perfil: number, id: string) {
   const v = resultado.value
   return {status:'ready', projection:resultado, lucro:formatAmount(v.netProfit,2), receita:formatAmount(v.revenue,2),
     total:formatAmount(v.plannedTotalCost,2), meta:exibir(resultado.goal), saldo:exibir(resultado.gap),
+    sinal:resultado.gap.status==='ready'?Math.sign(Number(resultado.gap.value.numerator)):null,
     margem:v.margin.status==='ready' ? formatAmount({numerator:String(BigInt(v.margin.value.numerator)*100n),
       denominator:v.margin.value.denominator},1) : null,
     parcelas:[exibir(combustivel),exibir(fixo),exibir(variavel),formatAmount(v.tithe,2),

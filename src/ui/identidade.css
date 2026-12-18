@@ -1,0 +1,114 @@
+/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
+ * github.com/jcempro/uber · FT-024 · _RCF/identidade.md
+ */
+/* Ajuste os matizes em graus. A raiz é compartilhada pelo documento e pela arte. */
+:root {
+  --brand: 171;
+  --sun: 42;
+  --leaf: 103;
+  --alert: 17;
+  --road: url("estrada.svg");
+}
+:root[data-paleta="iris"] {
+  --brand: 244;
+  --sun: 29;
+  --leaf: 164;
+  --alert: 8;
+  --road: url("estrada-iris.svg");
+}
+
+/* Cena original e elementos sobre fundo de marca. */
+:root {
+  --hero:hsl(calc(var(--brand) + 6) 80% 13%);
+  --hero-soft:color-mix(in srgb,var(--hero) 80%,transparent);
+  --hero-strong:color-mix(in srgb,var(--hero) 93%,transparent);
+  --hero-light:hsl(var(--brand) 48% 92%);
+  --hero-sub:hsl(var(--brand) 29% 82%);
+  --hero-icon:hsl(calc(var(--brand) - 14) 66% 77%);
+  --inverse:white;
+  --sunlight:hsl(var(--sun) 100% 76%);
+  --canopy:hsl(var(--brand) 55% 29%);
+  --valley:hsl(calc(var(--brand) - 15) 37% 59%);
+  --ridge:hsl(var(--leaf) 24% 55%);
+  --grove:hsl(calc(var(--brand) - 22) 42% 35%);
+  --pine:hsl(calc(var(--brand) - 2) 51% 23%);
+  --shade:hsl(calc(var(--brand) + 10) 60% 12%);
+  --grass:hsl(calc(var(--leaf) - 20) 40% 51%);
+  --gold:hsl(var(--sun) 68% 68%);
+  --dusk:hsl(calc(var(--brand) - 10) 17% 46%);
+  --cloud:hsl(calc(var(--sun) + 5) 100% 87%);
+  --headlight:hsl(calc(var(--sun) + 6) 100% 79%);
+  --car:hsl(calc(var(--sun) - 7) 94% 62%);
+  --taillight:hsl(var(--alert) 76% 54%);
+  --logo:hsl(var(--brand) 81% 22%);
+  --logo-icon:hsl(calc(var(--leaf) - 29) 97% 82%);
+  --gain:hsl(calc(var(--leaf) - 7) 85% 83%);
+  --gain-ink:hsl(151 54% 15%);
+  --loss:hsl(calc(var(--alert) + 17) 98% 84%);
+  --loss-ink:hsl(var(--alert) 63% 21%);
+  --glass:color-mix(in srgb,var(--inverse) 15%,transparent);
+  --divider:color-mix(in srgb,var(--inverse) 22%,transparent);
+  --scrim:hsl(var(--brand) 70% 8% / .58);
+  --depth:hsl(var(--brand) 40% 8% / .2);
+  --shadow:hsl(var(--brand) 55% 15% / .08);
+  --hairline:hsl(var(--brand) 55% 15% / .015);
+}
+
+/* Interfaces e gráficos. Os índices seguem a ordem das rubricas em interacoes.js. */
+body {
+  color-scheme:light;
+  --paper:white;
+  --bg:hsl(var(--brand) 13% 96%);
+  --ink:hsl(calc(var(--brand) + 15) 46% 13%);
+  --sub:hsl(calc(var(--brand) + 10) 15% 36%);
+  --line:hsl(var(--brand) 15% 89%);
+  --control:hsl(var(--brand) 14% 46%);
+  --main:hsl(var(--brand) 100% 20%);
+  --on-main:var(--paper);
+  --mint:hsl(calc(var(--brand) - 12) 47% 93%);
+  --warn:hsl(var(--alert) 66% 36%);
+  --focus:hsl(var(--brand) 100% 22%);
+  --notice:hsl(var(--sun) 100% 91%);
+  --notice-ink:hsl(calc(var(--sun) - 9) 100% 19%);
+  --notice-line:hsl(var(--sun) 68% 70%);
+  --track:hsl(var(--brand) 11% 43%);
+  --thumb:var(--inverse);
+  --checked:var(--main);
+  --c0:hsl(var(--brand) 95% 25%);
+  --c1:hsl(calc(var(--brand) - 7) 51% 56%);
+  --c2:hsl(var(--sun) 100% 65%);
+  --c3:hsl(calc(var(--brand) + 62) 58% 66%);
+  --c4:hsl(var(--alert) 68% 62%);
+  --c5:hsl(calc(var(--brand) + 36) 52% 58%);
+  --c6:hsl(calc(var(--brand) + 132) 30% 54%);
+  --c7:hsl(calc(var(--leaf) - 26) 43% 52%);
+  --c8:hsl(calc(var(--sun) - 19) 28% 58%);
+}
+@media screen {
+  body.dark {
+    color-scheme:dark;
+    --bg:hsl(calc(var(--brand) + 14) 42% 10%);
+    --paper:hsl(calc(var(--brand) + 14) 34% 15%);
+    --ink:hsl(var(--brand) 37% 96%);
+    --sub:hsl(var(--brand) 17% 75%);
+    --line:hsl(var(--brand) 22% 28%);
+    --control:hsl(var(--brand) 18% 58%);
+    --main:hsl(calc(var(--brand) - 7) 71% 78%);
+    --mint:hsl(var(--brand) 52% 21%);
+    --warn:hsl(calc(var(--alert) + 5) 100% 78%);
+    --focus:var(--sunlight);
+    --notice:hsl(var(--sun) 42% 16%);
+    --notice-ink:hsl(var(--sun) 95% 83%);
+    --notice-line:hsl(var(--sun) 43% 44%);
+    --track:var(--sub);
+    --thumb:var(--bg);
+    --c0:hsl(var(--brand) 74% 65%);
+  }
+}
+@media print {
+  body,body.dark {
+    color-scheme:light;
+    --ink:#111; --sub:#333; --main:var(--hero); --line:#a6a6a6;
+    --paper:white; --bg:white;
+  }
+}

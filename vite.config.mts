@@ -4,6 +4,7 @@
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import { defineConfig } from 'vite'
+import catalogo from './scripts/catalogo.mjs'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
 
@@ -13,7 +14,7 @@ export default defineConfig({
   base: './',
   // Cache gerado fica fora da árvore de fontes, inclusive durante testes.
   cacheDir: fileURLToPath(new URL('./.cache/vite', import.meta.url)),
-  plugins: [react()],
+  plugins: [react(), process.env.VITEST ? null : catalogo],
   css: {
     preprocessorOptions: {
       // A página já declara UTF-8; manter a licença antes de qualquer regra CSS.

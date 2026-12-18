@@ -1,17 +1,196 @@
-<!DOCTYPE html>
-<!--
-  MPL-2.0 — https://www.mozilla.org/MPL/2.0/
-  Origem: jcem.pro-uber; RCF§2/10.
-  Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
--->
+<!doctype html>
+<!-- MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md -->
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Planejador UberX</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="./main.tsx"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planejador UberX</title>
+  <script type="module" src="./main.tsx"></script>
+</head>
+<body class="bloqueado">
+  <noscript>Ative o JavaScript para abrir o planejador.</noscript>
+  <!-- Lucide React 1.91.0 · seleção estática · licença em LICENCA-ICONES.txt -->
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="Target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></symbol>
+    <symbol id="Route" viewBox="0 0 24 24"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"></path><circle cx="18" cy="19" r="3"></circle><circle cx="6" cy="5" r="3"></circle></symbol>
+    <symbol id="LayoutDashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></symbol>
+    <symbol id="Clock3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6h4"></path></symbol>
+    <symbol id="Wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></symbol>
+    <symbol id="FileText" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol>
+    <symbol id="Settings2" viewBox="0 0 24 24"><path d="M14 17H5"></path><path d="M19 7h-9"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></symbol>
+    <symbol id="CalendarDays" viewBox="0 0 24 24"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></symbol>
+    <symbol id="MapPin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></symbol>
+    <symbol id="ChevronDown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+    <symbol id="ChartNoAxesCombined" viewBox="0 0 24 24"><path d="M12 16v5"></path><path d="M16 14.639V21"></path><path d="M20 10.656V21"></path><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"></path><path d="M4 18.463V21"></path><path d="M8 14.656V21"></path></symbol>
+    <symbol id="CircleHelp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"></path><path d="M12 17h.01"></path></symbol>
+    <symbol id="TrendingUp" viewBox="0 0 24 24"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></symbol>
+    <symbol id="TrendingDown" viewBox="0 0 24 24"><path d="M16 17h6v-6"></path><path d="m22 17-8.5-8.5-5 5L2 7"></path></symbol>
+    <symbol id="Percent" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></symbol>
+    <symbol id="ArrowRight" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
+    <symbol id="CarFront" viewBox="0 0 24 24"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></symbol>
+    <symbol id="Fuel" viewBox="0 0 24 24"><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5"></path><path d="M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16"></path><path d="M2 21h13"></path><path d="M3 9h11"></path></symbol>
+    <symbol id="ShieldCheck" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></symbol>
+    <symbol id="Pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></symbol>
+    <symbol id="X" viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></symbol>
+    <symbol id="Check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+    <symbol id="Printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></symbol>
+    <symbol id="CircleCheck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></symbol>
+    <symbol id="CircleMinus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path></symbol>
+    <symbol id="SlidersHorizontal" viewBox="0 0 24 24"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></symbol>
+    <symbol id="FilePlus2" viewBox="0 0 24 24"><path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M14 19h6"></path><path d="M17 16v6"></path></symbol>
+    <symbol id="FolderOpen" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"></path></symbol>
+    <symbol id="Download" viewBox="0 0 24 24"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></symbol>
+    <symbol id="Calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></symbol>
+    <symbol id="Plus" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5v14"></path></symbol>
+    <symbol id="Trash2" viewBox="0 0 24 24"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></symbol>
+    <symbol id="RotateCcw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></symbol>
+    <symbol id="ChevronRight" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+    <symbol id="ListFilter" viewBox="0 0 24 24"><path d="M2 5h20"></path><path d="M6 12h12"></path><path d="M9 19h6"></path></symbol>
+    <symbol id="Repeat2" viewBox="0 0 24 24"><path d="m2 9 3-3 3 3"></path><path d="M13 18H7a2 2 0 0 1-2-2V6"></path><path d="m22 15-3 3-3-3"></path><path d="M11 6h6a2 2 0 0 1 2 2v10"></path></symbol>
+    <symbol id="Banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></symbol>
+    <symbol id="Settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></symbol>
+    <symbol id="CircleAlert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></symbol>
+    <symbol id="Gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></symbol>
+    <symbol id="ArrowLeft" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol>
+  </svg>
+  <a class="skip" href="#conteudo">Ir ao conteúdo</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#resumo"><span><svg class="icon" aria-hidden="true"><use href="#Route"/></svg></span>Planejador</a>
+      <nav aria-label="Planejamento">
+        <a href="#resumo"><svg class="icon" aria-hidden="true"><use href="#LayoutDashboard"/></svg>Resumo</a>
+        <a href="#jornadas"><svg class="icon" aria-hidden="true"><use href="#Clock3"/></svg>Jornadas</a>
+        <a href="#custos"><svg class="icon" aria-hidden="true"><use href="#Wallet"/></svg>Custos</a>
+        <a href="#relatorio"><svg class="icon" aria-hidden="true"><use href="#FileText"/></svg>Relatório</a>
+      </nav>
+      <div class="tools">
+        <span class="demo">Planejador gratuito</span>
+        <button type="button" id="perfil-conta" popovertarget="menu-conta" aria-label="Acesso livre, abrir menu">
+          <span class="monograma" aria-hidden="true">PL</span><span class="quem">Menu</span><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg>
+        </button>
+        <button type="button" class="square" data-act="config" aria-label="Configurações" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#Settings2"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="conteudo" class="wrap" tabindex="-1">
+    <div class="heading">
+      <div>
+        <h1 tabindex="-1">Resumo do mês</h1>
+        <p class="context"><svg class="icon" aria-hidden="true"><use href="#CalendarDays"/></svg><span id="competencia">Dezembro de 2026</span> <span>·</span> <svg class="icon" aria-hidden="true"><use href="#MapPin"/></svg>Pirassununga, SP</p>
+      </div>
+      <div class="selectors">
+        <label><svg class="icon" aria-hidden="true"><use href="#ChartNoAxesCombined"/></svg><select id="perfil" aria-label="Perfil do cenário"><option>Otimista</option><option selected>Equilibrado</option><option>Pessimista</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
+        <label><svg class="icon" aria-hidden="true"><use href="#Clock3"/></svg><select id="horas" aria-label="Jornada diária"><option>4 h/dia</option><option selected>6 h/dia</option><option>8 h/dia</option><option>10 h/dia</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
+        <label><svg class="icon" aria-hidden="true"><use href="#Target"/></svg><select id="objetivo" aria-label="Objetivo"><option>15% · 0,15S</option><option selected>100% · 1S</option><option>200% · 2S</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
+      </div>
+    </div>
+    <div id="barra" class="workbar">
+      <div class="files">
+        <button data-act="novo"><svg class="icon" aria-hidden="true"><use href="#FilePlus2"/></svg>Novo</button>
+        <button data-act="abrir"><svg class="icon" aria-hidden="true"><use href="#FolderOpen"/></svg>Abrir</button>
+        <button data-act="salvar"><svg class="icon" aria-hidden="true"><use href="#Download"/></svg>Salvar</button>
+        <input hidden id="arquivo" type="file" accept=".json,application/json">
+      </div>
+      <span id="estado"></span>
+      <div class="commands">
+        <button class="secondary" data-act="config"><svg class="icon" aria-hidden="true"><use href="#Settings2"/></svg>Editar dados</button>
+        <button class="primary" data-act="calcular"><svg class="icon" aria-hidden="true"><use href="#Calculator"/></svg>Calcular</button>
+      </div>
+    </div>
+    <div class="scenario-strip">
+      <button data-act="cenarios"><svg class="icon" aria-hidden="true"><use href="#SlidersHorizontal"/></svg>Cenários</button>
+      <span id="salario" role="status" aria-busy="true">Consultando salário mínimo…</span>
+    </div>
+    <div class="quick-tools">
+      <button data-act="finance"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg>Reservas e provisões</button>
+      <button data-act="offer"><svg class="icon" aria-hidden="true"><use href="#Route"/></svg>Avaliar corrida</button>
+      <button data-act="budget"><svg class="icon" aria-hidden="true"><use href="#SlidersHorizontal"/></svg>Mais ferramentas</button>
+    </div>
+    <div id="aviso" role="status" hidden></div>
+    <div id="pendencia" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#CircleAlert"/></svg><span><strong>Resultados desatualizados</strong> <span>Calcule para atualizar o relatório.</span></span><button data-act="calcular">Recalcular</button></div>
+    <div id="painel"></div>
+    <article id="folha" aria-label="Orçamento para impressão"></article>
+    <p role="status" class="sr"></p>
+  </main>
+  <footer class="wrap">Salve o JSON antes de fechar. O arquivo não é enviado a um servidor. <a href="https://www.jeancarloem.com" target="_blank" rel="noreferrer">JeanCarloEM</a> · <button data-act="sobre" class="about-link">Sobre</button></footer>
+  <dialog id="entrada" closedby="none" aria-labelledby="titulo-entrada">
+    <div class="entrada-shell">
+      <div class="entrada-bar">
+        <div class="brand"><span><svg class="icon" aria-hidden="true"><use href="#Route"/></svg></span>Planejador</div>
+        <button id="tema-entrada" type="button" aria-pressed="false"><i aria-hidden="true"></i>Tema escuro</button>
+      </div>
+      <div class="entrada-card">
+        <div class="entrada-cena">
+          <div class="chamada">Quanto sobra <em>no fim do mês?</em></div>
+          <p>Compare jornadas, organize seus custos e veja o que falta para atingir sua meta.</p>
+        </div>
+        <div id="login" class="entrada-painel">
+          <span class="selo-demo">Planejador gratuito</span>
+          <h2 id="titulo-entrada" tabindex="-1" autofocus>Vamos começar?</h2>
+          <p>O planejador é gratuito. Entre para comparar jornadas e calcular seu resultado no navegador.</p>
+          <label class="lembrar-conta">
+            <input id="permanecer" type="checkbox" autocomplete="off" aria-describedby="dica-dispositivo">
+            <span>Permanecer conectado<small id="dica-dispositivo">Até 30 dias neste navegador. Use só em dispositivo pessoal. Quem usar este perfil poderá entrar.</small></span>
+          </label>
+          <button id="identificar" class="primary" type="button">Entrar com Google <svg class="icon" aria-hidden="true"><use href="#ArrowRight"/></svg></button>
+          <div id="retorno-conta" role="status" aria-live="polite" hidden></div>
+          <div class="entrada-privada"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg><p>Seus cálculos ficam no dispositivo. Ao entrar, Google e Firebase processam dados da conta e da conexão.</p></div>
+        </div>
+        <div id="aviso-essencial" class="entrada-painel" hidden>
+          <span class="selo-demo">Planejador gratuito</span>
+          <h2 id="titulo-aviso" tabindex="-1">Sua privacidade</h2>
+          <p id="resumo-aviso">O planejador é gratuito e não coleta estatísticas. Confira o que é necessário para usar o app.</p>
+          <ul class="essenciais">
+            <li><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg><div><strong id="tipo-acesso">Sessão nesta aba</strong><span id="duracao-conta">Recarregar mantém sua entrada e o aceite. Em um dispositivo compartilhado, saia ao terminar.</span></div></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#FileText"/></svg><div><strong>Cálculos no dispositivo</strong>O app não coleta seu orçamento. O que você salvar fica neste navegador ou no arquivo que exportar.</div></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#Clock3"/></svg><div><strong>Salário mínimo atualizado</strong>Consultamos o salário mínimo no Banco Central e guardamos o valor por até 30 dias.</div></li>
+          </ul>
+          <button id="aceitar-aviso" class="primary" type="button">Aceitar e continuar</button>
+          <button id="recusar-aviso" class="secondary" type="button">Recusar e sair</button>
+          <p id="erro-aviso" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="entrada-rodape">Planejador · Gratuito <button type="button" data-act="privacidade">Sobre e privacidade <svg class="icon" aria-hidden="true"><use href="#ChevronRight"/></svg></button></div>
+    </div>
+  </dialog>
+  <section id="falha-saida" class="entrada-painel" hidden>
+    <h2>Saída não confirmada</h2>
+    <p role="alert">O navegador impediu a limpeza da sessão. Tente novamente. Fechar a aba pode manter o acesso neste dispositivo.</p>
+    <button type="button" class="primary" id="repetir-saida">Tentar novamente</button>
+  </section>
+  <section id="menu-conta" popover aria-labelledby="nome-conta">
+    <div class="row"><span class="selo-demo">Planejador gratuito</span>
+      <button type="button" class="square" popovertarget="menu-conta" popovertargetaction="hide" aria-label="Fechar conta"><svg class="icon" aria-hidden="true"><use href="#X"/></svg></button>
+    </div>
+    <div class="identificacao">
+      <span class="monograma" aria-hidden="true">PL</span>
+      <div><h2 id="nome-conta">Acesso livre</h2><p id="origem-conta">Neste navegador</p></div>
+    </div>
+    <p id="situacao-conta"><strong id="modo-conta">Sessão nesta aba</strong><span id="estado-sessao">Ao recarregar, sua entrada e o aceite continuam válidos.</span></p>
+    <p class="lembrete-conta">Salve o cálculo antes de recarregar. O rascunho não é salvo automaticamente.</p>
+    <button type="button" data-act="privacidade" class="text">Rever privacidade</button>
+    <button type="button" id="acao-conta" class="secondary">Sair da conta</button>
+  </section>
+  <template id="info-estudo">
+    <details id="privacidade-estudo">
+      <summary>Privacidade e armazenamento</summary>
+      <p>O planejador é gratuito. O orçamento é calculado no navegador, sem envio para a nuvem ou coleta de estatísticas. Quem usa o mesmo perfil do navegador pode acessar os arquivos locais. Limpar os dados do site pode apagá-los.</p>
+      <p>Após o aceite, o navegador guarda por até 30 dias o salário mínimo consultado no Banco Central. A requisição não inclui o orçamento. Na versão hospedada, o GitHub Pages registra o IP de acesso.</p>
+      <p id="politica">O aceite essencial fica neste navegador até a revisão do aviso ou a limpeza dos dados. Não há rastreamento publicitário.</p>
+      <p>Preferências essenciais por <a href="https://github.com/orestbida/cookieconsent" target="_blank" rel="noreferrer">vanilla-cookieconsent</a> de Orest Bida.</p>
+    </details>
+  </template>
+  <div id="creditos"></div>
+  <div id="oficina" role="region" aria-label="Ferramentas completas" hidden></div>
+  <dialog id="converter" aria-label="Conversão pelo salário mínimo"><button class="close secondary">Fechar</button><div id="conversao"></div></dialog>
+  <dialog id="editor" aria-labelledby="edTitle"></dialog>
+  <dialog id="operacao" aria-labelledby="opTitle"></dialog>
+  <dialog id="guia" aria-labelledby="dicaTitle"></dialog>
+  <dialog id="ajuda" aria-labelledby="titulo-ajuda">
+    <div class="row"><h2 id="titulo-ajuda">Lucro líquido projetado</h2><button class="square close" aria-label="Fechar explicação"><svg class="icon" aria-hidden="true"><use href="#X"/></svg></button></div>
+    <p>É o que sobraria no mês após descontar as despesas e o dízimo do repasse previsto ao motorista. A margem compara essa sobra com o repasse.</p>
+    <p id="conta"></p>
+    <p>O exemplo considera apenas os itens listados. O resultado depende dessas premissas e não comprova renda recebida.</p>
+  </dialog>
+</body>
 </html>

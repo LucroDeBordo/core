@@ -9,7 +9,12 @@ import decimal from '../../node_modules/decimal.js/LICENCE.md?raw'
 import fraction from '../../node_modules/fraction.js/LICENSE?raw'
 import valibot from '../../node_modules/valibot/LICENSE.md?raw'
 
+import privacyLicense from '../../node_modules/vanilla-cookieconsent/LICENSE?raw'
+import apache from '../assets/Apache-2.0.txt?raw'
+
 const licenses = [
+  ['vanilla-cookieconsent · Orest Bida · MIT',privacyLicense],
+  ['Firebase JS SDK · Google · Apache-2.0 (login opcional)',apache],
   ['React, React DOM e Scheduler · MIT', [...new Set([react,dom,scheduler])].join('\n')],
   ['Decimal.js · MIT',decimal],['Fraction.js · MIT',fraction],['Valibot · MIT',valibot],
   ['Ícones · MIT, ISC e CC BY 4.0',notices]

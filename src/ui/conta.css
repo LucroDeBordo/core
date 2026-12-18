@@ -1,0 +1,141 @@
+/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
+ * github.com/jcempro/uber · FT-026 · _RCF/identidade.md
+ */
+/* A entrada ocupa o viewport inteiro, inclusive quando a navegação principal é lateral. */
+#entrada {
+  inset:0; margin:0; padding:0; width:100%; max-width:none; height:100dvh; max-height:none;
+  color:var(--ink); background:var(--bg); border-radius:0; overflow:auto; overscroll-behavior:contain;
+  animation:none;
+}
+#entrada::backdrop { background:var(--bg) }
+#entrada .entrada-painel>p { margin:0 0 1.25rem }
+.entrada-shell {
+  display:grid; grid-template-rows:auto 1fr auto; align-items:center; gap:1.75rem;
+  min-height:100%; width:min(66rem,92%); margin:auto; padding:1.5rem 0;
+}
+.entrada-bar,.entrada-rodape { display:flex; align-items:center; justify-content:space-between; gap:.55rem; flex-wrap:wrap }
+#tema-entrada { gap:.5rem; color:var(--sub); font-size:.89rem; font-weight:600 }
+#tema-entrada i { width:1.05rem; height:1.05rem; border:2px solid; border-radius:50%; background:linear-gradient(90deg,currentColor 50%,transparent 50%) }
+#tema-entrada[aria-pressed=true] { color:var(--main) }
+.entrada-card {
+  display:grid; grid-template-columns:1.06fr 1fr; border:1px solid var(--line);
+  border-radius:1.9rem; background:var(--paper); box-shadow:0 1.2rem 3rem var(--shadow);
+  overflow:hidden; min-width:0;
+}
+.entrada-cena {
+  color:var(--inverse); padding:clamp(2rem,4vw,3.6rem); padding-bottom:15rem;
+  position:relative; isolation:isolate; background:var(--hero);
+}
+.entrada-cena::before {
+  content:""; position:absolute; inset:auto 0 0; z-index:-1; aspect-ratio:550/270;
+  background:linear-gradient(var(--hero),transparent 23%),var(--road) right bottom / contain no-repeat;
+}
+.chamada { font-size:clamp(2.35rem,3.55vw,3.15rem); font-weight:750; line-height:1.06; letter-spacing:-.054em }
+.chamada em { display:block; color:var(--sunlight); font-style:normal }
+.entrada-cena p { color:var(--hero-light); font-size:1.06rem; line-height:1.5; max-width:22rem; margin-top:1.25rem }
+.entrada-painel { align-self:center; min-width:0; padding:clamp(1.6rem,4.6vw,4rem); overflow-wrap:anywhere }
+.selo-demo { font-size:.76rem; font-weight:700; color:var(--main); background:var(--mint); padding:.28rem .7rem; display:inline-block; border-radius:1rem; letter-spacing:.02em }
+:is(#titulo-entrada,#titulo-aviso) { display:block; margin:1rem 0 .55rem; line-height:1.14; font-size:clamp(1.8rem,2.5vw,2.2rem); letter-spacing:-.045em; outline:0 }
+.entrada-painel>p { font-size:1rem; margin:0 0 1.6rem; line-height:1.55 }
+.entrada-painel>button { width:100%; margin:.65rem 0; min-height:3.35rem; line-height:1.3; font-weight:650 }
+body.bloqueado > :is(header,main,footer,.skip,#oficina,#menu-conta) { display:none!important }
+dialog.about-screen details>summary { display:flex; align-items:center; justify-content:space-between; gap:.7rem }
+dialog.about-screen details>summary::after {
+  content:""; width:.48rem; height:.48rem; border:solid currentColor; border-width:0 2px 2px 0;
+  transform:rotate(45deg); flex:none; margin-right:.4rem;
+}
+dialog.about-screen details[open]>summary::after { transform:rotate(225deg) }
+.essenciais { padding:0; list-style:none; margin:0 0 .9rem; display:grid; gap:.9rem }
+.essenciais li { display:flex; gap:.75rem; font-size:.92rem; line-height:1.45; color:var(--sub) }
+.essenciais .icon { flex:none; color:var(--main); margin-top:.12rem }
+.essenciais strong { color:var(--ink); display:block; margin-bottom:.12rem }
+#aviso-essencial>button { margin:.32rem 0; min-height:3rem }
+#menu-conta [data-act=privacidade] { margin-top:.6rem; color:var(--main); padding-inline:0 }
+@media (max-width:52rem) {
+  .entrada-card:has(#aviso-essencial:not([hidden])) .entrada-cena { display:none }
+}
+#entrada .lembrar-conta {
+  display:flex; align-items:flex-start; gap:.75rem; padding:.9rem; cursor:pointer;
+  border:1px solid var(--line); border-radius:1rem; margin:0 0 .5rem;
+  font-size:.96rem; line-height:1.35; transition:background .15s,border-color .15s
+}
+.lembrar-conta input { flex:none; width:1.25rem; height:1.25rem; margin:0; accent-color:var(--main) }
+.lembrar-conta small { display:block; font-size:.85rem; line-height:1.4; font-weight:400; color:var(--sub); margin-top:.22rem }
+#entrada .lembrar-conta:has(:checked) { background:var(--mint); border-color:var(--main) }
+@media (prefers-reduced-motion:reduce) { #entrada .lembrar-conta { transition:none } }
+#identificar[aria-busy=true] .icon { visibility:hidden }
+#identificar[aria-busy=true]::after { content:""; width:.85rem; height:.85rem; border:2px solid; border-right-color:transparent; border-radius:50%; animation:consultando 1s linear infinite }
+#retorno-conta { font-size:.9rem; margin:.8rem 0; padding:.8rem; color:var(--notice-ink); background:var(--notice); border-radius:.7rem }
+.entrada-privada { display:flex; gap:.65rem; margin-top:1.5rem; align-items:flex-start; color:var(--main) }
+.entrada-privada p { font-size:.86rem; line-height:1.5; margin:0 }
+#estados-conta { margin:1.25rem 0 0; padding:0; border:none; border-top:1px solid var(--line); border-radius:0; background:none }
+#estados-conta summary { display:list-item; min-height:44px; padding:.85rem 0 .25rem; color:var(--sub); font-weight:600; font-size:.84rem }
+#estados-conta button { width:100%; justify-content:flex-start; font-size:.87rem }
+#estados-conta button:hover { text-decoration:underline }
+.entrada-rodape { color:var(--sub); font-size:.85rem }
+.entrada-rodape .icon { width:1rem }
+#perfil-conta { gap:.45rem; min-height:44px; padding:.22rem .65rem .22rem .3rem; border-radius:2rem; font-size:.9rem }
+#perfil-conta:hover { background:var(--mint) }
+#perfil-conta>.icon { width:.96rem }
+.monograma { display:grid; place-items:center; width:2.12rem; height:2.12rem; border-radius:50%; background:var(--mint); color:var(--main); font-size:.83rem; font-weight:700 }
+#menu-conta {
+  position:fixed; inset:4.45rem max(4vw,(100vw - 74rem)/2) auto auto;
+  margin:0; width:min(21rem,94vw); max-height:calc(100dvh - 5rem);
+  padding:1rem 1.2rem 1.2rem; color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-radius:1.25rem; box-shadow:0 .7rem 2rem var(--depth);
+}
+#falha-saida { max-width:32rem; margin:10vh auto }
+#menu-conta:popover-open { animation:entrada .16s ease-out }
+.identificacao { display:flex; align-items:center; gap:.75rem; margin:.75rem 0 1rem }
+.identificacao .monograma { height:3rem; width:3rem; font-size:1.1rem; flex:none }
+#nome-conta { font-size:1.16rem }
+#origem-conta { font-size:.85rem }
+#situacao-conta { padding-top:1rem; border-top:1px solid var(--line); font-size:.9rem }
+#situacao-conta strong { display:block; color:var(--ink); margin-bottom:.2rem }
+#menu-conta .lembrete-conta { margin:.6rem 0 0; font-size:.88rem; line-height:1.45 }
+#acao-conta { width:100%; margin-top:1.15rem }
+@media (max-width:76rem) {
+  #perfil-conta .quem { display:none }
+}
+@media (max-width:52rem) {
+  .entrada-shell { width:min(30rem,92%); padding:1rem 0; gap:1rem }
+  .entrada-card { grid-template-columns:1fr; border-radius:1.35rem }
+  .entrada-cena { padding:1.5rem; min-height:11.25rem }
+  .entrada-cena::before { aspect-ratio:auto; height:85%; background:linear-gradient(var(--hero),transparent 22%),linear-gradient(90deg,var(--hero),var(--hero-soft) 37%,transparent 80%),var(--road) right bottom / auto 100% no-repeat }
+  .chamada { font-size:clamp(1.6rem,6.9vw,2.15rem) }
+  .entrada-cena p { display:none }
+  .entrada-painel { padding:1.5rem }
+  .entrada-painel>p { font-size:.94rem; margin-bottom:1.15rem }
+  .entrada-privada { margin-top:1rem }
+  :is(#titulo-entrada,#titulo-aviso) { font-size:1.68rem; margin-top:.65rem }
+  #estados-conta { margin-top:1rem }
+}
+@media (max-width:45rem) {
+  #perfil-conta { padding:0; min-width:44px; justify-content:center }
+  #perfil-conta>.icon { display:none }
+  #menu-conta { top:4rem; right:3vw }
+}
+@media (max-width:27rem) {
+  .entrada-painel { padding:1.15rem }
+  .entrada-cena { padding:1.2rem }
+  .entrada-cena::before { height:75% }
+  .entrada-shell { gap:.7rem }
+  .entrada-bar .brand { font-size:1.08rem }
+  #tema-entrada { font-size:.8rem }
+  .entrada-painel>button { padding-inline:.55rem; font-size:.95rem }
+  .entrada-rodape { font-size:.77rem }
+}
+@media (max-width:23rem) {
+  .bar .demo { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  .entrada-cena { min-height:10rem }
+  .entrada-cena::before { height:69% }
+}
+@media (prefers-reduced-motion:reduce) {
+  #menu-conta:popover-open,#identificar[aria-busy=true]::after { animation:none }
+}
+@media print {
+  #menu-conta,#entrada,body:has(#entrada[open])>main { display:none!important }
+}
+
+#perfil-conta .quem { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:8rem }
+#nome-conta { overflow-wrap:anywhere }
