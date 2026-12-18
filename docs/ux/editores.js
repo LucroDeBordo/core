@@ -1,4 +1,4 @@
-/* MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md */
+/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
 "use strict";
 const editor=el("editor"), operacao=el("operacao");
 let grupo="fixos", ocultar=false, temporizador;
@@ -292,13 +292,13 @@ function configuracoes() {
     ["flow","Calculator","Demanda e jornada","Ofertas, ciclo e dias perdidos"],
     ["fuel","Fuel","Comparar combustíveis","Ciclos, preços e misturas"],
     ["maintenance","Settings2","Manutenção","Perfil e fundamento da provisão"],
-    ["files","Download","Cálculos salvos","Acervo local exclusivo deste estudo"],
+    ["files","Download","Cálculos salvos","Abrir ou salvar neste navegador"],
     ["sobre","CircleHelp","Sobre","Autoria, repositório e licenças"]
   ];
   painel("Editar dados",resumoContexto(),atalhos.map(([a,i,t,d])=>
     acao(a,`<span>${t}<small>${d}</small></span>${icone("ChevronRight")}`,i,"atalho")).join("")+
     avancado(liga("tema","Tema escuro",document.body.classList.contains("dark"),"Altera só a aparência.")+
-    escolha("paleta","Identidade visual",document.documentElement.dataset.paleta||"mata",{mata:"Mata · verde",iris:"Íris · índigo"},"Troca a paleta da demonstração nesta página. Não altera os valores do cálculo.")+
+    escolha("paleta","Identidade visual",document.documentElement.dataset.paleta||"mata",{mata:"Mata · verde",iris:"Íris · índigo"},"Troca a paleta nesta página. Não altera os valores do cálculo.")+
     liga("movimento","Reduzir movimento",document.body.classList.contains("quiet"),"Respeita também a preferência do dispositivo."),"Aparência"));
   el("paleta").onchange=e=>document.documentElement.dataset.paleta=e.target.value;
   el("tema").onchange=e=>document.body.classList.toggle("dark",e.target.checked);
@@ -339,6 +339,7 @@ function editarDados(novo=false) {
         dados().grid=Motor.defaults();
         if(referencia?.month===competencia) dados().grid.salary=referencia;
         carregarGrade();
+        el("horas").selectedIndex=el("objetivo").selectedIndex=1;
         dados().fuel.ethanol.price=preco;
         dados().dashboardScenarioId=cenario().id;
         dados().offer.contextId=contexto();
@@ -445,7 +446,7 @@ function salvar() {
   const arq=serializar();
   if(arq.status!=="ready") return mensagem("Não foi possível salvar",esc(arq.reason));
   const a=document.createElement("a");
-  a.download=`estudo-cenarios-${doc.competence||"rascunho"}-${doc.calculationId.slice(0,8)}.json`;
+  a.download=`planejador-calculo-${doc.competence||"rascunho"}-${doc.calculationId.slice(0,8)}.json`;
   a.href=URL.createObjectURL(new Blob([arq.text],{type:"application/json"}));
   document.body.append(a);
   a.click();
@@ -493,7 +494,7 @@ async function calcular() {
     <div class="row"><b id="etapa" role="status"></b><strong id="porcento">0%</strong></div>
     <progress value="0" max="${etapas.length}" aria-label="Etapas concluídas"></progress>
     <ol>${etapas.map(t=>`<li>${icone("Check")}${t}</li>`).join("")}</ol>
-    <small>Execução local · Etapas em ritmo de demonstração</small>
+    <small>Execução local · Ritmo de demonstração</small>
     ${acao("fechar","Cancelar cálculo","X","secondary")}</div>`;
   const painel=operacao.firstElementChild;
   operacao.showModal();
@@ -531,7 +532,7 @@ async function calcular() {
 document.addEventListener("click",evento=>{
   const b=evento.target.closest("button");
   if(!b) {
-    if(evento.target.matches("dialog")){
+    if(evento.target.matches("dialog:not(#entrada)")){
       const r=evento.target.getBoundingClientRect();
       if(evento.clientX<r.left||evento.clientX>r.right||evento.clientY<r.top||evento.clientY>r.bottom) evento.target.close();
     }
@@ -545,7 +546,7 @@ document.addEventListener("click",evento=>{
     sobre.scrollTop=0;
     return;
   }
-  if(!doc)return;
+  if(!doc||document.body.classList.contains("bloqueado"))return;
   if(b.matches(".close")||b.dataset.act==="fechar") return b.closest("dialog").close();
   if(b.dataset.open==="ajuda"){b.parentElement.classList.add("dismissed");return el("ajuda").showModal()}
   if(b.dataset.help){
@@ -615,6 +616,10 @@ function selecionar() {
 el("perfil").onchange=el("horas").onchange=el("objetivo").onchange=selecionar;
 window.onhashchange=()=>{
   if(!doc)return;
+  if(document.body.classList.contains('tools')){
+    history.replaceState(null,'',document.querySelector('nav a[aria-current]')?.hash||'#resumo');
+    return;
+  }
   el("aviso").hidden=true;
   mostrar();
   document.querySelector("h1").focus({preventScroll:true});
@@ -647,6 +652,7 @@ document.addEventListener("focusin",e=>{
 /** O estudo só cria o exemplo e consulta o BCB após o aceite desta sessão. */
 function iniciarPlanejador(){
   doc=amostra();
+  Motor.iniciarManutencao(doc);
   resultados=matriz();
   mostrar();
   consultarSalario();

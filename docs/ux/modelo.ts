@@ -1,22 +1,4 @@
-/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md */
-import { cenarios, limites } from '../../src/components/plan-snapshot'
-export { cenarios, contextos, projetar, exibir } from '../../src/components/plan-snapshot'
-import { monthlyFixedExpenseSubtotal } from '../../src/components/fixed-expenses'
-import { monthlyUsageExpenseSubtotal } from '../../src/components/usage-expense-draft'
-import type { FixedExpenseDraft } from '../../src/components/fixed-expense-row'
-import type { UsageExpenseDraft } from '../../src/components/usage-expense-draft'
-export { newCalculationDocument, newPlannerId, readCalculationFile, writeCalculationFile, maxCalculationFileBytes } from './arquivo'
-export {activate,defaults,hIds,gIds,label} from './catalogo'
-export {minimum,currentMonth} from './referencia'
-export { emptyMonthlyProjection } from '../../src/components/monthly-projection'
-export { usageUnitNames } from '../../src/components/usage-expense-draft'
-export { emptyReturnDraft } from '../../src/components/return-drafts'
-export { extraordinaryLabels } from '../../src/components/extraordinary-costs'
-
-/** Projeta uma rubrica isolada com a mesma convenção da tabela do produto. */
-export function mensal(item: FixedExpenseDraft | UsageExpenseDraft, perfil: number, mes: string | null) {
-  const c = cenarios[perfil]
-  return 'unit' in item
-    ? monthlyUsageExpenseSubtotal([{...item, enabled:true}], c.id, mes, limites)
-    : monthlyFixedExpenseSubtotal([{...item, enabled:true}], c.calendarId, limites)
-}
+/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
+ * github.com/jcempro/uber · FT-034 · _RCF/evolucao.md
+ */
+export * from '../../src/ui/modelo'

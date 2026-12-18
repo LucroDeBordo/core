@@ -603,3 +603,10 @@ button.matrix { grid-template-columns:1fr 1fr;gap:.55rem;padding:.7rem; border-c
 
 /* O contorno delimita os campos independentemente da cor do cartão. */
 body :is(.campo input,.campo select,.selectors select,#editor .axis-row input,button.secondary):not([aria-invalid=true]) { border-color:var(--control) }
+
+/* Uma ferramenta em edição nunca imprime uma projeção antiga. */
+@media print {
+  body.tools > :is(main,#oficina),body.bloqueado > main {display:none!important}
+  body.tools::after {content:"Volte ao relatório após concluir a edição."}
+}
+footer.wrap .about-link {display:inline-flex}

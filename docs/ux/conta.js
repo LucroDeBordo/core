@@ -12,8 +12,8 @@
     bloqueada:"Janela bloqueada. Libere as janelas deste site e tente novamente.",
     rede:"Sem conexão. Tente entrar novamente quando a rede voltar."
   };
-  // A prévia tem um único perfil fictício. Estes valores nunca autenticam alguém.
-  const chave="estudo-ft030:etapa", pessoal="estudo-ft032:pessoal", revisao=3;
+  // Os perfis são fictícios. Estes valores nunca autenticam alguém.
+  const chave="estudo-ft030:etapa", pessoal="estudo-ft032:pessoal", revisao=4;
   const aceito="aviso-"+revisao, pendente="aguardando", prazo=30*86400000;
   const opcao=el("permanecer"), resumo=el("resumo-aviso").textContent;
   const restrito="O navegador bloqueou o armazenamento da sessão. Ao recarregar, talvez seja preciso entrar e aceitar de novo.";
@@ -22,13 +22,29 @@
   let espera, emMemoria=false, registro=null, alarme;
   opcao.checked=false;
 
+  const pessoa=el("pessoa");
+  function identificar(id){
+    pessoa.value=id==="rui"?"rui":"ana";
+    const nome=pessoa.selectedOptions[0].textContent;
+    el("nome-conta").textContent=nome;
+    el("perfil-conta").setAttribute("aria-label",nome+", conta simulada, abrir menu");
+    document.querySelector(".quem").textContent=nome.split(" ")[0];
+    document.querySelectorAll(".monograma").forEach(n=>n.textContent=pessoa.value==="rui"?"RC":"AM");
+    aviso.querySelector(".selo-demo").textContent=nome+" · Perfil fictício";
+  }
+  pessoa.onchange=()=>identificar(pessoa.value);
   function ler(){
-    try{return sessionStorage.getItem(chave)}
+    try{
+      const value=JSON.parse(sessionStorage.getItem(chave)||"null");
+      if(!["ana","rui"].includes(value?.perfil)||typeof value.estado!=="string")return null;
+      identificar(value.perfil);
+      return value.estado;
+    }
     catch{return null}
   }
   function guardar(valor){
     try{
-      if(valor)sessionStorage.setItem(chave,valor);
+      if(valor)sessionStorage.setItem(chave,JSON.stringify({perfil:pessoa.value,estado:valor}));
       else sessionStorage.removeItem(chave);
       return true;
     }catch{return false}
@@ -39,7 +55,7 @@
   }
   function vigente(item){
     const agora=Date.now();
-    return Number.isSafeInteger(item?.desde)&&item.desde>0&&item.desde<=agora&&agora-item.desde<prazo
+    return ['ana','rui'].includes(item?.perfil)&&Number.isSafeInteger(item?.desde)&&item.desde>0&&item.desde<=agora&&agora-item.desde<prazo
       &&Number.isSafeInteger(item.revisao)&&item.revisao>0;
   }
   function lerPessoal(){
@@ -84,7 +100,9 @@
   }
   function liberar(alerta=""){
     if(registro)mostrarModo();
+    Motor.escopo("estudo-ft035-"+pessoa.value);
     iniciarPlanejador();
+    abrirAcervo(pessoa.value);
     document.body.classList.remove("bloqueado");
     if(inicio.open)inicio.close();
     el("conteudo").focus({preventScroll:true});
@@ -96,6 +114,7 @@
   function retomar(){
     registro=lerPessoal();
     if(registro){
+      identificar(registro.perfil);
       guardar(null);
       opcao.checked=true;
       if(registro.revisao===revisao)return liberar();
@@ -158,7 +177,7 @@
     if(!inicio.open||aviso.hidden)return;
     if(opcao.checked){
       if(registro&&!vigente(registro))return encerrar();
-      const escolha={desde:registro?.desde??Date.now(),revisao};
+      const escolha={perfil:pessoa.value,desde:registro?.desde??Date.now(),revisao};
       try{
         localStorage.setItem(pessoal,JSON.stringify(escolha));
         registro=escolha;
@@ -203,21 +222,21 @@
   el("repetir-saida").onclick=encerrar;
   el("acao-conta").onclick=()=>{
     menu.hidePopover();
-    const avisoSaida=registro?"O acesso terminará nas abas deste perfil do navegador. Salve seus rascunhos antes de sair.":"O rascunho aberto será descartado. Salve o JSON antes de sair.";
-    mensagem(registro?"Sair e esquecer este dispositivo?":"Sair da conta?",avisoSaida+" Os cálculos já salvos serão mantidos.",registro?"Sair e esquecer":"Sair e descartar",encerrar);
+    const avisoSaida=registro?"O acesso terminará nas abas deste perfil do navegador. Salve seus rascunhos antes de sair.":"Alterações ainda não aplicadas serão descartadas.";
+    mensagem(registro?"Sair e esquecer este dispositivo?":"Sair da conta?",avisoSaida+" Os cálculos já salvos serão mantidos.",registro?"Sair e esquecer":"Sair da conta",encerrar);
   };
   /** As abas da prévia compartilham o mesmo perfil fictício no modo pessoal. */
   function atualizar(){
     if(!el("falha-saida").hidden)return;
     const item=lerPessoal();
-    if(registro&&(!item||item.desde!==registro.desde||item.revisao!==registro.revisao)){
+    if(registro&&(!item||item.perfil!==registro.perfil||item.desde!==registro.desde||item.revisao!==registro.revisao)){
       document.body.classList.add("bloqueado");
       location.reload();
       return;
     }
     if(!registro&&item){
       guardar(null);
-      if(!doc||item.revisao!==revisao)return location.reload();
+      if(!doc||item.perfil!==pessoa.value||item.revisao!==revisao)return location.reload();
       registro=item;
       mostrarModo();
     }

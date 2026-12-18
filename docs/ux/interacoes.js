@@ -1,4 +1,4 @@
-/* MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md */
+/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
 "use strict";
 const el = id => document.getElementById(id);
 const icone = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -35,6 +35,7 @@ function amostra() {
   doc.competence="2026-12";
   x.grid=grade;
   x.fuel.ethanol.price="4,00";
+  x.dashboardScenarioId=Motor.cenarios[1].id;
   x.offer.contextId=contexto(1,1,1);
   const valores=[[[3020,118],[5460,239],[6580,312],[7700,374]],[[2560,125],[4820,250],[5940,335],[7060,412]],[[2110,137],[3950,267],[4830,370],[5710,455]]];
   Motor.cenarios.forEach((c,p)=>{
@@ -57,16 +58,16 @@ function amostra() {
   return doc;
 }
 let analitico=false;
-let doc, origem="Exemplo", pendente=false;
+let doc, origem="Exemplo fictício", pendente=false;
 const dados = () => doc.inputs;
 const atual = () => dados().projectionsByContext[contexto()];
 const mes = () => doc.competence ? new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(new Date(doc.competence+"-01T12:00:00")) : "Mês pendente";
 const resumoContexto = () => `${cenario().name} · ${duracao(grade.hours[jornada()])} h/d · ${Motor.label(grade.goals[objetivo()].value)}`;
 /** Mostra faltas e sobras com palavras, sem depender da cor. */
-function situacao(saldo) {
+function situacao(saldo,sinal=numero(saldo)) {
   if(saldo==null) return "Meta pendente";
-  if(numero(saldo)===0) return "Na meta";
-  return (numero(saldo)>0?"Sobra ":"Falta ")+reais(saldo.replace("-",""));
+  if(sinal===0) return "Na meta";
+  return (sinal>0?"Sobra ":"Falta ")+reais(saldo.replace("-",""));
 }
 /** Uma versão da seleção alimenta o cartão, as metas e o papel. */
 function matriz(fonte=doc) {
@@ -75,7 +76,7 @@ function matriz(fonte=doc) {
 let resultados;
 /** Mantém os números essenciais à vista, reservando a ajuda para a definição. */
 function destaque(d) {
-  const saldo = numero(d.saldo);
+  const saldo = d.sinal;
   return `<section class="hero">
     <div class="scene">
       <div class="concept">${pendente ? "Prévia · Lucro líquido" : "Lucro líquido projetado"}
@@ -106,7 +107,7 @@ function comparacao(lista, resumo) {
     ${lista.map((par,j)=>`<button class="matrix" data-choice="${j}" aria-pressed="${j===jornada()}">
       <b>${icone(j===jornada()?"CircleCheck":"Clock3")}${duracao(grade.hours[j])} h/dia</b>
       <strong><small>Lucro líquido</small>${reais(par[objetivo()].lucro)}</strong>
-      <span class="goal-list">${par.map((r,i)=>`<span class="${r.saldo==null?"":numero(r.saldo)>=0?"good":"bad"}"><small>${Motor.label(grade.goals[i].value)}</small>${r.status==="ready"?situacao(r.saldo):"Sem dados"}</span>`).join("")}</span>
+      <span class="goal-list">${par.map((r,i)=>`<span class="${r.saldo==null?"":r.sinal>=0?"good":"bad"}"><small>${Motor.label(grade.goals[i].value)}</small>${r.status==="ready"?situacao(r.saldo,r.sinal):"Sem dados"}</span>`).join("")}</span>
     </button>`).join("")}
     ${resumo?"":"<p>Selecione a jornada e a meta no topo para editar suas premissas. Os custos cadastrados pertencem ao perfil.</p>"}</section>`;
 }
@@ -141,14 +142,14 @@ function veiculo() {
     ${acao("veiculo","Editar","Pencil","text")}</div><p>Etanol · ${esc(e.price||"—")} R$/L · ${esc(e.efficiency||"—")} km/L</p></section>`;
 }
 /** Composição impressa a partir do resultado confirmado, sem campos interativos. */
-function relatorio(d,par) {
+function relatorio(d) {
   const x=atual(),e=dados().fuel.ethanol;
   const linhas=parcelas(d);
   const extras=x.excludedGroups?.extraordinary?{}:x.extraordinaryByMonth?.[doc.competence]||{};
   return `<div class="letterhead">${icone("Route")}Planejador <small>${origem} · ${mes()}</small></div>
     <h2>Orçamento mensal</h2><p>${resumoContexto()} · S = ${moeda(grade.salary.amount)} (${grade.salary.month})</p>
     <div class="result">Lucro líquido projetado <strong>${reais(d.lucro)}</strong></div>
-    <p>${d.margem==null?"Margem indefinida":'Margem de '+d.margem+'%'} sobre o repasse projetado ao motorista. ${analitico?"Meta · "+reais(d.meta)+" · "+situacao(d.saldo):""}</p>
+    <p>${d.margem==null?"Margem indefinida":'Margem de '+d.margem+'%'} sobre o repasse projetado ao motorista. ${analitico?"Meta · "+reais(d.meta)+" · "+situacao(d.saldo,d.sinal):""}</p>
     <div class="sheet-grid"><table><caption>Composição do resultado</caption><thead><tr><th>Item</th><th>Valor mensal</th></tr></thead>
       <tbody><tr><th scope="row">Repasse projetado</th><td>${reais(d.receita)}</td></tr>
       ${linhas.filter(r=>r.incluida).map(r=>`<tr><th scope="row">${r.nome}</th><td>${reais(r.valor)}</td></tr>`).join("")}
@@ -187,7 +188,7 @@ function mostrar() {
   if(rota==="custos") painel.innerHTML=listaCustos(d);
   if(rota==="relatorio") painel.innerHTML=pendente||!ok?falta(d):acao("analitico",analitico?"Ver síntese":"Ver detalhamento","ChartNoAxesCombined")+acao("imprimir","Imprimir ou salvar PDF","Printer","primary");
   el("folha").hidden=rota!=="relatorio"||pendente||!ok;
-  el("folha").innerHTML=!pendente&&ok?relatorio(d,par):"<p>Orçamento pendente. Revise os dados e execute o cálculo antes de imprimir.</p>";
+  el("folha").innerHTML=rota==="relatorio"&&!pendente&&ok?relatorio(d):"<p>Para imprimir, confira os dados, execute o cálculo e abra Relatório.</p>";
   if(rota==="relatorio"&&ok&&!pendente){
     const view={...doc,inputs:{...dados(),offer:{...dados().offer,contextId:contexto()}}};
     Motor.showGuide(el("limites-corrida"),view,analitico);

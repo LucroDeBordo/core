@@ -1,23 +1,7 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
  * github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · demonstração isolada
  */
-import {normalizePath} from 'vite'
-import {resolve} from 'node:path'
-/** Somente o pacote estático da demonstração recebe as listas e o cache do estudo. */
-const study={
-  name:'estudo-de-interface',
-  enforce:'pre',
-  resolveId(id,from=''){
-    const file=from.replaceAll('\\','/')
-    const local=name=>normalizePath(resolve('docs/ux',name+'.ts'))
-    if(file.endsWith('/src/calculation-validation.ts')&&id==='./domain/initial-scenarios')return local('permitidos')
-    if(!file.includes('/src/components/')&&!file.endsWith('/src/calculation-storage.ts'))return
-    if(file.endsWith('/offer-context.ts'))return
-    if(['../domain/defaults','../domain/initial-scenarios','./offer-context'].includes(id))return local('catalogo')
-    if(id==='../domain/management')return local('referencia')
-    if(['../calculation-file','./calculation-file'].includes(id))return local('arquivo')
-  }
-}
+import study from '../../scripts/catalogo.mjs'
 import {build} from 'vite'
 import fs from 'node:fs'
 import {compile} from 'sass'
@@ -25,7 +9,7 @@ const [{output}]=await build({plugins:[study],configFile:false,publicDir:false,l
 const head='/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */\n'
 const save=(name,contents)=>{
  const file='docs/ux/'+name
- if(fs.existsSync(file)&&(fs.lstatSync(file).isSymbolicLink()||fs.statSync(file).nlink>1))throw Error(name)
+ if(fs.existsSync(file)&&!fs.lstatSync(file).isFile())throw Error(name)
  const data=contents.replaceAll('\r\n','\n').replace(/[ \t]+$/gm,'').trimEnd()+'\n'
  console.log(name,data.length)
  if(fs.existsSync(file)&&fs.readFileSync(file,'utf8').replaceAll('\r\n','\n')===data)return
@@ -35,6 +19,17 @@ for(const o of output){
  if(o.type==='chunk')save('motor.js',head+o.code)
  else if(o.fileName.endsWith('.md'))save('LICENCAS.md',o.source.toString())
  else if(!o.fileName.includes('icon-licenses'))throw Error(o.fileName)
+}
+/** O estudo local usa a mesma interface e o mesmo motor, sem importar o provedor de identidade. */
+const source=file=>fs.readFileSync('src/ui/'+file,'utf8').replaceAll('\r\n','\n')
+for(const file of ['identidade.css','estudo.css','conta.css'])save(file,source(file))
+const planner=source('planejador.js')
+const markers=['const el =','let referencia;','const editor=','return {iniciarPlanejador,']
+const at=markers.map(m=>planner.indexOf(m))
+if(at.some((n,i)=>n<0||i&&n<=at[i-1]))throw Error('Confira os limites dos módulos da interface')
+for(const [i,name] of ['interacoes','cenarios','editores'].entries()){
+ const body=planner.slice(at[i],at[i+1]).replace(/\/\*\* MPL-2\.0[^]*?\*\/\s*$/,'')
+ save(name+'.js',head+'"use strict";\n'+body.replace('setTimeout(resolve,32)','setTimeout(resolve,480)').replace('Execução local · Etapas concluídas','Execução local · Ritmo de demonstração'))
 }
 /** Faz a ponte dos estilos legados com papéis do estudo, sem editar a aplicação.
  * Um literal novo no Sass exige revisão explícita em vez de escapar da paleta. */

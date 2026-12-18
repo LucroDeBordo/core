@@ -1,6 +1,4 @@
-/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · demonstração isolada
- */
+/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
 "use strict";
 let referencia;
 /** Mantém a referência salva separada da consulta mais recente. */
@@ -123,3 +121,5 @@ function gerenciar(){
     rows(k).at(-1).querySelector("input").dispatchEvent(new Event("input",{bubbles:true}));
   };
 }
+
+/* MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md */

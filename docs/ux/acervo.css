@@ -1,0 +1,13 @@
+/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
+ * github.com/jcempro/uber · FT-035 · _RCF/evolucao.md
+ */
+#biblioteca { width:min(92%,28rem); height:fit-content; margin:auto; max-height:90dvh; padding:1.4rem; border-radius:1.4rem; overflow-wrap:anywhere }
+#biblioteca :is(button.primary,button.secondary), #biblioteca input { width:100%; margin-block:.5rem; min-height:3rem }
+#biblioteca form,#biblioteca label,.livro button:first-child { display:grid; text-align:left; gap:.35rem }
+#biblioteca input,#pessoa { border:1px solid var(--control); border-radius:.75rem; padding:.7rem; background:var(--paper); color:var(--ink); font:inherit }
+#pessoa { width:100%; margin-top:.3rem }
+#biblioteca small,#estado-acervo { font-weight:400; color:var(--sub); font-size:.82rem }
+.livro { display:grid; grid-template-columns:minmax(0,1fr) 3rem; gap:.6rem; border-bottom:1px solid var(--line); padding-block:.5rem }
+.livro button:first-child { align-content:center; justify-content:start; white-space:normal; overflow-wrap:anywhere; color:var(--main) }
+.rascunho { display:flex; gap:.35rem .8rem; flex-wrap:wrap; font-size:.9rem; margin:.5rem 0; align-items:center; overflow-wrap:anywhere }
+@media print { #biblioteca,.rascunho {display:none!important} }
