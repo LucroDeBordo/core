@@ -313,3 +313,8 @@
 !/.ia.rules/state/requests/FT-029/*.md
 !/.ia.rules/state/contexts/FT-029/
 !/.ia.rules/state/contexts/FT-029/master.md
+
+!/.ia.rules/state/requests/FT-031/
+!/.ia.rules/state/requests/FT-031/*.md
+!/.ia.rules/state/contexts/FT-031/
+!/.ia.rules/state/contexts/FT-031/master.md

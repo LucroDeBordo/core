@@ -1,0 +1,1 @@
+Avalie também a possibilidade de manter a autenticação e o aceite mesmo após fechar e reabrir o navegador, com opção de permanecer conectado em dispositivo pessoal. Normatize e ajuste o protótipo, mantendo o produto intacto.
