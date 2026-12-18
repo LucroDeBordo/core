@@ -2,6 +2,24 @@
 
 [Galeria e roteiro de reprodução](README.md) · FT-018 · 18/12/2026
 
+## FT-024 · Identidade visual
+
+1. Em [identidade.css](identidade.css), ajuste os matizes de marca, iluminação, vegetação e alerta. O seletor raiz contém Mata e o atributo `data-paleta="iris"` seleciona a segunda opção. Os papéis semânticos definem as superfícies, textos, ações, gráficos, estados, sombras, cena e impressão. As configurações de cor ficam nessa fonte. Os componentes consomem variáveis.
+2. Após uma alteração, execute `node docs/ux/gerar.mjs`. A [arte-base](estrada.base.svg) recebe as mesmas variáveis no SVG gerado para cada opção. Uma imagem de fundo externa não herda as variáveis da página. Os literais de entrada no adaptador Sass identificam estilos de terceiros ou da aplicação já existentes e os convertem em papéis do estudo. A geração acusa uma cor inesperada no Sass compartilhado ou uma referência sem definição. Não edite os derivados à mão.
+3. Use **Editar dados → Aparência**. Mude a identidade, a luminosidade e a redução de movimento separadamente. Confira foco, confirmação, avisos, estados positivos e negativos, gráfico de custos, calendário, painel de reservas, menu, papel e ilustração. A aparência não faz parte do cálculo nem da autenticação. A versão impressa mantém o fundo claro.
+4. Para adoção futura, importar os papéis diretamente nos componentes. O adaptador que traduz literais serve apenas para não modificar a aplicação durante o estudo. Não há serviço de sessão ou exigência de conta.
+
+No Chrome 159, a razão entre luminâncias relativas dos pares de cor computados foi medida pela fórmula (L mais clara + 0,05) ÷ (L mais escura + 0,05). O quadro registra o mínimo em cada grupo de amostras.
+
+| Identidade | Texto e ação | Contorno sobre superfície e fundo |
+| --- | ---: | ---: |
+| Mata clara | 5,28 | 3,66 |
+| Mata escura | 5,27 | 5,22 |
+| Íris clara | 6,39 | 5,02 |
+| Íris escura | 6,79 | 4,53 |
+
+A amostra abrange texto principal e secundário, ação, texto sobre ação, seleção, aviso, lucro, déficit e cartão sobre cor sólida. A inspeção visual complementou o ensaio na ilustração. Não constitui certificação de acessibilidade. A prova detalhada continuou em uma página A4 após a troca para Íris escura. Os [critérios](../../_RCF/identidade.md) também registram as fontes de segurança e custo.
+
 ## FT-022 · Matriz configurável e leitura em A4
 
 A [norma vigente](../../_RCF/cenarios.md) define o comportamento futuro. O [protótipo](index.html) mantém sua própria grade em memória. Os registros abaixo desta seção sobre v16, 18 contextos e cinco etapas documentam verificações anteriores.

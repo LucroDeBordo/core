@@ -19,3 +19,4 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-018** — Protótipo responsivo e A4. Avaliar edição, arquivos, atualização de resultados e provas A4 em docs/ux/README.md.
 - **FT-020** — Gestão e paridade de interface. Avaliar as duas interfaces, o relatório, as hipóteses financeiras e os créditos em docs/ux/README.md.
 - **FT-022** — Cenários por cálculo e A4. Avaliar cenários, cache e A4 em docs/ux/README.md.
+- **FT-024** — Identidade reutilizável do estudo. Avaliar as identidades Mata e Íris em docs/ux/README.md.

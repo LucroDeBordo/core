@@ -8,6 +8,18 @@ Abra [index.html](index.html) no navegador a partir da cópia local, mantendo os
 
 ![Resumo no desktop com lucro, decomposição dos custos e doze comparações](mockups/desktop.png)
 
+## Identidade visual
+
+Em **Editar dados → Aparência**, alterne entre Mata e Íris e combine com o tema claro ou escuro. A escolha vale para esta página e não muda os dados do orçamento.
+
+| Mata clara | Mata escura | Íris clara | Íris escura |
+| --- | --- | --- | --- |
+| ![Mata clara](mockups/mata-claro.png) | ![Mata escura](mockups/mata-escuro.png) | ![Íris clara](mockups/iris-claro.png) | ![Íris escura](mockups/iris-escuro.png) |
+
+[Íris no desktop](mockups/iris.png) · [Painel de reservas](mockups/iris-gestao.png) · [Fonte da paleta](identidade.css) · [Validação](validacao.md#ft-024--identidade-visual)
+
+O protótipo abre diretamente no resumo. Consulte a [decisão sobre identificação, gratuidade e segurança](../../_RCF/identidade.md) para entender os limites do acesso em um aplicativo inteiramente local.
+
 ## Cenários e relatório de leitura
 
 Em **Cenários**, ajuste as jornadas e os percentuais. O painel mantém ao menos uma opção em cada grupo. O seletor mostra 15% · 0,15S, 100% · 1S e 200% · 2S. Um S equivale a um salário mínimo. A nova matriz começa com quatro jornadas e três metas em cada um dos três perfis. As entradas de 3 h dos arquivos antigos passam para 4 h. Revise o repasse e o percurso antes de recalcular.
