@@ -1,4 +1,4 @@
-/** MPL-2.0 · FT-014 · RCF §§8 e 10. */
+/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · FT-012/014/016 · RCF §§8 e 10. */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { ScenarioExpenseOverview } from './ScenarioExpenseOverview';
@@ -8,6 +8,51 @@ import { offerContexts } from './offer-context';
 import { emptyReturnDraft } from './return-drafts';
 import type { Metric } from '../domain/planning-arithmetic';
 import { emptyMonthlyProjection } from './monthly-projection';
+import { ExtraordinaryReport } from './ExtraordinaryExpenses';
+
+it('concilia as extraordinárias no relatório fora do formulário apenas no mês e no contexto ativos', () => {
+  const inputs = createCalculationInputs();
+  const context = offerContexts[0];
+  inputs.offer.contextId = context.id;
+  const repair = { enabled: true, basis: 'Cotação da oficina', amount: '120', covered: '70' };
+  const draft = { ...emptyMonthlyProjection, extraordinary: '3,45', revenue: '1000', assumption: 'Estimativa',
+    taxMode: 'off', titheEnabled: false, excludedGroups: { fixed: true, usage: true, returns: true, fixedTaxes: true },
+    extraordinaryByMonth: { '2026-12': { 'specific-repairs': repair,
+      occurrences: { ...repair, enabled: false, basis: 'Item inativo' } } } } as const;
+  /** Isola a saída impressa das entradas editáveis do mesmo painel. */
+  function report(competence: string | null, excluded = false) {
+    const item = { ...draft, excludedGroups: { ...draft.excludedGroups, extraordinary: excluded } };
+    const html = renderToStaticMarkup(<PlanningDashboard selection={[context.scenarioId, vi.fn()]}
+      expenses={[{}, vi.fn()]} usageExpenses={[{}, vi.fn()]} projections={[{ [context.id]: item }, vi.fn()]}
+      offer={inputs.offer} operating={{ ethanol: inputs.fuel.ethanol, maintenance: inputs.maintenance }}
+      competence={competence} onSelectOfferContext={vi.fn()} />);
+    return html.split('id="monthly-projection-title"')[1].split('</section>')[0].split('</details>').at(-1)!;
+  }
+  const output = report('2026-12');
+  expect(output).toContain('Cotação da oficina');
+  expect(output).toContain('Previsto · R$ 120,00');
+  expect(output).toContain('Já coberto · R$ 70,00');
+  expect(output).toContain('<td>R$ 50,00</td>');
+  expect(output).toContain('<td>R$ 3,45</td>');
+  expect(output).toContain('<td>R$ 53,45</td>');
+  expect(output).toContain('<dt>Lucro líquido projetado</dt><dd>R$ 946,55</dd>');
+  expect(output).not.toMatch(/Item inativo|<input/);
+  for (const html of [report(null), report('2027-01'), report('2026-12', true)]) {
+    expect(html).not.toContain('Cotação da oficina');
+  }
+});
+
+it('explica a cobertura excessiva sem perder itens válidos e soma antes de arredondar', () => {
+  const entry = { enabled: true, basis: 'Estimativa', amount: '0,004', covered: '0' };
+  const items = { 'specific-repairs': entry, occurrences: entry };
+  expect(renderToStaticMarkup(<ExtraordinaryReport items={items} other="0" />)).toContain('<td>R$ 0,01</td>');
+  const html = renderToStaticMarkup(<ExtraordinaryReport items={{ ...items,
+    occurrences: { ...entry, covered: '1' } }} other="2" />);
+  expect(html).toContain('supera o valor previsto');
+  expect(html).toContain('<td>R$ 0,00</td>');
+  expect(html).toContain('<td>R$ 2,00</td>');
+  expect(renderToStaticMarkup(<ExtraordinaryReport items={{}} other="10" />)).toBe('');
+});
 
 it('distingue cadastro vazio de exclusão explícita e mantém as fontes independentes no mesmo orçamento', () => {
   const inputs = createCalculationInputs();

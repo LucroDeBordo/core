@@ -1,4 +1,4 @@
-/** MPL-2.0 · RCF §§6.2 e 8.1 · Despesas previstas na competência escolhida. */
+/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §§6.2 e 8.1 · FT-012/016. */
 import { planningArithmetic, type Metric } from '../domain/planning-arithmetic';
 import { NUMERIC_RULES } from '../domain/validation';
 import { parseSimulationInput } from './simulation-input';
@@ -14,18 +14,25 @@ export type ExtraordinaryItem = { enabled: boolean; amount: string; covered: str
 export type ExtraordinaryItems = Partial<Record<ExtraordinaryCategory, ExtraordinaryItem>>;
 const { arithmetic, read } = planningArithmetic({ maxInputLength: 128, maxDigits: 256 });
 
-export function extraordinaryItemCost(key: ExtraordinaryCategory, item: ExtraordinaryItem): Metric {
+/** O relatório e o motor usam as mesmas entradas exatas, inclusive para cobertura inválida. */
+export function extraordinaryBreakdown(key: ExtraordinaryCategory, item: ExtraordinaryItem) {
   const name = extraordinaryLabels[key];
-  if (!item.basis.trim()) return { status: 'unavailable', reason: name + ' — descreva o orçamento, comprovante ou hipótese do valor.' };
   const gross = read(parseSimulationInput(item.amount), NUMERIC_RULES.nonNegative, name + ' — valor previsto');
   const covered = read(parseSimulationInput(item.covered), NUMERIC_RULES.nonNegative, name + ' — valor já coberto');
-  const net = arithmetic('subtract', gross, covered);
+  let net: Metric = item.basis.trim() ? arithmetic('subtract', gross, covered)
+    : { status: 'unavailable', reason: name + ' — descreva o orçamento, comprovante ou hipótese do valor.' };
   if (net.status === 'ready' && BigInt(net.value.numerator) < 0n) {
-    return { status: 'unavailable', reason: name + ' — a parte já coberta supera o valor previsto.' };
+    net = { status: 'unavailable', reason: name + ' — a parte já coberta supera o valor previsto.' };
   }
-  return net;
+  return { gross, covered, net };
 }
 
+/** Parcela a somar ao orçamento, sem repetir valores cobertos. */
+export function extraordinaryItemCost(key: ExtraordinaryCategory, item: ExtraordinaryItem): Metric {
+  return extraordinaryBreakdown(key, item).net;
+}
+
+/** Sem detalhamento, conserva a parcela única dos cálculos anteriores à v15. */
 export function monthlyExtraordinaryCost(other: string, items: ExtraordinaryItems | undefined): Metric {
   let result = read(parseSimulationInput(other), NUMERIC_RULES.nonNegative, 'Despesas extraordinárias');
   for (const key of extraordinaryCategories) {

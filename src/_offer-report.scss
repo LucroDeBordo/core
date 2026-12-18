@@ -96,7 +96,10 @@
     }
     .budget-report { font-size: 11pt; }
     .monthly-projection, .monthly-projection > :last-child { margin-block-end: 0; }
-    .expense-overview thead { display: table-header-group; }
+    // A projeção pode começar no fim da folha. Mantenha a legenda junto à primeira despesa.
+    .monthly-projection :is(h3, h4), .budget-report :is(caption, thead) { break-after: avoid; }
+    .monthly-projection > table { break-inside: avoid; }
+    .budget-report thead { display: table-header-group; }
     .expense-overview tr, .context-return-budget { break-inside: avoid; }
   }
   html[data-print-report='offer'] {

@@ -1,10 +1,47 @@
-/** MPL-2.0 · FT-014/016 · RCF §8.1. */
-import { extraordinaryCategories, extraordinaryItemCost, extraordinaryLabels, type ExtraordinaryCategory, type ExtraordinaryItem,
+/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · FT-012/014/016 · RCF §§8.1 e 10. */
+import type { Metric } from '../domain/planning-arithmetic';
+import { extraordinaryBreakdown, extraordinaryCategories, extraordinaryItemCost, extraordinaryLabels, monthlyExtraordinaryCost,
+  type ExtraordinaryCategory, type ExtraordinaryItem,
   type ExtraordinaryItems } from './extraordinary-costs';
 import { formatAmount } from './format-amount';
 import { MAX_MAINTENANCE_DRAFT_LENGTH } from './maintenance-draft';
 import { maxSimulationTextLength } from './simulation-input';
 
+/** Mantém diagnósticos locais e só arredonda na saída. */
+function money(metric: Metric) {
+  return metric.status === 'ready' ? 'R$ ' + formatAmount(metric.value, 2) : metric.reason;
+}
+
+/** Recebe somente a competência selecionada. A tabela independe da abertura do editor e da receita. */
+export function ExtraordinaryReport({ items, other }: { items: ExtraordinaryItems; other: string }) {
+  const rows = extraordinaryCategories.flatMap(key => {
+    const item = items[key];
+    if (!item?.enabled) return [];
+    const { gross, covered, net } = extraordinaryBreakdown(key, item);
+    return [<tr key={key}>
+      <th scope="row">{extraordinaryLabels[key]}
+        <small>{item.basis.trim() || 'Origem pendente'}</small>
+        <small>Previsto · {money(gross)}</small>
+        <small>Já coberto · {money(covered)}</small>
+      </th>
+      <td>{money(net)}</td>
+    </tr>];
+  });
+  if (!rows.length) return null;
+  return <table className="budget-expense-breakdown">
+    <caption>Despesas extraordinárias do mês
+      <small>Somente a parte sem cobertura entra no orçamento.</small>
+    </caption>
+    <thead><tr><th scope="col">Despesa e origem</th><th scope="col">Parcela adicional</th></tr></thead>
+    <tbody>
+      {rows}
+      <tr><th scope="row">Outras despesas sem detalhamento</th><td>{money(monthlyExtraordinaryCost(other, undefined))}</td></tr>
+      <tr><th scope="row">Total de extraordinárias no orçamento</th><td>{money(monthlyExtraordinaryCost(other, items))}</td></tr>
+    </tbody>
+  </table>;
+}
+
+/** Edição por categoria sem apagar dados de um grupo temporariamente excluído. */
 export function ExtraordinaryExpenses({ month, items, disabled, onEdit }: {
   month: string | null; items: ExtraordinaryItems; disabled: boolean;
   onEdit: (category: ExtraordinaryCategory, change: Partial<ExtraordinaryItem>) => void;

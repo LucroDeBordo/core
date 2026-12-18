@@ -1,4 +1,4 @@
-/** MPL-2.0 · FT-012/014/016 · RCF §§8.2 e 10. */
+/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · FT-012/014/016 · RCF §§8.2 e 10. */
 import type { CalculationInputs } from '../calculation-inputs';
 import type { Metric } from '../domain/planning-arithmetic';
 import { formatAmount } from './format-amount';
@@ -10,7 +10,7 @@ import { ProjectionPeriods } from './ProjectionPeriods';
 import { sourceNames, type MonthlySource } from './monthly-source-costs';
 import { BudgetMaintenanceItems } from './BudgetMaintenanceItems';
 import type { InitialProfileId } from '../domain/defaults';
-import { ExtraordinaryExpenses } from './ExtraordinaryExpenses';
+import { ExtraordinaryExpenses, ExtraordinaryReport } from './ExtraordinaryExpenses';
 import type { ExtraordinaryCategory, ExtraordinaryItem } from './extraordinary-costs';
 
 type Props = {
@@ -36,8 +36,10 @@ const results = [
   ['netProfit', 'Lucro líquido projetado'],
 ] as const;
 
+/** Mantém editor, tela e impressão na mesma seleção de contexto e competência. */
 export function MonthlyProjection({ contextId, competence, fixed, usage, returns, sourceCosts, maintenanceProfile, monthlyLostDays = '', state: [monthly, setMonthly] }: Props) {
   const draft = monthly[contextId] ?? emptyMonthlyProjection;
+  const items = (competence && draft.extraordinaryByMonth?.[competence]) || {};
   const result = projectMonth(contextId, competence, draft, fixed, usage, returns);
   const kilometers = projectedKilometerCosts(competence, draft, fixed, usage, returns, result);
   const enabledSources = (['ethanol', 'maintenance'] as const).filter(key => draft.sources?.[key]?.enabled);
@@ -107,7 +109,7 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
           onChange={e => edit({ [key]: e.currentTarget.value })} />
         {key !== 'revenue' && draft.excludedGroups?.[key] && <small>{budgetGroupLabels[key]} fora deste orçamento. O valor digitado foi preservado.</small>}
       </label>)}
-      <ExtraordinaryExpenses month={competence} items={(competence && draft.extraordinaryByMonth?.[competence]) || {}}
+      <ExtraordinaryExpenses month={competence} items={items}
         disabled={Boolean(draft.excludedGroups?.extraordinary)} onEdit={editExtraordinary} />
       <label>Distância total projetada no mês (km)
         <input id="projection-total-km" inputMode="decimal" maxLength={maxSimulationTextLength}
@@ -151,6 +153,7 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
           onChange={e => edit({ taxPercent: e.currentTarget.value })} />
       </label>}
     </details>
+    {!draft.excludedGroups?.extraordinary && <ExtraordinaryReport items={items} other={draft.extraordinary} />}
     {enabledSources.length > 0 && <table>
         <caption id="monthly-projection-sources-title">Parcelas mensais por fonte
           <small>Valor a acrescentar depois de descontar as despesas já lançadas.</small>
