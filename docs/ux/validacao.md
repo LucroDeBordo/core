@@ -2,6 +2,20 @@
 
 [Galeria e roteiro de reprodução](README.md) · FT-018 · 18/12/2026
 
+## FT-032 · Dispositivo pessoal
+
+A [escolha de permanência](../../_RCF/identidade.md#ft-031--permanecer-conectado-em-dispositivo-pessoal) usa no estudo somente a chave `estudo-ft032:pessoal` em localStorage, com início e revisão do aviso. A seleção ainda pendente de aceite fica na aba. Os marcadores são fictícios e editáveis por scripts. Não os usar como credencial no produto.
+
+| Teste no Chrome 159 com perfil isolado e BCB simulado | Resultado |
+| --- | --- |
+| Opção desmarcada, recusa e recarga antes do aceite | Nenhum acesso duradouro. A recarga antes de aceitar preservou apenas a escolha pendente. |
+| Fechar o processo do navegador e reabrir o mesmo perfil | Acesso direto com o mesmo prazo. A nova revisão solicitou apenas o aviso e preservou a data inicial. |
+| Sair e esquecer com duas abas abertas | Uma falha de limpeza simulada bloqueou o acesso. Após nova tentativa, as duas abas exibiram a entrada. Nova abertura do navegador manteve a conta desconectada. |
+| Prazo de 30 dias alcançado, data futura ou inválida | Registro descartado e entrada pública. |
+| Escrita persistente bloqueada | Aviso da limitação, continuidade na aba e recarga sem nova entrada. |
+
+Antes de integrar o SDK, testar em HTTPS com origem isolada. Confirmar ausência de migração automática, identidade e vínculo do aceite, revogação, troca de usuário, restauração do histórico, limites de armazenamento, falhas de limpeza e concorrência entre abas. O ensaio da prévia em arquivo local não comprova autenticação.
+
 ## FT-030 · Retomar o acesso
 
 A [regra da FT-029](../../_RCF/identidade.md#ft-029--retomada-segura-na-mesma-aba) atualiza a FT-028. A prévia usa a chave `estudo-ft030:etapa` em sessionStorage. Ela representa a etapa de um único perfil fictício e, após aceite, a revisão do aviso. Editar esse estado pode mudar a tela da prévia. Ele não comprova autenticação e não serve de modelo para validar uma sessão Firebase.

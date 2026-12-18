@@ -16,7 +16,7 @@ Abra [index.html](index.html) no navegador a partir da cópia local, mantendo os
 
 **Experimente recarregar.** Antes do aceite, você volta ao aviso. Após o aceite, a seção atual abre diretamente. Para simular uma mudança de versão, selecione **Testar outros estados → Sessão ativa com aviso atualizado** na entrada. O [novo aviso](mockups/aviso-atualizado.png) aparece sem pedir nova identificação. Se o navegador bloquear o armazenamento da sessão, a prévia avisa que a recarga pode exigir nova entrada.
 
-A [regra de retomada](../../_RCF/identidade.md#ft-029--retomada-segura-na-mesma-aba) limita o acesso à sessão da aba. Em dispositivo compartilhado, use **Sair da conta** ao terminar. O navegador pode restaurar abas fechadas.
+A [sessão da aba](../../_RCF/identidade.md#ft-029--retomada-segura-na-mesma-aba) continua sendo o padrão. Em dispositivo compartilhado, deixe a opção de permanência desmarcada e use **Sair da conta** ao terminar. O navegador pode restaurar abas fechadas.
 
 | Entrar | Conferir o aviso | Conta |
 | --- | --- | --- |
@@ -25,6 +25,16 @@ A [regra de retomada](../../_RCF/identidade.md#ft-029--retomada-segura-na-mesma-
 [Tablet em tema escuro](mockups/entrada-tablet.png) · [Aviso no desktop](mockups/privacidade-desktop.png) · [Falha de conexão](mockups/conta-falha.png) · [Conta no desktop](mockups/conta-desktop.png) · [Sobre e privacidade](mockups/sobre-privacidade.png)
 
 O uso é gratuito. Os cálculos rodam no navegador, sem coleta de orçamentos ou estatísticas. A prévia simula as [integrações previstas](../../_RCF/identidade.md#ft-027--acesso-gratuito-e-aviso-essencial) com Firebase Authentication e vanilla-cookieconsent. A tela Sobre separa essas previsões dos créditos e das licenças dos componentes em uso.
+
+### Permanecer conectado em dispositivo pessoal
+
+Marque **Permanecer conectado** antes de simular a entrada. Após o aceite, feche o navegador e abra novamente o protótipo no mesmo perfil e endereço. A sessão e o aceite podem ser retomados por até **30 dias**. A opção vale para todos que usam o perfil. A navegação privada e a limpeza dos dados podem interromper a retomada.
+
+| Escolha opcional | Aviso personalizado | Prazo e saída |
+| --- | --- | --- |
+| ![Permanecer conectado marcado](mockups/entrada-pessoal.png) | ![Duração e privacidade](mockups/aviso-pessoal.png) | ![Menu com data limite](mockups/conta-pessoal.png) |
+
+No menu **AM**, confira o limite e selecione **Sair e esquecer** para encerrar o acesso nas abas deste perfil. Salve os rascunhos de todas as abas antes de confirmar. Os cálculos já salvos continuam no dispositivo. O [prazo do estudo](../../_RCF/identidade.md#ft-031--permanecer-conectado-em-dispositivo-pessoal) não se renova com o uso nem com a revisão do aviso.
 
 ## Resumo do mês
 
