@@ -288,6 +288,19 @@
     },
     {
       "artifacts": [
+        "src/App.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-025",
+      "id": "9b31b4de4c083b40c8093a47",
+      "line": 15,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "3db731098827df4c55385273912b22d8b69ff8a3b0e9ec251e957298b7b36461",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/App.tsx",
         "src/styles.scss"
       ],
@@ -346,6 +359,19 @@
         "src/App.tsx"
       ],
       "commit": "",
+      "ft": "FT-025",
+      "id": "8a23e595f07e726649e760ba",
+      "line": 32,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "994a7a3db893ae8d599d8b4c8d76b376aac13d5a981ad6e93c3d3bdaddc5a728",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx"
+      ],
+      "commit": "",
       "ft": "FT-023",
       "id": "a84440c6f086402b4554cbf0",
       "line": 34,
@@ -377,6 +403,73 @@
       "line": 40,
       "rcf": "_RCF/identidade.md",
       "sentenceSha256": "51c8e156a9e953a03f71c4645979bc0346bb2f2edea535aac97b29cd01d9d9df",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-025",
+      "id": "5711b9b634d09d2657479201",
+      "line": 40,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "5044b178c74fb291cfe23d5bb96f9181fbd3ac7eddf3ba0f4e6c492de0d564cb",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-025",
+      "id": "5a7fbe10ccef260bb6408373",
+      "line": 44,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "95a42a4be67129f9cdeb95b6700472fccb0928c493079fc38324fab0b4f8a7b2",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-025",
+      "id": "85250ec22480121fc6d331e0",
+      "line": 48,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "a500c190a1bac2c7c01d538f40c44934b8e16491adf6d0c38288f5787a96db6e",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/App.tsx"
+      ],
+      "commit": "",
+      "ft": "FT-025",
+      "id": "48e34a5abcc1808acba33a73",
+      "line": 52,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "021afcc956e00981a29137091b5a2f157bc067736a68b1042dce31be0537874a",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "docs/ux/conta.css",
+        "docs/ux/conta.js",
+        "docs/ux/index.html"
+      ],
+      "commit": "",
+      "ft": "FT-026",
+      "id": "2368988879d539f242b06b96",
+      "line": 54,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "d2a8628563b8091874f73de3fe6dfdd2377c5099deab6a3222fa276910867dc3",
       "state": "pending",
       "syncCommit": ""
     },

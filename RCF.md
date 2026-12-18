@@ -4,7 +4,7 @@
 
 ## 1. Escopo, precedência e integridade
 
-A [identidade visual e a decisão sobre acesso](_RCF/identidade.md) regem a evolução dos temas e os limites da identificação federada. A decisão vigente exclui a tela de autenticação também do estudo.
+A [identidade visual e a decisão sobre acesso](_RCF/identidade.md) regem a evolução dos temas e os limites da identificação federada. A FT-025 admite identificação facultativa pela conta na instância configurada e a demonstração em docs/ux. Essa integração futura é separada da consulta pública salarial e preserva o funcionamento local.
 
 Integram este contrato os módulos de [interface e resultados](_RCF/interface-resultados.md), [painéis por domínio](_RCF/paineis-de-configuracao.md) e [custos e arquivo do cálculo](_RCF/custos-e-arquivo-do-calculo.md). Eles especificam a apresentação, a organização dos editores e o intercâmbio, preservando as definições financeiras e os critérios verificáveis das seções seguintes.
 
