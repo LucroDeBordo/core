@@ -12,7 +12,7 @@ Integram este contrato os módulos de [interface e resultados](_RCF/interface-re
 4. **Escopo de inspeção:** foram acessíveis a conversa disponibilizada, a especificação técnica anterior, o texto operacional integral originalmente fornecido e os artefatos locais das versões produzidas. **Não foi inspecionado código-fonte de um projeto web existente, nem a instalação/configuração pessoal efetiva do Rota Pro ou comprovantes da operação**; resultados que dependam disso são condicionais. Anexos históricos são consulta não vinculante, jamais fonte executável ou arquitetura. Especificação humana futura expressamente autorizada pode evoluir este RCF mediante conciliação rastreável; dados e exemplos continuam sujeitos à sua origem e evidência. [PENDENTE-CODIGO]
 5. Designar como **PENDÊNCIA** toda condição não comprovada que altere regra, correspondência funcional, valor ou integração. Uma pendência não dispensa as partes independentes dos requisitos nem autoriza defaults silenciosos. Qualquer artefato de implementação deve ser reexecutável, verificável e idempotente nas operações de reprocessamento, migração e publicação. [PENDENTE-CODIGO]
 
-O [estudo de interface responsiva](_RCF/prototipo-responsivo.md) rege exclusivamente a demonstração documental das FTs 017 e 018. A adoção no produto continua em avaliação.
+A [gestão financeira](_RCF/gestao.md) especifica a simulação opcional e a única consulta pública sob demanda autorizada para o salário mínimo, em complemento aos §§2 e 11. O [estudo de interface responsiva](_RCF/prototipo-responsivo.md) rege exclusivamente a demonstração documental das FTs 017 e 018. A adoção no produto continua em avaliação.
 
 ## 2. Plataforma, governança técnica e publicação
 
