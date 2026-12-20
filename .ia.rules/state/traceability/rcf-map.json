@@ -596,13 +596,13 @@
         "src/ui/identidade.css",
         "src/ui/planejador.js"
       ],
-      "commit": "",
+      "commit": "a4a49207afc3a2674c3e965c63597aeedcbc76b9",
       "ft": "FT-059",
       "id": "33f28fd995f4e17cee1f9463",
       "line": 11,
       "rcf": "_RCF/identidade.md",
       "sentenceSha256": "4a581586504823bb730ac5961b1daa24f450aad49b9917808bdfdbf10d133895",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
