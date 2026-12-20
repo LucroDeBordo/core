@@ -36,3 +36,4 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-049** — Produto e UI. Integrar projeções, entradas, contribuições e semana ao produto.
 - **FT-050** — Release e publicação. Entregar 0.1.14 e verificar o site publicado.
 - **FT-051** — Busca e compartilhamento. Entregar metadados e imagens por formato para o site público.
+- **FT-053** — Login Google e conferência de cenários. Validar as projeções públicas e ativar login na entrega com Firebase configurado.
