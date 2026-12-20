@@ -33,10 +33,10 @@ function preverPacto(){
   const base=(el("receita")?.value??atual()?.revenue)?.replace(".",",");
   const taxa=mode==="percent"?numero(value):0;
   const total=taxa+((el("novoDizimo")||el("dizimo")).checked?10:0)+(el("tributo")?.checked?numero(el("aliquota").value):0);
-  const previa=el("pactoPrevia");
+  const previa=el("pactoPrevia"),estimado=Motor.previaPacto(base,{mode,value});
   previa.textContent=!Motor.pactoValido({mode,value})?"Preencha um valor positivo"+(mode==="percent"?" até 100%.":"."):
-    mode==="percent"&&!base?"Informe o repasse para estimar a oferta.":
-    "Oferta mensal estimada · "+moeda(mode==="amount"?numero(value):numero(base)*taxa/100)+
+    estimado===null?"Informe o repasse para estimar a oferta.":
+    (el("alcance")?"Oferta em "+duracao(grade.hours[jornada()])+" h/d · ":"Oferta mensal estimada · ")+reais(estimado)+
     (mode==="percent"?" sobre "+moeda(base):" fixa")+(total>=100?" · As deduções atingem ou superam 100% do repasse. Mínimos indisponíveis.":"");
 }
 /** Usa somente os custos do exemplo. Nenhuma receita ou fluxo fictício é copiado. */
@@ -72,11 +72,89 @@ function preverDistancia(){
 }
 function resumoDeducoes(d,j){
   if(d.status!=="ready")return "";
-  const km=dados().projectionsByContext[contexto(j)]?.totalDistanceKm;
+  const {totalDistanceKm:km,pledge}=dados().projectionsByContext[contexto(j)];
   const itens=["Repasse "+reais(d.receita)];
   if(km)itens.push(numero(km).toLocaleString("pt-BR")+" km");
   for(const i of [0,1,2,3,9,4,5,6,7,8]){
-    if(numero(d.parcelas[i])>0)itens.push(nomes[i]+" "+reais(d.parcelas[i]));
+    const nome=i===9&&pledge?(pledge.mode==="percent"?"Oferta ("+pledge.value+"%)":"Oferta fixa"):nomes[i];
+    if(numero(d.parcelas[i])>0||i===9&&pledge)itens.push(nome+" "+reais(d.parcelas[i]));
   }
   return '<span class="deducoes">'+itens.map(t=>"<span>"+esc(t)+"</span>").join("")+"</span>";
+}
+
+/** Uma cópia rasa por contexto. Nada é gravado durante a prévia. */
+function compararContribuicoes(){
+  const originais=dados().projectionsByContext,agora=atual();
+  if(!agora?.revenue)return abrirPremissas(false);
+  const antes=pendente?matriz():resultados;
+  const meta=objetivo(),indice=jornada(),alvos=[];
+  grade.hours.forEach((h,j)=>grade.goals.forEach((g,o)=>{
+    const id=contexto(j,o);
+    if(antes[j][o].status==="ready")alvos.push({id,j,o});
+  }));
+  const conteudo=escolha("alcance","Onde aplicar?","uma",{
+    uma:"Só nesta jornada e meta",meta:"Todas as jornadas desta meta",perfil:"Todas as jornadas e metas"
+  },"Só entram combinações calculáveis deste perfil. Os demais custos e as premissas ficam intactos.")+
+    liga("dizimo","Incluir dízimo de 10%",agora.titheEnabled,"Sobre o repasse líquido da plataforma, antes dos custos e da oferta.")+
+    camposPacto(agora.pledge)+
+    '<div id="efeitoPacto" tabindex="-1" role="region" aria-label="Comparação do lucro"></div>';
+  function simular(confirmar){
+    const area=el("efeitoPacto");
+    const alcance=el("alcance").value;
+    const destinos=alvos.filter(({j,o})=>alcance==="perfil"||o===meta&&(alcance==="meta"||j===indice));
+    const ativo=el("pactoAtivo").checked,mode=el("tipoPacto").value;
+    const value=el(mode==="amount"?"valorPacto":"taxaPacto").value.trim().replace(".",",");
+    const p=ativo?{mode,value}:undefined;
+    const botao=el("editor").querySelector(".base .primary");
+    const dizimo=el("dizimo").checked;
+    if(confirmar)pactoInformado();
+    if(ativo&&!Motor.pactoValido(p)){
+      area.replaceChildren();
+      botao.disabled=true;
+      el("previa").textContent="Confira o valor da oferta.";
+      return;
+    }
+    const map={...originais},alterados=[];
+    for(const {id} of destinos){
+      const x=originais[id];
+      if(x.titheEnabled===dizimo&&x.pledge?.mode===p?.mode&&x.pledge?.value===p?.value)continue;
+      map[id]={...x,titheEnabled:dizimo};
+      definirPacto(map[id],p);
+      alterados.push(id);
+    }
+    // Renderizar a meta visível. Conferir também as demais no momento da aplicação.
+    const teste={...doc,inputs:{...dados(),projectionsByContext:map}},lote=new Map();
+    const linhas=[];
+    for(const {id,j,o} of destinos){
+      if(!confirmar&&o!==meta)continue;
+      const r=Motor.projetar(teste,perfil(),id,lote);
+      if(r.status!=="ready")throw Error(r.reason);
+      if(o===meta)linhas.push(`<tr><th scope="row">${duracao(grade.hours[j])} h</th><td>${reais(antes[j][o].lucro)}</td><td>${reais(r.lucro)}</td></tr>`);
+    }
+    const n=alterados.length;
+    area.innerHTML=`<table><caption>Lucro mensal · ${Motor.label(grade.goals[meta].value)}</caption>
+      <thead><tr><th>Dia</th><th>Antes</th><th>Depois</th></tr></thead><tbody>${linhas.join("")}</tbody></table>
+      <small>${alcance==="perfil"?"A tabela mostra a meta selecionada. A mudança inclui as demais metas calculadas. ":""}Só dízimo e oferta serão substituídos em ${esc(cenario().name)}.</small>`;
+    botao.disabled=!n;
+    el("previa").textContent="Nenhuma alteração para aplicar.";
+    if(n){
+      const ver=document.createElement("button");
+      ver.type="button";
+      ver.className="ver-impacto";
+      ver.textContent=`Ver impacto · ${n} de ${destinos.length} combinações`;
+      ver.onclick=()=>{
+        area.focus({preventScroll:true});
+        area.scrollIntoView({block:"start"});
+      };
+      el("previa").replaceChildren(ver);
+    }
+    if(!confirmar||!n)return;
+    dados().projectionsByContext=map;
+    editor.close();
+    mudou();
+  }
+  painel("Dízimo e oferta",resumoContexto(),conteudo,()=>simular(true),()=>{
+    preverPacto();
+    simular(false);
+  },"Aplicar ajustes");
 }

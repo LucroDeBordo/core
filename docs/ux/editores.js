@@ -424,7 +424,7 @@ function opcoes() {
       el("extra").disabled=!el("extraordinary").checked;
       el("encargo").disabled=!el("fixedTaxes").checked;
       el("previa").textContent=el("dizimo").checked?
-        (x.revenue?"Dízimo previsto · "+moeda(numero(x.revenue)*0.1):"Informe o repasse para prever o dízimo."):"Dízimo fora do cálculo.";
+        (x.revenue?"Dízimo previsto · "+reais(Motor.previaPacto(x.revenue,{mode:"percent",value:"10"})):"Informe o repasse para prever o dízimo."):"Dízimo fora do cálculo.";
     },"Aplicar",true);
 }
 /** Separa o custo do trecho vazio de parcelas anteriormente apropriadas. */
@@ -503,14 +503,14 @@ el("arquivo").onchange=async e=>{
 /** Processa o cenário em etapas. Ceder o controle entre etapas permite cancelar.
  * O percentual avança exclusivamente ao concluir uma etapa, sem estimar tempo. */
 async function calcular() {
-  const novas=[];
+  const novas=[],lote=new Map(),inicio=performance.now();
   const etapas=["Validar o arquivo",...grade.hours.map(h=>"Projetar "+duracao(h)+" h/dia"),"Conferir o resultado"];
   operacao.innerHTML=`<div class="running"><span class="stamp">${icone("Calculator")}</span>
     <h2 id="opTitle">Calculando seu mês</h2><p>${resumoContexto()}</p>
     <div class="row"><b id="etapa" role="status"></b><strong id="porcento">0%</strong></div>
     <progress value="0" max="${etapas.length}" aria-label="Etapas concluídas"></progress>
     <ol>${etapas.map(t=>`<li>${icone("Check")}${t}</li>`).join("")}</ol>
-    <small>Execução local · Ritmo de demonstração</small>
+    <small>Execução local · Etapas concluídas</small>
     ${acao("fechar","Cancelar cálculo","X","secondary")}</div>`;
   const painel=operacao.firstElementChild;
   operacao.showModal();
@@ -522,12 +522,12 @@ async function calcular() {
     for(let n=0;n<etapas.length;n++) {
       el("etapa").textContent=etapas[n];
       itens[n].className="working";
-      await new Promise(resolve=>setTimeout(resolve,480));
+      await new Promise(resolve=>setTimeout(resolve,Math.max(0,560*(n+1)/etapas.length-(performance.now()-inicio))));
       if(cancelado||!operacao.open||!painel.isConnected) return;
       if(n===0) {
         const validado=serializar();
         if(validado.status!=="ready") throw Error(validado.reason);
-      } else if(n<etapas.length-1) novas.push(grade.goals.map((_,o)=>Motor.projetar(doc,perfil(),contexto(n-1,o))));
+      } else if(n<etapas.length-1) novas.push(grade.goals.map((_,o)=>Motor.projetar(doc,perfil(),contexto(n-1,o),lote)));
       else {
         const d=novas[jornada()][objetivo()];
         if(d.status!=="ready") throw Error(d.reason);
@@ -592,6 +592,7 @@ document.addEventListener("click",evento=>{
     case "config":return configuracoes();
     case "premissas":case "dados":return abrirPremissas(false);
     case "veiculo":return editarVeiculo();
+    case "contribuir":return compararContribuicoes();
     case "opcoes":return opcoes();
     case "retorno":return retorno();
     case "novo":return abrirPremissas(true);
@@ -626,7 +627,7 @@ function selecionar() {
   dados().dashboardScenarioId=cenario().id;
   dados().offer.contextId=contexto();
   el("aviso").hidden=true;
-  if(!pendente) resultados=matriz();
+  if(!pendente&&perfilCalculado!==perfil()) resultados=matriz();
   mostrar();
 }
 el("perfil").onchange=el("horas").onchange=el("objetivo").onchange=selecionar;

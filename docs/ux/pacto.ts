@@ -1,4 +1,5 @@
 /** MPL-2.0 · FT-043 · _RCF/dizimo.md · Extensão exclusiva da demonstração. */
+import {formatAmount} from '../../src/components/format-amount'
 import type {Metric, planningArithmetic} from '../../src/domain/planning-arithmetic'
 import type {calculateFinancialProjection} from '../../src/domain/financial-result'
 import type {CalculationInputs} from '../../src/calculation-inputs'
@@ -14,6 +15,27 @@ export function valido(o:unknown):o is Pacto{
   if(!record(o)||Object.keys(o).length!==2||typeof o.value!=='string'||!/^\d{1,12}(,\d{1,2})?$/.test(o.value))return false
   const n=Number(o.value.replace(',','.'))
   return n>0&&(o.mode==='amount'||(o.mode==='percent'&&n<=100))
+}
+
+/** Prévia de entrada antes de existir um orçamento completo. Arredondar só ao exibir. */
+export function previaPacto(base:string|undefined,p:Pacto){
+  if(!valido(p))return null
+  if(p.mode==='percent'&&(!base||base.length>128||!/^\d+(,\d+)?$/.test(base)))return null
+  const [a,b='']=(p.mode==='amount'?'1':base!).split(',')
+  const [c,d='']=p.value.split(',')
+  const numerator=String(BigInt(a+b)*BigInt(c+d))
+  const denominator='1'+'0'.repeat(b.length+d.length+(p.mode==='percent'?2:0))
+  return formatAmount({numerator,denominator},2)
+}
+
+/** Subtotais brutos independentes de meta e de exclusão. Mapa efêmero de uma única projeção em lote. */
+export function subtotal(lote:Map<string,Metric>|undefined,key:string,calcular:()=>Metric){
+  if(!lote)return calcular()
+  const salvo=lote.get(key)
+  if(salvo)return salvo
+  const valor=calcular()
+  lote.set(key,valor)
+  return valor
 }
 
 /** Mantém os racionais e os limites do motor. A oferta não altera a base do dízimo nem do IR. */

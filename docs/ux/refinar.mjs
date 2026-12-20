@@ -15,6 +15,10 @@ export function refinar(nome,corpo){
     usar('"Dízimo","Extraordinárias"', '"Dízimo (10%)","Extraordinárias"')
     usar('"Manutenção vinculada","Retorno"]', '"Manutenção vinculada","Retorno","Oferta / pacto"]')
     usar('!sem.returns];', '!sem.returns,!!x.pledge];')
+    usar('let resultados;', 'let resultados,perfilCalculado;')
+    usar('function matriz(fonte=doc) {', 'function matriz(fonte=doc) {\n  const lote=new Map();')
+    usar('Motor.projetar(fonte,perfil(),contexto(j,o))','Motor.projetar(fonte,perfil(),contexto(j,o),lote)')
+    usar('function mostrar() {','function mostrar() {\n  if(!pendente)perfilCalculado=perfil();')
     usar('Objetivos mensais','Lucro líquido por jornada')
     usar('nome:nomes[i],valor', 'nome:i===9&&x.pledge?nomes[i]+(x.pledge.mode==="amount"?" (fixa)":" ("+esc(x.pledge.value)+"%)"):nomes[i],valor')
     usar('<span class="goal-list">', '${resumo?"":resumoDeducoes(par[objetivo()],j)}<span class="goal-list">')
@@ -28,6 +32,12 @@ export function refinar(nome,corpo){
     usar('  el("conta").textContent=', '  orientarResumo(rota,ok);\n  el("conta").textContent=')
   }
   if(nome==="editores"){
+    usar('if(!pendente) resultados=matriz();','if(!pendente&&perfilCalculado!==perfil()) resultados=matriz();')
+    usar('const novas=[];', 'const novas=[],lote=new Map(),inicio=performance.now();')
+    usar('setTimeout(resolve,32)','setTimeout(resolve,Math.max(0,560*(n+1)/etapas.length-(performance.now()-inicio)))')
+    usar('Motor.projetar(doc,perfil(),contexto(n-1,o))','Motor.projetar(doc,perfil(),contexto(n-1,o),lote)')
+    usar('case "opcoes":return opcoes();','case "contribuir":return compararContribuicoes();\n    case "opcoes":return opcoes();')
+    usar('moeda(numero(x.revenue)*0.1)','reais(Motor.previaPacto(x.revenue,{mode:"percent",value:"10"}))')
     usar('Toyota Yaris · Compartilhado por todos os perfis','Preço e rendimento valem para todos os perfis')
     usar('A referência é 6,8.', 'O exemplo usa 6,8 km/L.')
     usar('"Cálculos salvos","Abrir ou salvar neste navegador"', '"Arquivos das ferramentas","Cadastro separado da biblioteca de cálculos"')

@@ -89,3 +89,16 @@ body.quiet :is(#editor .atalho,.destino-turno,.matrix,.quick-tools button) { tra
   .jornadas button.matrix { gap:.3rem;padding:.5rem .75rem }
   .jornadas .matrix .deducoes { padding-block:.25rem }
 }
+
+/* FT-045 · Valores alinhados por jornada na prévia de contribuições. */
+#efeitoPacto table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:.9rem }
+#efeitoPacto caption { text-align:left; padding:.5rem 0; font-weight:700 }
+#efeitoPacto th,#efeitoPacto td { padding:.5rem .22rem; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+#efeitoPacto th { text-align:left }
+#efeitoPacto td,#efeitoPacto th:not(:first-child) { text-align:right }
+#efeitoPacto td:last-child { font-weight:700;background:var(--mint) }
+#efeitoPacto small { display:block;color:var(--sub);line-height:1.4;margin-top:.6rem }
+@media(max-width:380px){#efeitoPacto table { font-size:.78rem;table-layout:fixed } #efeitoPacto th:first-child { width:20% }}
+
+#previa .ver-impacto { display:inline-flex;align-items:center;min-height:2.75rem;padding:0;background:transparent;border:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:.2em }
+#efeitoPacto:focus-visible { outline:2px solid var(--main);outline-offset:3px }

@@ -51,5 +51,5 @@ for(const [i,name] of ['interacoes','cenarios','editores'].entries()){
    integrar('dados().fuel.ethanol.price=preco;', 'dados().fuel.ethanol.price=preco; dados().fuel.ethanol.efficiency=consumo;')
  }
  body=refinar(name,body)
- save(name+'.js',head+'"use strict";\n'+body.replace('setTimeout(resolve,32)','setTimeout(resolve,480)').replace('Execução local · Etapas concluídas','Execução local · Ritmo de demonstração'))
+ save(name+'.js',head+'"use strict";\n'+body)
 }

@@ -72,9 +72,10 @@ function situacao(saldo,sinal=numero(saldo)) {
 }
 /** Uma versão da seleção alimenta o cartão, as metas e o papel. */
 function matriz(fonte=doc) {
-  return grade.hours.map((_,j)=>grade.goals.map((_,o)=>Motor.projetar(fonte,perfil(),contexto(j,o))));
+  const lote=new Map();
+  return grade.hours.map((_,j)=>grade.goals.map((_,o)=>Motor.projetar(fonte,perfil(),contexto(j,o),lote)));
 }
-let resultados;
+let resultados,perfilCalculado;
 /** Mantém os números essenciais à vista, reservando a ajuda para a definição. */
 function destaque(d) {
   const saldo = d.sinal;
@@ -170,6 +171,7 @@ function falta(d) {
 }
 /** Integra os destinos sem perder o perfil ao navegar. */
 function mostrar() {
+  if(!pendente)perfilCalculado=perfil();
   const rota=destino(), painel=el("painel"), lista=pendente?matriz():resultados;
   const par=lista[jornada()],d=par[objetivo()], ok=d.status==="ready";
   document.querySelector("h1").textContent=destinos[rota];

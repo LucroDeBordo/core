@@ -6,4 +6,4 @@ export { estimar } from './premissas.ts'
 export { compararTurnos } from './jornadas.ts'
 export { extraordinaryItemCost } from '../../src/components/extraordinary-costs'
 
-export {porDistancia, valido as pactoValido} from './pacto.ts'
+export {previaPacto, porDistancia, valido as pactoValido} from './pacto.ts'

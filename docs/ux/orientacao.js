@@ -42,6 +42,8 @@ function orientarResumo(rota,ok){
     });
     if(anteriores.length)lista.insertAdjacentHTML("afterbegin",`<p class="nota">Horas alteradas em ${anteriores.map(duracao).join(", ")} h/d. Os totais foram mantidos. Revise as premissas dessas jornadas.</p>`);
     lista.insertAdjacentHTML("beforeend",`<div class="comparar-cta"><p>${dica}</p>${acao("premissas","Projetar jornadas","Clock3","secondary")}</div>`);
+    if(rota==="jornadas"&&ok)lista.querySelector(".comparar-cta button").insertAdjacentHTML("beforebegin",
+      acao("contribuir","Dízimo e oferta","SlidersHorizontal","secondary"));
     if(ok&&atual()?.excludedGroups?.fixed&&atual()?.excludedGroups?.usage){
       const aviso=document.createElement("p");
       aviso.className="nota aviso-custos";

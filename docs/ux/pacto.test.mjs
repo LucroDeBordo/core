@@ -80,3 +80,62 @@ test('intercâmbio antigo, extensão e rejeição de valores ou vínculos adulte
   a.extras.links=[['__proto__','missing']]
   assert.equal(M.readCalculationFile(JSON.stringify(a)).status,'unavailable')
 })
+
+/** FT-045 · Oráculo independente em centavos, com consumo em décimos de km/L. */
+for(const [nome,dias,preco,porHora,consumo] of [
+  ['base',20,4,40,68],['15 dias',15,4,40,68],['etanol a R$ 5',20,5,40,68],
+  ['repasse de R$ 30/h',20,4,30,68],['8 km/L',20,4,40,80]
+]){
+  test('oferta 5% e dízimo 10% · '+nome,()=>{
+    const d=M.amostra(),x=d.inputs
+    Object.assign(x.fuel.ethanol,{price:String(preco),efficiency:String(consumo/10).replace('.',',')})
+    x.usageExpensesByScenario[profile][0].byDistance=true
+    const lote=new Map(),lucros=[]
+    for(const [j,h] of [4,6,8,10].entries()){
+      const km=dias*h*20,b=dias*h*porHora
+      const centavos=(85*b-101000-30*km)*consumo-1000*preco*km
+      const esperado=Math.sign(centavos)*Math.floor((Math.abs(centavos)*2+consumo)/(2*consumo))
+      for(const o of [0,1,2]){
+        const k=M.contexto(j,o,1)
+        Object.assign(x.projectionsByContext[k],{revenue:String(b),totalDistanceKm:String(km),pledge:pct('5')})
+        const r=M.projetar(d,1,k,lote)
+        assert.deepEqual(r,M.projetar(d,1,k))
+        const valor=s=>Number(s.replaceAll('.','').replace(',',''))
+        assert.equal(valor(r.lucro),esperado)
+        assert.equal(valor(r.parcelas[3]),b*10)
+        assert.equal(valor(r.parcelas[9]),b*5)
+        assert.equal(valor(r.total)+esperado,b*100)
+        if(o===1)lucros.push(r.lucro)
+      }
+    }
+    assert.equal(lote.size,5)
+    const back=M.readCalculationFile(write(d).text)
+    assert.equal(back.status,'preview')
+    for(const k of Object.keys(x.projectionsByContext)){
+      const perfil=M.cenarios.findIndex(c=>c.id===JSON.parse(k)[0])
+      assert.deepEqual(M.projetar({...d,inputs:back.inputs},perfil,k),M.projetar(d,perfil,k))
+    }
+    console.log(nome,lucros.join(' | '))
+  })
+}
+test('a prévia arredonda meio centavo como o núcleo e distingue valor ausente de zero',()=>{
+  assert.equal(M.previaPacto('0,10',pct('5')),'0,01')
+  assert.equal(M.previaPacto('0,30',pct('5')),'0,02')
+  assert.equal(M.previaPacto('',pct('5')),null)
+  assert.equal(M.previaPacto('0',pct('5')),'0,00')
+  assert.equal(M.previaPacto('',{mode:'amount',value:'99,99'}),'99,99')
+  assert.equal(M.previaPacto('999999999999,99',pct('99,99')),'999.899.999.999,99')
+})
+test('exclusões individuais e perfis não compartilham valores líquidos',()=>{
+  const d=M.amostra(),lote=new Map()
+  for(const perfil of [1,2,0]){
+    for(const o of [0,1,2]){
+      const k=M.contexto(1,o,perfil)
+      d.inputs.projectionsByContext[k].excludedGroups={returns:true,fixed:o===0,usage:o===1}
+      assert.deepEqual(M.projetar(d,perfil,k,lote),M.projetar(d,perfil,k))
+    }
+  }
+  const primeiro=sim(d)
+  d.inputs.fixedExpensesByScenario[profile][0].amount='900'
+  assert.notEqual(M.projetar(d,1,id,new Map()).lucro,primeiro.lucro)
+})

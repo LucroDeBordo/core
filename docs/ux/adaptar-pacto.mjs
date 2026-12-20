@@ -19,7 +19,10 @@ export default {
   if(projection.status!=='ready')return projection;`)
         break
       case 'components/plan-snapshot.ts':
-        usar('monthlyUsageExpenseSubtotal(uso,','monthlyUsageExpenseSubtotal(uso.map(r=>P.porDistancia(r,d.totalDistanceKm)),')
+        usar('perfil: number, id: string)', 'perfil: number, id: string,lote?)')
+        usar('monthlyFixedExpenseSubtotal(fixos,c.calendarId,limites)',"P.subtotal(lote,'fixed:'+c.id,()=>monthlyFixedExpenseSubtotal(fixos,c.calendarId,limites))")
+        usar('monthlyUsageExpenseSubtotal(uso,c.id,mes,limites)',`P.subtotal(lote,JSON.stringify([c.id,d.totalDistanceKm]),()=>
+    monthlyUsageExpenseSubtotal(uso.map(r=>P.porDistancia(r,d.totalDistanceKm)),c.id,mes,limites))`)
         usar('exibir(volta)]','exibir(volta),formatAmount(v.pledge,2)]')
         break
       case 'components/PlanningDashboard.tsx':

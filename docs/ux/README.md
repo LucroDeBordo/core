@@ -24,6 +24,8 @@ As projeções aplicadas são independentes. Se mudar dias, jornada, produtivida
 
 ### Dízimo e oferta
 
+Em **Jornadas → Dízimo e oferta**, escolha a combinação atual, todas as jornadas da meta ou todas as jornadas e metas já calculáveis do perfil. Use **Ver impacto** para comparar o lucro antes e depois na meta selecionada. O alcance ampliado também substitui contribuições personalizadas nas demais combinações indicadas. Cancele para manter o orçamento ou aplique e recalcule. [Veja as simulações e medições](validacao.md#ft-045--comparação-de-contribuições).
+
 Em **Novo → Conferir novo cálculo**, a opção **Usar custos do exemplo** traz R$ 1.010 em fixos, manutenção de R$ 0,30 por km da jornada e etanol de R$ 4,00/L a 6,8 km/L. O exemplo original continua com quantidades manuais por perfil. Use **Opções avançadas → Usar em todas as metas** para preencher também as demais metas das jornadas selecionadas no novo cálculo.
 
 Em **Editar dados → Dízimo e outros ajustes**, o dízimo ligado corresponde sempre a 10% do repasse líquido após retenções da plataforma, antes das despesas. **Incluir oferta / pacto** começa desligada. Escolha reais por mês ou percentual desse mesmo repasse. As duas contribuições são independentes. Confira a jornada e a meta no cabeçalho antes de aplicar e recalcule para atualizar o relatório. [Critérios e fórmulas](../../_RCF/dizimo.md).
