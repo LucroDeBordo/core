@@ -1,0 +1,1 @@
+Padronize na UI, a exibição da semana, começando pelo domingo e terminando com o sábado. Por padrão, caso não escolhido pelo usuáro, considere 5 dias de trabalho.

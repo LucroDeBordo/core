@@ -4,3 +4,5 @@ Base aprovada 3438e32. Chat 20/12/2026. [Pedido](../../requests/FT-046/request.m
 
 1. Especificar sistema e UI a partir de RCF §§5 e 7, mantendo a regra de referência orçamentária e a contagem manual. Centralizar detalhes novos em _RCF/jornadas.md, já lido pelo assistente, sem replicar contratos.
 2. Aplicar apenas ao estudo local. Conferir dias reais, ausência de dupla contagem, projeções, arquivo, visibilidade e estados de edição. Corrigir a cor da oferta na legenda e gráfico, verificar os dois temas. Preservar o produto e a publicação.
+
+[Adendo 3](../../requests/FT-046/adendo-03.md) SHA-256 6972c2a9f132a426dad6fb53bf0885862c00e4b97dc52fa8e1d9da0372bb2c5f. Atualiza a ordem de apresentação para domingo–sábado e o padrão para cinco dias. Sugestão explícita de segunda a sexta editável. A escolha gravada prevalece. Substitui as duas sentenças pendentes das linhas 42 e 44 antes da materialização da FT-047.
