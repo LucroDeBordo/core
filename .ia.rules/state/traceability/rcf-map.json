@@ -398,13 +398,13 @@
         "scripts/verificar-login.mjs",
         "src/config/acesso.ts"
       ],
-      "commit": "",
+      "commit": "0d0c6feb9f4c5f2a9cc57fb83d66558cb3ee3356",
       "ft": "FT-056",
       "id": "4c2b3bfda2d58187dbcf484b",
       "line": 43,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "161fe98f8804a2e6e118f42eb04ac8c596017c44c7684c882cb168d19bd05143",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -542,13 +542,13 @@
       "artifacts": [
         "src/components/About.tsx"
       ],
-      "commit": "",
+      "commit": "0d0c6feb9f4c5f2a9cc57fb83d66558cb3ee3356",
       "ft": "FT-056",
       "id": "00989008ed1029be146c352f",
       "line": 23,
       "rcf": "_RCF/gestao.md",
       "sentenceSha256": "f5d2d104b65b0ed5182ed359561c7fde2887a631e8cede99f45087ec061be582",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -560,13 +560,13 @@
         "scripts/verify-dist.mjs",
         "src/index.html"
       ],
-      "commit": "",
+      "commit": "0d0c6feb9f4c5f2a9cc57fb83d66558cb3ee3356",
       "ft": "FT-056",
       "id": "0ed33de5b1a023cd4d23ed21",
       "line": 7,
       "rcf": "_RCF/identidade.md",
       "sentenceSha256": "3ae090751d29956aaa878a09dfda59287fd6f4fa4f349a7a3e27e3061320376b",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -578,13 +578,13 @@
         "docs/marca/lastro/simbolo.svg",
         "docs/marca/pulso/simbolo.svg"
       ],
-      "commit": "",
+      "commit": "0d0c6feb9f4c5f2a9cc57fb83d66558cb3ee3356",
       "ft": "FT-057",
       "id": "1d7aaba500d3911da08c676c",
       "line": 9,
       "rcf": "_RCF/identidade.md",
       "sentenceSha256": "59dfc5181ef891c42b88efa5c00d0440a1b16a4aab71f61f810dbce3ebef3b91",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -1227,13 +1227,13 @@
         "docs/ux/auditoria.mjs",
         "docs/ux/index.html"
       ],
-      "commit": "",
+      "commit": "0d0c6feb9f4c5f2a9cc57fb83d66558cb3ee3356",
       "ft": "FT-056",
       "id": "470c4437eed5f32664622880",
       "line": 11,
       "rcf": "_RCF/jornadas.md",
       "sentenceSha256": "01936ee1db8df2a51da0455381e57b3db0eb07e992cc829887ab8f628c7aba16",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {

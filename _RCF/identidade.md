@@ -4,9 +4,9 @@
 
 ## Marca e compatibilidade
 
-A [decisão da FT-055](../.ia.rules/state/requests/FT-055/request.md) substitui a denominação anterior, inclusive no estudo de jornadas. O produto DEVE usar **Lucro de Bordo**, o pacote privado `@lucrodebordo/core`, o [repositório oficial](https://github.com/LucroDeBordo/core) e a origem `https://lucrodebordo.jcem.pro` nas superfícies e configurações pertinentes. Preservar os identificadores dos arquivos, as chaves de persistência, as versões aceitas e as referências operacionais a UberX e Rota Pro. Dados locais de outra origem exigem transferência por arquivo. A mudança de nome não ativa DNS, Pages ou Firebase. [PENDENTE-CODIGO]
+A [decisão da FT-055](../.ia.rules/state/requests/FT-055/request.md) substitui a denominação anterior, inclusive no estudo de jornadas. O produto DEVE usar **Lucro de Bordo**, o pacote privado `@lucrodebordo/core`, o [repositório oficial](https://github.com/LucroDeBordo/core) e a origem `https://lucrodebordo.jcem.pro` nas superfícies e configurações pertinentes. Preservar os identificadores dos arquivos, as chaves de persistência, as versões aceitas e as referências operacionais a UberX e Rota Pro. Dados locais de outra origem exigem transferência por arquivo. A mudança de nome não ativa DNS, Pages ou Firebase. [3ee3356]
 
-O [estudo de símbolos](../docs/marca/index.html) DEVE ficar fora da distribuição. Comparar propostas vetoriais planas, isoladas e com o nome, em fundos claros e escuros, reduções e aplicações, incluindo simulação de relevo. Manter o ícone vigente até decisão expressa. [PENDENTE-CODIGO]
+O [estudo de símbolos](../docs/marca/index.html) DEVE ficar fora da distribuição. Comparar propostas vetoriais planas, isoladas e com o nome, em fundos claros e escuros, reduções e aplicações, incluindo simulação de relevo. Manter o ícone vigente até decisão expressa. [3ee3356]
 
 ## Identidade
 

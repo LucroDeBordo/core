@@ -8,7 +8,7 @@ A comparação DEVE distinguir dados diretos, média ponderada de jornadas equiv
 
 O estudo DEVE manter cada destino independente, identificar projeções no orçamento, exigir ação específica para substituir dados existentes e preservar perfis, parâmetros e vínculos alheios, inclusive ao cancelar. [a8bf3b2]
 
-A revisão do Lucro de Bordo DEVE confrontar cada superfície com o contrato aplicável, documentar evidências e lacunas e preservar funções, termos claros, ações identificáveis, foco, acesso a ajuda, responsividade e leitura do relatório. [PENDENTE-CODIGO]
+A revisão do Lucro de Bordo DEVE confrontar cada superfície com o contrato aplicável, documentar evidências e lacunas e preservar funções, termos claros, ações identificáveis, foco, acesso a ajuda, responsividade e leitura do relatório. [3ee3356]
 
 ## Escolher, medir e conferir
 
