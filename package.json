@@ -1,6 +1,8 @@
 {
   "name": "planejador-uberx",
-  "version": "0.1.14-rc5",
+  "version": "0.1.14",
+  "homepage": "https://uber.jcem.pro/",
+  "repository": "github:jcempro/uber",
   "private": true,
   "license": "MPL-2.0",
   "description": "Planejador financeiro UberX para o motorista.",
