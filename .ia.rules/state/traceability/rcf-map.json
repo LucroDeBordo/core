@@ -342,13 +342,13 @@
         "src/ui/modelo.ts",
         "src/ui/planejador.js"
       ],
-      "commit": "",
+      "commit": "3bf70be32f5cbba57d826fde868f00bb23fd1e68",
       "ft": "FT-049",
       "id": "7c1c9e91138f0fd6c039d3ce",
       "line": 33,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "a890feceb9946435096e9ed2296e6cd64dfc16dda5e70ceb84c38bf0cb4a3984",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -356,13 +356,13 @@
         "src/ui/modelo.ts",
         "src/ui/planejador.js"
       ],
-      "commit": "",
+      "commit": "3bf70be32f5cbba57d826fde868f00bb23fd1e68",
       "ft": "FT-049",
       "id": "821310baaa60348db63f297b",
       "line": 35,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "c72bfbc6ae9a8c5808f4c937bed4f22ae039c44f57d8f0463f937c8e26328a6f",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {

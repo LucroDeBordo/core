@@ -30,8 +30,8 @@ A integração conserva uma única estrutura global. Durante entrada, edição d
 
 A promoção prevalece sobre restrições anteriores ao estudo nos módulos de premissas, jornadas e dízimo. Permanecem exclusivos do protótipo os itens 7 e 8 e a identidade simulada.
 
-9. O produto DEVE compartilhar com a prévia o assistente de premissas, projeções por jornada, origem e incerteza, semana de domingo a sábado com segunda a sexta iniciais, faltas e mês efetivo. [PENDENTE-CODIGO]
+9. O produto DEVE compartilhar com a prévia o assistente de premissas, projeções por jornada, origem e incerteza, semana de domingo a sábado com segunda a sexta iniciais, faltas e mês efetivo. [3fd1e68]
 
-10. O núcleo e a UI DEVEM aplicar custos vinculados à distância, dízimo opcional de 10% e oferta independente conforme os módulos específicos, mantendo coerência entre orçamento, comparação, relatório e arquivos anteriores e estendidos. [PENDENTE-CODIGO]
+10. O núcleo e a UI DEVEM aplicar custos vinculados à distância, dízimo opcional de 10% e oferta independente conforme os módulos específicos, mantendo coerência entre orçamento, comparação, relatório e arquivos anteriores e estendidos. [3fd1e68]
 
 11. A entrega DEVE utilizar os ciclos extensíveis release e publish, com versão autorizada, verificação antes da distribuição, rastreio da revisão e conferência do Pages. [PENDENTE-CODIGO]
