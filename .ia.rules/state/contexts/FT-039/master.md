@@ -12,3 +12,9 @@ Base 4b23aa0 · Final · WEB-STATIC e WEB-BROWSER. Sem editar src, dependências
 1. FT-039 · Especificar em [jornadas](../../../../_RCF/jornadas.md) progressão da coleta, inferência limitada e critérios verificáveis. Separar amostra, hipótese e objetivo.
 2. FT-040 · Integrar assistente e comparação no estudo. Preservar catálogo, origens, vínculos, custos, cancelamento e recálculo. Aceite com testes de escala, faltas, múltiplos registros e proteção dos destinos.
 3. FT-041 · Confrontar o estudo com os dez critérios da solicitação, corrigir e revisitar telas e fluxos, documentar evidências e limites. Validar interações, comunicação, temas, estados, larguras e impressão. Distinguir inspeção, testes técnicos e aceite humano.
+
+## Entrega e revisão
+
+Norma FT-039 em 44f04b8. Assistente FT-040 em 8f905f2 e vínculo 12d38b4. Revisão FT-041 em 1981482 e vínculo d09746a. A [auditoria](../../../../docs/ux/auditoria.md) e a [galeria](../../../../docs/ux/README.md) registram fluxos, critérios e limites. A nova jornada decimal revelou valores ausentes incompatíveis com o esquema de exclusões. A correção explicita os indicadores booleanos e a regressão recupera 7,5 h/d após recarga. O download foi validado com leitura de bytes e envio do mesmo arquivo à prévia. O estudo continua separado da publicação.
+
+Localworker em unidades de teste determinísticas, sem edição. O job f9e5585e-d782-44b7-b143-d60f59912a64 executou 15 testes. O job 9a40d9d7-7293-413d-be5d-78284ad77669 executou 16 após ampliar a cobertura de duração decimal. Os estados Git dos resultados registram as edições do Supervisor antes dos commits de cada fase. Resultados consultados uma única vez, conferidos por execução independente e revisão Q8S registrada com os recibos. O aceite humano sobre o protótipo permanece aberto.

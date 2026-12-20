@@ -1,5 +1,7 @@
 # Planejador UberX — retomada da FT-001
 
+20/12/2026 · FT-039 concluída. FTs 040 e 041 em validação humana do Planejador. Ver docs/ux/auditoria.md. Sem alterações no produto ou nova publicação.
+
 19/12/2026 · FT-037 concluída e FT-038 em validação humana apenas no estudo. Ver docs/ux/README.md e docs/ux/validacao.md. Sem nova publicação.
 
 18/12/2026 · FTs 012, 014 e 016 em validação humana. A FT-004.7b integra o repasse por viagem à v16 em db78770. O plano .ia.rules/state/contexts/ISSUES-20261213/master.md reúne as três revisões Q8S, os 39 critérios, os 904 testes e o histórico. A FT-036 confirmou a publicação de a71e018 em uber.jcem.pro e a integridade dos oito arquivos no workflow 50411396153. Ver docs/ux/validacao.md. A FT-002 mantém a matriz mínima de navegadores e a FT-003 mantém os vínculos das reservas.
@@ -29,5 +31,5 @@ FT-034|nome=Integração do planejador|criado_em=2026-12-18T20:07:18-03:00|tipo=
 FT-035|nome=Acervo da demonstração|criado_em=2026-12-18T20:07:18-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Simular retomada privada e biblioteca nomeada somente no estudo.|detalhe=.ia.rules/state/fronts/FT-035.ia
 FT-036|nome=Verificação e Pages|criado_em=2026-12-18T20:07:18-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Verificar a integração e publicar pelo fluxo existente.|detalhe=.ia.rules/state/fronts/FT-036.ia
 FT-038|nome=Assistente de premissas|criado_em=2026-12-19T22:14:17-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Prototipar derivação parcial, revisão e uso no cálculo.|detalhe=.ia.rules/state/fronts/FT-038.ia
-FT-040|nome=Assistente progressivo|criado_em=2026-12-20T04:10:35-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Projetar variações com origem e confirmação.|detalhe=.ia.rules/state/fronts/FT-040.ia
-FT-041|nome=Auditoria do Planejador|criado_em=2026-12-20T04:10:35-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Revisar e validar fluxos do protótipo.|detalhe=.ia.rules/state/fronts/FT-041.ia
+FT-040|nome=Assistente progressivo|criado_em=2026-12-20T04:10:35-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Projetar variações com origem e confirmação.|detalhe=.ia.rules/state/fronts/FT-040.ia
+FT-041|nome=Auditoria do Planejador|criado_em=2026-12-20T04:10:35-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Revisar e validar fluxos do protótipo.|detalhe=.ia.rules/state/fronts/FT-041.ia

@@ -28,3 +28,5 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-035** — Acervo da demonstração. Simular retomada privada e biblioteca nomeada somente no estudo.
 - **FT-036** — Verificação e Pages. Verificar a integração e publicar pelo fluxo existente.
 - **FT-038** — Assistente de premissas. Prototipar derivação parcial, revisão e uso no cálculo.
+- **FT-040** — Assistente progressivo. Projetar variações com origem e confirmação.
+- **FT-041** — Auditoria do Planejador. Revisar e validar fluxos do protótipo.
