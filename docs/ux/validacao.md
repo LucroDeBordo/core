@@ -202,3 +202,19 @@ Em 18/12/2026 o [workflow 50411396153](https://github.com/jcempro/uber/actions/r
 O pacote github-pages 17277835771 teve SHA-256 `b0994ea840645b3a03089a72a8f44ea5051efdc4b7f3a18d66ccd765d7358626`, igual ao digest do GitHub. Os oito arquivos servidos coincidiram byte a byte com o conteúdo do pacote, incluindo JavaScript principal e Firebase. Esses dois arquivos e o HTML que referencia o principal diferiram do build Windows local. A verificação da implantação usou o artefato do runner.
 
 No Chrome 159, sem interceptação de rede, o aceite liberou o exemplo de R$ 1.842,00. A recarga aproveitou a única consulta ao BCB, que indicou R$ 1.621,00 para 2026-12. A matriz de dez larguras passou nos quatro destinos e nas sete ferramentas, sem erros de página ou de requisições observadas. Conferidos também troca de meta para 20%, bloqueio até recálculo, download e reabertura do JSON, Sobre e impressão em uma folha A4 nas duas variantes do exemplo.
+
+## FT-043 · Dízimo e oferta no estudo local · 20/12/2026
+
+[Regras](../../_RCF/dizimo.md) · implementação 40b4857. A comparação aberta no Chrome partiu de 6 horas, 120 km e repasse líquido de R$ 240 por dia. Para 20 dias a R$ 40/h e 20 km/h, com etanol a R$ 4/L, 6,8 km/L, fixos de R$ 1.010 e manutenção vinculada aos km totais, o resultado foi o seguinte. Valores em R$ por mês, sem oferta, imposto simulado ou outros encargos adicionais. Arredondamento para exibição.
+
+| h/d | km | Repasse | Etanol | Manutenção | Dízimo | Lucro |
+|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 1.600 | 3.200 | 941,18 | 480 | 320 | 448,82 |
+| 6 | 2.400 | 4.800 | 1.411,76 | 720 | 480 | 1.178,24 |
+| 8 | 3.200 | 6.400 | 1.882,35 | 960 | 640 | 1.907,65 |
+| 10 | 4.000 | 8.000 | 2.352,94 | 1.200 | 800 | 2.637,06 |
+
+- `node docs/ux/gerar.mjs` e `node --test docs/ux/pacto.test.mjs docs/ux/premissas.test.mjs docs/ux/jornadas.test.mjs` passaram nos 20 testes. Quatro casos sobre o motor gerado incluem prejuízo, fator nulo, persistência e rejeição de adulterações.
+- Chrome em 390 px. O exemplo original de R$ 4.820 recusou 101%, manteve dízimo de R$ 482 e, com oferta de 2,5%, mostrou R$ 120,50 e lucro de R$ 1.721,50 em uma página A4. Oferta mensal de R$ 100 com dízimo desligado resultou em R$ 2.224. Retirar a oferta e religar o dízimo restaurou R$ 1.842.
+- No cálculo novo com oferta fixa de R$ 100, cada lucro acima diminuiu em R$ 100. Em 6 h o detalhamento mostrou 2.400 km e R$ 720. A prévia manual de 1.000 km mostrou R$ 300 e o vínculo restaurou R$ 720.
+- `node docs/ux/auditoria.mjs 320 390 768 1366` passou nos dois temas e a impressão do exemplo ocupou uma página em cada execução. Após isolar a cópia dos custos de exemplo da grade anterior, a execução final no Chrome confirmou as quatro jornadas visíveis, as três metas por jornada e a seleção de 6 h. A produtividade constante é hipótese, sem garantia de repetição. O site publicado não recebeu a extensão.

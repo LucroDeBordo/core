@@ -30,3 +30,4 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-038** — Assistente de premissas. Prototipar derivação parcial, revisão e uso no cálculo.
 - **FT-040** — Assistente progressivo. Projetar variações com origem e confirmação.
 - **FT-041** — Auditoria do Planejador. Revisar e validar fluxos do protótipo.
+- **FT-043** — Deduções opcionais. Comparar custos por jornada e separar oferta e dízimo.
