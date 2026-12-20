@@ -34,3 +34,17 @@ Cada seleção fica no perfil escolhido. Reaproveitar valores em outras metas ap
 ## Aceite
 
 Verificar falta de informação, cancelamento, conflito, troca de contexto, horários personalizados, projeções parciais, histórico com pesos diferentes, relatório e reabertura. Registrar a avaliação individual dos dez critérios no [estudo](../docs/ux/README.md). Inspeção técnica e roteiro guiado não comprovam usabilidade por participantes reais nem conversão comercial.
+
+## Semana de trabalho
+
+[Pedido e ampliação](../.ia.rules/state/contexts/FT-046/master.md) · FT-046 e FT-047. Complementa os §§5 e 7 e especializa os dias de destino nas [premissas](premissas.md).
+
+- O sistema e a UI DEVEM permitir escolher individualmente de segunda a domingo, de um a sete dias distintos em qualquer combinação, na criação e na edição do plano. Mostrar seleção, total semanal, competência, dias programados, ausências, dias efetivos e horas da jornada. Oferecer teclado, toque, nomes acessíveis, feedback textual e alternativa de informar só o total mensal. Nenhum dia marcado indica seleção incompleta, sem escala presumida. [PENDENTE-CODIGO]
+
+- Com dias específicos, o núcleo DEVE contar no mês civil escolhido cada data correspondente uma vez, inclusive em fevereiro bissexto, subtraindo uma única vez as ausências previstas em dias programados. Sem deduzir feriados por conta própria. A escala semanal substitui o total manual e a aproximação de 30 dias para a produção. O padrão de quatro dias semanais sem datas continua sendo uma referência orçamentária. Ausências inteiras de zero até o total programado. Sem dias efetivos, bloquear extrapolação de produção e divisões, preservando os compromissos fixos. [PENDENTE-CODIGO]
+
+- Cada contexto DEVE usar os dias efetivos de destino D e horas D × h, conservando os dias observados na fonte. Reprojetar repasse e km pela base diária, histórica ou horária confirmada. Para totais mensais sem escala conhecida, pedir quantos dias os originaram antes de redimensionar. Recalcular custos vinculados, contribuições, lucro, metas e indicadores dependentes. Não multiplicar fixos mensais, custos manuais ou lucro pelo fator de dias nem presumir demanda diferente pelo nome do dia. [PENDENTE-CODIGO]
+
+- O sistema DEVE permitir conferir os efeitos antes de aplicar, limitar a mudança aos destinos confirmados, informar resultados desatualizados, preservar o plano ao cancelar e registrar escala, base e competência em arquivo versionado, sem inventar dias da semana nos arquivos anteriores. Mudança de competência exige nova contagem e revisão. Comparação e relatório identificam a escala utilizada. [PENDENTE-CODIGO]
+
+Aceite de calendário em dezembro de 2026. Sábado e domingo somam 8 datas. Terça e quarta somam 10. De segunda a sexta são 23. Todos os dias somam 31. Com 3 ausências nos 23 dias e 6 h/d obtêm-se 120 h no mês. A R$ 240 e 120 km por dia, o resultado antes das deduções é R$ 4.800 e 2.400 km.
