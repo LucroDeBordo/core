@@ -1,0 +1,2 @@
+Agora simule uma oferta/pacto de 5% sobre o recebimento líquido, mantendo o dízimo de 10% e os demais custos. Recalcule todas as jornadas e deixe a comparação aberta no navegador.
+Faça outras simulações e projeções. Confira o resultado, avalie odesempenho e eficiente da UI, do núcleo, e de projeto como  um todo. Avalie e identifique melhorias, omissões e insuficiente, tanto do próprio calculo quanto da UI/UX. Aplique aprimoramentos.
