@@ -370,13 +370,13 @@
         ".github/workflows/release.yml",
         ".ia.rules/hooks/release.js"
       ],
-      "commit": "",
+      "commit": "956c37ff379beb217fa6772530b18827b4b6c543",
       "ft": "FT-050",
       "id": "a7feb854e48cae76b7b49b2c",
       "line": 37,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "4b085808e9f048b1cbb05b50a8f41251a56f7a5d2f48c0644610714e4c13bf0f",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
