@@ -998,6 +998,51 @@
     },
     {
       "artifacts": [
+        "docs/ux/index.html",
+        "docs/ux/premissas.js",
+        "docs/ux/premissas.ts"
+      ],
+      "commit": "",
+      "ft": "FT-038",
+      "id": "e6bd7d138f2f47d71032ed7f",
+      "line": 5,
+      "rcf": "_RCF/premissas.md",
+      "sentenceSha256": "da033211fcc3c2416df61e8fcb5a6493bc24691a148eb188b8d2888d024f3df9",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "docs/ux/index.html",
+        "docs/ux/premissas.js",
+        "docs/ux/premissas.ts"
+      ],
+      "commit": "",
+      "ft": "FT-038",
+      "id": "6bca9cc0f958ce23c5a45224",
+      "line": 7,
+      "rcf": "_RCF/premissas.md",
+      "sentenceSha256": "e7cff7f18de08c94ea5841890eee6cb35d066e73f83f765ef436c0a0ff7cb4fe",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "docs/ux/index.html",
+        "docs/ux/premissas.js",
+        "docs/ux/premissas.ts"
+      ],
+      "commit": "",
+      "ft": "FT-038",
+      "id": "70f8f043e8432bbb2562005e",
+      "line": 9,
+      "rcf": "_RCF/premissas.md",
+      "sentenceSha256": "3d98d9cd2eeb83064f04849170b1b67816fe0e086a9c4da4377dfbfe186097b6",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "docs/ux/estudo.css",
         "docs/ux/index.html",
         "docs/ux/interacoes.js"
