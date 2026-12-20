@@ -5,6 +5,7 @@ RCF.md text eol=lf
 /.ia.rules/continue.ia text eol=lf
 /TODO.ia.md text eol=lf
 /src/** text eol=lf
+/src/public/social/*.jpg binary !eol
 /vite.config.mts text eol=lf
 /tsconfig.json text eol=lf
 /eslint.config.mjs text eol=lf
