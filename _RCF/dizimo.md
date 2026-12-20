@@ -12,6 +12,6 @@ Complemento do §8.2 e do planejamento mensal. A oferta aqui é uma contribuiç�
 
 ## Simulações comparáveis · FT-044 / FT-045
 
-- Em Jornadas, a edição de contribuições DEVE iniciar no contexto atual, identificar perfil e alcance, permitir expansão explícita à mesma meta ou a todas as metas das jornadas já preenchidas daquele perfil, comparar antes e depois e aplicar apenas dízimo e oferta de uma vez. Preservar dados por cancelamento, identificar a taxa ou o valor fixo e sinalizar resultados desatualizados até confirmação do cálculo. [PENDENTE-CODIGO]
+- Em Jornadas, a edição de contribuições DEVE iniciar no contexto atual, identificar perfil e alcance, permitir expansão explícita à mesma meta ou a todas as metas das jornadas já preenchidas daquele perfil, comparar antes e depois e aplicar apenas dízimo e oferta de uma vez. Preservar dados por cancelamento, identificar a taxa ou o valor fixo e sinalizar resultados desatualizados até confirmação do cálculo. [b4d9296]
 
-- O estudo DEVE manter a exatidão da projeção na prévia das contribuições, preservar o progresso cancelável, evitar espera artificial proporcional ao tamanho da grade e reutilizar resultados apenas enquanto válidos. Validar a equivalência entre projeções isoladas e em conjunto após editar dados, mudar o perfil e reabrir o arquivo. [PENDENTE-CODIGO]
+- O estudo DEVE manter a exatidão da projeção na prévia das contribuições, preservar o progresso cancelável, evitar espera artificial proporcional ao tamanho da grade e reutilizar resultados apenas enquanto válidos. Validar a equivalência entre projeções isoladas e em conjunto após editar dados, mudar o perfil e reabrir o arquivo. [b4d9296]

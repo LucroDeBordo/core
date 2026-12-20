@@ -183,13 +183,13 @@
         "docs/ux/pacto.js",
         "docs/ux/refinar.mjs"
       ],
-      "commit": "",
+      "commit": "7864699bd0d56bc940685e828b2095021b4d9296",
       "ft": "FT-045",
       "id": "8395e61675a64f196b061ec1",
       "line": 15,
       "rcf": "_RCF/dizimo.md",
       "sentenceSha256": "c58fb221444548548fe02465d3e409d8b779e3f642df4df75aad2c85a5d19267",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -198,13 +198,13 @@
         "docs/ux/pacto.js",
         "docs/ux/refinar.mjs"
       ],
-      "commit": "",
+      "commit": "7864699bd0d56bc940685e828b2095021b4d9296",
       "ft": "FT-045",
       "id": "a613b6ab790c85fc7f681932",
       "line": 17,
       "rcf": "_RCF/dizimo.md",
       "sentenceSha256": "0bf376dd72e5baa11dcc611b4fdb10134621ab59a171b7027ff1d49b2e740613",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
