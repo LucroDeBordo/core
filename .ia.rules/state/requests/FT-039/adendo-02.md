@@ -1,0 +1,1 @@
+o texto estava errado quanto ao nome `livra.me`, pois é outro.

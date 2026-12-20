@@ -1,0 +1,1 @@
+Manter a marca Planejador neste repositório e aplicar apenas os critérios de auditoria

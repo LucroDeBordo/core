@@ -1,0 +1,1 @@
+FT-041|nome=Auditoria do Planejador|criado_em=2026-12-20T04:10:35-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Revisar e validar fluxos do protótipo.|escopo=Técnico|prioridade=normal|fonte=.ia.rules/state/requests/FT-039/request.md|plano=.ia.rules/state/contexts/FT-039/master.md|dependencias=FT-040|aceite=Etapa 3 do plano|resultado=docs/ux|proximo=Executar plano
