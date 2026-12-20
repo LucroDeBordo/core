@@ -1136,13 +1136,13 @@
         "docs/ux/semana.js",
         "docs/ux/semana.ts"
       ],
-      "commit": "",
+      "commit": "41f53e5d90d8f2c5409c89fd602d5d2f8eccb6ce",
       "ft": "FT-047",
       "id": "fdb288e754c08d4b7335c735",
       "line": 42,
       "rcf": "_RCF/jornadas.md",
       "sentenceSha256": "c72ac2afae5c6001da0913d0c3c1de38cc217ee5fb2aeadeff129fe734c0bb14",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -1151,13 +1151,13 @@
         "docs/ux/semana.js",
         "docs/ux/semana.ts"
       ],
-      "commit": "",
+      "commit": "41f53e5d90d8f2c5409c89fd602d5d2f8eccb6ce",
       "ft": "FT-047",
       "id": "a5e205b6a63ba42c5b65c3f9",
       "line": 44,
       "rcf": "_RCF/jornadas.md",
       "sentenceSha256": "c9a1ebb0dfb958e13034adf2c94088fb262618dc4358800d4323e17f677e3cd9",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -1166,13 +1166,13 @@
         "docs/ux/semana.js",
         "docs/ux/semana.ts"
       ],
-      "commit": "",
+      "commit": "41f53e5d90d8f2c5409c89fd602d5d2f8eccb6ce",
       "ft": "FT-047",
       "id": "7ef6f7393544a8a57a07b732",
       "line": 46,
       "rcf": "_RCF/jornadas.md",
       "sentenceSha256": "5fabab9216a750ce0680d019752728ee1f2db262ab242aa43bf2a124a712bfaf",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -1181,13 +1181,13 @@
         "docs/ux/semana.js",
         "docs/ux/semana.ts"
       ],
-      "commit": "",
+      "commit": "41f53e5d90d8f2c5409c89fd602d5d2f8eccb6ce",
       "ft": "FT-047",
       "id": "1f70b63aa1629723a3a97fba",
       "line": 48,
       "rcf": "_RCF/jornadas.md",
       "sentenceSha256": "72b413f1077d9bc9d58eb85443b63be76ef3c564535cf0865088dafe351f5edf",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
