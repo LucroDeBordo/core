@@ -123,13 +123,13 @@
         "docs/ux/pacto.js",
         "docs/ux/pacto.ts"
       ],
-      "commit": "",
+      "commit": "40b48577fdd5b3e0dea4bb5009d7f6274bf6d442",
       "ft": "FT-043",
       "id": "5004be2677858209ef6f6323",
       "line": 5,
       "rcf": "_RCF/dizimo.md",
       "sentenceSha256": "dd8b90e5560e2bb05f6a9edb9c68f0aeb0dc7bcdff1a71df51b9ccc79c9239e9",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -138,13 +138,13 @@
         "docs/ux/pacto.js",
         "docs/ux/pacto.ts"
       ],
-      "commit": "",
+      "commit": "40b48577fdd5b3e0dea4bb5009d7f6274bf6d442",
       "ft": "FT-043",
       "id": "a6dc8b89b535a1c168becd17",
       "line": 7,
       "rcf": "_RCF/dizimo.md",
       "sentenceSha256": "e33a5b126687b618b85cf6c56caa7980f9efc28986648e1bb053a93a0a57a531",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -153,13 +153,13 @@
         "docs/ux/pacto.js",
         "docs/ux/pacto.ts"
       ],
-      "commit": "",
+      "commit": "40b48577fdd5b3e0dea4bb5009d7f6274bf6d442",
       "ft": "FT-043",
       "id": "006240f47ea9918163e30273",
       "line": 9,
       "rcf": "_RCF/dizimo.md",
       "sentenceSha256": "d7dc1e2cb153c4ad0690a0a5895090ed82280d49766ed35dc2ee3b64bb317c8c",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -168,13 +168,13 @@
         "docs/ux/pacto.js",
         "docs/ux/pacto.ts"
       ],
-      "commit": "",
+      "commit": "40b48577fdd5b3e0dea4bb5009d7f6274bf6d442",
       "ft": "FT-043",
       "id": "772c7f6b45e2eed1d1e9705f",
       "line": 11,
       "rcf": "_RCF/dizimo.md",
       "sentenceSha256": "dd7627c7f049094509f9cfee199f389d6ec6b53b297b463d1de779ada8451554",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -1971,13 +1971,13 @@
         "docs/ux/pacto.js",
         "docs/ux/pacto.ts"
       ],
-      "commit": "",
+      "commit": "40b48577fdd5b3e0dea4bb5009d7f6274bf6d442",
       "ft": "FT-043",
       "id": "670a216b846a9d95c0b7cb6b",
       "line": 156,
       "rcf": "RCF.md",
       "sentenceSha256": "e25e877fad9784768b3ac4cc68f51d631c4c2cad802970350018d79c0285ddd0",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
