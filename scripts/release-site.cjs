@@ -17,6 +17,7 @@ async function main(version,mode,...extra){
   runReleaseHook('prepare',{version})
   const check=inspectPreflight(version,{branch:'dev',workflow:'release.yml'})
   if(mode==='--dry-run'){console.log(check);return}
+  cmd(process.execPath,'scripts/verificar-login.mjs')
   assert.ok(check.gh&&check.workflow&&!check.dirty.length&&check.branch==='dev','Use dev limpo com GitHub CLI.')
   assert.equal(git('remote','get-url','--push','origin').replace(/\.git$/,''),'https://github.com/'+repo)
   const tag='v'+version

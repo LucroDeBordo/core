@@ -1,10 +1,14 @@
 /** MPL-2.0 · FT-049 · _RCF/evolucao.md · Chrome com Playwright de validação. */
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
-import { preview } from 'vite'
+import { createServer, preview } from 'vite'
 const { chromium }=createRequire(import.meta.url)('playwright')
-const live=process.argv[2]==='--publicado'
-const server=live?null:await preview({preview:{host:'127.0.0.1',port:4273}})
+const live=process.argv.includes('--publicado')
+const development=process.argv.includes('--desenvolvimento')
+const entry=process.argv.includes('--entrada')||(!live&&!development)
+assert.ok(!(live&&development))
+const server=live?null:development?await createServer({server:{host:'127.0.0.1',port:4273}}):await preview({preview:{host:'127.0.0.1',port:4273}})
+if(server&&'listen' in server)await server.listen()
 const target=server?.resolvedUrls.local[0]??'https://uber.jcem.pro/'
 const browser=await chromium.launch({channel:'chrome',headless:true})
 try {
@@ -13,10 +17,29 @@ try {
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(12000)
-  const resposta=await page.goto(target,{waitUntil:'domcontentloaded'})
+  const consultas=[]
+  page.on('request',r=>{if(new URL(r.url()).hostname.endsWith('.bcb.gov.br'))consultas.push(r.url())})
+  const resposta=await page.goto(entry?target+'#jornadas':target,{waitUntil:'domcontentloaded'})
   assert.equal(resposta.status(),200)
   console.log(width,page.url(),await page.locator('script[src]').first().getAttribute('src'))
 
+  if(entry){
+    await page.waitForSelector('#entrada[open] #login #identificar:enabled')
+    await page.keyboard.press('Escape')
+    assert.ok(await page.locator('#entrada[open] #login').isVisible())
+    assert.equal(await page.isChecked('#permanecer'),false)
+    assert.ok(await page.locator('#aviso-essencial').isHidden())
+    assert.equal(await page.locator('#painel .matrix').count(),0)
+    assert.ok(await page.locator('body.bloqueado').count())
+    const button=await page.innerText('#identificar')
+    if(live)assert.match(button,/Entrar com Google/)
+    else assert.match(button,/Tentar novamente/)
+    assert.deepEqual(consultas,[])
+    assert.deepEqual(errors,[])
+    console.log('Entrada bloqueada antes dos cálculos e do BCB.',button)
+    await page.close()
+    continue
+  }
   const click=s=>page.locator(s).first().click(),go=()=>click('#editor .base .primary')
   await click('#aceitar-aviso')
   await page.reload()

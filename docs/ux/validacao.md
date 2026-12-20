@@ -275,3 +275,17 @@ Em 20/12/2026, o [workflow de release](https://github.com/jcempro/uber/actions/r
 - Quatro anexos baixados por API e conferidos por SHA-256 contra os hashes do GitHub. O manifesto relaciona os dois ZIPs, as notas e a revisão da tag. Os 13 arquivos públicos em [uber.jcem.pro](https://uber.jcem.pro/) conferiram com o manifesto. O índice interno do Vite não entra nesta contagem.
 - `node scripts/conferir-site.mjs --publicado` confirmou em Chrome a entrada, o aceite após recarga, os quatro lucros da FT-049, o ciclo de JSON e o relatório de uma folha A4 em 390, 768 e 1366 px. A prova usa o modo público padrão. Não foi necessário um provedor de login.
 - O HTML servido contém título, descrição, URL canônica, instruções de indexação, JSON-LD, imagens Open Graph e cartão amplo. As três URLs sem parâmetros retornaram HTTP 200 e image/jpeg. A composição quadrada foi diagramada separadamente. Verificação de entrega não comprova indexação por buscadores nem a escolha de recorte ou cache de cada rede social.
+
+## FT-053 · Comparação pública e preparo do login
+
+Em 20/12/2026 o Chrome abriu a instalação pública 0.1.14 com 6 h, 120 km e R$ 240 por dia, cinco dias semanais em dezembro de 2026 e três folgas extras. Os 20 resultados abaixo, em R$ líquidos por mês, coincidiram até o centavo com o cálculo independente e com os testes de escala e oferta. Cada linha adicional altera apenas um parâmetro da base. A referência usa o repasse proporcional às horas × 0,85, menos R$ 1.010 e menos a distância mensal × (R$ 0,30 + preço por litro ÷ km/L).
+
+| Cenário | 4 h | 6 h | 8 h | 10 h |
+| --- | ---: | ---: | ---: | ---: |
+| 20 dias, etanol a R$ 4, 6,8 km/L | 288,82 | 938,24 | 1.587,65 | 2.237,06 |
+| 15 dias | −35,88 | 451,18 | 938,24 | 1.425,29 |
+| Etanol a R$ 5 | 53,53 | 585,29 | 1.117,06 | 1.648,82 |
+| Repasse de R$ 180 em 6 h | −391,18 | −81,76 | 227,65 | 537,06 |
+| 8 km/L | 430,00 | 1.150,00 | 1.870,00 | 2.590,00 |
+
+O build com login ativo e sem configuração permaneceu bloqueado em #jornadas, inclusive após Escape, em 390, 768 e 1366 px. Sem consulta ao Banco Central. O verificador de publicação retornou 1, como esperado. O modo de desenvolvimento local repetiu os quatro valores da base, JSON e A4 nas três larguras. A entrada real no provedor, a persistência entre recargas e a saída dependem do cadastro Firebase do mantenedor. A versão pública ainda não exige login.

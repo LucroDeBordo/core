@@ -41,6 +41,7 @@ jobs:
       - name: Preparar e conferir os dois arquivos ZIP
         run: |
           set -euo pipefail
+          node scripts/verificar-login.mjs
           npm ci
           node .ia.rules/scenarios/release/scripts/release-hooks.js prepare "$(cat release)"
           npm run agent:verify

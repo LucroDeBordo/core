@@ -2,7 +2,7 @@
  * github.com/jcempro/uber · FT-034 · _RCF/evolucao.md
  */
 import * as consent from 'vanilla-cookieconsent'
-import { acesso } from '../config/acesso'
+import { acesso, configuracaoWebValida } from '../config/acesso'
 import type { connect } from './firebase'
 type Account=NonNullable<Awaited<ReturnType<typeof connect>>['restored']>
 const el=(id:string)=>document.getElementById(id)!
@@ -20,6 +20,9 @@ async function preferences(){
 }
 /** O modo livre nunca carrega o módulo federado. A sessão não é inferida do aceite. */
 export async function entrada(open:(id:string)=>void){
+  // Somente o servidor local do Vite usa a entrada livre durante o desenvolvimento.
+  const local=import.meta.env.DEV && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+  const exigirLogin=acesso.exigirLogin&&!local
   const dialog=el('entrada') as HTMLDialogElement
   const login=el('identificar') as HTMLButtonElement
   const stay=el('permanecer') as HTMLInputElement
@@ -66,7 +69,7 @@ export async function entrada(open:(id:string)=>void){
   window.addEventListener('storage',verify)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)verify()})
   function start(){
-    if(opened||acesso.exigirLogin&&!account?.valid())return
+    if(opened||exigirLogin&&!account?.valid())return
     const personal=account?.personal
     el('modo-conta').textContent=personal?'Dispositivo pessoal':account?'Sessão nesta aba':'Acesso sem login'
     el('estado-sessao').textContent=transient?'Aceite válido apenas nesta página.':personal?'Entrada por até 30 dias.':account?'Ao fechar esta aba a sessão termina.':'Aceite válido neste navegador até a revisão do aviso.'
@@ -87,7 +90,7 @@ export async function entrada(open:(id:string)=>void){
   }
   logout.onclick=decline.onclick=leave
   accept.onclick=async()=>{
-    if(opened||el('aviso-essencial').hidden||acesso.exigirLogin&&!account?.valid())return
+    if(opened||el('aviso-essencial').hidden||exigirLogin&&!account?.valid())return
     accept.disabled=decline.disabled=true
     try{
       if(!unavailable)consent.acceptCategory('necessarios')
@@ -125,14 +128,14 @@ export async function entrada(open:(id:string)=>void){
     stage(true)
     if(unavailable)status('erro-aviso','O navegador restringiu o armazenamento. O aceite vale só nesta página.')
   }
-  if(!acesso.exigirLogin)return privacy()
+  if(!exigirLogin)return privacy()
   stage(false)
   login.disabled=true
   status('retorno-conta','Verificando sessão…')
   const template=(el('info-estudo') as HTMLTemplateElement).content
   template.getElementById('politica')!.textContent='Google e Firebase processam dados da conta e da conexão. A sessão fica nesta aba ou, por escolha, por até 30 dias no dispositivo pessoal.'
   try{
-    if(location.origin!==acesso.origem||Object.values(acesso.firebase).some(v=>!v.trim()))throw Error()
+    if(location.origin!==acesso.origem||!configuracaoWebValida(acesso.firebase))throw Error()
     const provider=await (await import('./firebase')).connect()
     account=provider.restored
     if(account)return privacy()
@@ -143,7 +146,7 @@ export async function entrada(open:(id:string)=>void){
       try{account=await provider.login();await privacy()}
       catch{
         login.disabled=stay.disabled=false
-        status('retorno-conta','Entrada não concluída. Confira a conexão e a permissão para abrir janelas e tente novamente.')
+        status('retorno-conta','Não foi possível entrar. Permita pop-ups neste site, confira a conexão e tente de novo.')
       }
     }
   }catch{

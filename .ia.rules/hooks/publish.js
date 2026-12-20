@@ -6,6 +6,7 @@ const { setTimeout: wait } = require('node:timers/promises');
 exports.execute = async function ({ args, rootDir }) {
   if (args.some(arg => arg !== '--')) throw new Error('Uso: npm run publish');
   const cmd = (name, argv) => execFileSync(name, argv, { cwd: rootDir, encoding: 'utf8', windowsHide: true }).trim();
+  cmd(process.execPath, ['scripts/verificar-login.mjs']);
   const repo = 'jcempro/uber';
   const sha = cmd('git', ['rev-parse', 'HEAD']);
   const remote = cmd('gh', ['api', 'repos/' + repo + '/git/ref/heads/main', '--jq', '.object.sha']);

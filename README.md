@@ -8,9 +8,17 @@ O [estudo de interface responsiva](docs/ux/README.md) reúne o protótipo local,
 
 ## Acesso e privacidade
 
-O acesso livre exige o aceite essencial por navegador e revisão. Retire-o em **Menu → Retirar aceite**. O planejador não envia orçamentos nem registra estatísticas. A consulta à série 1619 do Banco Central usa cache local por até 30 dias na mesma competência. O navegador e a hospedagem processam dados de conexão. Em perfil compartilhado, os cálculos locais ficam acessíveis a quem usar esse perfil.
+O build de produção exige uma conta Google antes do aviso essencial. O servidor local de desenvolvimento aceita entrada sem login em localhost e nos endereços de loopback. O Planejador calcula no navegador. O Firebase e o Google processam a identificação e os dados de conexão. A sessão vale na aba ou, se você marcar **Permanecer conectado**, por até 30 dias no dispositivo pessoal. Saia ao terminar em computadores compartilhados. A consulta ao Banco Central usa cache por até 30 dias na mesma competência.
 
-O [controle central](src/config/acesso.ts) entrega `exigirLogin: false`. Para exigir identificação, registre a origem HTTPS isolada no Firebase Authentication, habilite o Google, informe a configuração pública Web do projeto em `firebase`, confira `origem` e altere a opção para `true`. Recompile e teste com o projeto autorizado. Sem configuração válida a entrada permanece bloqueada. Não insira segredos. O SDK controla a sessão da aba e, mediante escolha explícita, a permanência por até 30 dias. Consulte o [contrato de integração](_RCF/evolucao.md).
+### Configurar o Firebase para o Planejador
+
+1. No [Console Firebase](https://console.firebase.google.com/), abra o projeto existente ou crie um no plano [Spark](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans?hl=pt-br). Analytics é dispensável.
+2. Em **Visão geral do projeto → Adicionar app → Web (</>)**, registre o app como **Planejador**. Se já existe, selecione-o. Mantenha o GitHub Pages como hospedagem.
+3. Em **Authentication → Começar → Método de login**, escolha [Google](https://firebase.google.com/docs/auth/web/google-signin?hl=pt-br), ative, escolha o e-mail de suporte e salve. Para editar, reabra o provedor.
+4. Em **Authentication → Configurações → Domínios autorizados**, adicione `uber.jcem.pro` sem protocolo nem barra. Mantenha os domínios padrão do Firebase.
+5. Na engrenagem **Configurações do projeto → Geral → Seus apps**, selecione o app Web e localize **Configuração do SDK → Config**. Copie para [src/config/acesso.ts](src/config/acesso.ts) apenas `projectId`, `apiKey`, `authDomain` e `appId` desse app. Preserve o `authDomain` fornecido pelo Firebase. O campo `origem` continua `https://uber.jcem.pro`. Use apenas [configuração Web pública](https://firebase.google.com/docs/projects/api-keys?hl=pt-br). Nunca grave senha, token, segredo OAuth, certificado ou chave de conta de serviço.
+
+Antes da entrega, confira o projeto e o domínio no console. `node scripts/verificar-login.mjs` confere a estrutura local. Os fluxos de release e publicação param se a configuração obrigatória estiver incompleta. Esse teste não comprova habilitação do Google. Após publicar, confira a tela sem sessão com `node scripts/conferir-site.mjs --publicado --entrada`. Em janela privada, entre com Google, aceite, recarregue e saia. Confira que o acesso volta a ser bloqueado. Os cálculos sem provedor continuam testáveis com `node scripts/conferir-site.mjs --desenvolvimento`. Os testes de navegador usam Chrome e Playwright.
 
 ## Desenvolvimento e publicação
 

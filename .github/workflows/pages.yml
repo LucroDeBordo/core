@@ -51,6 +51,7 @@ jobs:
       - name: Instalar, verificar e construir
         run: |
           set -euo pipefail
+          node scripts/verificar-login.mjs
           npm ci
           npm run agent:verify
           npm run app:verify
