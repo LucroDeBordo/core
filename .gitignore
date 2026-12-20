@@ -244,6 +244,7 @@
 !/.ia.rules/hooks/
 !/.ia.rules/hooks/dev-live.js
 !/.ia.rules/hooks/publish.js
+!/.ia.rules/hooks/release.js
 
 # Estado do projeto necessário à retomada em outro checkout.
 !/.ia.rules/continue.ia

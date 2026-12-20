@@ -141,6 +141,7 @@
     "agent:state": "node .ia.rules/core/runtime/scripts/state-manager.js",
     "agent:editorial": "node .ia.rules/core/runtime/scripts/editorial-authoring.js",
     "agent:spoken": "node .ia.rules/core/runtime/scripts/spoken-normalization.js",
+    "release:site": "node scripts/release-site.cjs",
     "app:dev": "node scripts/check-runtime.mts && vite",
     "app:typecheck": "node scripts/check-runtime.mts && tsc --noEmit",
     "app:lint": "node scripts/check-runtime.mts && eslint src vite.config.mts scripts/check-runtime.mts",

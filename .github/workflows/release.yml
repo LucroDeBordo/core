@@ -1,0 +1,54 @@
+name: Release do Planejador
+on:
+  push:
+    branches: [dev]
+    paths: [release]
+permissions: {}
+concurrency:
+  group: planejador-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'jcempro/uber' && startsWith(github.event.head_commit.message, 'chore: aciona release v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Conferir o gatilho exclusivo
+        run: |
+          set -euo pipefail
+          git init -q .
+          git fetch --depth=2 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git diff --name-only HEAD^ HEAD)" = release
+          test -f release
+          test "$(cat release)" = "$(node -p 'require("./package.json").version')"
+      - name: Usar o Node fixado pelo projeto
+        run: |
+          set -euo pipefail
+          version=$(tr -d '[:space:]' < .node-version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          cd "$RUNNER_TEMP"
+          archive="node-v${version}-linux-x64.tar.xz"
+          curl --retry 2 -fsSLO "https://nodejs.org/dist/v$version/$archive"
+          curl --retry 2 -fsSLo sums "https://nodejs.org/dist/v$version/SHASUMS256.txt"
+          awk -v f="$archive" '$2 == f {print; found=1} END {exit !found}' sums | sha256sum --check --strict
+          tar xf "$archive"
+          echo "$RUNNER_TEMP/node-v${version}-linux-x64/bin" >> "$GITHUB_PATH"
+      - name: Preparar e conferir os dois arquivos ZIP
+        run: |
+          set -euo pipefail
+          npm ci
+          node .ia.rules/scenarios/release/scripts/release-hooks.js prepare "$(cat release)"
+          npm run agent:verify
+          npm run app:verify
+          node docs/ux/gerar.mjs
+          git diff --exit-code --stat -- docs/ux
+          node --test docs/ux/*.test.mjs
+          node scripts/pacote-site.cjs build
+      - name: Publicar a versão e validar os hashes remotos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/pacote-site.cjs upload
