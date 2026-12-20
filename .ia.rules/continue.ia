@@ -52,3 +52,4 @@ FT-050|nome=Release e publicação|criado_em=2026-12-20T13:13:51-03:00|tipo=impl
 FT-051|nome=Busca e compartilhamento|criado_em=2026-12-20T13:27:48-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Entregar metadados e imagens por formato para o site público.|detalhe=.ia.rules/state/fronts/FT-051.ia
 
 FT-053|nome=Login Google e conferência de cenários|criado_em=2026-12-20T14:03:46-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Validar as projeções públicas e ativar login na entrega com Firebase configurado.|detalhe=.ia.rules/state/fronts/FT-053.ia
+FT-054|nome=Pesquisa de nomes|criado_em=2026-12-20T14:32:27-03:00|tipo=pesquisa|status=em_andamento|objetivo=Avaliar nomes para o Planejador.|detalhe=.ia.rules/state/fronts/FT-054.ia

@@ -1,0 +1,1 @@
+Leia o RCF do produto, pesquise nomes únicos, identifiáveis, marketeiramente atraente, e tenicamente envolventes que definam o que o produto faz, que consiga transmitir ideia, conceito,e causa impacto. Sugir pelo menos 5 nomes que não tenham registro e também não tenham sido registrado como organização github.

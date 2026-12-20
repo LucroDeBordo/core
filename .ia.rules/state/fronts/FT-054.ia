@@ -1,0 +1,3 @@
+FT-054|nome=Pesquisa de nomes|criado_em=2026-12-20T14:32:27-03:00|tipo=pesquisa|status=em_andamento|escopo=Negócio|prioridade=normal|fonte=.ia.rules/state/requests/FT-054/request.md|origem=Prompt do usuário em 20/12/2026|sha256=af3cdbd25e4e7e725757db66a87928fc8bfc20874cb0a29b076a9d552cccd974
+Objetivo e aceite: sugerir pelo menos cinco nomes memoráveis que expressem o valor para o motorista, com evidências e limites da consulta a marcas e organizações GitHub.
+Plano 1/1: ler RCF.md §§1, 8 e 9 e módulos relacionados, pesquisar usos públicos, conferir marcas no Brasil e identificadores GitHub e recomendar na conversa. Sem renomear, reservar, publicar ou alterar o RCF e o produto. Sem dependência da FT-053.
