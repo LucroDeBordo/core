@@ -1,0 +1,2 @@
+Decisão logo: Dobra.
+Verifique se a cor é adequada para o tipo de site/app, e para a mensagem que passa é a melhor (se é a que pretendemos passar, e se é adequada do ponto de vista de marketing, segurança, confiabilidade e demais adequados ao produto) e decida entre manter a cor e tom, ou mudar a cor e tom para o já existem. Depois, caso alterado a cor para uma diferente daquela já aplicado no app/site: obtenha paleta de cores elegante, profissional, sofistica e adequada a partir dele, e aplique no site/app como um todo, em ambos os temas: preto e claro.
