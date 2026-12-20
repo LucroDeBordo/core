@@ -381,6 +381,20 @@
     },
     {
       "artifacts": [
+        "scripts/cartoes.mjs",
+        "src/index.html"
+      ],
+      "commit": "",
+      "ft": "FT-051",
+      "id": "3b3fac1e80319d7c6754ed79",
+      "line": 39,
+      "rcf": "_RCF/evolucao.md",
+      "sentenceSha256": "5a717a772374a23a0157e1c611bbb6d72d9fc82026b86dcf28aa3a898f858684",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "docs/ux/oficina.tsx",
         "src/components/FinancialPlan.tsx",
         "src/domain/management.ts"
