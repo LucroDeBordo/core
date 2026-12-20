@@ -983,6 +983,65 @@
     },
     {
       "artifacts": [
+        "docs/ux/jornadas.js",
+        "docs/ux/jornadas.ts",
+        "docs/ux/premissas.js"
+      ],
+      "commit": "",
+      "ft": "FT-040",
+      "id": "fcfe2cfcc2f63517b8a5bfca",
+      "line": 5,
+      "rcf": "_RCF/jornadas.md",
+      "sentenceSha256": "412fafccff5c2ee44fa204d5a1ec78b48b9991504eb74e9938c99132dcb2f0cd",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "docs/ux/jornadas.js",
+        "docs/ux/jornadas.ts",
+        "docs/ux/premissas.js"
+      ],
+      "commit": "",
+      "ft": "FT-040",
+      "id": "e914b97dafc13dc118656be6",
+      "line": 7,
+      "rcf": "_RCF/jornadas.md",
+      "sentenceSha256": "4f239efafdf0f7d96e9d68bafa3acb3a21372ace48c8f5740246aeea7d1925b6",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "docs/ux/jornadas.js",
+        "docs/ux/jornadas.ts",
+        "docs/ux/premissas.js"
+      ],
+      "commit": "",
+      "ft": "FT-040",
+      "id": "8bd7479cd1c0c40f6d422338",
+      "line": 9,
+      "rcf": "_RCF/jornadas.md",
+      "sentenceSha256": "6c875354ac2eae0028b4cab09f918ad14169b4347e5b57b5498800fadeac990b",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "docs/ux/auditoria.mjs",
+        "docs/ux/index.html"
+      ],
+      "commit": "",
+      "ft": "FT-041",
+      "id": "75f55fd86456afee206338a5",
+      "line": 11,
+      "rcf": "_RCF/jornadas.md",
+      "sentenceSha256": "f8844d20a74b49cbfff057f513879e73e4468d9efbbc773996c1754bf4588d73",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/calculation-inputs.ts",
         "src/components/MonthlyProjection.tsx",
         "src/components/PlanningDashboard.tsx"
