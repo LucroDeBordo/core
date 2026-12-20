@@ -1,0 +1,4 @@
+- Abra o site publicado no navegador e refaça a simulação de 6h, 120 km, R$ 240 de repasse, 20 dias trabalhados, custos do exemplo, dízimo de 10% e oferta de 5%. Deixe a comparação das jornadas aberta para eu avaliar.
+- Faça outras simulações que já conhece o resultado correto e compare se está tudo certo.
+- Aplique e publique a exisgEncia de login.
+- Me oriente a criar, editar e configurar o firebise de forma clara, inequivoca, explicita, suscinta e enxuta.

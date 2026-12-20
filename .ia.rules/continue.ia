@@ -48,3 +48,5 @@ FT-047|nome=Semana de trabalho|criado_em=2026-12-20T12:51:45-03:00|tipo=implemen
 FT-049|nome=Produto e UI|criado_em=2026-12-20T13:13:51-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Integrar projeções, entradas, contribuições e semana ao produto.|detalhe=.ia.rules/state/fronts/FT-049.ia
 FT-050|nome=Release e publicação|criado_em=2026-12-20T13:13:51-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Entregar 0.1.14 e verificar o site publicado.|detalhe=.ia.rules/state/fronts/FT-050.ia
 FT-051|nome=Busca e compartilhamento|criado_em=2026-12-20T13:27:48-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Entregar metadados e imagens por formato para o site público.|detalhe=.ia.rules/state/fronts/FT-051.ia
+
+FT-053|nome=Login Google e conferência de cenários|criado_em=2026-12-20T14:03:46-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Validar as projeções públicas e ativar login na entrega com Firebase configurado.|detalhe=.ia.rules/state/fronts/FT-053.ia
