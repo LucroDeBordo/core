@@ -2,6 +2,10 @@
 
 [Galeria e roteiro de reprodução](README.md) · FT-018 · 18/12/2026
 
+## FT-039 a FT-041 · Assistente por jornada e auditoria
+
+A [matriz de revisão](auditoria.md) registra alterações, cenários verificados e limites. O [roteiro reproduzível](auditoria.mjs) usa perfis descartáveis. Os resultados abaixo correspondem às respectivas revisões anteriores.
+
 ## FT-038 · Premissas por fonte · 19/12/2026
 
 Estudo local em [index.html](index.html), sem implantação. Regenerar com Node 24 e `node docs/ux/gerar.mjs`. O [adaptador visual](premissas.js) usa o [cálculo decimal](premissas.ts) via oficina.tsx. O gerador verifica os pontos de integração do editor mensal. A entrada do TypeScript identifica a extensão para evitar resolução pelo script clássico de mesmo nome.

@@ -13,7 +13,7 @@ function abrirAcervo(perfilAtivo){
     !/[\\/:*?"<>|\x00-\x1f]/.test(s)&&!/[. ]$/.test(s)&&! /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(s);
   const date=s=>new Date(s).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
   const label=()=>name||"Cálculo "+doc.calculationId.slice(0,8);
-  const notify=text=>{nameslot.textContent=label();status.textContent=text};
+  const notify=text=>{nameslot.textContent=label();nameslot.setAttribute("aria-label","Abrir biblioteca · "+label());status.textContent=text};
   const warn="Não foi possível gravar neste navegador. Baixe o JSON para preservar as alterações.";
   /** Valida vínculo, versão, nome, dados e identidade antes de exibir até mesmo a prévia. */
   function read(text){
@@ -25,7 +25,7 @@ function abrirAcervo(perfilAtivo){
   }
   function packed(title){
     const file=serializar();
-    if(file.status!=="ready")throw Error();
+    if(file.status!=="ready")throw new TypeError(file.reason);
     return JSON.stringify({v:1,owner:perfilAtivo,name:title,id:doc.calculationId,data:file.text});
   }
   /** Nunca sobrescreve uma gravação de outra aba. O arquivo continua disponível em caso de cota. */
@@ -41,7 +41,7 @@ function abrirAcervo(perfilAtivo){
       if(localStorage.getItem(draft)!==raw)throw Error();
       last=raw;
       notify("Rascunho guardado neste perfil · "+date(Date.now()));
-    }catch{notify(warn)}
+    }catch(e){notify(e instanceof TypeError && e.message?e.message:warn)}
   }
   /** As alterações já aplicadas e a combinação selecionada compõem o rascunho. */
   function restore(record,opening){
@@ -85,7 +85,7 @@ function abrirAcervo(perfilAtivo){
         if(file.status!=="ready")return error(file.reason);
         const link=document.createElement("a");
         link.href=URL.createObjectURL(new Blob([file.text],{type:"application/json"}));
-        link.download=title+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+        link.download=title+".json";box.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
         box.close();name=title;persist();avisar("Download solicitado · "+link.download);return;
       }
       try{
@@ -160,10 +160,12 @@ function abrirAcervo(perfilAtivo){
   });
   const change=mudou;
   mudou=()=>{change();persist()};
-  for(const id of ["perfil","horas","objetivo"])el(id).onchange=()=>{selecionar();persist()};
+  const selecionarContexto=selecionar;
+  selecionar=()=>{selecionarContexto();persist()};
+  for(const id of ["perfil","horas","objetivo"])el(id).onchange=selecionar;
   try{
     last=localStorage.getItem(draft);
     if(last!==null)restore(read(last),false);
-    else notify("Retomada automática após a primeira edição aplicada.");
+    else notify("Rascunho salvo ao aplicar alterações.");
   }catch{paused=true;notify("Rascunho indisponível. Revise a biblioteca ou abra um JSON.")}
 }

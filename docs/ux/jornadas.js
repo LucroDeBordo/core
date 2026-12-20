@@ -48,7 +48,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
   const form=editor.querySelector("form"), v=estado.valores;
   const catalogo=novo?Motor.defaults():grade, horas=catalogo.hours;
   const informado=r.historico?estado.registros[0].horas:
-    (estado.base==="dia"||estado.base==="periodo")&&v.horas?v.horas.replace(",",".")/Number(v.observados||1):"";
+    (estado.base==="dia"||estado.base==="periodo")&&v.horas?v.horas.replace(",",".")/numero(v.observados||"1"):"";
   const correspondente=horas.findIndex(h=>Number(h.value)===Number(String(informado).replace(",",".")));
   const indice=novo?(correspondente<0?1:correspondente):jornada(), meta=novo?1:objetivo();
   const historico=!!r.historico;
@@ -93,7 +93,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     el("linhasProjecao").replaceChildren();
     el("baseResumo").replaceChildren();
     if(!ano||!mes||!Number.isFinite(limite))throw Error("Selecione o mês de referência.");
-    if(Number(v.dias)>limite || (r.horasMes && numero(r.horasMes)>limite*24))
+    if(numero(v.dias||"0")>limite || (r.horasMes && numero(r.horasMes)>limite*24))
       throw Error("Os dias ou horas ultrapassam o mês escolhido. Ajuste os dados ou o mês.");
     const totalH=v.horas||(ativo()?el("exposicao")?.value.trim():undefined);
     const grupo=historico?estado.registros:[{
@@ -101,17 +101,17 @@ function prepararComparacao(novo,estado,r,origem,voltar){
       km:baseMensal?r.kmMes:r.km,repasse:baseMensal?r.repasseMes:r.repasse
     }];
     const comparar=ativo();
-    const original={totalDistanceKm:r.kmMes,revenue:r.repasseMes,memoria:origem};
+    const original={totalDistanceKm:r.kmMes,revenue:r.repasseMes};
     let saidas=[];
     if(comparar){
       if(horasFaltam && !totalH)throw Error("Informe as horas conectadas para comparar jornadas.");
       if(!dias)throw Error("Informe quantos dias pretende trabalhar no mês.");
-      if(!historico && numero(totalH.replace(".",","))>24*(baseMensal?limite:(v.observados|| (estado.base==="dia"?1:Infinity))))
+      if(!historico && numero(totalH.replace(".",","))>24*(baseMensal?limite:(v.observados?numero(v.observados):(estado.base==="dia"?1:Infinity))))
         throw Error("O tempo conectado ultrapassa a duração da base.");
       saidas=Motor.compararTurnos({registros:grupo,dias,limite,duracoes:horas.map(h=>h.value),
         extrapolar:!historico||el("extrapolar").checked});
     }
-    const obs=medido&&totalH?Number(totalH.replace(",","."))/Number(v.observados||1):0;
+    const obs=medido&&totalH?Number(totalH.replace(",","."))/numero(v.observados||"1"):0;
     const difere=obs>0 && Math.abs(obs-numero(h))>0.000001;
     const ajustar=difere&&comparar;
     const principal=historico||ajustar?saidas[j]:original;
@@ -150,7 +150,8 @@ function prepararComparacao(novo,estado,r,origem,voltar){
         const destino=dados().projectionsByContext[id]??inicial();
         if(!dados().projectionsByContext[id]){
           destino.sources.ethanol.enabled=el("incluirEtanol").checked;
-          destino.excludedGroups={fixed:atual().excludedGroups?.fixed,usage:atual().excludedGroups?.usage,returns:true};
+          destino.titheEnabled=atual().titheEnabled;
+          destino.excludedGroups={fixed:!!atual().excludedGroups?.fixed,usage:!!atual().excludedGroups?.usage,returns:true};
         }
         Object.assign(destino,{revenue:t.revenue,totalDistanceKm:t.totalDistanceKm,
           assumption:(estado.hipotese?"Hipótese sem histórico":"Estimativa")+" · "+t.memoria+" · "+el("mes").value});

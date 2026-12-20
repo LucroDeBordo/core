@@ -17,6 +17,8 @@
   <script defer src="premissas.js"></script>
   <link rel="stylesheet" href="acervo.css">
   <link rel="stylesheet" href="premissas.css">
+  <link rel="stylesheet" href="revisao.css">
+  <script defer src="orientacao.js"></script>
   <script defer src="acervo.js"></script>
   <script defer src="conta.js"></script>
 </head>
@@ -89,7 +91,7 @@
     <div class="heading">
       <div>
         <h1 tabindex="-1">Resumo do mês</h1>
-        <p class="context"><svg class="icon" aria-hidden="true"><use href="#CalendarDays"/></svg><span id="competencia">Dezembro de 2026</span> <span>·</span> <svg class="icon" aria-hidden="true"><use href="#MapPin"/></svg>Pirassununga, SP</p>
+        <p class="context"><svg class="icon" aria-hidden="true"><use href="#CalendarDays"/></svg><span id="competencia">Dezembro de 2026</span> <span id="localReferencia">· Pirassununga, SP · exemplo</span></p>
       </div>
       <div class="selectors">
         <label><svg class="icon" aria-hidden="true"><use href="#ChartNoAxesCombined"/></svg><select id="perfil" aria-label="Perfil do cenário"><option>Otimista</option><option selected>Equilibrado</option><option>Pessimista</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
@@ -97,6 +99,7 @@
         <label><svg class="icon" aria-hidden="true"><use href="#Target"/></svg><select id="objetivo" aria-label="Objetivo"><option>15% · 0,15S</option><option selected>100% · 1S</option><option>200% · 2S</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
       </div>
     </div>
+    <div id="resultado-curto"></div>
     <div id="barra" class="workbar">
       <div class="files">
         <button data-act="novo"><svg class="icon" aria-hidden="true"><use href="#FilePlus2"/></svg>Novo</button>
@@ -110,7 +113,7 @@
         <button class="primary" data-act="calcular"><svg class="icon" aria-hidden="true"><use href="#Calculator"/></svg>Calcular</button>
       </div>
     </div>
-    <div class="rascunho"><button id="nome-atual" data-act="abrir-livro"></button><span role="status" id="estado-acervo"></span></div>
+    <div class="rascunho"><button id="nome-atual" title="Abrir a biblioteca deste perfil" data-act="abrir-livro"></button><span role="status" id="estado-acervo"></span></div>
     <div class="scenario-strip">
       <button data-act="cenarios"><svg class="icon" aria-hidden="true"><use href="#SlidersHorizontal"/></svg>Cenários</button>
       <span id="salario" role="status" aria-busy="true">Consultando salário mínimo…</span>
@@ -138,20 +141,20 @@
       <div class="entrada-card">
         <div class="entrada-cena">
           <div class="chamada">Quanto sobra <em>no fim do mês?</em></div>
-          <p>Compare jornadas, organize seus custos e veja o que falta para atingir sua meta.</p>
+          <p>Vale a pena dirigir mais duas horas por dia? Compare o que entra e o que sobra depois dos custos.</p>
         </div>
         <div id="login" class="entrada-painel">
           <span class="selo-demo">Demonstração</span>
-          <h2 id="titulo-entrada" tabindex="-1" autofocus>Vamos começar?</h2>
-          <p>O planejador é gratuito. Entre para comparar jornadas e calcular seu resultado no navegador.</p>
+          <h2 id="titulo-entrada" tabindex="-1" autofocus>Explore o Planejador</h2>
+          <p>Comece com um exemplo gratuito. Depois, use os dados de um único dia para testar outras jornadas.</p>
           <label>Perfil fictício<select id="pessoa"><option value="ana">Ana Martins</option><option value="rui">Rui Costa</option></select></label>
           <label class="lembrar-conta">
             <input id="permanecer" type="checkbox" autocomplete="off" aria-describedby="dica-dispositivo">
             <span>Permanecer conectado<small id="dica-dispositivo">Até 30 dias neste navegador. Use só em dispositivo pessoal. Quem usar este perfil poderá entrar.</small></span>
           </label>
-          <button id="identificar" class="primary" type="button">Simular entrada com Google <svg class="icon" aria-hidden="true"><use href="#ArrowRight"/></svg></button>
+          <button id="identificar" class="primary" type="button">Entrar na demonstração <svg class="icon" aria-hidden="true"><use href="#ArrowRight"/></svg></button>
           <div id="retorno-conta" role="status" aria-live="polite" hidden></div>
-          <div class="entrada-privada"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg><p>Seus cálculos ficam no dispositivo. Esta prévia usa um perfil fictício. Na entrada real, Google e Firebase processam dados da conta e da conexão.</p></div>
+          <div class="entrada-privada"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg><p>Perfil fictício, sem acesso à sua conta Google. Use dados de teste. Os cálculos ficam neste dispositivo.</p></div>
           <details id="estados-conta">
             <summary>Testar outros estados</summary>
             <div>
@@ -216,9 +219,9 @@
   <dialog id="guia" aria-labelledby="dicaTitle"></dialog>
   <dialog id="ajuda" aria-labelledby="titulo-ajuda">
     <div class="row"><h2 id="titulo-ajuda">Lucro líquido projetado</h2><button class="square close" aria-label="Fechar explicação"><svg class="icon" aria-hidden="true"><use href="#X"/></svg></button></div>
-    <p>É o que sobraria no mês após descontar as despesas e o dízimo do repasse previsto ao motorista. A margem compara essa sobra com o repasse.</p>
+    <p>É o repasse do mês menos as despesas, provisões e deduções incluídas. A margem mostra quanto sobra a cada R$ 100 de repasse.</p>
     <p id="conta"></p>
-    <p>O exemplo considera apenas os itens listados. O resultado depende dessas premissas e não comprova renda recebida.</p>
+    <p>Confira os grupos excluídos em Editar dados. O resultado é uma projeção, sem garantia de renda.</p>
   </dialog>
 </body>
 </html>

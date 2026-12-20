@@ -82,7 +82,7 @@ function destaque(d) {
       <div class="concept">${pendente ? "Prévia · Lucro líquido" : "Lucro líquido projetado"}
         <span class="hint">
           <button class="square" data-open="ajuda" aria-haspopup="dialog" aria-label="Entender o lucro líquido" aria-describedby="tip">${icone("CircleHelp")}</button>
-          <span id="tip" role="tooltip">Repasse do mês menos custos e dízimo. Toque para ver a conta.</span>
+          <span id="tip" role="tooltip">Repasse menos os custos e as deduções incluídas. Toque para ver a conta.</span>
         </span>
       </div>
       <strong class="profit">${reais(d.lucro)}</strong>
@@ -103,13 +103,13 @@ function comparacao(lista, resumo) {
   return `<section class="card comparison">
     <div class="row"><h2>${resumo?"Comparar jornadas":"Objetivos mensais"}</h2>
     ${resumo?'<a href="#jornadas">Ver detalhes '+icone("ArrowRight")+'</a>':acao("cenarios","Gerenciar","SlidersHorizontal","text")}</div>
-    <p>Lucro para ${Motor.label(grade.goals[objetivo()].value)} e saldo por meta.</p>
+    <p>O valor em destaque é o lucro do mês. Veja abaixo quanto falta ou sobra para cada meta.</p>
     ${lista.map((par,j)=>`<button class="matrix" data-choice="${j}" aria-pressed="${j===jornada()}">
-      <b>${icone(j===jornada()?"CircleCheck":"Clock3")}${duracao(grade.hours[j])} h/dia</b>
+      <b>${icone(j===jornada()?"CircleCheck":"Clock3")}${duracao(grade.hours[j])} h/dia${origemDaJornada(j)}</b>
       <strong><small>Lucro líquido</small>${reais(par[objetivo()].lucro)}</strong>
       <span class="goal-list">${par.map((r,i)=>`<span class="${r.saldo==null?"":r.sinal>=0?"good":"bad"}"><small>${Motor.label(grade.goals[i].value)}</small>${r.status==="ready"?situacao(r.saldo,r.sinal):"Sem dados"}</span>`).join("")}</span>
     </button>`).join("")}
-    ${resumo?"":"<p>Selecione a jornada e a meta no topo para editar suas premissas. Os custos cadastrados pertencem ao perfil.</p>"}</section>`;
+    ${resumo?"":"<p>Toque na jornada para selecioná-la. Em Premissas, use os dados de um dia para comparar horários. Confira os custos por uso do perfil.</p>"}</section>`;
 }
 /** Identifica as rubricas incluídas, sem confundir zero com exclusão. */
 function parcelas(d) {
@@ -138,7 +138,7 @@ function custos(d) {
 /** Acesso direto à fonte compartilhada por todos os perfis. */
 function veiculo() {
   const e=dados().fuel.ethanol;
-  return `<section class="card vehicle"><div class="row"><h2>${icone("CarFront")}Toyota Yaris</h2>
+  return `<section class="card vehicle"><div class="row"><h2>${icone("CarFront")}Veículo e consumo</h2>
     ${acao("veiculo","Editar","Pencil","text")}</div><p>Etanol · ${esc(e.price||"—")} R$/L · ${esc(e.efficiency||"—")} km/L</p></section>`;
 }
 /** Composição impressa a partir do resultado confirmado, sem campos interativos. */
@@ -157,8 +157,8 @@ function relatorio(d) {
     <div id="limites-corrida"></div></div>
     <h3>Premissas da simulação</h3><p>${esc(x.assumption)} · ${esc(x.totalDistanceKm||"—")} km no mês.</p>
     ${x.sources?.ethanol?.enabled?`<p>Etanol a ${esc(e.price)} R$/L · Consumo de ${esc(e.efficiency)} km/L.</p>`:""}
-    ${Object.entries(extras).filter(([,a])=>a.enabled).map(([key,a])=>`<p>${Motor.extraordinaryLabels[key]} · ${esc(a.basis)} · R$ ${esc(a.amount)} previstos, R$ ${esc(a.covered)} cobertos.</p>`).join("")}
-    <p>Fora do cálculo · ${linhas.filter(r=>!r.incluida).map(r=>r.nome).join(", ")||"nenhum grupo"}.</p>
+    ${Object.entries(extras).filter(([,a])=>a.enabled).map(([key,a])=>`<p>${Motor.extraordinaryLabels[key]} · ${esc(a.basis)} · R$ ${esc(a.amount)} previstos, R$ ${esc(a.covered)} cobertos · adicional ${reais(Motor.exibir(Motor.extraordinaryItemCost(key,a)))}.</p>`).join("")}
+    ${!x.excludedGroups?.extraordinary&&numero(x.extraordinary)>0?"<p>Outras despesas do mês · "+moeda(x.extraordinary)+"</p>":""}<p>Fora do cálculo · ${linhas.filter(r=>!r.incluida).map(r=>r.nome).join(", ")||"nenhum grupo"}.</p>
     <p class="note">Estimativas condicionais. Pendências podem alterar o lucro. Imposto simulado apenas para planejamento.</p>`;
 }
 /** Explica onde concluir o orçamento em vez de imprimir um valor desatualizado. */
@@ -193,6 +193,7 @@ function mostrar() {
     const view={...doc,inputs:{...dados(),offer:{...dados().offer,contextId:contexto()}}};
     Motor.showGuide(el("limites-corrida"),view,analitico);
   }
+  orientarResumo(rota,ok);
   el("conta").textContent=ok?`${reais(d.receita)} − ${reais(d.total)} = ${reais(d.lucro)}.`:"";
   document.querySelector(".sr").textContent=resumoContexto()+". "+el("estado").textContent+". "+reais(d.lucro);
 }

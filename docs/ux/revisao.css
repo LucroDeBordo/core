@@ -1,0 +1,79 @@
+/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
+ * github.com/jcempro/uber · FT-041 · _RCF/jornadas.md
+ */
+/* Camada exclusiva do estudo. Todos os tons vêm da identidade compartilhada. */
+@media screen {
+  #resultado-curto:not(:empty) { margin-bottom:1rem }
+  #resultado-curto .hero { min-width:0 }
+  .hero .aviso-custos { margin:0; border-radius:0 0 1.25rem 1.25rem }
+  .hero .aviso-custos button { margin-left:.3rem; vertical-align:middle }
+  .matrix b { flex-wrap:wrap }
+  .tipo-origem { color:var(--sub); font-weight:500; font-size:.78rem }
+  .comparar-cta { padding-top:.6rem; display:flex; align-items:center; flex-wrap:wrap; gap:.75rem }
+  .comparar-cta p { margin:0; font-size:.9rem; flex:1 1 12rem }
+  .comparar-cta button { color:var(--main) }
+  .missing button { margin:.4rem }
+  .rascunho button { color:var(--main); display:inline-flex; align-items:center; gap:.35rem; font-weight:600 }
+  .rascunho button::after { content:"›"; font-size:1.2rem }
+  .rascunho { justify-content:space-between }
+  .workbar { margin-bottom:.35rem }
+  main:has(#painel.relatorio) #barra.workbar { display:flex }
+  main:has(#painel.relatorio) .heading .selectors { display:flex }
+  #oficina .contexto-ferramenta { color:var(--sub); margin:.2rem auto .85rem; font-size:.94rem }
+  #oficina .surface :is(button,summary,select,input,textarea) { scroll-margin-block:10rem 2rem }
+  #oficina .tool-head .go-back { border:none; box-shadow:none; font-weight:650; padding-inline:.8rem; border-radius:1rem }
+  #oficina .surface table { max-width:100% }
+  #oficina .dock nav { padding:.3rem; border-radius:1rem; background:var(--paper); border:1px solid var(--line) }
+  #oficina .dock nav button { flex:1 0 auto; border:0; border-radius:.75rem; white-space:nowrap; padding-inline:.52rem; box-shadow:none; font-weight:600 }
+  #oficina .dock nav button:is(:hover,[aria-pressed=true]) { background:var(--mint); color:var(--main); border:0 }
+  #oficina .dock nav button:focus-visible { outline-offset:-3px }
+  #oficina .surface table:has(th) { width:100% }
+  #editor .atalho,.destino-turno,.matrix,.quick-tools button { transition:background-color .16s ease,color .16s ease }
+  #editor .atalho { border-radius:.65rem }
+  #editor .atalho .icon { flex:none }
+  #editor .atalho span { min-width:0; overflow-wrap:anywhere }
+  #editor .advanced summary { gap:.5rem }
+  #editor input[aria-invalid=true] { border-width:2px }
+  .quick-tools button { border-radius:.8rem; padding:.25rem .45rem }
+  .quick-tools button:is(:hover,:focus-visible) { background:var(--mint) }
+  #editor .passos-guia [aria-current] b { color:var(--on-main) }
+  .comparar-cta button,.destino-turno { min-height:44px }
+}
+@media screen and (max-width:48rem) {
+  .heading { margin:1rem 0; gap:.75rem }
+  .quick-tools { display:grid; grid-template-columns:1fr 1fr; gap:.25rem }
+  .quick-tools button { font-size:.85rem; justify-content:flex-start; text-align:left }
+  .rascunho { gap:.2rem .5rem }
+  #estado-acervo { font-size:.78rem }
+  #resultado-curto:not(:empty)~#painel.resumo { grid-template-rows:auto; gap:.85rem }
+  #resultado-curto:not(:empty)~#painel.resumo :is(.comparison,.vehicle,.costs) { grid-row:auto; grid-column:1/-1 }
+  .matrix b { row-gap:.2rem }
+  .comparar-cta button { width:100% }
+  #editor .orientacao { padding:.8rem }
+  #editor .orientacao p { margin-bottom:0 }
+}
+@media screen and (max-width:360px) {
+  .quick-tools button { padding:.25rem; font-size:.8rem }
+  .quick-tools button .icon { flex:none }
+}
+@media (prefers-reduced-motion:reduce) {
+  #editor .atalho,.destino-turno,.matrix,.quick-tools button { transition:none }
+}
+@media print { #resultado-curto,.contexto-ferramenta {display:none!important} }
+
+@media screen and (max-width:48rem) {
+  #editor .medicao label.campo { align-items:stretch; text-align:left; gap:.35rem }
+  #editor .medicao .par-fonte { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #editor .medicao .campo { font-size:.85rem }
+  #editor .medicao { padding:.7rem }
+}
+#editor .medicao label { text-align:left; align-items:stretch }
+@media screen and (max-width:355px) {
+  #editor .medicao .par-fonte { grid-template-columns:1fr }
+}
+
+body.quiet :is(#editor .atalho,.destino-turno,.matrix,.quick-tools button) { transition:none }
+@media screen and (max-width:48rem) {
+  .pending #resultado-curto .concept { font-weight:700 }
+  .pending #resultado-curto .concept::before { content:""; width:.55rem; height:.55rem; border-radius:50%; background:var(--sunlight); margin-right:.4rem }
+}

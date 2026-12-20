@@ -1,4 +1,4 @@
-# Planejador UberX · Estudo de interface
+# Planejador · Estudo de interface
 
 **Quanto sobra no mês se eu mudar de jornada?** O resumo relaciona essa decisão ao repasse previsto, aos custos e às metas de lucro. A mesma escolha acompanha a consulta das despesas e a impressão.
 
@@ -6,13 +6,31 @@ Abra [index.html](index.html) no navegador a partir da cópia local, mantendo os
 
 [Pesquisa e bibliotecas](pesquisa.md) · [Critérios do protótipo](../../_RCF/prototipo-responsivo.md) · [Verificação e migração](validacao.md)
 
+## Vale a pena dirigir mais duas horas?
+
+O [assistente](mockups/origens-estudo.png) começa com o que você conhece. A [auditoria do estudo](auditoria.md) registra o que foi verificado e os limites dos testes. A galeria de versões anteriores serve de histórico. Os controles atuais estão no HTML local.
+
+| Resultado no celular | Histórico por duração | Conferência das jornadas |
+| --- | --- | --- |
+| ![Resumo e margem](mockups/resumo-revisao.png) | ![Dias e horas por grupo](mockups/registro-turnos.png) | ![Comparação com seleção de destinos](mockups/jornadas-revisao.png) |
+
+1. **Origem** · Escolha **Novo** para começar do zero ou **Premissas** para editar a jornada selecionada. Para reaproveitar seus totais, escolha **Partir do mês atual**. Ajuste a explicação de termos conforme sua familiaridade.
+2. **Dados** · Informe o mínimo pedido pela fonte. Com registros de vários dias, use **Tenho vários registros** e agrupe os dias de duração igual. Não repita dias entre grupos. Some os repasses já descontadas as taxas da plataforma e inclua km vazios e tempo de espera.
+3. **Conferência** · Para simular outras jornadas, informe o tempo conectado quando solicitado. Compare as estimativas, marque apenas os horários desejados e confirme. **Calcular** atualiza o orçamento e libera o relatório.
+
+Por exemplo, 120 km e R$ 240 em 6 horas equivalem a 20 km/h e R$ 40/h. Mantendo esse ritmo por 20 dias, a projeção de 8 h/d dá 3.200 km e R$ 6.400 de repasse. Esse valor ainda terá os custos e as deduções do contexto. Se houver medições de 8 h/d no histórico, elas têm prioridade sobre a extrapolação. [Ver modelos e limites](../../_RCF/jornadas.md).
+
+As projeções aplicadas são independentes. Se mudar dias, jornada, produtividade ou outra premissa, revise a seleção e projete de novo. As despesas por uso do perfil não mudam de quantidade automaticamente. Confira também combustível, dízimo e grupos excluídos.
+
+[Comparação no tablet](mockups/tablet-jornadas.png) · [Orçamento no desktop](mockups/painel-orcamento.png) · [Ferramentas no celular](mockups/ferramentas-compactas.png)
+
 ## Como chegar às premissas
 
 Abra **Premissas** no resumo ou escolha **Novo**. Comece pelo que você conhece e combine uma fonte de quilômetros com uma de repasse do mesmo período. Para quem ainda não tem histórico, **Ainda não rodei** oferece um roteiro de medição e uma simulação marcada como hipótese.
 
 | Escolha da fonte | Médias e projeção mensal |
 | --- | --- |
-| ![Oito pontos de partida no celular](mockups/premissas-fontes.png) | ![Projeção de 70 corridas no tema escuro](mockups/premissas-medias.png) |
+| ![Escolha de fonte no celular](mockups/premissas-fontes.png) | ![Projeção de 70 corridas no tema escuro](mockups/premissas-medias.png) |
 
 Se você consumiu R$ 45 de combustível a R$ 4,50/L e mediu 8 km/L, a distância estimada é de 80 km. Ainda falta saber o repasse. Veja a [prévia parcial no desktop](mockups/premissas-consumo.png). Use apenas o que foi consumido no trabalho.
 
@@ -30,9 +48,9 @@ Use **Abrir** para escolher arquivo ou biblioteca. **Salvar** oferece download c
 
 ## Entrada e privacidade
 
-[![Entrada do Planejador no desktop](mockups/entrada-desktop.png)](index.html)
+[![Entrada do Planejador no desktop](mockups/iniciar-estudo.png)](index.html)
 
-1. Selecione **Simular entrada com Google**. O perfil fictício de Ana Martins permite testar a experiência sem fornecer credenciais. **Sobre e privacidade** fica disponível mesmo antes da entrada.
+1. Selecione **Entrar na demonstração**. O perfil fictício de Ana Martins permite testar a experiência sem fornecer credenciais. **Sobre e privacidade** fica disponível mesmo antes da entrada.
 2. Confira o aviso. **Recusar e sair** volta à entrada. **Aceitar e continuar** abre o planejador e libera a consulta salarial. Em **Testar outros estados**, experimente cancelamento, janela bloqueada ou falta de conexão.
 3. Abra **AM** para rever a privacidade e sair. Salve o rascunho antes de confirmar a saída. Os arquivos locais continuam no dispositivo. Recarregar na mesma aba mantém a entrada e o aceite válidos.
 
@@ -102,7 +120,7 @@ Em **Mais ferramentas**, toque no nome da seção no topo para trocar de painel.
 
 ## Crie ou abra um cálculo
 
-- **Novo** abre um orçamento independente para o perfil selecionado, com os padrões restaurados em 6 h/d e 1S. Informe mês, repasse, distância, origem da estimativa e preço por litro. Em **Opções avançadas**, escolha se todas as metas usam os mesmos dados. Confirme a substituição em **Criar cálculo**.
+- **Novo** abre um orçamento independente para o perfil selecionado, com a grade padrão e a meta de 1S. Confira a jornada principal sugerida com base na duração informada ou no padrão de 6 h/d. Para incluir etanol, informe preço e rendimento. Em **Opções avançadas**, escolha se todas as metas usam os mesmos dados. Confirme a substituição em **Criar cálculo**.
 - **Abrir** valida e mostra a prévia do JSON antes de substituir o rascunho. Experimente os arquivos anteriores da v16 [inicial](exemplos/inicial.json) e [com custos editados](exemplos/custos.json).
 - **Salvar → Baixar arquivo JSON** exporta a grade e as entradas em `planejador-cenarios-1`. O produto também lê a versão anterior `estudo-cenarios-1`. As hipóteses gerenciais são salvas à parte em **Reservas**.
 - **Editar dados** abre as configurações. Jornada, dízimo e demais opções pertencem à combinação de perfil, jornada e meta indicada. A competência e o etanol são compartilhados. A aparência fica no fim desse painel.
@@ -110,7 +128,7 @@ Em **Mais ferramentas**, toque no nome da seção no topo para trocar de painel.
 
 | Criar | Configurar | Abrir |
 | --- | --- | --- |
-| ![Formulário de novo cálculo](mockups/novo.png) | ![Painéis por finalidade](mockups/config.png) | ![Confirmação de abertura de arquivo](mockups/abrir.png) |
+| ![Começo do cálculo](mockups/premissas-fontes.png) | ![Painéis por finalidade](mockups/config.png) | ![Confirmação de abertura de arquivo](mockups/abrir.png) |
 
 ## Inclua uma despesa
 

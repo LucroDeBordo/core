@@ -39,3 +39,10 @@ test('preserva zeros medidos e rejeita bases inválidas ou mês impossível', ()
   assert.throws(()=>simular([]))
   assert.throws(()=>simular([dia],{limite:28,dias:'29'}))
 })
+
+test('memória mantém a duração decimal e as duas bases de tempo para a revisão', () => {
+  const r = simular([dia],{duracoes:[7.5]})[0]
+  assert.equal(r.memoria,'Ritmo constante · 120 km e R$ 240 em 6 h · fator = 20 dias × 7,5 h/d ÷ 6 h')
+  assert.equal(r.revenue,'6000')
+  assert.equal(r.totalDistanceKm,'3000')
+})

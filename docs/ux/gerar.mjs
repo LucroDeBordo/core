@@ -3,6 +3,7 @@
  */
 import study from '../../scripts/catalogo.mjs'
 import {build} from 'vite'
+import {refinar} from './refinar.mjs'
 import fs from 'node:fs'
 import '../../scripts/identidade.mjs'
 const [{output}]=await build({plugins:[study],configFile:false,publicDir:false,logLevel:'error',define:{'process.env.NODE_ENV':'"production"'},build:{write:false,target:'es2024',minify:true,lib:{entry:'docs/ux/oficina.tsx',name:'Motor',formats:['iife']},license:true}})
@@ -48,5 +49,6 @@ for(const [i,name] of ['interacoes','cenarios','editores'].entries()){
      'const preco=decimal("novoPreco",el("incluirEtanol").checked,true), consumo=decimal("novoConsumo",el("incluirEtanol").checked,true);')
    integrar('dados().fuel.ethanol.price=preco;', 'dados().fuel.ethanol.price=preco; dados().fuel.ethanol.efficiency=consumo;')
  }
+ body=refinar(name,body)
  save(name+'.js',head+'"use strict";\n'+body.replace('setTimeout(resolve,32)','setTimeout(resolve,480)').replace('Execução local · Etapas concluídas','Execução local · Ritmo de demonstração'))
 }

@@ -281,7 +281,7 @@ function editarItem(r) {
 /** Menu de entrada sem trocar a rota principal. */
 function configuracoes() {
   const atalhos=[
-    ["dados","Banknote","Jornada e receita","Mês, repasse, distância e origem"],
+    ["dados","Banknote","Premissas da jornada","Informar dados ou projetar outros horários"],
     ["veiculo","Fuel","Veículo e combustível","Preço, consumo e tanque"],
     ["opcoes","SlidersHorizontal","Dízimo e outros ajustes","Despesas, impostos e grupos opcionais"],
     ["retorno","Route","Retorno sem passageiro","Distância, tempo e custo adicional"],
@@ -292,7 +292,7 @@ function configuracoes() {
     ["flow","Calculator","Demanda e jornada","Ofertas, ciclo e dias perdidos"],
     ["fuel","Fuel","Comparar combustíveis","Ciclos, preços e misturas"],
     ["maintenance","Settings2","Manutenção","Perfil e fundamento da provisão"],
-    ["files","Download","Cálculos salvos","Abrir ou salvar neste navegador"],
+    ["files","Download","Arquivos das ferramentas","Cadastro separado da biblioteca de cálculos"],
     ["sobre","CircleHelp","Sobre","Autoria, repositório e licenças"]
   ];
   painel("Editar dados",resumoContexto(),atalhos.map(([a,i,t,d])=>
@@ -348,6 +348,7 @@ function editarDados(novo=false) {
       doc.competence=competencia;
       aplicarContexto(r=>{
         Object.assign(r,{revenue,totalDistanceKm,assumption});
+        if(novo) r.titheEnabled=el("novoDizimo").checked;
         r.sources??={};
         r.sources.ethanol={counted:"0",...r.sources.ethanol,enabled:el("incluirEtanol").checked};
       });
@@ -358,9 +359,9 @@ function editarDados(novo=false) {
 /** A fonte de etanol é única no contrato v16. */
 function editarVeiculo() {
   const e=dados().fuel.ethanol;
-  painel("Veículo e combustível","Toyota Yaris · Compartilhado por todos os perfis",
+  painel("Veículo e combustível","Preço e rendimento valem para todos os perfis",
     campo("preco","Preço do etanol (R$/L)",e.price,"Preço por litro do abastecimento. Sem cotação automática. A amostra usa R$ 4,00.")+
-    campo("consumo","Consumo (km/L)",e.efficiency,"Quantos quilômetros percorre com um litro. A referência é 6,8. Maior eficiência reduz o custo por km.")+
+    campo("consumo","Consumo (km/L)",e.efficiency,"Quantos quilômetros percorre com um litro. O exemplo usa 6,8 km/L. Maior eficiência reduz o custo por km.")+
     avancado(campo("tanque","Tanque utilizável (L)",e.usableLitres,"Opcional. Ajuda a estimar autonomia. Não muda a despesa mensal.","decimal",true)),()=>{
       const price=decimal("preco",true,true),efficiency=decimal("consumo",true,true),usableLitres=decimal("tanque",false,true);
       dados().fuel.ethanol={price,efficiency,usableLitres};
@@ -682,8 +683,9 @@ function ferramentas(destino) {
       mudou();
     }else {Motor.activate(grade);mostrar();}
     window.scrollTo(0,0);
-    document.querySelector(".quick-tools button").focus({preventScroll:true});
+    retomarFerramenta(destino);
   });
+  orientarFerramenta(host);
   host.querySelector("button").focus();
 }
 /** A conversão só altera o campo depois da confirmação explícita. */

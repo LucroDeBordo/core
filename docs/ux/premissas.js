@@ -53,7 +53,9 @@ function abrirPremissas(novo) {
   };
   function escolher() {
     const atualizavel=!novo && atual()?.totalDistanceKm && atual()?.revenue;
-    const itens=Object.entries(caminhos).map(([id,[icon,nome,desc]])=>
+    const opcoes=Object.entries(caminhos);
+    if(novo)opcoes.unshift(opcoes.pop());
+    const itens=opcoes.map(([id,[icon,nome,desc]])=>
       acao("origem",`<span>${nome}<small>${desc}</small></span>${icone("ChevronRight")}`,icon,"atalho",`data-origem="${id}"`)).join("");
     painel(novo?"Novo cálculo":"Premissas","Quais dados você tem em mãos?",passos(1)+liga("explicar","Quero ajuda com os termos",ajuda,"Você escolhe a fonte. O Planejador pede só o que falta.")+
       `<div class="fontes">${atualizavel?acao("reusar",`<span>Partir do mês atual<small>${duracao(grade.hours[jornada()])} h/d · ${esc(atual().totalDistanceKm)} km · ${moeda(atual().revenue)}</small></span>${icone("ChevronRight")}`,"Repeat2","atalho"):""}${itens}</div>`+(novo?"":acao("direto","Revisar valores atuais","Pencil")));
@@ -203,6 +205,7 @@ function abrirPremissas(novo) {
       const grupo=incluir.closest(".toggle");
       const preco=el("novoPreco").closest(".campo"),consumo=el("novoConsumo").closest(".campo");
       preco.before(grupo);
+      grupo.insertAdjacentHTML("beforebegin",liga("novoDizimo","Incluir dízimo de 10%",true,"Desconta 10% do repasse, mesmo se o mês fechar em prejuízo."));
       incluir.checked=false;
       incluir.onchange=()=>{preco.hidden=consumo.hidden=!incluir.checked};
       incluir.onchange();

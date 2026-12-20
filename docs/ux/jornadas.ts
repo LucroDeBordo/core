@@ -38,7 +38,7 @@ export function compararTurnos({ registros, dias, duracoes, extrapolar, limite =
     const projetar = (total: Decimal) => br(total.times(h).times(d).div(tempo))
     const metodo = iguais.length ? 'Mesma duração' : 'Ritmo constante'
     const memoria = metodo + ' · ' + br(km) + ' km e R$ ' + br(repasse) + ' em ' + br(tempo) +
-      ' h × ' + br(d) + ' dias × ' + br(new D(h)) + ' h/d ÷ ' + br(tempo) + ' h'
+      ' h · fator = ' + br(d) + ' dias × ' + br(new D(h)) + ' h/d ÷ ' + br(tempo) + ' h'
     return { metodo, memoria, revenue: projetar(repasse), totalDistanceKm: projetar(km),
       kmHora: br(km.div(tempo)), repasseHora: br(repasse.div(tempo)) }
   })
