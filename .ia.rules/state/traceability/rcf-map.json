@@ -384,13 +384,13 @@
         "scripts/cartoes.mjs",
         "src/index.html"
       ],
-      "commit": "",
+      "commit": "76529174fe60019ad4fecf28f52799dc87288b9b",
       "ft": "FT-051",
       "id": "3b3fac1e80319d7c6754ed79",
       "line": 39,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "5a717a772374a23a0157e1c611bbb6d72d9fc82026b86dcf28aa3a898f858684",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {

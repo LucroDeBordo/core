@@ -36,4 +36,4 @@ A promoção prevalece sobre restrições anteriores ao estudo nos módulos de p
 
 11. A entrega DEVE utilizar os ciclos extensíveis release e publish, com versão autorizada, verificação antes da distribuição, rastreio da revisão e conferência do Pages. [PENDENTE-CODIGO]
 
-12. A página pública DEVE oferecer título, resumo e URL canônica no HTML estático, indexação e mapa do site, dados estruturados verídicos e prévias sociais acessíveis, com imagem própria por proporção, dimensões declaradas, URLs HTTPS absolutas e sem dados das simulações. Verificar as imagens no build e após publicar. [PENDENTE-CODIGO]
+12. A página pública DEVE oferecer título, resumo e URL canônica no HTML estático, indexação e mapa do site, dados estruturados verídicos e prévias sociais acessíveis, com imagem própria por proporção, dimensões declaradas, URLs HTTPS absolutas e sem dados das simulações. Verificar as imagens no build e após publicar. [7288b9b]
