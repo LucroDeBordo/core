@@ -42,3 +42,6 @@ FT-041|nome=Auditoria do Planejador|criado_em=2026-12-20T04:10:35-03:00|tipo=imp
 FT-043|nome=Deduções opcionais|criado_em=2026-12-20T12:13:38-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Comparar custos por jornada e separar oferta e dízimo.|detalhe=.ia.rules/state/fronts/FT-043.ia
 FT-045|nome=Simulações e desempenho|criado_em=2026-12-20T12:38:25-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Verificar as projeções e otimizar o cálculo e a comparação no protótipo.|detalhe=.ia.rules/state/fronts/FT-045.ia
 FT-047|nome=Semana de trabalho|criado_em=2026-12-20T12:51:45-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Prototipar seleção semanal e corrigir a representação da oferta.|detalhe=.ia.rules/state/fronts/FT-047.ia
+
+FT-049|nome=Produto e UI|criado_em=2026-12-20T13:13:51-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Integrar projeções, entradas, contribuições e semana ao produto.|detalhe=.ia.rules/state/fronts/FT-049.ia
+FT-050|nome=Release e publicação|criado_em=2026-12-20T13:13:51-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Entregar 0.1.14 e verificar o site publicado.|detalhe=.ia.rules/state/fronts/FT-050.ia

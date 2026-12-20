@@ -1,0 +1,1 @@
+0.1.14, primeira versão estável desta série
