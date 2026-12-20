@@ -72,8 +72,9 @@ function preverDistancia(){
 }
 function resumoDeducoes(d,j){
   if(d.status!=="ready")return "";
-  const {totalDistanceKm:km,pledge}=dados().projectionsByContext[contexto(j)];
+  const {totalDistanceKm:km,pledge,week}=dados().projectionsByContext[contexto(j)];
   const itens=["Repasse "+reais(d.receita)];
+  if(week)itens.push(Motor.contarSemana(week).efetivos+" dias");
   if(km)itens.push(numero(km).toLocaleString("pt-BR")+" km");
   for(const i of [0,1,2,3,9,4,5,6,7,8]){
     const nome=i===9&&pledge?(pledge.mode==="percent"?"Oferta ("+pledge.value+"%)":"Oferta fixa"):nomes[i];

@@ -157,7 +157,7 @@ function relatorio(d) {
       ${linhas.filter(r=>r.incluida).map(r=>`<tr><th scope="row">${r.nome}</th><td>${reais(r.valor)}</td></tr>`).join("")}
       <tr><th scope="row">Total de deduções</th><td>${reais(d.total)}</td></tr></tbody></table>
     <div id="limites-corrida"></div></div>
-    <h3>Premissas da simulação</h3><p>${esc(x.assumption)} · ${esc(x.totalDistanceKm||"—")} km no mês.</p>
+    <h3>Premissas da simulação</h3>${x.week?"<p>"+textoSemana(x.week,grade.hours[jornada()].value)+" · Projeção baseada em "+x.week.basis.count+" dias.</p>":""}<p>${esc(x.assumption)} · ${esc(x.totalDistanceKm||"—")} km no mês.</p>
     ${x.sources?.ethanol?.enabled?`<p>Etanol a ${esc(e.price)} R$/L · Consumo de ${esc(e.efficiency)} km/L.</p>`:""}
     ${Object.entries(extras).filter(([,a])=>a.enabled).map(([key,a])=>`<p>${Motor.extraordinaryLabels[key]} · ${esc(a.basis)} · R$ ${esc(a.amount)} previstos, R$ ${esc(a.covered)} cobertos · adicional ${reais(Motor.exibir(Motor.extraordinaryItemCost(key,a)))}.</p>`).join("")}
     ${!x.excludedGroups?.extraordinary&&numero(x.extraordinary)>0?"<p>Outras despesas do mês · "+moeda(x.extraordinary)+"</p>":""}<p>Fora do cálculo · ${linhas.filter(r=>!r.incluida).map(r=>r.nome).join(", ")||"nenhum grupo"}.</p>

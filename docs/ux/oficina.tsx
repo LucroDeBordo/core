@@ -7,3 +7,4 @@ export { compararTurnos } from './jornadas.ts'
 export { extraordinaryItemCost } from '../../src/components/extraordinary-costs'
 
 export {previaPacto, porDistancia, valido as pactoValido} from './pacto.ts'
+export {contarSemana,escalarSemana,ordemSemana,diasPadrao} from './semana.ts'

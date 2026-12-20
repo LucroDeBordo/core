@@ -10,7 +10,7 @@ function passos(etapa){
 }
 
 /** Uma linha por conjunto de dias não sobrepostos com o mesmo número de horas conectadas. */
-function editarHistorico(estado,voltar,conferir){
+function editarHistorico(estado,voltar,conferir,mes){
   const linhas=estado.registros;
   const campos=[["dias","Dias"],["horas","Horas por dia"],["km","Km totais"],["repasse","Repasse total (R$)"]];
   const linha=(r,i)=>`<fieldset class="medicao"><legend>Grupo ${i+1}</legend>
@@ -33,13 +33,14 @@ function editarHistorico(estado,voltar,conferir){
     ${acao("adicionarGrupo","Adicionar outro grupo","Plus","secondary")}
     <label class="campo dias-plano">Dias previstos no mês<input id="diasPlano" inputmode="numeric" maxlength="2" value="${esc(estado.valores.dias)}"></label>`,
     conferirDados,()=>{ler();el("previa").textContent="Use os totais de cada grupo, sem dividir por dia."},"Revisar");
+  anexarSemana(estado,"diasPlano",mes);
   el("origens").onclick=voltar;
   editor.querySelector('[data-act="adicionarGrupo"]').onclick=()=>{
-    ler();linhas.push({});editarHistorico(estado,voltar,conferir);
+    ler();linhas.push({});editarHistorico(estado,voltar,conferir,mes);
     el("g-"+(linhas.length-1)+"-dias").focus();
   };
   for(const b of editor.querySelectorAll("[data-grupo]"))b.onclick=()=>{
-    ler();linhas.splice(Number(b.dataset.grupo),1);editarHistorico(estado,voltar,conferir);
+    ler();linhas.splice(Number(b.dataset.grupo),1);editarHistorico(estado,voltar,conferir,mes);
   };
 }
 
@@ -77,6 +78,13 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     el(k).readOnly=true;
     el(k).closest(".campo").hidden=true;
   }
+  const destinoSemanal={novo};
+  if(el("diasAlvo"))anexarSemana(destinoSemanal,"diasAlvo",el("mes").value,true);
+  if(estado.week){
+    el("mes").value=estado.week.month;
+    el("mes").readOnly=true;
+    el("mes").closest(".campo").insertAdjacentHTML("afterend",'<small>Para mudar de mês ou escala, use Ajustar dados.</small>');
+  }
   el("ambas").checked=false;
   const caixa=el("ambas").closest(".toggle");
   caixa.querySelector("small").textContent=novo?"Copia os dados e as deduções iniciais para todas as metas de cada jornada selecionada.":"Também substitui os valores das demais metas só na jornada principal. Nas outras jornadas, vale a meta selecionada.";
@@ -101,6 +109,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
       km:baseMensal?r.kmMes:r.km,repasse:baseMensal?r.repasseMes:r.repasse
     }];
     const comparar=ativo();
+    const semana=estado.week||(comparar?destinoSemanal.week:undefined);
     const original={totalDistanceKm:r.kmMes,revenue:r.repasseMes};
     let saidas=[];
     if(comparar){
@@ -113,7 +122,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     }
     const obs=medido&&totalH?Number(totalH.replace(",","."))/numero(v.observados||"1"):0;
     const difere=obs>0 && Math.abs(obs-numero(h))>0.000001;
-    const ajustar=difere&&comparar;
+    const ajustar=comparar&&(difere||!!destinoSemanal.week);
     const principal=historico||ajustar?saidas[j]:original;
     if(comparar){
       el("linhasProjecao").innerHTML=horas.map((hora,i)=>{
@@ -133,6 +142,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
       `A amostra corresponde a ${obs.toLocaleString("pt-BR")} h/d. A jornada principal usa os totais originais, sem ajuste de horas.`:"";
     const memoria=historico?"Histórico agrupado · "+principal.memoria:ajustar?origem+" · "+principal.memoria:origem;
     el("baseResumo").innerHTML=`<strong>${h} h/d · ${moeda(principal.revenue)} · ${principal.totalDistanceKm} km</strong>
+      ${semana?"<p>"+textoSemana(semana,horas[j].value)+"</p>":""}
       <p>${historico?principal.metodo:estado.hipotese?"Hipótese sem histórico":"Repasse mensal antes dos custos"}${marcado(j)?" · Substitui esta jornada e meta":""}</p>
       ${aviso?`<p class="nota">${aviso}</p>`:""}
       ${v.rendimento?"<p>O consumo estima os km. Confira o combustível no orçamento.</p>":""}
@@ -145,6 +155,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     const lote=comparar?[...selecionados].filter(i=>i!==j&&saidas[i]):[];
     el("previa").textContent=lote.length?`Aplicar em ${lote.length+1} jornadas · confira as despesas`:"Aplicar só em "+h+" h/d · revise os custos depois";
     return ()=>{
+      for(const o of (el("ambas").checked?[...grade.goals.keys()]:[meta]))definirSemana(dados().projectionsByContext[contexto(j,o)],semana);
       const metas=novo&&el("ambas").checked?[...grade.goals.keys()]:[meta];
       for(const i of lote)for(const o of metas){
         const id=contexto(i,o),t=saidas[i];
@@ -157,6 +168,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
         }
         Object.assign(destino,{revenue:t.revenue,totalDistanceKm:t.totalDistanceKm,
           assumption:(estado.hipotese?"Hipótese sem histórico":"Estimativa")+" · "+t.memoria+" · "+el("mes").value});
+        definirSemana(destino,semana);
         dados().projectionsByContext[id]=destino;
       }
     };
@@ -176,7 +188,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
       el("previa").textContent="Outras jornadas selecionadas · "+selecionados.size;
       return;
     }
-    if(["extrapolar","compararTurnos","jornadaNova","exposicao","diasAlvo","mes"].includes(e.target.id)){
+    if(e.target.closest(".semana")||["usarSemana","extrapolar","compararTurnos","jornadaNova","exposicao","diasAlvo","mes"].includes(e.target.id)){
       selecionados.clear();el("manterTotais").checked=false;
     }
     ver();

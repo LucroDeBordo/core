@@ -42,6 +42,9 @@ function orientarResumo(rota,ok){
     });
     if(anteriores.length)lista.insertAdjacentHTML("afterbegin",`<p class="nota">Horas alteradas em ${anteriores.map(duracao).join(", ")} h/d. Os totais foram mantidos. Revise as premissas dessas jornadas.</p>`);
     lista.insertAdjacentHTML("beforeend",`<div class="comparar-cta"><p>${dica}</p>${acao("premissas","Projetar jornadas","Clock3","secondary")}</div>`);
+    if(rota==="jornadas"&&atual()?.revenue)lista.querySelector(".row").insertAdjacentHTML("afterend",
+      '<div class="linha-semana">'+acao("semana","Semana de trabalho","CalendarDays","secondary")+
+      '<span>'+esc(atual().week?textoSemana(atual().week,grade.hours[jornada()].value):"Escolha os dias que pretende trabalhar.")+'</span></div>');
     if(rota==="jornadas"&&ok)lista.querySelector(".comparar-cta button").insertAdjacentHTML("beforebegin",
       acao("contribuir","Dízimo e oferta","SlidersHorizontal","secondary"));
     if(ok&&atual()?.excludedGroups?.fixed&&atual()?.excludedGroups?.usage){

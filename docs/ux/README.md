@@ -22,6 +22,14 @@ Por exemplo, 120 km e R$ 240 em 6 horas equivalem a 20 km/h e R$ 40/h. Mantendo 
 
 As projeções aplicadas são independentes. Se mudar dias, jornada, produtividade ou outra premissa, revise a seleção e projete de novo. A quantidade por perfil só acompanha a projeção se você marcar **Usar os km de cada jornada** na despesa por km. Confira também combustível, dízimo e grupos excluídos.
 
+### Semana de trabalho
+
+No assistente, **Escolher dias da semana** começa ativo nas projeções por dias. A ordem é **Dom · Seg · Ter · Qua · Qui · Sex · Sáb**. O padrão sugerido é de cinco dias, de segunda a sexta. Marque outra combinação ou desative a opção e informe diretamente o total do mês. Folgas extras são ausências nos dias marcados. Feriados não são deduzidos automaticamente.
+
+Para mudar uma projeção, abra **Jornadas → Semana de trabalho**. Confira o mês, a prévia do lucro e a abrangência da mudança. O painel usa a base de produção anterior. Quando ela não está registrada, informe quantos dias geraram os totais. Aplique o mesmo ajuste em conjunto somente se a base informada servir para todos os destinos sem escala. Para editar o mês da amostra, use **Ajustar dados** no assistente.
+
+A projeção supõe o mesmo ritmo diário. Os custos por km vinculados acompanham a distância. Fixos do mês e quantidades manuais continuam com os valores cadastrados. A contagem do mês civil substitui a aproximação semanal do orçamento para essa projeção. [Regras de calendário](../../_RCF/jornadas.md#semana-de-trabalho).
+
 ### Dízimo e oferta
 
 Em **Jornadas → Dízimo e oferta**, escolha a combinação atual, todas as jornadas da meta ou todas as jornadas e metas já calculáveis do perfil. Use **Ver impacto** para comparar o lucro antes e depois na meta selecionada. O alcance ampliado também substitui contribuições personalizadas nas demais combinações indicadas. Cancele para manter o orçamento ou aplique e recalcule. [Veja as simulações e medições](validacao.md#ft-045--comparação-de-contribuições).
@@ -130,7 +138,7 @@ Em **Mais ferramentas**, toque no nome da seção no topo para trocar de painel.
 
 - **Novo** abre um orçamento independente para o perfil selecionado, com a grade padrão e a meta de 1S. Confira a jornada principal sugerida com base na duração informada ou no padrão de 6 h/d. Para incluir etanol, informe preço e rendimento. Em **Opções avançadas**, escolha se todas as metas usam os mesmos dados. Confirme a substituição em **Criar cálculo**.
 - **Abrir** valida e mostra a prévia do JSON antes de substituir o rascunho. Experimente os arquivos anteriores da v16 [inicial](exemplos/inicial.json) e [com custos editados](exemplos/custos.json).
-- **Salvar → Baixar arquivo JSON** exporta a grade e as entradas em `planejador-cenarios-1`. Com oferta ativa ou despesa vinculada aos km, o protótipo usa `estudo-cenarios-2`, exclusivo desta versão do estudo. Reabra esse arquivo aqui. O produto também lê a versão anterior `estudo-cenarios-1`. As hipóteses gerenciais são salvas à parte em **Reservas**.
+- **Salvar → Baixar arquivo JSON** exporta a grade e as entradas em `planejador-cenarios-1`. Com oferta ativa ou despesa vinculada aos km, o protótipo usa `estudo-cenarios-2`, exclusivo do estudo. Com escala semanal, usa `estudo-cenarios-3` e guarda também mês, dias, folgas e totais de origem para evitar arredondamentos sucessivos. Reabra esses arquivos aqui. O produto também lê a versão anterior `estudo-cenarios-1`. As hipóteses gerenciais são salvas à parte em **Reservas**.
 - **Editar dados** abre as configurações. Jornada, dízimo e demais opções pertencem à combinação de perfil, jornada e meta indicada. A competência e o etanol são compartilhados. A aparência fica no fim desse painel.
 - **Calcular** valida o rascunho e percorre as jornadas cadastradas do perfil. A barra reflete as etapas concluídas. Pausas curtas permitem acompanhar a demonstração. Uma falha no contexto selecionado ou cancelamento mantém o aviso de pendência.
 

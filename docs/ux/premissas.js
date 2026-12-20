@@ -44,7 +44,7 @@ function abrirPremissas(novo) {
     inicio:["MapPin","Ainda não rodei","Veja o que anotar ou simule uma hipótese.","dia","odometro","total"]
   };
   let estado, titulo, ajuda=true;
-  function historico(){editarHistorico(estado,escolher,revisao)}
+  function historico(){editarHistorico(estado,escolher,revisao,mesDoPlano(novo))}
   const orientacoes={
     dia:"Poucos dados · Um dia pode ter trânsito ou demanda fora do comum.",
     lote:"Poucos dados · Um lote pequeno ajuda a começar. Confira as médias depois de mais viagens.",
@@ -63,18 +63,18 @@ function abrirPremissas(novo) {
       ajuda=el("explicar").checked;
       const id=botao.dataset.origem;
       if(id==="historico"){
-        estado={base:"historico",registros:[{}],valores:{}};
+        estado={novo,base:"historico",registros:[{}],valores:{}};
         return historico();
       }
       const [,,,base,distancia,receita]=caminhos[id];
       titulo=caminhos[id][1];
-      estado={base,distancia,receita,hipotese:false,valores:{}};
+      estado={novo,base,distancia,receita,hipotese:false,valores:{}};
       if(id==="inicio") roteiro();
       else formulario();
     };
     if(atualizavel)editor.querySelector('[data-act="reusar"]').onclick=()=>{
       ajuda=el("explicar").checked;
-      estado={base:"mes",distancia:"total",receita:"total",valores:{km:atual().totalDistanceKm,repasse:atual().revenue},anterior:atual().assumption};
+      estado={novo,base:"mes",distancia:"total",receita:"total",valores:{km:atual().totalDistanceKm,repasse:atual().revenue},anterior:atual().assumption};
       titulo="Mês atual";
       formulario();
     };
@@ -132,11 +132,12 @@ function abrirPremissas(novo) {
         if(calculo.pronto)revisao(calculo);
       },prever,"Revisar");
     if(Object.values(estado.valores).some(Boolean))el("mudanca").hidden=false;
+    if(el("p-dias")){anexarSemana(estado,"p-dias",mesDoPlano(novo));prever()}
     el("outraFonte").onclick=escolher;
     for(const [id,chave] of [["base","base"],["distancia","distancia"],["receitaBase","receita"]]){
       el(id).onchange=e=>{
         estado[chave]=e.target.value;
-        if(chave==="base")estado.valores={};
+        if(chave==="base"){estado.valores={};delete estado.week;delete estado.diasManuais}
         titulo=estado.hipotese?"Simular sem histórico":"Combinar fontes";
         const ativos=Motor.estimar(estado);
         for(const k in estado.valores)if(![...ativos.obrigatorios,...ativos.opcionais].includes(k))delete estado.valores[k];
@@ -164,7 +165,7 @@ function abrirPremissas(novo) {
     const linhas=dados.filter(([,v])=>v!==undefined).map(([nome,v,u])=>
       `<div><dt>${nome}</dt><dd>${u==="R$"?moeda(v):v+" "+u}</dd></div>`).join("");
     el("estimativa").innerHTML=`<h3>${r.unitario?"Uma corrida":bases[estado.base]}</h3><dl>${linhas}</dl><p>${conta()}</p>
-      <p>Confira se a amostra representa essa jornada. As médias não alteram o calendário nem a demanda.</p>`;
+      <p>Confira se a amostra representa essa jornada. O ritmo e a demanda podem variar entre dias.</p>`;
     const invalido=Object.keys(r.erros)[0];
     const aviso=invalido?campos[invalido][0]+" · "+r.erros[invalido]:
       r.faltam.length?"Falta preencher · "+campos[r.faltam[0]][0]:"";
@@ -200,6 +201,7 @@ function abrirPremissas(novo) {
         if(el("fonte").value===fonte)el("fonte").value="";
       });
     }
+    if(!r&&atual()?.week)area.insertAdjacentHTML("afterbegin",'<p class="nota">Editar os totais diretamente desvincula a escala semanal. Para conservar o vínculo, use Semana de trabalho em Jornadas.</p>');
     if(novo){
       const incluir=el("incluirEtanol");
       const grupo=incluir.closest(".toggle");

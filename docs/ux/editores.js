@@ -287,6 +287,7 @@ function editarItem(r) {
 function configuracoes() {
   const atalhos=[
     ["dados","Banknote","Premissas da jornada","Informar dados ou projetar outros horários"],
+    ["semana","CalendarDays","Semana de trabalho","Dias da semana, folgas e projeção mensal"],
     ["veiculo","Fuel","Veículo e combustível","Preço, consumo e tanque"],
     ["opcoes","SlidersHorizontal","Dízimo e outros ajustes","Oferta / pacto, despesas, impostos e grupos"],
     ["retorno","Route","Retorno sem passageiro","Distância, tempo e custo adicional"],
@@ -355,6 +356,7 @@ function editarDados(novo=false) {
       doc.competence=competencia;
       aplicarContexto(r=>{
         Object.assign(r,{revenue,totalDistanceKm,assumption});
+        delete r.week;
         if(novo){
           r.titheEnabled=el("novoDizimo").checked;
           definirPacto(r,pacto);
@@ -587,6 +589,7 @@ document.addEventListener("click",evento=>{
   if(["finance","budget","offer","flow","fuel","maintenance","files"].includes(a))return ferramentas(a);
   if(a==="converter")return converterValor(b.dataset.field);
   switch(a){
+    case "semana":return planejarSemana();
     case "cenarios":return gerenciar();
     case "tentar":return consultarSalario();
     case "config":return configuracoes();

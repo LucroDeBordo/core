@@ -19,6 +19,7 @@ export function refinar(nome,corpo){
     usar('function matriz(fonte=doc) {', 'function matriz(fonte=doc) {\n  const lote=new Map();')
     usar('Motor.projetar(fonte,perfil(),contexto(j,o))','Motor.projetar(fonte,perfil(),contexto(j,o),lote)')
     usar('function mostrar() {','function mostrar() {\n  if(!pendente)perfilCalculado=perfil();')
+    usar('<h3>Premissas da simulação</h3><p>', '<h3>Premissas da simulação</h3>${x.week?"<p>"+textoSemana(x.week,grade.hours[jornada()].value)+" · Projeção baseada em "+x.week.basis.count+" dias.</p>":""}<p>')
     usar('Objetivos mensais','Lucro líquido por jornada')
     usar('nome:nomes[i],valor', 'nome:i===9&&x.pledge?nomes[i]+(x.pledge.mode==="amount"?" (fixa)":" ("+esc(x.pledge.value)+"%)"):nomes[i],valor')
     usar('<span class="goal-list">', '${resumo?"":resumoDeducoes(par[objetivo()],j)}<span class="goal-list">')
@@ -32,6 +33,8 @@ export function refinar(nome,corpo){
     usar('  el("conta").textContent=', '  orientarResumo(rota,ok);\n  el("conta").textContent=')
   }
   if(nome==="editores"){
+    usar('case "cenarios":return gerenciar();','case "semana":return planejarSemana();\n    case "cenarios":return gerenciar();')
+    usar('["veiculo","Fuel","Veículo e combustível"', '["semana","CalendarDays","Semana de trabalho","Dias da semana, folgas e projeção mensal"],\n    ["veiculo","Fuel","Veículo e combustível"')
     usar('if(!pendente) resultados=matriz();','if(!pendente&&perfilCalculado!==perfil()) resultados=matriz();')
     usar('const novas=[];', 'const novas=[],lote=new Map(),inicio=performance.now();')
     usar('setTimeout(resolve,32)','setTimeout(resolve,Math.max(0,560*(n+1)/etapas.length-(performance.now()-inicio)))')
@@ -44,7 +47,7 @@ export function refinar(nome,corpo){
     usar('"Jornada e receita","Mês, repasse, distância e origem"', '"Premissas da jornada","Informar dados ou projetar outros horários"')
     usar('document.querySelector(".quick-tools button").focus({preventScroll:true});','retomarFerramenta(destino);')
     usar('host.querySelector("button").focus();','orientarFerramenta(host);\n  host.querySelector("button").focus();')
-    usar('Object.assign(r,{revenue,totalDistanceKm,assumption});','Object.assign(r,{revenue,totalDistanceKm,assumption});\n        if(novo) r.titheEnabled=el("novoDizimo").checked;')
+    usar('Object.assign(r,{revenue,totalDistanceKm,assumption});','Object.assign(r,{revenue,totalDistanceKm,assumption});\n        delete r.week;\n        if(novo) r.titheEnabled=el("novoDizimo").checked;')
     usar('"Despesas, impostos e grupos opcionais"', '"Oferta / pacto, despesas, impostos e grupos"')
     usar('Incide sobre o repasse antes das despesas. Ativo por padrão.")+', 'Sobre o repasse líquido da plataforma, antes das despesas. Ativo por padrão.")+camposPacto(x.pledge)+')
     usar('const taxPercent=decimal', 'const pacto=pactoInformado();\n      const taxPercent=decimal')

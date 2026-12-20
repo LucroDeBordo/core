@@ -54,3 +54,9 @@ A ação **Dízimo e oferta** permite mudar 12 combinações do exemplo numa ún
 A matriz repetia fixos por meta e a seleção acionava uma projeção completa. Agora uma execução partilha só subtotais brutos do mesmo perfil e, para variáveis, da mesma distância. O mapa é descartado ao fim do lote. Exclusões, metas, fontes, dízimo e oferta continuam individuais. As projeções confirmadas servem ao alternar jornadas e metas do mesmo perfil. O indicador de progresso distribui uma janela visual de 560 ms entre etapas, descontando o tempo já gasto. A confirmação depende da conclusão real e continua cancelável.
 
 O estudo ainda usa adaptações de código-fonte em `adaptar-pacto.mjs` e `refinar.mjs`. A geração falha em substituições ausentes ou ambíguas. Na integração futura, preferir funções tipadas compartilhadas com o aplicativo e testar explicitamente a evolução do formato de arquivo. Não tentar usar a extensão no site atual. [Medições e limites](validacao.md#ft-045--comparação-de-contribuições).
+
+## FT-047 · Calendário e leitura do gráfico
+
+O assistente e o painel de jornadas distinguem seleção semanal, dias da amostra e contagem mensal direta. A ordem visual e de teclado começa no domingo e termina no sábado. As identidades ISO persistidas continuam de 1 (segunda-feira) a 7 (domingo). A conferência de calendário usa a competência civil sem depender do fuso horário do navegador.
+
+No cartão de custos, o token da oferta tentava resolver na raiz uma cor definida no corpo da página. Isso deixava o arco e o indicador da legenda sem cor. A nova derivação usa o matiz da paleta ativa e acompanha o tema. O roteiro agora compara as cores calculadas dos cinco arcos e seus cinco marcadores nos dois temas, além dos controles de semana e da preservação das escolhas.
