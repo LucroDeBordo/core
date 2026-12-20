@@ -6,6 +6,18 @@ Abra [index.html](index.html) no navegador a partir da cópia local, mantendo os
 
 [Pesquisa e bibliotecas](pesquisa.md) · [Critérios do protótipo](../../_RCF/prototipo-responsivo.md) · [Verificação e migração](validacao.md)
 
+## Como chegar às premissas
+
+Abra **Premissas** no resumo ou escolha **Novo**. Comece pelo que você conhece e combine uma fonte de quilômetros com uma de repasse do mesmo período. Para quem ainda não tem histórico, **Ainda não rodei** oferece um roteiro de medição e uma simulação marcada como hipótese.
+
+| Escolha da fonte | Médias e projeção mensal |
+| --- | --- |
+| ![Oito pontos de partida no celular](mockups/premissas-fontes.png) | ![Projeção de 70 corridas no tema escuro](mockups/premissas-medias.png) |
+
+Se você consumiu R$ 45 de combustível a R$ 4,50/L e mediu 8 km/L, a distância estimada é de 80 km. Ainda falta saber o repasse. Veja a [prévia parcial no desktop](mockups/premissas-consumo.png). Use apenas o que foi consumido no trabalho.
+
+**Revisar** mostra os totais do mês e a memória da estimativa. Volte para corrigir a origem ou aplique e recalcule. O JSON conserva os totais e a justificativa em texto. Para alterar manualmente, escolha **Revisar valores atuais** e atualize a justificativa. As medidas da amostra não modificam a demanda, o veículo ou o calendário. [Mínimos e fórmulas por fonte](../../_RCF/premissas.md).
+
 ## Biblioteca e rascunho · somente no protótipo
 
 Experimente **Ana Martins** e **Rui Costa** na entrada simulada. Use só dados fictícios. O protótipo guarda o último cálculo aplicado por perfil e o recupera como prévia. Recalcule antes de imprimir. Sair preserva cópias. O navegador pode limpar ou restringir o armazenamento. A separação entre perfis na interface não oferece sigilo contra quem controla o dispositivo.

@@ -27,3 +27,4 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-034** — Integração do planejador. Integrar UI, cálculo e acesso sem gestão nova de dados em produção.
 - **FT-035** — Acervo da demonstração. Simular retomada privada e biblioteca nomeada somente no estudo.
 - **FT-036** — Verificação e Pages. Verificar a integração e publicar pelo fluxo existente.
+- **FT-038** — Assistente de premissas. Prototipar derivação parcial, revisão e uso no cálculo.

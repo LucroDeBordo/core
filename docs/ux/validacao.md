@@ -2,6 +2,16 @@
 
 [Galeria e roteiro de reprodução](README.md) · FT-018 · 18/12/2026
 
+## FT-038 · Premissas por fonte · 19/12/2026
+
+Estudo local em [index.html](index.html), sem implantação. Regenerar com Node 24 e `node docs/ux/gerar.mjs`. O [adaptador visual](premissas.js) usa o [cálculo decimal](premissas.ts) via oficina.tsx. O gerador verifica os pontos de integração do editor mensal. A entrada do TypeScript identifica a extensão para evitar resolução pelo script clássico de mesmo nome.
+
+- `node --test docs/ux/premissas.test.mjs` passou em dez casos, inclusive remoção de cada entrada exigida em 4 bases × 6 fontes de km × 4 de repasse. Houve aviso de detecção automática de ESM. Passaram também o TypeScript estrito com `--allowImportingTsExtensions --noEmit` na entrada do estudo e os 913 testes do produto.
+- Chrome local automatizado, com salário simulado e dados de teste. Conferidos painéis em larguras de 320, 390, 768 e 1366 px, temas claro e escuro e ausência de transbordamento horizontal nos fluxos exercitados. Sem validação em aparelhos físicos.
+- Período com 750 km e R$ 1.500 em cinco dias. Em vinte dias a prévia trouxe 3.000 km e R$ 6.000. Dias nulos e trinta dias em fevereiro bloquearam a aplicação. Verificados retorno à origem, cancelamento, sinal de desatualização e recálculo.
+- Lote com três corridas, 25 km e R$ 55. A projeção para 90 corridas levou 750 km, R$ 1.650 e a origem ao JSON, conferido pelo leitor do motor. Médias de 10 km e R$ 23 para 70 corridas dispensaram quantidade histórica. A tela também alertou sobre diferença entre cinco horas observadas e jornada de seis horas.
+- Conferidos consumo sem repasse, combinação com repasse por km, hipótese de iniciante e criação com preço e rendimento próprios. A estimativa do assistente dura até a aplicação ou o fechamento. A justificativa persiste como texto e não reconstitui o formulário de origem.
+
 ## FT-032 · Dispositivo pessoal
 
 A [escolha de permanência](../../_RCF/identidade.md#ft-031--permanecer-conectado-em-dispositivo-pessoal) usa no estudo somente a chave `estudo-ft032:pessoal` em localStorage, com início e revisão do aviso. A seleção ainda pendente de aceite fica na aba. Os marcadores são fictícios e editáveis por scripts. Não os usar como credencial no produto.
