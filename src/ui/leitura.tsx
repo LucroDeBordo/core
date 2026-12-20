@@ -1,3 +1,4 @@
+import * as P from '../ui/pacto'
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
  * github.com/jcempro/uber · FT-022 · _RCF/cenarios.md
  */
@@ -44,17 +45,17 @@ export function RideReport({active,allocation,compact=false,details=false}:{acti
     const index=cenarios.findIndex(c=>c.id===context.scenarioId)
     const snapshot=projetar(active,index,context.id)
     if(snapshot.status!=='ready') return []
-    const {value,goal,titheRate,taxRate}=snapshot.projection
+    const {value,goal}=snapshot.projection
     const extra=new D(context.id===id&&plan?plan.amount:0)
     const target=goal.status==='ready'?exact(goal.value):null
     const net=exact(value.netProfit).minus(extra)
-    return [{context,snapshot,extra,net,target,cost:exact(value.operatingCost),fraction:new D(1).minus(exact(titheRate)).minus(exact(taxRate))}]
+    return [{context,snapshot,extra,net,target,cost:exact(value.operatingCost),fraction:exact(value.remainingRevenueFactor)}]
   })
   const current=items.find(item=>item.context.id===id)
   if(!current) return null
   const best=D.max(...items.map(v=>v.net))
   const flow=active.inputs.offer.flowByContext[id]??emptyFlowDraft
-  const month=previewScheduledFlow(id,previewOfferFlow(flow).executablePerHour,flow.monthlyLostDays)?.month
+  const month=previewScheduledFlow(id,previewOfferFlow(flow).executablePerHour,flow.monthlyLostDays,active.inputs.projectionsByContext[id].week)?.month
   const hours=month?.hours.status==='ready'?exact(month.hours.value):null
   const count=month?.trips.status==='ready'?exact(month.trips.value):null
   const distance=read(active.inputs.projectionsByContext[id].totalDistanceKm)
@@ -66,7 +67,7 @@ export function RideReport({active,allocation,compact=false,details=false}:{acti
   const {value}=current.snapshot.projection
   const registered=current.cost.minus(exact(value.extraordinary)).minus(exact(value.fixedTaxes))
   const perKm=(v:Decimal)=>distance?display(v.div(distance),3):'—'
-  const limits=current.target&&thresholds(current.cost.plus(current.extra),current.target,current.fraction,distance,hours,count)
+  const limits=current.target&&thresholds(current.cost.plus(current.extra).plus(exact(value.pledgeFixed)),current.target,current.fraction,distance,hours,count)
   const km=read(length),min=read(minutes)
   const custom=!!(length||minutes)
   const cycle=km&&min&&limits?limits.cycle(km,min):null
@@ -86,17 +87,17 @@ export function RideReport({active,allocation,compact=false,details=false}:{acti
       <thead><tr><th>Repasse mínimo</th><th>Amarelo · equilíbrio</th><th>Verde · meta</th></tr></thead>
       <tbody>{units.map(([name,pair])=><tr key={name}><th>{name}</th><td>{pair?display(pair[0]):'—'}</td><td>{pair?display(pair[1]):'—'}</td></tr>)}</tbody>
     </table>:<p>Limites indisponíveis. Confira a meta, o mês e a soma das deduções percentuais.</p>}
-    <p>Repasse mensal = (custos + meta) ÷ {display(current.fraction,4)}. Equilíbrio usa meta zero. Maior entre km × tarifa e minutos × taxa/h ÷ 60. Abaixo do equilíbrio, vermelho.</p>
+    {limits&&<p>Repasse mensal = (custos{exact(value.pledgeFixed).gt(0)?' + oferta fixa':''} + meta) ÷ {display(current.fraction,4)}. Equilíbrio usa meta zero. Maior entre km × tarifa e minutos × taxa/h ÷ 60. Abaixo do equilíbrio, vermelho.</p>}
     {custom&&<p>{cycle?'Ciclo de '+display(km!)+' km em '+display(min!)+' min · amarelo a partir de R$ '+display(cycle[0])+' · verde a partir de R$ '+display(cycle[1]):'Sem base para classificar o ciclo.'}</p>}
     <p>Inclua coleta, viagem, retorno e espera. ¹ A média não é piso fixo. Confira nota, região e demanda.</p>
     {plan&&<p>• Seleção com R$ {display(current.extra)} adicionais de compromissos e provisões fixados na simulação. IR descoberto R$ {display(new D(plan.exposure))}. Demais contextos sem esse ajuste.</p>}
     </div>
     {details&&<div className="analysis-grid">
-      <div><BudgetExpenseBreakdown scenario={profile} competence={active.competence} fixedRows={fixed} usageRows={usage}/>
+      <div><BudgetExpenseBreakdown scenario={profile} competence={active.competence} fixedRows={fixed} usageRows={usage.map(r=>P.porDistancia(r,draft.totalDistanceKm))}/>
         <p>Fixos, uso, retorno e fontes vinculadas · R$ {display(registered)}. Custo operacional · R$ {display(current.cost)}.</p>
         <p>R$/km · uso com retorno {subtotal.status==='ready'?perKm(registered.minus(exact(subtotal.value))):'—'} · total {perKm(exact(value.plannedTotalCost))} · repasse {perKm(exact(value.revenue))} · lucro {perKm(exact(value.netProfit))}.</p>
       </div>
-      <ProjectionPeriods contextId={id} monthlyLostDays={flow.monthlyLostDays} value={value}/>
+      <ProjectionPeriods week={draft.week} contextId={id} monthlyLostDays={flow.monthlyLostDays} value={value}/>
     </div>}
     {Array.from({length:Math.ceil(INITIAL_FINANCIAL_OBJECTIVES.length/3)},(_,i)=>{
       const objectives=INITIAL_FINANCIAL_OBJECTIVES.slice(i*3,i*3+3)

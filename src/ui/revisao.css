@@ -1,0 +1,143 @@
+/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
+ * github.com/jcempro/uber · FT-041 · _RCF/jornadas.md
+ */
+/* Camada exclusiva do estudo. Todos os tons vêm da identidade compartilhada. */
+@media screen {
+  #resultado-curto:not(:empty) { margin-bottom:1rem }
+  #resultado-curto .hero { min-width:0 }
+  .hero .aviso-custos { margin:0; border-radius:0 0 1.25rem 1.25rem }
+  .hero .aviso-custos button { margin-left:.3rem; vertical-align:middle }
+  .matrix b { flex-wrap:wrap }
+  .tipo-origem { color:var(--sub); font-weight:500; font-size:.78rem }
+  .comparar-cta { padding-top:.6rem; display:flex; align-items:center; flex-wrap:wrap; gap:.75rem }
+  .comparar-cta p { margin:0; font-size:.9rem; flex:1 1 12rem }
+  .comparar-cta button { color:var(--main) }
+  .missing button { margin:.4rem }
+  .rascunho button { color:var(--main); display:inline-flex; align-items:center; gap:.35rem; font-weight:600 }
+  .rascunho button::after { content:"›"; font-size:1.2rem }
+  .rascunho { justify-content:space-between }
+  .workbar { margin-bottom:.35rem }
+  main:has(#painel.relatorio) #barra.workbar { display:flex }
+  main:has(#painel.relatorio) .heading .selectors { display:flex }
+  #oficina .contexto-ferramenta { color:var(--sub); margin:.2rem auto .85rem; font-size:.94rem }
+  #oficina .surface :is(button,summary,select,input,textarea) { scroll-margin-block:10rem 2rem }
+  #oficina .tool-head .go-back { border:none; box-shadow:none; font-weight:650; padding-inline:.8rem; border-radius:1rem }
+  #oficina .surface table { max-width:100% }
+  #oficina .dock nav { padding:.3rem; border-radius:1rem; background:var(--paper); border:1px solid var(--line) }
+  #oficina .dock nav button { flex:1 0 auto; border:0; border-radius:.75rem; white-space:nowrap; padding-inline:.52rem; box-shadow:none; font-weight:600 }
+  #oficina .dock nav button:is(:hover,[aria-pressed=true]) { background:var(--mint); color:var(--main); border:0 }
+  #oficina .dock nav button:focus-visible { outline-offset:-3px }
+  #oficina .surface table:has(th) { width:100% }
+  #editor .atalho,.destino-turno,.matrix,.quick-tools button { transition:background-color .16s ease,color .16s ease }
+  #editor .atalho { border-radius:.65rem }
+  #editor .atalho .icon { flex:none }
+  #editor .atalho span { min-width:0; overflow-wrap:anywhere }
+  #editor .advanced summary { gap:.5rem }
+  #editor input[aria-invalid=true] { border-width:2px }
+  .quick-tools button { border-radius:.8rem; padding:.25rem .45rem }
+  .quick-tools button:is(:hover,:focus-visible) { background:var(--mint) }
+  #editor .passos-guia [aria-current] b { color:var(--on-main) }
+  .comparar-cta button,.destino-turno { min-height:44px }
+}
+@media screen and (max-width:48rem) {
+  .heading { margin:1rem 0; gap:.75rem }
+  .quick-tools { display:grid; grid-template-columns:1fr 1fr; gap:.25rem }
+  .quick-tools button { font-size:.85rem; justify-content:flex-start; text-align:left }
+  .rascunho { gap:.2rem .5rem }
+  #estado-acervo { font-size:.78rem }
+  #resultado-curto:not(:empty)~#painel.resumo { grid-template-rows:auto; gap:.85rem }
+  #resultado-curto:not(:empty)~#painel.resumo :is(.comparison,.vehicle,.costs) { grid-row:auto; grid-column:1/-1 }
+  .matrix b { row-gap:.2rem }
+  .comparar-cta button { width:100% }
+  #editor .orientacao { padding:.8rem }
+  #editor .orientacao p { margin-bottom:0 }
+}
+@media screen and (max-width:360px) {
+  .quick-tools button { padding:.25rem; font-size:.8rem }
+  .quick-tools button .icon { flex:none }
+}
+@media (prefers-reduced-motion:reduce) {
+  #editor .atalho,.destino-turno,.matrix,.quick-tools button { transition:none }
+}
+@media print { #resultado-curto,.contexto-ferramenta {display:none!important} }
+
+@media screen and (max-width:48rem) {
+  #editor .medicao label.campo { align-items:stretch; text-align:left; gap:.35rem }
+  #editor .medicao .par-fonte { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #editor .medicao .campo { font-size:.85rem }
+  #editor .medicao { padding:.7rem }
+}
+#editor .medicao label { text-align:left; align-items:stretch }
+@media screen and (max-width:355px) {
+  #editor .medicao .par-fonte { grid-template-columns:1fr }
+}
+
+body.quiet :is(#editor .atalho,.destino-turno,.matrix,.quick-tools button) { transition:none }
+@media screen and (max-width:48rem) {
+  .pending #resultado-curto .concept { font-weight:700 }
+  .pending #resultado-curto .concept::before { content:""; width:.55rem; height:.55rem; border-radius:50%; background:var(--sunlight); margin-right:.4rem }
+}
+
+/* FT-043 · Detalhe mensal restrito à comparação ampliada. */
+body { --c9:hsl(calc(var(--alert) - 43) 68% 53%) }
+body.dark { --c9:hsl(calc(var(--alert) - 43) 78% 72%) }
+.matrix .deducoes { display:flex;flex-wrap:wrap;gap:.2rem .8rem;grid-column:1/-1;color:var(--sub);font-weight:400;border-block:1px solid var(--line);padding-block:.42rem }
+.matrix .deducoes span { font-size:.78rem;text-align:left;overflow-wrap:anywhere }
+#pactoCampos:not([hidden]) { display:grid;gap:.6rem }
+#pactoCampos[hidden],#pactoCampos [hidden],#editor .toggle[hidden] {display:none}
+
+@media (min-width:960px) and (max-height:800px) {
+  .jornadas button.matrix { gap:.3rem;padding:.5rem .75rem }
+  .jornadas .matrix .deducoes { padding-block:.25rem }
+}
+
+/* FT-045 · Valores alinhados por jornada na prévia de contribuições. */
+#efeitoPacto table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:.9rem }
+#efeitoPacto caption { text-align:left; padding:.5rem 0; font-weight:700 }
+#efeitoPacto th,#efeitoPacto td { padding:.5rem .22rem; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+#efeitoPacto th { text-align:left }
+#efeitoPacto td,#efeitoPacto th:not(:first-child) { text-align:right }
+#efeitoPacto td:last-child { font-weight:700;background:var(--mint) }
+#efeitoPacto small { display:block;color:var(--sub);line-height:1.4;margin-top:.6rem }
+@media(max-width:380px){#efeitoPacto table { font-size:.78rem;table-layout:fixed } #efeitoPacto th:first-child { width:20% }}
+
+#previa .ver-impacto { display:inline-flex;align-items:center;min-height:2.75rem;padding:0;background:transparent;border:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:.2em }
+#efeitoPacto:focus-visible { outline:2px solid var(--main);outline-offset:3px }
+
+/* FT-047 · Calendário civil, seleção múltipla nativa. */
+.linha-semana,.atalhos-semana { display:flex; align-items:center; gap:.45rem; flex-wrap:wrap }
+.linha-semana { margin:.9rem 0; gap:.85rem; font-size:.88rem; color:var(--sub) }
+.linha-semana button { color:var(--main) }
+.semana { min-width:0; border:0; padding:0; margin:.85rem 0 1rem }
+.semana legend { font-weight:700; padding:0; margin-bottom:.75rem }
+.dias-semana { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem }
+#editor .dias-semana label { display:block;position:relative;cursor:pointer;margin:0;min-width:0 }
+#editor .dias-semana input { position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer }
+.dias-semana span { display:grid;place-items:center;min-height:3rem;border-radius:.85rem;border:1px solid var(--control);font-weight:650;font-size:.9rem }
+.dias-semana input:checked+span { background:var(--main);color:var(--inverse);border-color:var(--main) }
+.dias-semana input:checked+span::after { content:"";height:3px;width:1rem;background:currentColor;position:absolute;bottom:.38rem;border-radius:1rem }
+.dias-semana input:focus-visible+span { outline:2px solid var(--main);outline-offset:2px }
+.atalhos-semana { gap:.25rem .75rem;margin:.25rem 0 }
+.atalhos-semana button { padding:0 .18rem;min-height:44px;color:var(--main);font-size:.86rem;font-weight:650 }
+.totais-semana { background:var(--mint);padding:.8rem;border-radius:.8rem;line-height:1.45;font-weight:600 }
+#editor .semana[hidden],#editor .campo[hidden] {display:none}
+#explicaSemana { color:var(--sub);font-size:.88rem }
+#resultadoSemana table { width:100%;border-collapse:collapse;font-size:.875rem;font-variant-numeric:tabular-nums }
+#resultadoSemana caption {text-align:left;font-weight:700;margin:.5rem 0}
+#resultadoSemana td,#resultadoSemana th { text-align:right;border-bottom:1px solid var(--line);padding:.55rem .15rem;overflow-wrap:anywhere }
+#resultadoSemana th:first-child {text-align:left}
+#resultadoSemana td:last-child {background:var(--mint);font-weight:700}
+@media(min-width:1025px){
+  .resumo .ring { width:clamp(12.8rem,18vw,16rem) }
+}
+@media(max-width:359px){
+  .dias-semana {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:360px) and (max-width:405px){
+  .dias-semana {gap:.15rem}
+  .dias-semana span {font-size:.8rem}
+}
+@media(max-width:405px){
+  .linha-semana button {width:100%}
+  #resultadoSemana table {font-size:.8rem}
+}

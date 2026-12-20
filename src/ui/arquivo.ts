@@ -1,3 +1,4 @@
+import * as P from '../ui/pacto'
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
  * github.com/jcempro/uber · FT-022 · _RCF/cenarios.md
  */
@@ -38,9 +39,11 @@ function related(input:Draft,grid:Grid,legacy=false){
 export function writeCalculationFile(input:Draft,metadata:Parameters<typeof base.writeCalculationFile>[1]){
   const {grid,...fields}=input
   if(!v.is(schema,grid)||!dated(grid)||!related(input,grid))return fail()
-  const result=base.writeCalculationFile(fields,metadata)
+  const parts=P.separar(fields)
+  if(!parts)return fail()
+  const result=base.writeCalculationFile(parts.copy,metadata)
   if(result.status!=='ready')return result
-  const text=JSON.stringify({kind,grid,document:JSON.parse(result.text)})
+  const text=JSON.stringify({kind:parts.extras?.weeks?P.comSemana:parts.extras?P.versao:kind,extras:parts.extras,grid,document:JSON.parse(result.text)})
   return fits(text)?{status:'ready' as const,text}:fail()
 }
 /** A v16 conserva as chaves históricas. A duração curta passa a 4 h, sem copiar receitas para novos contextos. */
@@ -48,11 +51,12 @@ export function readCalculationFile(text:string){
   if(!fits(text))return fail()
   let raw
   try{raw=JSON.parse(text)}catch{return fail()}
-  const study=raw?.kind===kind||raw?.kind==='estudo-cenarios-1'
-  if(study&&(Object.keys(raw).length!==3||raw.document?.header?.schemaVersion!==16))return fail()
+  const extended=raw?.kind===P.versao||raw?.kind===P.comSemana; const study=extended||raw?.kind===kind||raw?.kind==='estudo-cenarios-1'
+  if(study&&(Object.keys(raw).length!==(extended?4:3)||raw.document?.header?.schemaVersion!==16))return fail()
   const result=base.readCalculationFile(study?JSON.stringify(raw.document):text)
   if(result.status!=='preview')return result
   const grid=v.safeParse(schema,study?raw.grid:defaults())
   if(!grid.success||!dated(grid.output)||!related(result.inputs,grid.output,!study))return fail()
+  if(extended&&!P.restaurar(result.inputs,raw.extras,raw.kind===P.comSemana))return fail()
   return {...result,legacy:!study,inputs:{...result.inputs,grid:grid.output}}
 }

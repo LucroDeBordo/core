@@ -1,3 +1,6 @@
+import type { Semana } from '../ui/semana'
+import type { Pacto } from '../ui/pacto'
+import * as P from '../ui/pacto'
 /** MPL-2.0 · FT-012/014/016 · RCF §8.2. */
 import { calculateFinancialProjection } from '../domain/financial-result';
 import { INITIAL_FINANCIAL_OBJECTIVES, INITIAL_FINANCIAL_PARAMETERS } from '../domain/defaults';
@@ -18,6 +21,8 @@ export const budgetGroupLabels = {
 } as const;
 export type BudgetGroup = keyof typeof budgetGroupLabels;
 export type MonthlyProjectionDraft = Readonly<{
+  week?: Semana;
+  pledge?: Pacto;
   sources?: { ethanol?: BudgetSource; maintenance?: BudgetSource & { items?: BudgetMaintenanceItems } };
   excludedGroups?: Partial<Record<BudgetGroup, boolean>>;
   extraordinaryByMonth?: Record<string, ExtraordinaryItems>;
@@ -88,11 +93,13 @@ export function projectMonth(contextId: string, competence: string | null, draft
   const tithe = draft.titheEnabled
     ? resolveNumericParameter('finance-tithe-rate', 'ratio', INITIAL_FINANCIAL_PARAMETERS, limits) : zero;
   if (tithe.status !== 'ready') return pending('Referência do dízimo indisponível.');
-  const projection = calculateFinancialProjection({ kind: 'projection', contextId, period: 'month',
+  const base = calculateFinancialProjection({ kind: 'projection', contextId, period: 'month',
     creditedRevenue: revenue.value, fixedCosts: fixed.value, usageCosts: variable.value,
     extraordinaryCosts: extraordinary.value, fixedTaxes: fixedTaxes.value, titheRate: tithe.value,
     revenueTaxRate: taxRate.value }, limits);
-  if (projection.status !== 'ready') return projection;
+  if(base.status!=='ready')return base
+  const projection=P.aplicarPacto(base,draft.pledge,revenue,arithmetic)
+  if(projection.status!=='ready')return projection;
   const goal = monthlyGoal(contextId, competence);
   const gap = arithmetic('subtract', { status: 'ready', value: projection.value.netProfit }, goal);
   return { ...projection, goal, gap, taxRate:taxRate.value, titheRate:tithe.value, value: { ...projection.value, revenue: revenue.value,

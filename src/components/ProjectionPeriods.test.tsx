@@ -15,7 +15,7 @@ function row(loss: string, key: string) {
 it('preserva o prejuízo e a semana mesmo sem disponibilidade declarada', () => {
   expect(row('', 'perWeek')).toEqual(['140,00', '224,00', '-84,00']);
   expect(row('', 'perWorkingDay')).toEqual(Array(3).fill('Indisponível'));
-  expect(row('0', 'perWorkingDay')).toEqual(['35,00', '56,00', '-21,00']);
-  expect(row('0', 'perConnectedHour')).toEqual(['11,67', '18,67', '-7,00']);
-  expect(row('18', 'perConnectedHour')).toEqual(Array(3).fill('Indisponível'));
+  expect(row('0', 'perWorkingDay')).toEqual(['28,00', '44,80', '-16,80']);
+  expect(row('0', 'perConnectedHour')).toEqual(['9,33', '14,93', '-5,60']);
+  expect(row('22', 'perConnectedHour')).toEqual(Array(3).fill('Indisponível'));
 });

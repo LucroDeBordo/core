@@ -298,7 +298,7 @@ function configuracoes() {
     ["flow","Calculator","Demanda e jornada","Ofertas, ciclo e dias perdidos"],
     ["fuel","Fuel","Comparar combustíveis","Ciclos, preços e misturas"],
     ["maintenance","Settings2","Manutenção","Perfil e fundamento da provisão"],
-    ["files","Download","Arquivos das ferramentas","Cadastro separado da biblioteca de cálculos"],
+    ["files","Download","Arquivos das ferramentas","Importe ou exporte os dados das ferramentas"],
     ["sobre","CircleHelp","Sobre","Autoria, repositório e licenças"]
   ];
   painel("Editar dados",resumoContexto(),atalhos.map(([a,i,t,d])=>

@@ -30,7 +30,7 @@ Os números identificam os critérios do pedido. Os detalhes do contrato estão 
 | Reservas, orçamento, oferta, demanda, combustíveis, manutenção e arquivos · 2–6, 8 | Gestão 1–10 e RCF §§5–10. Abas fragmentavam palavras e era difícil distinguir os dois cadastros | [Barra no desktop](mockups/painel-orcamento.png), [menu compacto](mockups/ferramentas-compactas.png), orientação por ferramenta e foco ao retornar. Verificadas abertura, navegação, retorno das sete ferramentas e aplicação do orçamento. A biblioteca do estudo e o cadastro do produto têm escopos separados |
 | Biblioteca, download, abertura · 1, 2, 7 | Evolução 7–8. A exportação foi cancelada no primeiro ensaio. A indicação de problema estrutural podia ser confundida com falta de espaço | Link de download anexado ao diálogo, pasta de teste explícita e diagnóstico de validação. Testados gravação nomeada, nome e bytes do download, rejeição de arquivo inválido, reimportação do download e biblioteca vazia no outro perfil |
 | Cálculo, andamento e relatório · 1, 2, 4–7 | Estudo 6, 9 e 11, resultados 6 e cenários 5. A folha escondia comandos externos e faltava explicitar a parcela extra após cobertura | Comandos e seleção fora da folha, detalhamento pelo mesmo cálculo de extraordinárias, nenhuma entrada na folha. Exercitados bloqueio de relatório pendente, progresso, cancelamento, nova execução, síntese, detalhe e geração de PDF A4 |
-| Revisão final · 9, 10 | Evolução 1–4. Evitar divergências entre estudo e interface compartilhada | [Adaptações com verificação da origem](refinar.mjs), [geração](gerar.mjs) e execução final das oito variantes da tabela. As mudanças ficam em docs/ux |
+| Revisão final · 9, 10 | Evolução 1–4. Evitar divergências entre estudo e interface compartilhada | [Controlador compartilhado](../../src/ui/planejador.js), [geração](gerar.mjs) e execução final das oito variantes da tabela. As mudanças ficam em docs/ux |
 
 ## Reprodução e limites
 
@@ -53,7 +53,7 @@ A ação **Dízimo e oferta** permite mudar 12 combinações do exemplo numa ún
 
 A matriz repetia fixos por meta e a seleção acionava uma projeção completa. Agora uma execução partilha só subtotais brutos do mesmo perfil e, para variáveis, da mesma distância. O mapa é descartado ao fim do lote. Exclusões, metas, fontes, dízimo e oferta continuam individuais. As projeções confirmadas servem ao alternar jornadas e metas do mesmo perfil. O indicador de progresso distribui uma janela visual de 560 ms entre etapas, descontando o tempo já gasto. A confirmação depende da conclusão real e continua cancelável.
 
-O estudo ainda usa adaptações de código-fonte em `adaptar-pacto.mjs` e `refinar.mjs`. A geração falha em substituições ausentes ou ambíguas. Na integração futura, preferir funções tipadas compartilhadas com o aplicativo e testar explicitamente a evolução do formato de arquivo. Não tentar usar a extensão no site atual. [Medições e limites](validacao.md#ft-045--comparação-de-contribuições).
+A FT-049 substituiu os dois adaptadores temporários por funções tipadas compartilhadas, com verificação dos arquivos e da interface compilada. [Medições e limites](validacao.md#ft-045--comparação-de-contribuições).
 
 ## FT-047 · Calendário e leitura do gráfico
 

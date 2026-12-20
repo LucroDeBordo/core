@@ -1,3 +1,5 @@
+import type { Semana } from '../ui/semana'
+import * as P from '../ui/pacto'
 /** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §§7, 8 e 10 · FT-004.7b. */
 import type { Metric } from '../domain/planning-arithmetic';
 import { projectDriverRevenue } from '../domain/projected-driver-revenue';
@@ -25,10 +27,10 @@ const outputs = [
 ] as const;
 
 /** Projeta somente viagens executáveis do contexto. Não altera a decisão da oferta ou a receita mensal informada. */
-export function OfferFlowProjection({ contextId, state: [drafts, setDrafts] }: Readonly<{ contextId: string; state: InputState<Record<string, FlowDraft>> }>) {
+export function OfferFlowProjection({ week, contextId, state: [drafts, setDrafts] }: Readonly<{ week?: Semana; contextId: string; state: InputState<Record<string, FlowDraft>> }>) {
   const draft = drafts[contextId] ?? emptyFlowDraft;
   const result = previewOfferFlow(draft);
-  const scheduled = previewScheduledFlow(contextId, result.executablePerHour, draft.monthlyLostDays);
+  const scheduled = previewScheduledFlow(contextId, result.executablePerHour, draft.monthlyLostDays,week);
   const payout = parseSimulationInput(draft.averageDriverPayout);
   /** Aplica o repasse às viagens exatas de cada período antes de formatar centavos. */
   function revenue(trips: Metric) {
@@ -102,11 +104,12 @@ export function OfferFlowProjection({ contextId, state: [drafts, setDrafts] }: R
       </ul>}
       <h3>Projeção por jornada e período</h3>
       {scheduled ? <>
-        <label>Dias de trabalho perdidos por mês (hipótese)
+        {week?<p>Semana de trabalho · {week.days.length} dias por semana, {P.contarSemana(week).efetivos} dias em {week.month}. Folgas já descontadas no mês. Ajuste em Jornadas.</p>:<><label>Dias de trabalho perdidos por mês (hipótese)
           <input id="flow-monthlyLostDays" inputMode="decimal" value={draft.monthlyLostDays}
             onChange={event => edit({ monthlyLostDays: event.currentTarget.value })} />
         </label>
-        <p>As horas semanais, mensais e anuais são equivalentes do calendário orçamentário. As viagens fracionárias representam médias projetadas.</p>
+        <p>As horas semanais, mensais e anuais são equivalentes do calendário orçamentário.</p></>}
+        <p>{week?"Semana típica sem folgas extras. Ano equivalente a 12 meses iguais. ":""}As viagens fracionárias representam médias projetadas.</p>
         <dl aria-live="polite">{periods.map(([key, label]) => {
           const { hours, trips } = scheduled[key];
           return <div key={key}><dt>{label}</dt>

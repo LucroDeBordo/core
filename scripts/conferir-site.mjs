@@ -1,0 +1,85 @@
+/** MPL-2.0 · FT-049 · _RCF/evolucao.md · Chrome com Playwright de validação. */
+import { createRequire } from 'node:module'
+import assert from 'node:assert/strict'
+import { preview } from 'vite'
+const { chromium }=createRequire(import.meta.url)('playwright')
+const live=process.argv[2]==='--publicado'
+const server=live?null:await preview({preview:{host:'127.0.0.1',port:4273}})
+const target=server?.resolvedUrls.local[0]??'https://uber.jcem.pro/'
+const browser=await chromium.launch({channel:'chrome',headless:true})
+try {
+ for(const width of [390,768,1366]){
+  const page=await browser.newPage({viewport:{width,height:880},acceptDownloads:true})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.setDefaultTimeout(12000)
+  const resposta=await page.goto(target,{waitUntil:'domcontentloaded'})
+  assert.equal(resposta.status(),200)
+  console.log(width,page.url(),await page.locator('script[src]').first().getAttribute('src'))
+
+  const click=s=>page.locator(s).first().click(),go=()=>click('#editor .base .primary')
+  await click('#aceitar-aviso')
+  await page.reload()
+  await click('[data-act=novo]:visible')
+  await click('[data-origem=dia]')
+  await page.fill('#p-km','120')
+  await page.fill('#p-repasse','240')
+  assert.equal(await page.isChecked('#usarSemana'),true)
+  await page.fill('#mesSemana','2026-12')
+  await click('[data-semana="12345"]')
+  await page.fill('#folgasSemana','3')
+  console.log(await page.innerText('#contagemSemana'))
+  assert.equal(await page.inputValue('#p-dias'),'20')
+  await click('#editor .advanced summary')
+  await page.fill('#p-horas','6')
+  await go()
+  assert.equal(await page.inputValue('#jornadaNova'),'1')
+  await page.locator('#usarExemplo').check()
+  assert.ok(await page.isChecked('#novoDizimo'))
+  assert.equal(await page.isChecked('#pactoAtivo'),false)
+  await page.check('#pactoAtivo')
+  await page.selectOption('#tipoPacto','percent')
+  await page.fill('#taxaPacto','5')
+  await page.locator('#compararTurnos').check()
+  await click('#editor .advanced summary')
+  await page.locator('#ambas').check()
+  for(const id of [0,2,3])await page.locator('[data-turno="'+id+'"]').check()
+  await go()
+  await click('#pendencia button')
+  await page.waitForSelector('#pendencia',{state:'hidden',timeout:15000})
+  await click('a:visible[href="#jornadas"]')
+  await page.waitForSelector('#painel.jornadas .matrix')
+  const rows=page.locator('#painel.jornadas .matrix')
+  await page.waitForSelector("#painel.jornadas .matrix strong")
+  assert.equal(await rows.count(),4)
+  for(const [i,expected] of ['288,82','938,24','1.587,65','2.237,06'].entries()) {
+    const row=rows.nth(i); assert.ok((await row.locator('strong').innerText()).includes(expected))
+    const texto=await row.innerText();assert.ok(!texto.includes("Sem dados"));assert.ok(texto.includes("Oferta (5%)"));console.log(i,expected)
+  }
+  assert.equal(await rows.nth(1).getAttribute('aria-pressed'),'true')
+  const download=page.waitForEvent('download')
+  await click('[data-act=salvar]:visible')
+  const file=await download
+  await page.setInputFiles('#arquivo',await file.path())
+  await click('#confirmar')
+  await click('#pendencia button')
+  await page.waitForSelector('#pendencia',{state:'hidden',timeout:15000})
+  await click('a:visible[href="#jornadas"]')
+  assert.match(await rows.nth(1).innerText(),/938,24/)
+  for(const route of ['resumo','custos','relatorio']){
+    await click('a:visible[href="#'+route+'"]')
+    await page.waitForSelector('#painel.'+route)
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route)
+  }
+  assert.equal(await page.locator('#painel :is(input,textarea,select)').count(),0)
+  const pdf=await page.pdf({format:'A4',preferCSSPageSize:true})
+  const pages=pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length
+  console.log('A4',pages,'páginas',file.suggestedFilename())
+  assert.equal(pages,1)
+  assert.deepEqual(errors,[])
+  await page.close()
+ }
+} finally {
+ await browser.close()
+ await server?.close()
+}

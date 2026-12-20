@@ -1,3 +1,4 @@
+import * as P from '../ui/pacto'
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
  * github.com/jcempro/uber · FT-020 · _RCF/gestao.md
  */
@@ -21,15 +22,17 @@ export function exibir(m: Metric) {
 }
 
 /** Reúne valores do contexto como no PlanningDashboard, sem montar React ou tocar no cadastro. */
-export function projetar(doc: CalculationDocument, perfil: number, id: string) {
+export function projetar(doc: CalculationDocument, perfil: number, id: string,lote?:Map<string,Metric>) {
   const { inputs: dados, competence: mes } = doc
   const c = cenarios[perfil]
   const d = dados.projectionsByContext[id]
+  if(d?.week&&d.week.month!==mes)return {status:'unavailable',reason:'Revise a semana de trabalho para o mês selecionado.'} as const
   if (!d || !c) return {status:'unavailable',reason:'Informe os dados desta jornada e objetivo.'} as const
   const fixos = (dados.fixedExpensesByScenario[c.id] ?? []).filter(r=>!r.archived)
   const uso = (dados.usageExpensesByScenario[c.id] ?? []).filter(r=>!r.archived)
-  const fixo = budgetGroupAmount(d,'fixed',monthlyFixedExpenseSubtotal(fixos,c.calendarId,limites))
-  const variavel = budgetGroupAmount(d,'usage',monthlyUsageExpenseSubtotal(uso,c.id,mes,limites))
+  const fixo = budgetGroupAmount(d,'fixed',P.subtotal(lote,'fixed:'+c.id,()=>monthlyFixedExpenseSubtotal(fixos,c.calendarId,limites)))
+  const variavel = budgetGroupAmount(d,'usage',P.subtotal(lote,JSON.stringify([c.id,d.totalDistanceKm]),()=>
+    monthlyUsageExpenseSubtotal(uso.map(r=>P.porDistancia(r,d.totalDistanceKm)),c.id,mes,limites)))
   const fontes = {ethanol:dados.fuel.ethanol, maintenance:dados.maintenance}
   const combustivel = monthlySourceCost('ethanol',c.id,d,fontes)
   const reserva = monthlySourceCost('maintenance',c.id,d,fontes)
@@ -47,5 +50,5 @@ export function projetar(doc: CalculationDocument, perfil: number, id: string) {
       denominator:v.margin.value.denominator},1) : null,
     parcelas:[exibir(combustivel),exibir(fixo),exibir(variavel),formatAmount(v.tithe,2),
       formatAmount(v.extraordinary,2),formatAmount(v.fixedTaxes,2),formatAmount(v.receiptTax,2),
-      exibir(reserva),exibir(volta)]} as const
+      exibir(reserva),exibir(volta),formatAmount(v.pledge,2)]} as const
 }

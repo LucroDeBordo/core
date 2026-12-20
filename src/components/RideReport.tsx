@@ -40,11 +40,11 @@ export function RideReport({active,allocation,compact=false}:{active:Calculation
     const index=cenarios.findIndex(c=>c.id===context.scenarioId)
     const snapshot=projetar(active,index,context.id)
     if(snapshot.status!=='ready') return []
-    const {value,goal,titheRate,taxRate}=snapshot.projection
+    const {value,goal}=snapshot.projection
     const extra=new D(context.id===id&&plan?plan.amount:0)
     const target=goal.status==='ready'?exact(goal.value):null
     const net=exact(value.netProfit).minus(extra)
-    return [{context,extra,net,target,cost:exact(value.operatingCost),fraction:new D(1).minus(exact(titheRate)).minus(exact(taxRate))}]
+    return [{context,extra,net,target,cost:exact(value.operatingCost),fixed:exact(value.pledgeFixed),fraction:exact(value.remainingRevenueFactor)}]
   })
   const current=items.find(item=>item.context.id===id)
   if(!current) return null
@@ -54,7 +54,7 @@ export function RideReport({active,allocation,compact=false}:{active:Calculation
   const hours=month?.hours.status==='ready'?exact(month.hours.value):null
   const count=month?.trips.status==='ready'?exact(month.trips.value):null
   const distance=read(active.inputs.projectionsByContext[id].totalDistanceKm)
-  const limits=current.target&&thresholds(current.cost.plus(current.extra),current.target,current.fraction,distance,hours,count)
+  const limits=current.target&&thresholds(current.cost.plus(current.extra).plus(current.fixed),current.target,current.fraction,distance,hours,count)
   const km=read(length),min=read(minutes)
   const custom=!!(length||minutes)
   const cycle=km&&min&&limits?limits.cycle(km,min):null

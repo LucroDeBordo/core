@@ -32,8 +32,8 @@ describe('Ligação dos cadastros ao calendário orçamentário',()=>{
     const{calendar,schedule}=initial();
     const result=resolveConfiguredBudgetCalendar({...calendar,lostDaysPeriod:'month'},schedule,withLoss({status:'assumed-zero',value:'0'}),budget);
     if(result.status!=='ready')throw Error(JSON.stringify(result));
-    expect(result.value.scheduledWorkingDaysPerMonth).toEqual({numerator:'120',denominator:'7'});
-    expect(result.value.connectedHoursPerMonth).toEqual({numerator:'360',denominator:'7'});
+    expect(result.value.scheduledWorkingDaysPerMonth).toEqual({numerator:'150',denominator:'7'});
+    expect(result.value.connectedHoursPerMonth).toEqual({numerator:'450',denominator:'7'});
     expect(result.value.calendarDaysPerYear).toEqual({numerator:'360',denominator:'1'});
     expect(result.lossPeriod).toEqual({status:'ready',calendarId:calendar.id,period:'month'});
     expect(result.bindings.find(b=>b.field==='lostWorkingDaysPerMonth')?.resolution).toMatchObject({status:'ready',inputStatus:'assumed-zero'});
@@ -44,8 +44,8 @@ describe('Ligação dos cadastros ao calendário orçamentário',()=>{
     if(!schedule)throw Error('Jornada média ausente');
     const result=resolveConfiguredBudgetCalendar({...calendar,lostDaysPeriod:'month'},schedule,withLoss({status:'provided',value:'2'}),budget);
     if(result.status!=='ready')throw Error(JSON.stringify(result));
-    expect(result.value.effectiveWorkingDaysPerMonth).toEqual({numerator:'106',denominator:'7'});
-    expect(result.value.connectedHoursPerMonth).toEqual({numerator:'636',denominator:'7'});
+    expect(result.value.effectiveWorkingDaysPerMonth).toEqual({numerator:'136',denominator:'7'});
+    expect(result.value.connectedHoursPerMonth).toEqual({numerator:'816',denominator:'7'});
     expect(result.bindings.find(b=>b.field==='hoursPerWorkingDay')?.resolution).toMatchObject({status:'ready',parameterId:schedule.durationHoursParameterId,unit:'h'});
   });
   it('preserva diagnósticos por campo para ID ausente,duplicado e unidade incorreta',()=>{
@@ -75,8 +75,8 @@ describe('Ligação dos cadastros ao calendário orçamentário',()=>{
   });
   it('preserva o diagnóstico original na camada que rejeita cada domínio',()=>{
     const{calendar,schedule}=initial(),configured={...calendar,lostDaysPeriod:'month' as const};
-    // Perdas18 respeitam o campo não negativo, mas excedem os120/7 dias do contexto.
-    expect(resolveConfiguredBudgetCalendar(configured,schedule,withLoss({status:'provided',value:'18'}),budget)).toMatchObject({status:'unavailable',code:'calculation-unavailable',calculation:{status:'unavailable',code:'invalid-calendar'}});
+    // 22 faltas respeitam o campo não negativo, mas excedem os 150/7 dias do contexto.
+    expect(resolveConfiguredBudgetCalendar(configured,schedule,withLoss({status:'provided',value:'22'}),budget)).toMatchObject({status:'unavailable',code:'calculation-unavailable',calculation:{status:'unavailable',code:'invalid-calendar'}});
     // O cadastro canônico já limita a jornada a24h;25 é rejeitado antes do kernel.
     const params=withLoss({status:'provided',value:'0'}).map(p=>p.id===schedule.durationHoursParameterId?{...p,input:{status:'provided' as const,value:'25'}}:p);
     const result=resolveConfiguredBudgetCalendar(configured,schedule,params,budget);

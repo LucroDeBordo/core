@@ -1,4 +1,4 @@
-/*! MPL-2.0 · FT-047 · _RCF/jornadas.md */
+/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
 "use strict";
 const semanaNomes=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"];
 const abreviaDia=i=>semanaNomes[i-1].slice(0,3);
@@ -119,7 +119,7 @@ function planejarSemana(){
     }
     const map={...tabela},teste={...doc,inputs:{...dados(),projectionsByContext:map}},lote=new Map(),itens=[];
     try{
-      for(const {id,d,j,o,h} of destinos){
+      for(const {id,d,o,h} of destinos){
         const basis=d.week?.basis||{count,km:d.totalDistanceKm,revenue:d.revenue};
         const week={...total.w,basis};
         map[id]={...d,week,...Motor.escalarSemana(week)};

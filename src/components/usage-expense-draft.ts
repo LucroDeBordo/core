@@ -14,6 +14,7 @@ export const usageUnitNames: Record<CostUsageQuantity['unit'], string> = {
 };
 
 export type UsageExpenseDraft = {
+  byDistance?: true;
   readonly id: string;
   readonly name: string;
   readonly enabled: boolean;

@@ -1,3 +1,5 @@
+import type { Semana } from '../ui/semana'
+import * as P from '../ui/pacto'
 /** MPL-2.0 · RCF §7 · FT-004.6. */
 import type { ExactLimits, ExactRational } from '../domain/exact';
 import { INITIAL_CALENDARS, INITIAL_TIME_PARAMETERS, INITIAL_WORK_SCHEDULES } from '../domain/defaults';
@@ -28,7 +30,7 @@ export function resolveScheduleForContext(contextId: string, lossText: string) {
   return resolveConfiguredBudgetCalendar(hasHypothesis ? { ...calendar, lostDaysPeriod: 'month' } : calendar, schedule, parameters, limits);
 }
 
-export function previewScheduledFlow(contextId: string, rate: Metric, lossText: string) {
+export function previewScheduledFlow(contextId: string, rate: Metric, lossText: string,week?:Semana) {
   const resolved = resolveScheduleForContext(contextId, lossText);
   if (!resolved) return null;
   const day = resolved.bindings.find(item => item.field === 'hoursPerWorkingDay')?.resolution;
@@ -37,6 +39,11 @@ export function previewScheduledFlow(contextId: string, rate: Metric, lossText: 
   };
   const { arithmetic } = planningArithmetic(limits);
   const period = (hours: Metric) => ({ hours, trips: arithmetic('multiply', hours, rate) });
+  if(week){
+    const dias=P.contarSemana(week).efetivos
+    const projetar=(n:number)=>period(arithmetic('multiply',dailyHours,ready({numerator:String(n),denominator:'1'})))
+    return {day:period(dailyHours),week:projetar(week.days.length),month:projetar(dias),year:projetar(dias*12)}
+  }
   const hoursFor = (key: 'connectedHoursPerWeek' | 'connectedHoursPerMonth' | 'connectedHoursPerYear'): Metric => {
     if (resolved.status === 'ready') return ready(resolved.value[key]);
     const reason = resolved.calculation?.reason ?? (!lossText.trim()

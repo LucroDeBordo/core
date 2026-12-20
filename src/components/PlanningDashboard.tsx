@@ -1,3 +1,4 @@
+import * as P from '../ui/pacto'
 /** MPL-2.0 · RCF §§7, 8 e 10 · FT-007.1. */
 import type { ReactNode } from 'react';
 import type { InputState } from './input-state';
@@ -35,7 +36,7 @@ function ScenarioExpenses({ report, scenario, expenses, usageExpenses, competenc
   operating: OperatingInputs;
 }) {
   const fixedRows = (expenses[0][scenario.id] ?? []).filter(row => !row.archived);
-  const usageRows = (usageExpenses[0][scenario.id] ?? []).filter(row => !row.archived);
+  const usageRows = (usageExpenses[0][scenario.id] ?? []).filter(row => !row.archived).map(r=>P.porDistancia(r,(contextId ? projections[0][contextId]?.totalDistanceKm : undefined)??''));
   const fixed = monthlyFixedExpenseSubtotal(fixedRows, scenario.calendarId, limits);
   const usage = monthlyUsageExpenseSubtotal(usageRows, scenario.id, competence, limits);
   const draft = (contextReturn && contextId && projections[0][contextId]) || emptyMonthlyProjection;
@@ -75,7 +76,7 @@ function ScenarioExpenses({ report, scenario, expenses, usageExpenses, competenc
       {includedReturn && report}
     </ScenarioExpenseOverview>
     <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} competence={competence} />
-    <ScenarioUsageExpenses scenario={scenario} state={usageExpenses} monthly={usage} competence={competence} />
+    <ScenarioUsageExpenses distance={draft.totalDistanceKm} scenario={scenario} state={usageExpenses} monthly={usage} competence={competence} />
   </>;
 }
 

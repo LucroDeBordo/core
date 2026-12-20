@@ -34,7 +34,7 @@
     <div class="heading">
       <div>
         <h1 tabindex="-1">Resumo do mês</h1>
-        <p class="context"><svg class="icon" aria-hidden="true"><use href="#CalendarDays"/></svg><span id="competencia">Dezembro de 2026</span> <span>·</span> <svg class="icon" aria-hidden="true"><use href="#MapPin"/></svg>Pirassununga, SP</p>
+        <p class="context"><svg class="icon" aria-hidden="true"><use href="#CalendarDays"/></svg><span id="competencia">Dezembro de 2026</span> <span id="localReferencia">· Pirassununga, SP · exemplo</span></p>
       </div>
       <div class="selectors">
         <label><svg class="icon" aria-hidden="true"><use href="#ChartNoAxesCombined"/></svg><select id="perfil" aria-label="Perfil do cenário"><option>Otimista</option><option selected>Equilibrado</option><option>Pessimista</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
@@ -42,6 +42,7 @@
         <label><svg class="icon" aria-hidden="true"><use href="#Target"/></svg><select id="objetivo" aria-label="Objetivo"><option>15% · 0,15S</option><option selected>100% · 1S</option><option>200% · 2S</option></select><svg class="icon" aria-hidden="true"><use href="#ChevronDown"/></svg></label>
       </div>
     </div>
+    <div id="resultado-curto"></div>
     <div id="barra" class="workbar">
       <div class="files">
         <button data-act="novo"><svg class="icon" aria-hidden="true"><use href="#FilePlus2"/></svg>Novo</button>
@@ -60,6 +61,7 @@
       <span id="salario" role="status" aria-busy="true">Consultando salário mínimo…</span>
     </div>
     <div class="quick-tools">
+      <button data-act="premissas"><svg class="icon" aria-hidden="true"><use href="#Calculator"/></svg>Premissas</button>
       <button data-act="finance"><svg class="icon" aria-hidden="true"><use href="#ShieldCheck"/></svg>Reservas e provisões</button>
       <button data-act="offer"><svg class="icon" aria-hidden="true"><use href="#Route"/></svg>Avaliar corrida</button>
       <button data-act="budget"><svg class="icon" aria-hidden="true"><use href="#SlidersHorizontal"/></svg>Mais ferramentas</button>
@@ -80,7 +82,7 @@
       <div class="entrada-card">
         <div class="entrada-cena">
           <div class="chamada">Quanto sobra <em>no fim do mês?</em></div>
-          <p>Compare jornadas, organize seus custos e veja o que falta para atingir sua meta.</p>
+          <p>Vale a pena dirigir mais duas horas por dia? Compare o que entra e o que sobra depois dos custos.</p>
         </div>
         <div id="login" class="entrada-painel">
           <span class="selo-demo">Planejador gratuito</span>
@@ -146,9 +148,9 @@
   <dialog id="guia" aria-labelledby="dicaTitle"></dialog>
   <dialog id="ajuda" aria-labelledby="titulo-ajuda">
     <div class="row"><h2 id="titulo-ajuda">Lucro líquido projetado</h2><button class="square close" aria-label="Fechar explicação"><svg class="icon" aria-hidden="true"><use href="#X"/></svg></button></div>
-    <p>É o que sobraria no mês após descontar as despesas e o dízimo do repasse previsto ao motorista. A margem compara essa sobra com o repasse.</p>
+    <p>É o repasse do mês menos as despesas, provisões e deduções incluídas. A margem mostra quanto sobra a cada R$ 100 de repasse.</p>
     <p id="conta"></p>
-    <p>O exemplo considera apenas os itens listados. O resultado depende dessas premissas e não comprova renda recebida.</p>
+    <p>Confira os grupos excluídos em Editar dados. O resultado é uma projeção, sem garantia de renda.</p>
   </dialog>
 </body>
 </html>

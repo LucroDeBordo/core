@@ -1,6 +1,4 @@
-/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-040 · _RCF/jornadas.md
- */
+/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
 "use strict";
 
 /** O nível de ajuda é uma escolha. O tipo de dado define o método, não a experiência da pessoa. */

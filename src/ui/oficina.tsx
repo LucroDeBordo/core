@@ -119,7 +119,7 @@ function Workspace({initial,start,exit}:{initial:CalculationDocument;start:Page;
           usageExpenses={inputField(fields,'usageExpensesByScenario')} competence={active.competence} offer={offer[0]} onSelectOfferContext={setContext}/>
       </>}
       {page==='offer'&&<OfferSimulator state={offer} competence={active.competence}/>}
-      {page==='flow'&&<OfferFlowProjection state={inputField(offer,'flowByContext')} contextId={offer[0].contextId}/>}
+      {page==='flow'&&<OfferFlowProjection week={active.inputs.projectionsByContext[offer[0].contextId]?.week} state={inputField(offer,'flowByContext')} contextId={offer[0].contextId}/>}
       {page==='fuel'&&<><EthanolPreview state={inputField(fuel,'ethanol')}/><FuelComparison state={fuel}/></>}
       {page==='maintenance'&&<MaintenancePreview {...editor}/>}
       <div hidden={page!=='files'}>

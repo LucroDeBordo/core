@@ -31,7 +31,7 @@ const results = [
   ['extraordinary', 'Despesas extraordinárias do mês'],
   ['fixedTaxes', 'Encargos fixos adicionais'],
   ['operatingCost', 'Custo operacional projetado'],
-  ['tithe', 'Dízimo sobre o repasse'],
+  ['tithe', 'Dízimo (10% quando ativo)'], ['pledge','Oferta / pacto'],
   ['receiptTax', 'Imposto simulado sobre o repasse'],
   ['plannedTotalCost', 'Custo total projetado'],
   ['netProfit', 'Lucro líquido projetado'],
@@ -45,7 +45,11 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
   const kilometers = projectedKilometerCosts(competence, draft, fixed, usage, returns, result);
   const enabledSources = (['ethanol', 'maintenance'] as const).filter(key => draft.sources?.[key]?.enabled);
   function edit(change: Partial<MonthlyProjectionDraft>) {
-    setMonthly(previous => ({ ...previous, [contextId]: { ...(previous[contextId] ?? emptyMonthlyProjection), ...change } }));
+    setMonthly(previous=>{
+      const next={...(previous[contextId]??emptyMonthlyProjection),...change}
+      if('revenue' in change||'totalDistanceKm' in change)delete next.week
+      return {...previous,[contextId]:next}
+    });
   }
   function editSource(key: MonthlySource, change: { enabled?: boolean; counted?: string }) {
     setMonthly(previous => {
@@ -101,6 +105,7 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
           ))}
       </fieldset>
       <p>Use as estimativas deste mês e deste contexto. Inclua cada despesa uma única vez. Informe zero quando decidir que um item não terá valor na simulação.</p>
+      {draft.week&&<p>A edição direta de repasse ou distância desvincula a semana. Para ajustar os dias, use Jornadas.</p>}
       <label>Como estimou o repasse mensal?
         <input value={draft.assumption} maxLength={MAX_MAINTENANCE_DRAFT_LENGTH} onChange={e => edit({ assumption: e.currentTarget.value })} />
       </label>
@@ -143,7 +148,8 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
           </>}
         </fieldset>;
       })}
-      <label><input type="checkbox" checked={draft.titheEnabled} onChange={e => edit({ titheEnabled: e.currentTarget.checked })} /> Incluir dízimo de 10% sobre o repasse</label>
+      <label><input type="checkbox" checked={draft.titheEnabled} onChange={e => edit({ titheEnabled: e.currentTarget.checked })} /> Incluir dízimo de 10% sobre o repasse líquido</label>
+      <small>Oferta / pacto · {draft.pledge ? draft.pledge.mode==='percent'?draft.pledge.value+'% do repasse':'R$ '+draft.pledge.value+' por mês':'desligada'}. Configure em Dízimo e outros ajustes.</small>
       <label>Imposto sobre o repasse para esta simulação
         <select value={draft.taxMode} onChange={e => {
           const value = e.currentTarget.value;
@@ -197,7 +203,7 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
         ? 'O lucro projetado supera a meta pelo valor da diferença.'
         : result.gap.value.numerator === '0' ? 'O lucro projetado corresponde exatamente à meta.'
         : 'A diferença negativa indica quanto ainda falta para alcançar a meta.'}</p>}
-      <ProjectionPeriods contextId={contextId} monthlyLostDays={monthlyLostDays} value={result.value} />
+      <ProjectionPeriods week={draft.week} contextId={contextId} monthlyLostDays={monthlyLostDays} value={result.value} />
     </> : <p role="status">{result.reason}</p>}
     <h4>Custos, repasse e lucro por quilômetro projetado</h4>
     {kilometers.status === 'ready' ? <>

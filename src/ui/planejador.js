@@ -5,6 +5,7 @@
 export function montar(Motor){
 /* MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md */
 
+/* módulo: interacoes */
 const el = id => document.getElementById(id);
 const icone = Motor.icone;
 const destinos = {resumo:"Resumo do mês", jornadas:"Comparar jornadas", custos:"Custos do mês", relatorio:"Relatório mensal"};
@@ -12,7 +13,7 @@ const destino = () => Object.hasOwn(destinos,location.hash.slice(1)) ? location.
 let grade=Motor.defaults();
 grade.cycle={km:"10",minutes:"30"};
 const duracao=h=>String(h.value).replace(".",",");
-const nomes = ["Combustível","Fixos e recorrentes","Variáveis","Dízimo","Extraordinárias","Encargos fixos","Imposto simulado","Manutenção vinculada","Retorno"];
+const nomes = ["Combustível","Fixos e recorrentes","Variáveis","Dízimo (10%)","Extraordinárias","Encargos fixos","Imposto simulado","Manutenção vinculada","Retorno","Oferta / pacto"];
 const perfil = () => el("perfil").selectedIndex;
 const jornada = () => el("horas").selectedIndex;
 const objetivo = () => el("objetivo").selectedIndex;
@@ -35,19 +36,20 @@ function inicial() {
     sources:{ethanol:{enabled:true,counted:"0"}},excludedGroups:{fixed:true,usage:true,returns:true}};
 }
 /** Cenários fictícios separados por identidade, com o mesmo caso de referência a 6 h/dia. */
-function amostra() {
+function amostra(soCustos=false) {
   const doc=Motor.newCalculationDocument(), x=doc.inputs;
   doc.competence="2026-12";
   x.grid=grade;
   x.fuel.ethanol.price="4,00";
   x.dashboardScenarioId=Motor.cenarios[1].id;
-  x.offer.contextId=contexto(1,1,1);
+  if(!soCustos)x.offer.contextId=contexto(1,1,1);
   const valores=[[[3020,118],[5460,239],[6580,312],[7700,374]],[[2560,125],[4820,250],[5940,335],[7060,412]],[[2110,137],[3950,267],[4830,370],[5710,455]]];
   Motor.cenarios.forEach((c,p)=>{
     x.fixedExpensesByScenario[c.id]=[["Seguro","275"],["Financiamento","550"],["Lavagem · Recorrente","105"],["Plano de dados · Recorrente","80"]]
       .map(([name,amount])=>({id:Motor.newPlannerId(),name,amount,period:"month",enabled:true,archived:false}));
     x.usageExpensesByScenario[c.id]=[{id:Motor.newPlannerId(),name:"Reserva de manutenção",unit:"km",
       valuesByUnit:{km:{rate:"0,30",quantity:["1400","1620","1750"][p]}},enabled:true,archived:false}];
+    if(soCustos)return;
     valores[p].forEach(([r,l],j)=>{
       for(const o of grade.goals.keys()) {
         const id=contexto(j,o,p);
@@ -76,9 +78,10 @@ function situacao(saldo,sinal=numero(saldo)) {
 }
 /** Uma versão da seleção alimenta o cartão, as metas e o papel. */
 function matriz(fonte=doc) {
-  return grade.hours.map((_,j)=>grade.goals.map((_,o)=>Motor.projetar(fonte,perfil(),contexto(j,o))));
+  const lote=new Map();
+  return grade.hours.map((_,j)=>grade.goals.map((_,o)=>Motor.projetar(fonte,perfil(),contexto(j,o),lote)));
 }
-let resultados;
+let resultados,perfilCalculado;
 /** Mantém os números essenciais à vista, reservando a ajuda para a definição. */
 function destaque(d) {
   const saldo = d.sinal;
@@ -87,7 +90,7 @@ function destaque(d) {
       <div class="concept">${pendente ? "Prévia · Lucro líquido" : "Lucro líquido projetado"}
         <span class="hint">
           <button class="square" data-open="ajuda" aria-haspopup="dialog" aria-label="Entender o lucro líquido" aria-describedby="tip">${icone("CircleHelp")}</button>
-          <span id="tip" role="tooltip">Repasse do mês menos custos e dízimo. Toque para ver a conta.</span>
+          <span id="tip" role="tooltip">Repasse menos os custos e as deduções incluídas. Toque para ver a conta.</span>
         </span>
       </div>
       <strong class="profit">${reais(d.lucro)}</strong>
@@ -106,22 +109,22 @@ function destaque(d) {
 /** Compara cada objetivo com sua própria projeção, inclusive se faltar um dos pares. */
 function comparacao(lista, resumo) {
   return `<section class="card comparison">
-    <div class="row"><h2>${resumo?"Comparar jornadas":"Objetivos mensais"}</h2>
+    <div class="row"><h2>${resumo?"Comparar jornadas":"Lucro líquido por jornada"}</h2>
     ${resumo?'<a href="#jornadas">Ver detalhes '+icone("ArrowRight")+'</a>':acao("cenarios","Gerenciar","SlidersHorizontal","text")}</div>
-    <p>Lucro para ${Motor.label(grade.goals[objetivo()].value)} e saldo por meta.</p>
+    <p>O valor em destaque é o lucro do mês. Veja abaixo quanto falta ou sobra para cada meta.</p>
     ${lista.map((par,j)=>`<button class="matrix" data-choice="${j}" aria-pressed="${j===jornada()}">
-      <b>${icone(j===jornada()?"CircleCheck":"Clock3")}${duracao(grade.hours[j])} h/dia</b>
+      <b>${icone(j===jornada()?"CircleCheck":"Clock3")}${duracao(grade.hours[j])} h/dia${origemDaJornada(j)}</b>
       <strong><small>Lucro líquido</small>${reais(par[objetivo()].lucro)}</strong>
-      <span class="goal-list">${par.map((r,i)=>`<span class="${r.saldo==null?"":r.sinal>=0?"good":"bad"}"><small>${Motor.label(grade.goals[i].value)}</small>${r.status==="ready"?situacao(r.saldo,r.sinal):"Sem dados"}</span>`).join("")}</span>
+      ${resumo?"":resumoDeducoes(par[objetivo()],j)}<span class="goal-list">${par.map((r,i)=>`<span class="${r.saldo==null?"":r.sinal>=0?"good":"bad"}"><small>${Motor.label(grade.goals[i].value)}</small>${r.status==="ready"?situacao(r.saldo,r.sinal):"Sem dados"}</span>`).join("")}</span>
     </button>`).join("")}
-    ${resumo?"":"<p>Selecione a jornada e a meta no topo para editar suas premissas. Os custos cadastrados pertencem ao perfil.</p>"}</section>`;
+    ${resumo?"":"<p>Toque na jornada para selecioná-la. Em Premissas, use os dados de um dia para comparar horários. Confira os custos por uso do perfil.</p>"}</section>`;
 }
 /** Identifica as rubricas incluídas, sem confundir zero com exclusão. */
 function parcelas(d) {
   const x=atual(),sem=x.excludedGroups||{};
   const inclui=[x.sources?.ethanol?.enabled,!sem.fixed,!sem.usage,x.titheEnabled,!sem.extraordinary,
-    !sem.fixedTaxes,x.taxMode==="on",x.sources?.maintenance?.enabled,!sem.returns];
-  return d.parcelas.map((valor,i)=>({nome:nomes[i],valor,i,incluida:inclui[i]}));
+    !sem.fixedTaxes,x.taxMode==="on",x.sources?.maintenance?.enabled,!sem.returns,!!x.pledge];
+  return d.parcelas.map((valor,i)=>({nome:i===9&&x.pledge?nomes[i]+(x.pledge.mode==="amount"?" (fixa)":" ("+esc(x.pledge.value)+"%)"):nomes[i],valor,i,incluida:inclui[i]}));
 }
 /** Mantém legenda e total legíveis quando não há deduções positivas. */
 function custos(d) {
@@ -143,7 +146,7 @@ function custos(d) {
 /** Acesso direto à fonte compartilhada por todos os perfis. */
 function veiculo() {
   const e=dados().fuel.ethanol;
-  return `<section class="card vehicle"><div class="row"><h2>${icone("CarFront")}Toyota Yaris</h2>
+  return `<section class="card vehicle"><div class="row"><h2>${icone("CarFront")}Veículo e consumo</h2>
     ${acao("veiculo","Editar","Pencil","text")}</div><p>Etanol · ${esc(e.price||"—")} R$/L · ${esc(e.efficiency||"—")} km/L</p></section>`;
 }
 /** Composição impressa a partir do resultado confirmado, sem campos interativos. */
@@ -160,10 +163,10 @@ function relatorio(d) {
       ${linhas.filter(r=>r.incluida).map(r=>`<tr><th scope="row">${r.nome}</th><td>${reais(r.valor)}</td></tr>`).join("")}
       <tr><th scope="row">Total de deduções</th><td>${reais(d.total)}</td></tr></tbody></table>
     <div id="limites-corrida"></div></div>
-    <h3>Premissas da simulação</h3><p>${esc(x.assumption)} · ${esc(x.totalDistanceKm||"—")} km no mês.</p>
+    <h3>Premissas da simulação</h3>${x.week?"<p>"+textoSemana(x.week,grade.hours[jornada()].value)+" · Projeção baseada em "+x.week.basis.count+" dias.</p>":""}<p>${esc(x.assumption)} · ${esc(x.totalDistanceKm||"—")} km no mês.</p>
     ${x.sources?.ethanol?.enabled?`<p>Etanol a ${esc(e.price)} R$/L · Consumo de ${esc(e.efficiency)} km/L.</p>`:""}
-    ${Object.entries(extras).filter(([,a])=>a.enabled).map(([key,a])=>`<p>${Motor.extraordinaryLabels[key]} · ${esc(a.basis)} · R$ ${esc(a.amount)} previstos, R$ ${esc(a.covered)} cobertos.</p>`).join("")}
-    <p>Fora do cálculo · ${linhas.filter(r=>!r.incluida).map(r=>r.nome).join(", ")||"nenhum grupo"}.</p>
+    ${Object.entries(extras).filter(([,a])=>a.enabled).map(([key,a])=>`<p>${Motor.extraordinaryLabels[key]} · ${esc(a.basis)} · R$ ${esc(a.amount)} previstos, R$ ${esc(a.covered)} cobertos · adicional ${reais(Motor.exibir(Motor.extraordinaryItemCost(key,a)))}.</p>`).join("")}
+    ${!x.excludedGroups?.extraordinary&&numero(x.extraordinary)>0?"<p>Outras despesas do mês · "+moeda(x.extraordinary)+"</p>":""}<p>Fora do cálculo · ${linhas.filter(r=>!r.incluida).map(r=>r.nome).join(", ")||"nenhum grupo"}.</p>
     <p class="note">Estimativas condicionais. Pendências podem alterar o lucro. Imposto simulado apenas para planejamento.</p>`;
 }
 /** Explica onde concluir o orçamento em vez de imprimir um valor desatualizado. */
@@ -174,6 +177,7 @@ function falta(d) {
 }
 /** Integra os destinos sem perder o perfil ao navegar. */
 function mostrar() {
+  if(!pendente)perfilCalculado=perfil();
   const rota=destino(), painel=el("painel"), lista=pendente?matriz():resultados;
   const par=lista[jornada()],d=par[objetivo()], ok=d.status==="ready";
   document.querySelector("h1").textContent=destinos[rota];
@@ -198,14 +202,12 @@ function mostrar() {
     const view={...doc,inputs:{...dados(),offer:{...dados().offer,contextId:contexto()}}};
     Motor.showGuide(el("limites-corrida"),view,analitico);
   }
+  orientarResumo(rota,ok);
   el("conta").textContent=ok?`${reais(d.receita)} − ${reais(d.total)} = ${reais(d.lucro)}.`:"";
   document.querySelector(".sr").textContent=resumoContexto()+". "+el("estado").textContent+". "+reais(d.lucro);
 }
 
-/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-022 · _RCF/cenarios.md
- */
-
+/* módulo: cenarios */
 let referencia;
 /** Mantém a referência salva separada da consulta mais recente. */
 async function consultarSalario(){
@@ -330,6 +332,7 @@ function gerenciar(){
 
 /* MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md */
 
+/* módulo: editores */
 const editor=el("editor"), operacao=el("operacao");
 let grupo="fixos", ocultar=false, temporizador;
 const grupos={fixos:["ShieldCheck","Fixos"],variaveis:["Gauge","Variáveis"],recorrentes:["Repeat2","Recorrentes"]};
@@ -500,8 +503,8 @@ function ajustarGrupo(g,primeiro) {
 function descricao(r) {
   const item=origemItem(r);
   if(r.unit) {
-    const v=r.valuesByUnit[r.unit];
-    return `${esc(v?.quantity)} × R$ ${esc(v?.rate)} / ${Motor.usageUnitNames[r.unit]}`;
+    const v=daJornada(r).valuesByUnit[r.unit];
+    return `${esc(v?.quantity)}${r.byDistance?" km da jornada":""} × R$ ${esc(v?.rate)} / ${Motor.usageUnitNames[r.unit]}`;
   }
   if(r.percentage?.enabled) return `${esc(r.percentage.rate)}% de R$ ${esc(r.percentage.baseAmount)} · ${periodos[r.period]}`;
   return `${/^\d+(,\d{1,2})?$/.test(item.amount)?moeda(item.amount):"R$ "+esc(item.amount)} · ${periodos[item.period]}`;
@@ -519,7 +522,7 @@ function listaCustos(d) {
     ${excluida?'<p class="nota">Grupo excluído deste contexto. '+acao("opcoes","Rever inclusão","Settings2","text")+'</p>':""}
     ${visiveis.map(r=>`<div class="lancamento">
       <div><b>${esc(origemItem(r).name||"Sem nome")}</b><small>${descricao(r)}</small></div>
-      <strong>${r.archived?"Arquivado":!r.enabled?"Inativo":excluida?"Excluído":reais(Motor.exibir(Motor.mensal(r,perfil(),doc.competence)))+" / mês"}</strong>
+      <strong>${r.archived?"Arquivado":!r.enabled?"Inativo":excluida?"Excluído":reais(Motor.exibir(Motor.mensal(daJornada(r),perfil(),doc.competence)))+" / mês"}</strong>
       <div class="rowControls">${r.archived?acao("restaurar","Restaurar","RotateCcw","text",`data-id="${esc(r.id)}"`):`
         <input type="checkbox" role="switch" aria-label="Ativar ${esc(origemItem(r).name)}" data-toggle="${esc(r.id)}" ${r.enabled?"checked":""}>
         ${acao("editar","","Pencil","square",`data-id="${esc(r.id)}" aria-label="Editar ${esc(origemItem(r).name)}"`)}
@@ -543,6 +546,7 @@ function editarItem(r) {
   const campos=variavel?
     escolha("unidade","Unidade de cobrança",unidade,Motor.usageUnitNames,"Escolha a unidade da tarifa. O custo mensal é a tarifa multiplicada pelo uso mensal.")+
     campo("tarifa","Tarifa por unidade (R$)",valores[unidade]?.rate,"Preço de uma unidade. Para desgaste de R$ 0,12 por km, digite 0,12.")+
+    liga("porKm","Usar os km de cada jornada",base.byDistance,"A tarifa acompanha a distância total projetada. Substitui a quantidade manual em todo o perfil.")+
     campo("quantidade","Quantidade no mês",valores[unidade]?.quantity,"Uso mensal neste perfil. Exemplo: 1.200 km devem ser digitados como 1200. A quantidade é independente da distância da jornada."):
     escolha("periodo","Periodicidade",item.period||"month",periodos,"Escolha o intervalo real da cobrança. O padrão é mensal. O equivalente mensal será calculado para você.")+
     campo("valor","Valor por período (R$)",item.amount,"Digite o valor de uma cobrança, sem multiplicar. R$ 80 a cada 15 dias representam R$ 160 por mês.");
@@ -558,7 +562,10 @@ function editarItem(r) {
     const linha={...base,name,enabled:el("ativo").checked};
     if(variavel) {
       const unit=el("unidade").value;
-      return {...linha,unit,valuesByUnit:{...valores,[unit]:{rate:valor("tarifa"),quantity:valor("quantidade")}}};
+      if(unit==="km"&&el("porKm").checked)linha.byDistance=true;
+      else delete linha.byDistance;
+      const quantity=linha.byDistance?(base.valuesByUnit?.km?.quantity||""):valor("quantidade");
+      return {...linha,unit,valuesByUnit:{...valores,[unit]:{rate:valor("tarifa"),quantity}}};
     }
     const percentual=el("percentual").checked;
     const periodo=el("periodo").value;
@@ -586,9 +593,10 @@ function editarItem(r) {
       el("basePc").hidden=!el("percentual").checked;
       el("valor").disabled=el("percentual").checked;
     }
+    if(variavel)preverDistancia();
     const item=ler(false);
-    const m=item&&Motor.exibir(Motor.mensal(item,perfil(),doc.competence));
-    const fator=variavel?"Tarifa × quantidade":({day:"30 dias",week:"30 ÷ 7 semanas",fortnight:"2 quinzenas",month:"1 mês",bim:"÷ 2 meses",tri:"÷ 3 meses",sem:"÷ 6 meses",year:"÷ 12 meses"})[el("periodo").value];
+    const m=item&&Motor.exibir(Motor.mensal(daJornada(item),perfil(),doc.competence));
+    const fator=item?.byDistance?"Tarifa × "+atual()?.totalDistanceKm+" km":variavel?"Tarifa × quantidade":({day:"30 dias",week:"30 ÷ 7 semanas",fortnight:"2 quinzenas",month:"1 mês",bim:"÷ 2 meses",tri:"÷ 3 meses",sem:"÷ 6 meses",year:"÷ 12 meses"})[el("periodo").value];
     el("previa").textContent=m?`${fator} · ${reais(m)}/mês${item.enabled?"":" (inativo)"}`:"Preencha os valores para ver o equivalente mensal.";
   }
   painel(r?"Editar custo":"Adicionar custo",grupos[grupo][1]+" · Todas as jornadas do perfil "+cenario().name,
@@ -596,7 +604,7 @@ function editarItem(r) {
     campos+avancado(percentual+liga("ativo","Incluir no cálculo",base.enabled,"Desative para guardar sem somar.")),()=>{
       const item=ler(true);
       if(!item) return;
-      const m=Motor.mensal(item,perfil(),doc.competence);
+      const m=Motor.mensal(daJornada(item),perfil(),doc.competence);
       if(m.status!=="ready") throw Error(m.reason);
       const arr=dados()[colecao(grupo)][cenario().id]??=[];
       const primeiro=!arr.some(r=>!r.archived);
@@ -611,9 +619,10 @@ function editarItem(r) {
 /** Menu de entrada sem trocar a rota principal. */
 function configuracoes() {
   const atalhos=[
-    ["dados","Banknote","Jornada e receita","Mês, repasse, distância e origem"],
+    ["dados","Banknote","Premissas da jornada","Informar dados ou projetar outros horários"],
+    ["semana","CalendarDays","Semana de trabalho","Dias da semana, folgas e projeção mensal"],
     ["veiculo","Fuel","Veículo e combustível","Preço, consumo e tanque"],
-    ["opcoes","SlidersHorizontal","Dízimo e outros ajustes","Despesas, impostos e grupos opcionais"],
+    ["opcoes","SlidersHorizontal","Dízimo e outros ajustes","Oferta / pacto, despesas, impostos e grupos"],
     ["retorno","Route","Retorno sem passageiro","Distância, tempo e custo adicional"],
     ["incluir","Plus","Adicionar custo","Fixo, por uso ou recorrente"],
     ["finance","ShieldCheck","Reservas e provisões","Fundo, INSS, proteção e tributos"],
@@ -622,7 +631,7 @@ function configuracoes() {
     ["flow","Calculator","Demanda e jornada","Ofertas, ciclo e dias perdidos"],
     ["fuel","Fuel","Comparar combustíveis","Ciclos, preços e misturas"],
     ["maintenance","Settings2","Manutenção","Perfil e fundamento da provisão"],
-    ["files","Download","Cálculos salvos","Abrir ou salvar neste navegador"],
+    ["files","Download","Arquivos das ferramentas","Importe ou exporte os dados das ferramentas"],
     ["sobre","CircleHelp","Sobre","Autoria, repositório e licenças"]
   ];
   painel("Editar dados",resumoContexto(),atalhos.map(([a,i,t,d])=>
@@ -653,44 +662,52 @@ function editarDados(novo=false) {
     campo("receita","Repasse mensal (R$)",x.revenue,"Valor previsto para o motorista após retenções da plataforma, antes dos seus custos. Não é a tarifa do passageiro.")+
     campo("km","Distância no mês (km)",x.totalDistanceKm,"Some embarque, viagem e deslocamentos vazios. O consumo em litros usa essa distância dividida pela eficiência.")+
     campo("fonte","Como estimou o repasse?",x.assumption,"Descreva a origem da estimativa. Exemplo: média dos últimos três extratos.","text")+
-    (novo?campo("novoPreco","Preço do etanol (R$/L)","","Informe o preço local por litro. A eficiência inicial é 6,8 km/L, editável em Veículo."):"")+
+    (novo?campo("novoPreco","Preço do etanol (R$/L)","","Informe o preço local por litro. Use a mesma referência do rendimento.")+campo("novoConsumo","Rendimento do etanol (km/L)","","Informe a média do veículo para calcular os litros."):"")+
     avancado(liga("ambas","Usar em todas as metas",novo,"Copia repasse, distância e justificativa desta jornada, preservando as demais configurações.")+
     liga("incluirEtanol","Incluir combustível",!!x.sources?.ethanol?.enabled,"O custo estimado é distância ÷ consumo × preço."));
   painel(novo?"Novo cálculo":"Jornada e receita",novo?cenario().name+" · 6 h/d · 100% · 1S":resumoContexto(),
-    (novo?'<p class="nota">Novo orçamento sem despesas cadastradas. Ao criar, o rascunho atual será substituído. Salve o JSON se quiser mantê-lo.</p>':"")+
+    (novo?'<p class="nota">Comece sem despesas ou use os custos do exemplo. Ao criar, o rascunho atual será substituído. Salve o JSON se quiser mantê-lo.</p>':"")+
     campos,()=>{
+      const pacto=novo?pactoInformado():undefined;
       const competencia=el("mes").value;
       if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(competencia)) erro("mes","Escolha um mês válido.");
       const revenue=decimal("receita"),totalDistanceKm=decimal("km"),assumption=el("fonte").value.trim();
       if(!assumption) erro("fonte","Descreva como estimou o repasse.");
       if(novo) {
-        const preco=decimal("novoPreco",el("incluirEtanol").checked,true);
+        const preco=decimal("novoPreco",el("incluirEtanol").checked,true), consumo=decimal("novoConsumo",el("incluirEtanol").checked,true);
         doc=Motor.newCalculationDocument();
         dados().grid=Motor.defaults();
         if(referencia?.month===competencia) dados().grid.salary=referencia;
         carregarGrade();
-        el("horas").selectedIndex=el("objetivo").selectedIndex=1;
-        dados().fuel.ethanol.price=preco;
+        el("horas").selectedIndex=Number(el("jornadaNova")?.value??1); el("objetivo").selectedIndex=1;
+        dados().fuel.ethanol.price=preco; dados().fuel.ethanol.efficiency=consumo;
         dados().dashboardScenarioId=cenario().id;
+        if(el("usarExemplo").checked)custosDeExemplo();
         dados().offer.contextId=contexto();
         origem="Rascunho";
       }
       doc.competence=competencia;
       aplicarContexto(r=>{
         Object.assign(r,{revenue,totalDistanceKm,assumption});
+        delete r.week;
+        if(novo){
+          r.titheEnabled=el("novoDizimo").checked;
+          definirPacto(r,pacto);
+          if(el("usarExemplo").checked)r.excludedGroups={returns:true};
+        }
         r.sources??={};
         r.sources.ethanol={counted:"0",...r.sources.ethanol,enabled:el("incluirEtanol").checked};
       });
-      editor.close(); mudou();
+      editor.querySelector("form").aplicarLote?.(); editor.close(); mudou();
       if(novo) location.hash="resumo";
     },()=>el("previa").textContent=novo?"Depois de criar, adicione custos e configure os opcionais.":"A competência é comum a todo o arquivo.",novo?"Criar cálculo":"Aplicar",!novo);
 }
 /** A fonte de etanol é única no contrato v16. */
 function editarVeiculo() {
   const e=dados().fuel.ethanol;
-  painel("Veículo e combustível","Toyota Yaris · Compartilhado por todos os perfis",
+  painel("Veículo e combustível","Preço e rendimento valem para todos os perfis",
     campo("preco","Preço do etanol (R$/L)",e.price,"Preço por litro do abastecimento. Sem cotação automática. A amostra usa R$ 4,00.")+
-    campo("consumo","Consumo (km/L)",e.efficiency,"Quantos quilômetros percorre com um litro. A referência é 6,8. Maior eficiência reduz o custo por km.")+
+    campo("consumo","Consumo (km/L)",e.efficiency,"Quantos quilômetros percorre com um litro. O exemplo usa 6,8 km/L. Maior eficiência reduz o custo por km.")+
     avancado(campo("tanque","Tanque utilizável (L)",e.usableLitres,"Opcional. Ajuda a estimar autonomia. Não muda a despesa mensal.","decimal",true)),()=>{
       const price=decimal("preco",true,true),efficiency=decimal("consumo",true,true),usableLitres=decimal("tanque",false,true);
       dados().fuel.ethanol={price,efficiency,usableLitres};
@@ -707,7 +724,7 @@ function opcoes() {
   const nomesGrupos={fixed:"Fixos e recorrentes",usage:"Variáveis",extraordinary:"Despesas extraordinárias",fixedTaxes:"Encargos fixos",returns:"Retorno sem passageiro"};
   const controles=Object.entries(nomesGrupos).map(([k,v])=>liga(k,v,!ex[k],"Inclui este grupo só no contexto selecionado.")).join("");
   painel("Dízimo e outros ajustes",resumoContexto(),
-    liga("dizimo","Incluir dízimo de 10%",x.titheEnabled,"Incide sobre o repasse antes das despesas. Ativo por padrão.")+
+    liga("dizimo","Incluir dízimo de 10%",x.titheEnabled,"Sobre o repasse líquido da plataforma, antes das despesas. Ativo por padrão.")+camposPacto(x.pledge)+
     liga("tributo","Simular imposto",x.taxMode==="on","Percentual hipotético do repasse. Desativado no novo cálculo.")+
     campo("aliquota","Alíquota simulada (%)",x.taxPercent||"0","De 0 a 100. O exemplo não apura imposto legal.")+
     campo("extra","Outras despesas do mês (R$)",x.extraordinary,"Parcela avulsa fora dos itens já cadastrados. Padrão de R$ 0.")+
@@ -719,6 +736,7 @@ function opcoes() {
       campo("coberto","Manutenção já coberta (R$)",x.sources?.maintenance?.counted||"0","Reduz a provisão pelo valor já lançado.")+
       campo("motivo","Motivo da adoção",dados().maintenance.reason,"Ao ativar, justifique a hipótese de manutenção compartilhada pelo veículo.","text",true)),
     ()=>{
+      const pacto=pactoInformado();
       const taxPercent=decimal("aliquota",el("tributo").checked);
       if(numero(taxPercent)>100) erro("aliquota","O percentual máximo é 100.");
       const extraordinary=decimal("extra",el("extraordinary").checked);
@@ -727,6 +745,7 @@ function opcoes() {
       const motivo=el("motivo").value.trim();
       if(el("manut").checked&&!motivo) erro("motivo","Descreva a origem da provisão.");
       aplicarContexto(r=>{
+        definirPacto(r,pacto);
         Object.assign(r,{titheEnabled:el("dizimo").checked,taxPercent,taxMode:el("tributo").checked?"on":"off",extraordinary,fixedTaxes});
         r.excludedGroups=Object.fromEntries(Object.keys(nomesGrupos).map(k=>[k,!el(k).checked]));
         r.sources={ethanol:{enabled:el("etanol").checked,counted:etanol},
@@ -735,11 +754,12 @@ function opcoes() {
       if(el("manut").checked) Object.assign(dados().maintenance,{adopted:true,reason:motivo});
       editor.close(); mudou();
     },()=>{
+      preverPacto();
       el("aliquota").disabled=!el("tributo").checked;
       el("extra").disabled=!el("extraordinary").checked;
       el("encargo").disabled=!el("fixedTaxes").checked;
       el("previa").textContent=el("dizimo").checked?
-        (x.revenue?"Dízimo previsto · "+moeda(numero(x.revenue)*0.1):"Informe o repasse para prever o dízimo."):"Dízimo fora do cálculo.";
+        (x.revenue?"Dízimo previsto · "+reais(Motor.previaPacto(x.revenue,{mode:"percent",value:"10"})):"Informe o repasse para prever o dízimo."):"Dízimo fora do cálculo.";
     },"Aplicar",true);
 }
 /** Separa o custo do trecho vazio de parcelas anteriormente apropriadas. */
@@ -818,7 +838,7 @@ el("arquivo").onchange=async e=>{
 /** Processa o cenário em etapas. Ceder o controle entre etapas permite cancelar.
  * O percentual avança exclusivamente ao concluir uma etapa, sem estimar tempo. */
 async function calcular() {
-  const novas=[];
+  const novas=[],lote=new Map(),inicio=performance.now();
   const etapas=["Validar o arquivo",...grade.hours.map(h=>"Projetar "+duracao(h)+" h/dia"),"Conferir o resultado"];
   operacao.innerHTML=`<div class="running"><span class="stamp">${icone("Calculator")}</span>
     <h2 id="opTitle">Calculando seu mês</h2><p>${resumoContexto()}</p>
@@ -837,12 +857,12 @@ async function calcular() {
     for(let n=0;n<etapas.length;n++) {
       el("etapa").textContent=etapas[n];
       itens[n].className="working";
-      await new Promise(resolve=>setTimeout(resolve,32));
+      await new Promise(resolve=>setTimeout(resolve,Math.max(0,560*(n+1)/etapas.length-(performance.now()-inicio))));
       if(cancelado||!operacao.open||!painel.isConnected) return;
       if(n===0) {
         const validado=serializar();
         if(validado.status!=="ready") throw Error(validado.reason);
-      } else if(n<etapas.length-1) novas.push(grade.goals.map((_,o)=>Motor.projetar(doc,perfil(),contexto(n-1,o))));
+      } else if(n<etapas.length-1) novas.push(grade.goals.map((_,o)=>Motor.projetar(doc,perfil(),contexto(n-1,o),lote)));
       else {
         const d=novas[jornada()][objetivo()];
         if(d.status!=="ready") throw Error(d.reason);
@@ -902,14 +922,16 @@ document.addEventListener("click",evento=>{
   if(["finance","budget","offer","flow","fuel","maintenance","files"].includes(a))return ferramentas(a);
   if(a==="converter")return converterValor(b.dataset.field);
   switch(a){
+    case "semana":return planejarSemana();
     case "cenarios":return gerenciar();
     case "tentar":return consultarSalario();
     case "config":return configuracoes();
-    case "dados":return editarDados();
+    case "premissas":case "dados":return abrirPremissas(false);
     case "veiculo":return editarVeiculo();
+    case "contribuir":return compararContribuicoes();
     case "opcoes":return opcoes();
     case "retorno":return retorno();
-    case "novo":return editarDados(true);
+    case "novo":return abrirPremissas(true);
     case "abrir":return el("arquivo").click();
     case "salvar":return salvar();
     case "calcular":return calcular();
@@ -941,7 +963,7 @@ function selecionar() {
   dados().dashboardScenarioId=cenario().id;
   dados().offer.contextId=contexto();
   el("aviso").hidden=true;
-  if(!pendente) resultados=matriz();
+  if(!pendente&&perfilCalculado!==perfil()) resultados=matriz();
   mostrar();
 }
 el("perfil").onchange=el("horas").onchange=el("objetivo").onchange=selecionar;
@@ -1012,8 +1034,9 @@ function ferramentas(destino) {
       mudou();
     }else {Motor.activate(grade);mostrar();}
     window.scrollTo(0,0);
-    document.querySelector(".quick-tools button").focus({preventScroll:true});
+    retomarFerramenta(destino);
   });
+  orientarFerramenta(host);
   host.querySelector("button").focus();
 }
 /** A conversão só altera o campo depois da confirmação explícita. */
@@ -1027,6 +1050,814 @@ function converterValor(id) {
   });
   dialog.addEventListener("close",dispose,{once:true});
   dialog.showModal();
+}
+
+/* módulo: jornadas */
+
+/** O nível de ajuda é uma escolha. O tipo de dado define o método, não a experiência da pessoa. */
+function passos(etapa){
+  return `<ol class="passos-guia" aria-label="Etapas">${["Origem","Dados","Conferência"].map((nome,i)=>
+    `<li ${etapa===i+1?'aria-current="step"':""}><b>${i+1}</b>${nome}</li>`).join("")}</ol>`;
+}
+
+/** Uma linha por conjunto de dias não sobrepostos com o mesmo número de horas conectadas. */
+function editarHistorico(estado,voltar,conferir,mes){
+  const linhas=estado.registros;
+  const campos=[["dias","Dias"],["horas","Horas por dia"],["km","Km totais"],["repasse","Repasse total (R$)"]];
+  const linha=(r,i)=>`<fieldset class="medicao"><legend>Grupo ${i+1}</legend>
+    <div class="par-fonte">${campos.map(([k,nome])=>`<label class="campo">${nome}
+      <input required inputmode="decimal" maxlength="18" id="g-${i}-${k}" value="${esc(r[k])}"></label>`).join("")}</div>
+    ${linhas.length>1?acao("retirar","Remover grupo "+(i+1),"Trash2","text",`data-grupo="${i}"`):""}</fieldset>`;
+  function ler(){
+    linhas.forEach((r,i)=>campos.forEach(([k])=>r[k]=el("g-"+i+"-"+k).value.trim()));
+    estado.valores.dias=el("diasPlano").value.trim();
+  }
+  function conferirDados(){
+    ler();
+    Motor.compararTurnos({registros:linhas,dias:estado.valores.dias,duracoes:[4],extrapolar:false});
+    conferir({historico:true});
+  }
+  painel("Histórico por jornada","Compare períodos de trabalho parecidos.",passos(2)+
+    `<button id="origens" type="button" class="trocar">${icone("ArrowLeft")}Outras fontes</button>
+    <p class="orientacao">Agrupe dias com a mesma duração. Inclua espera e km vazios. Use o repasse depois das taxas da plataforma. Conte cada dia uma vez.</p>
+    ${linhas.map(linha).join("")}
+    ${acao("adicionarGrupo","Adicionar outro grupo","Plus","secondary")}
+    <label class="campo dias-plano">Dias previstos no mês<input id="diasPlano" inputmode="numeric" maxlength="2" value="${esc(estado.valores.dias)}"></label>`,
+    conferirDados,()=>{ler();el("previa").textContent="Use os totais de cada grupo, sem dividir por dia."},"Revisar");
+  anexarSemana(estado,"diasPlano",mes);
+  el("origens").onclick=voltar;
+  editor.querySelector('[data-act="adicionarGrupo"]').onclick=()=>{
+    ler();linhas.push({});editarHistorico(estado,voltar,conferir,mes);
+    el("g-"+(linhas.length-1)+"-dias").focus();
+  };
+  for(const b of editor.querySelectorAll("[data-grupo]"))b.onclick=()=>{
+    ler();linhas.splice(Number(b.dataset.grupo),1);editarHistorico(estado,voltar,conferir,mes);
+  };
+}
+
+/** Prepara o lote num rascunho. O editor chama aplicarLote só após validar os outros campos. */
+function prepararComparacao(novo,estado,r,origem,voltar){
+  const form=editor.querySelector("form"), v=estado.valores;
+  const catalogo=novo?Motor.defaults():grade, horas=catalogo.hours;
+  const informado=r.historico?estado.registros[0].horas:
+    (estado.base==="dia"||estado.base==="periodo")&&v.horas?v.horas.replace(",",".")/numero(v.observados||"1"):"";
+  const correspondente=horas.findIndex(h=>Number(h.value)===Number(String(informado).replace(",",".")));
+  const indice=novo?(correspondente<0?1:correspondente):jornada(), meta=novo?1:objetivo();
+  const historico=!!r.historico;
+  const medido=estado.base==="dia"||estado.base==="periodo";
+  const baseMensal=!medido && (!v.horas||r.unitario);
+  const campos=el("mes").closest(".campo");
+  const marcado=(j)=>!novo && Boolean(dados().projectionsByContext[contexto(j,meta)]?.assumption ||
+    dados().projectionsByContext[contexto(j,meta)]?.revenue || dados().projectionsByContext[contexto(j,meta)]?.totalDistanceKm);
+  const opcoes=Object.fromEntries(horas.map((h,j)=>[j,duracao(h)+" h/dia"]));
+  const pedir=(id,nome,dica)=>`<div class="campo">${rotulo(id,nome,dica)}<input id="${id}" inputmode="decimal" maxlength="18" aria-describedby="tip-${id}"></div>`;
+  const principal=novo?escolha("jornadaNova","Jornada principal",String(indice),opcoes,"Escolha onde aplicar os dados principais."):"";
+  const horasFaltam=!historico&&(!v.horas||r.unitario);
+  const comparar=`<div id="destinos">
+    ${horasFaltam?pedir("exposicao",medido?(estado.base==="dia"?"Horas conectadas no dia":"Horas conectadas no período"):"Horas conectadas no mês","Some o tempo de trabalho com espera correspondente aos km e repasses informados."):""}
+    ${v.dias?"":pedir("diasAlvo","Dias previstos no mês","Mesma quantidade de dias em cada jornada comparada.")}
+    ${historico?liga("extrapolar","Estimar também horários sem registros",false,"Usa a média por hora de todos os grupos apenas quando faltar histórico da mesma duração."):""}
+    <p>O ritmo pode mudar com trânsito, espera e demanda. Confira os custos por uso e o calendário de cada jornada.</p>
+    <div id="linhasProjecao"></div></div>`;
+  const area=editor.querySelector(".campos");
+  area.insertAdjacentHTML("afterbegin",passos(3)+`<button type="button" class="trocar" id="retomarEntrada">${icone("ArrowLeft")}Ajustar dados</button>`);
+  el("retomarEntrada").onclick=voltar;
+  campos.insertAdjacentHTML("afterend",principal+`<div class="orientacao" id="baseResumo"></div>
+    ${historico?"":liga("compararTurnos","Projetar outras jornadas",false,"Simule o mesmo repasse e os mesmos km por hora conectada. Escolha quais estimativas aplicar.")}
+    ${comparar}<div id="divergencia" hidden>${liga("manterTotais","Usar os totais sem ajuste",false,"Confirmo que os totais representam a jornada principal apesar da diferença de horas.")}</div>`);
+  for(const k of ["receita","km","fonte"]){
+    el(k).readOnly=true;
+    el(k).closest(".campo").hidden=true;
+  }
+  const destinoSemanal={novo};
+  if(el("diasAlvo"))anexarSemana(destinoSemanal,"diasAlvo",el("mes").value,true);
+  if(estado.week){
+    el("mes").value=estado.week.month;
+    el("mes").readOnly=true;
+    el("mes").closest(".campo").insertAdjacentHTML("afterend",'<small>Para mudar de mês ou escala, use Ajustar dados.</small>');
+  }
+  el("ambas").checked=false;
+  const caixa=el("ambas").closest(".toggle");
+  caixa.querySelector("small").textContent=novo?"Copia os dados e as deduções iniciais para todas as metas de cada jornada selecionada.":"Também substitui os valores das demais metas só na jornada principal. Nas outras jornadas, vale a meta selecionada.";
+  const selecionados=new Set();
+  const alvo=()=>novo?Number(el("jornadaNova").value):indice;
+  const ativo=()=>historico||el("compararTurnos").checked;
+  const atualiza=()=>{
+    const j=alvo(),h=duracao(horas[j]);
+    const [ano,mes]=el("mes").value.split("-").map(Number);
+    const limite=new Date(ano,mes,0).getDate();
+    const dias=v.dias||el("diasAlvo")?.value.trim();
+    el("destinos").hidden=!ativo();
+    el("divergencia").hidden=true;
+    el("linhasProjecao").replaceChildren();
+    el("baseResumo").replaceChildren();
+    if(!ano||!mes||!Number.isFinite(limite))throw Error("Selecione o mês de referência.");
+    if(numero(v.dias||"0")>limite || (r.horasMes && numero(r.horasMes)>limite*24))
+      throw Error("Os dias ou horas ultrapassam o mês escolhido. Ajuste os dados ou o mês.");
+    const totalH=v.horas||(ativo()?el("exposicao")?.value.trim():undefined);
+    const grupo=historico?estado.registros:[{
+      horas:totalH, dias:estado.base==="dia"?"1":undefined,
+      km:baseMensal?r.kmMes:r.km,repasse:baseMensal?r.repasseMes:r.repasse
+    }];
+    const comparar=ativo();
+    const semana=estado.week||(comparar?destinoSemanal.week:undefined);
+    const original={totalDistanceKm:r.kmMes,revenue:r.repasseMes};
+    let saidas=[];
+    if(comparar){
+      if(horasFaltam && !totalH)throw Error("Informe as horas conectadas para comparar jornadas.");
+      if(!dias)throw Error("Informe quantos dias pretende trabalhar no mês.");
+      if(!historico && numero(totalH.replace(".",","))>24*(baseMensal?limite:(v.observados?numero(v.observados):(estado.base==="dia"?1:Infinity))))
+        throw Error("O tempo conectado ultrapassa a duração da base.");
+      saidas=Motor.compararTurnos({registros:grupo,dias,limite,duracoes:horas.map(h=>h.value),
+        extrapolar:!historico||el("extrapolar").checked});
+    }
+    const obs=medido&&totalH?Number(totalH.replace(",","."))/numero(v.observados||"1"):0;
+    const difere=obs>0 && Math.abs(obs-numero(h))>0.000001;
+    const ajustar=comparar&&(difere||!!destinoSemanal.week);
+    const principal=historico||ajustar?saidas[j]:original;
+    if(comparar){
+      el("linhasProjecao").innerHTML=horas.map((hora,i)=>{
+        if(i===j)return "";
+        const t=saidas[i],nome=duracao(hora)+" h/d";
+        if(!t)return `<p>${nome} · Sem dados dessa duração</p>`;
+        return `<label class="destino-turno"><input type="checkbox" data-turno="${i}" ${selecionados.has(i)?"checked":""}>
+          <span><strong>${nome} · ${moeda(t.revenue)}</strong>
+          <small>${t.totalDistanceKm} km · ${t.metodo}</small>
+          <small>${moeda(t.repasseHora)}/h · ${t.kmHora} km/h</small>
+          ${marcado(i)?"<b>Substituir dados existentes</b>":"Incluir esta estimativa"}</span></label>`;
+      }).join("") || "<p>Adicione jornadas em Cenários para comparar.</p>";
+    }
+    if(!principal)throw Error("Sem dados para "+h+" h/d. Ajuste a jornada ou autorize a estimativa por hora.");
+    el("divergencia").hidden=!difere||comparar;
+    const aviso=ajustar?"Jornada principal estimada pelo ritmo por hora da amostra.":difere?
+      `A amostra corresponde a ${obs.toLocaleString("pt-BR")} h/d. A jornada principal usa os totais originais, sem ajuste de horas.`:"";
+    const memoria=historico?"Histórico agrupado · "+principal.memoria:ajustar?origem+" · "+principal.memoria:origem;
+    el("baseResumo").innerHTML=`<strong>${h} h/d · ${moeda(principal.revenue)} · ${principal.totalDistanceKm} km</strong>
+      ${semana?"<p>"+textoSemana(semana,horas[j].value)+"</p>":""}
+      <p>${historico?principal.metodo:estado.hipotese?"Hipótese sem histórico":"Repasse mensal antes dos custos"}${marcado(j)?" · Substitui esta jornada e meta":""}</p>
+      ${aviso?`<p class="nota">${aviso}</p>`:""}
+      ${v.rendimento?"<p>O consumo estima os km. Confira o combustível no orçamento.</p>":""}
+      <details><summary>Como chegamos ao valor</summary>${esc(memoria)}</details>`;
+    el("receita").value=principal.revenue;
+    el("km").value=principal.totalDistanceKm;
+    el("fonte").value=memoria+(aviso?" · "+aviso:"");
+    if(difere&&!comparar&&!el("manterTotais").checked)
+      throw Error("Duração diferente. Projete por hora ou confirme os totais originais.");
+    const lote=comparar?[...selecionados].filter(i=>i!==j&&saidas[i]):[];
+    el("previa").textContent=lote.length?`Aplicar em ${lote.length+1} jornadas · confira as despesas`:"Aplicar só em "+h+" h/d · revise os custos depois";
+    return ()=>{
+      for(const o of (el("ambas").checked?[...grade.goals.keys()]:[meta]))definirSemana(dados().projectionsByContext[contexto(j,o)],semana);
+      const metas=novo&&el("ambas").checked?[...grade.goals.keys()]:[meta];
+      for(const i of lote)for(const o of metas){
+        const id=contexto(i,o),t=saidas[i];
+        const destino=dados().projectionsByContext[id]??inicial();
+        if(!dados().projectionsByContext[id]){
+          destino.sources.ethanol.enabled=el("incluirEtanol").checked;
+          destino.titheEnabled=atual().titheEnabled;
+          definirPacto(destino,atual().pledge);
+          destino.excludedGroups={fixed:!!atual().excludedGroups?.fixed,usage:!!atual().excludedGroups?.usage,returns:true};
+        }
+        Object.assign(destino,{revenue:t.revenue,totalDistanceKm:t.totalDistanceKm,
+          assumption:(estado.hipotese?"Hipótese sem histórico":"Estimativa")+" · "+t.memoria+" · "+el("mes").value});
+        definirSemana(destino,semana);
+        dados().projectionsByContext[id]=destino;
+      }
+    };
+  };
+  function ver(){
+    el("previa").classList.remove("bad");
+    try{return atualiza()}catch(e){
+      el("previa").textContent=e.message;el("previa").classList.add("bad");
+    }
+  }
+  const aplicar=form.onsubmit;
+  form.oninput=e=>{
+    el("mudanca").hidden=false;
+    if(e.target.hasAttribute("data-turno")){
+      const i=Number(e.target.dataset.turno);
+      if(e.target.checked)selecionados.add(i);else selecionados.delete(i);
+      el("previa").textContent="Outras jornadas selecionadas · "+selecionados.size;
+      return;
+    }
+    if(e.target.closest(".semana")||["usarSemana","extrapolar","compararTurnos","jornadaNova","exposicao","diasAlvo","mes"].includes(e.target.id)){
+      selecionados.clear();el("manterTotais").checked=false;
+    }
+    ver();
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    form.aplicarLote=ver();
+    if(form.aplicarLote)aplicar(e);
+  };
+  ver();
+}
+
+/* módulo: premissas */
+
+/** Assistente local. Apenas o editor mensal pode aplicar dados ao orçamento. */
+function abrirPremissas(novo) {
+  const bases={lote:"Amostra de corridas",dia:"Um dia ou média diária",periodo:"Semana ou outro período",mes:"Mês completo"};
+  const distancias={total:"Km totais",odometro:"Odômetro",media:"Média por corrida",
+    ritmo:"Média por hora",gasto:"Combustível em R$",litros:"Litros consumidos"};
+  const receitas={total:"Total recebido",media:"Média por corrida",ritmo:"Média por hora",tarifa:"R$ por km total"};
+  const formulas={total:"Km informados",odometro:"Leitura final − inicial",media:"Corridas × km/corrida",
+    ritmo:"Horas × km/h",gasto:"Gasto ÷ preço por litro × km/L",litros:"Litros × km/L"};
+  const pagamentos={total:"Repasse informado",media:"Corridas × repasse/corrida",ritmo:"Horas × repasse/h",tarifa:"Km totais × repasse/km"};
+  const campos={
+    km:["Distância total (km)","Inclua embarque, viagens, voltas e trechos vazios. Exclua o uso pessoal."],
+    inicio:["Km iniciais","Leitura do odômetro ao começar o trabalho."],
+    fim:["Km finais","Leitura ao encerrar. Use apenas trechos de trabalho."],
+    previstas:["Corridas previstas no mês","Quantidade que pretende realizar no mês no mesmo ritmo da amostra."],
+    viagens:["Corridas","Use o volume da base selecionada. Na média diária, pode usar frações."],
+    kmViagem:["Km por corrida","Divida todos os km de trabalho pelas corridas. Inclua os trechos vazios."],
+    horas:["Horas conectadas","Inclua esperas. Para 6 horas e 30 minutos, informe 6,5."],
+    kmHora:["Km por hora","Km totais divididos por horas conectadas, inclusive esperas."],
+    valor:["Combustível (R$)","Valor do combustível efetivamente usado no trabalho durante a base escolhida."],
+    preco:["Preço médio (R$/L)","Divida o valor consumido pelos litros correspondentes."],
+    rendimento:["Rendimento (km/L)","Quilômetros por litro medidos com o mesmo combustível e veículo."],
+    volume:["Litros consumidos","Volume inicial mais abastecimentos menos volume final. Exclua o uso particular."],
+    repasse:["Repasse total (R$)","Use o valor creditado após retenções da plataforma e antes das suas despesas."],
+    porViagem:["R$ por corrida","Repasse médio por corrida na mesma base."],
+    porHora:["R$ por hora","Repasse médio por hora conectada, inclusive esperas."],
+    porKm:["R$ por km total","Divida o repasse por todos os quilômetros de trabalho, inclusive os vazios."],
+    observados:["Dias trabalhados","Conte apenas os dias em que trabalhou na amostra."],
+    dias:["Dias previstos no mês","Em quantos dias repetirá esse ritmo? Esta escala não altera o calendário do orçamento."]
+  };
+  const caminhos={
+    dia:["Gauge","Tenho dados de um dia","Km e repasse do dia ou médias diárias.","dia","total","total"],
+    periodo:["CalendarDays","Trabalhei alguns dias","Totais de uma semana ou de outro período.","periodo","total","total"],
+    lote:["CarFront","Fiz poucas corridas","Totais de um lote e volume mensal previsto.","lote","total","total"],
+    viagens:["Route","Conheço as médias","Corridas por dia, km e repasse por corrida.","dia","media","media"],
+    combustivel:["Fuel","Sei quanto gastei","Estime os km com dinheiro ou litros.","dia","gasto","total"],
+    horas:["Clock3","Conheço meu ritmo por hora","Horas conectadas e médias por hora.","dia","ritmo","ritmo"],
+    mes:["Wallet","Tenho os totais do mês","Distância e repasse mensais.","mes","total","total"],
+    historico:["ChartNoAxesCombined","Tenho vários registros","Agrupe seus dias por duração da jornada."],
+    inicio:["MapPin","Ainda não rodei","Veja o que anotar ou simule uma hipótese.","dia","odometro","total"]
+  };
+  let estado, titulo, ajuda=true;
+  function historico(){editarHistorico(estado,escolher,revisao,mesDoPlano(novo))}
+  const orientacoes={
+    dia:"Poucos dados · Um dia pode ter trânsito ou demanda fora do comum.",
+    lote:"Poucos dados · Um lote pequeno ajuda a começar. Confira as médias depois de mais viagens.",
+    periodo:"Período registrado · Some apenas dias trabalhados, incluindo os de menor movimento.",
+    mes:"Mês registrado · Compare meses semelhantes antes de repetir a estimativa."
+  };
+  function escolher() {
+    const atualizavel=!novo && atual()?.totalDistanceKm && atual()?.revenue;
+    const opcoes=Object.entries(caminhos);
+    if(novo)opcoes.unshift(opcoes.pop());
+    const itens=opcoes.map(([id,[icon,nome,desc]])=>
+      acao("origem",`<span>${nome}<small>${desc}</small></span>${icone("ChevronRight")}`,icon,"atalho",`data-origem="${id}"`)).join("");
+    painel(novo?"Novo cálculo":"Premissas","Quais dados você tem em mãos?",passos(1)+liga("explicar","Quero ajuda com os termos",ajuda,"Você escolhe a fonte. O Planejador pede só o que falta.")+
+      `<div class="fontes">${atualizavel?acao("reusar",`<span>Partir do mês atual<small>${duracao(grade.hours[jornada()])} h/d · ${esc(atual().totalDistanceKm)} km · ${moeda(atual().revenue)}</small></span>${icone("ChevronRight")}`,"Repeat2","atalho"):""}${itens}</div>`+(novo?"":acao("direto","Revisar valores atuais","Pencil")));
+    for(const botao of editor.querySelectorAll("[data-origem]"))botao.onclick=()=>{
+      ajuda=el("explicar").checked;
+      const id=botao.dataset.origem;
+      if(id==="historico"){
+        estado={novo,base:"historico",registros:[{}],valores:{}};
+        return historico();
+      }
+      const [,,,base,distancia,receita]=caminhos[id];
+      titulo=caminhos[id][1];
+      estado={novo,base,distancia,receita,hipotese:false,valores:{}};
+      if(id==="inicio") roteiro();
+      else formulario();
+    };
+    if(atualizavel)editor.querySelector('[data-act="reusar"]').onclick=()=>{
+      ajuda=el("explicar").checked;
+      estado={novo,base:"mes",distancia:"total",receita:"total",valores:{km:atual().totalDistanceKm,repasse:atual().revenue},anterior:atual().assumption};
+      titulo="Mês atual";
+      formulario();
+    };
+    const direto=editor.querySelector('[data-act="direto"]');
+    if(direto)direto.onclick=()=>revisao();
+  }
+  function roteiro() {
+    painel("Sua primeira jornada","Você ainda não precisa ter uma média.",passos(1)+
+      `<div class="passos">
+        <h3>Antes de sair</h3><p>Anote a quilometragem inicial e a hora de conexão.</p>
+        <h3>Na volta</h3><p>Registre a leitura final, sem uso pessoal. Conte as corridas e as horas com espera.</p>
+        <h3>Confira o extrato</h3><p>Use o repasse após as retenções da plataforma, antes de pagar suas despesas.</p>
+      </div><p>Para simular agora, escolha suas próprias estimativas. Elas ficarão marcadas como hipótese.</p>
+      <div class="acoes-fonte">${acao("medir","Registrar meu dia","Gauge","primary")}
+      ${acao("simular","Simular sem histórico","Calculator")}</div>${voltar()}`);
+    editor.querySelector('[data-act="medir"]').onclick=()=>{titulo="Meu primeiro dia";formulario()};
+    editor.querySelector('[data-act="simular"]').onclick=()=>{
+      titulo="Simular sem histórico";
+      Object.assign(estado,{hipotese:true,distancia:"media",receita:"media"});
+      formulario();
+    };
+    el("outraFonte").onclick=escolher;
+  }
+  function voltar(){
+    return `<button type="button" id="outraFonte" class="trocar">${icone("ArrowLeft")}Outras fontes</button>`;
+  }
+  function entrada(k){
+    const [rotuloBase,dica]=campos[k];
+    const nome=k==="viagens" && estado.base==="lote"?"Corridas observadas":rotuloBase;
+    return `<div class="campo">${rotulo("p-"+k,nome,dica)}<input id="p-${k}" name="p-${k}" inputmode="decimal"
+      maxlength="19" aria-describedby="tip-p-${k}" value="${esc(estado.valores[k]||"")}"></div>`;
+  }
+  function formulario(foco){
+    const r=Motor.estimar(estado);
+    const seletores=escolha("base","Período dos dados",estado.base,bases,"Use a mesma base para todos os valores. Trocar de período limpa os campos da amostra.")+
+      `<div class="par-fonte">${escolha("distancia","Como obter km",estado.distancia,distancias,"Escolha uma forma de medir a distância de trabalho.")}
+      ${escolha("receitaBase","Como obter repasse",estado.receita,receitas,"Use o valor creditado antes das suas despesas.")}</div>`;
+    const escala=r.obrigatorios.filter(k=>["dias","observados","previstas"].includes(k));
+    const medidos=r.obrigatorios.filter(k=>!escala.includes(k));
+    const aviso=["gasto","litros"].includes(estado.distancia)?
+      "Use o consumo de trabalho, descontando combustível que sobrou no tanque. O gasto sozinho não informa o repasse.":
+      "Inclua km vazios. Use o repasse após retenções da plataforma e antes dos seus custos.";
+    const grupo=lista=>`<div class="par-fonte">${lista.map(entrada).join("")}</div>`;
+    const sub=estado.hipotese?"Hipótese pessoal · sem histórico":novo?"Novo cálculo":resumoContexto();
+    painel(titulo,sub,passos(2)+`<div class="premissas">${voltar()}${seletores}
+      <div class="orientacao">${aviso}${ajuda?`<p>${estado.hipotese?"Hipótese · Seus palpites não comprovam renda.":orientacoes[estado.base]} Repasse é o que entra. Lucro é o que sobra depois das deduções.</p>`:""}</div>
+      <h3>${r.unitario?"Por corrida":{lote:"Total das corridas observadas",dia:"Por dia",periodo:"Total do período",mes:"Total do mês"}[estado.base]}</h3>
+      ${grupo(medidos)}
+      ${escala.length?"<h3>Projeção mensal</h3>"+grupo(escala):""}
+      ${r.opcionais.length?avancado("<p>Inclua contagens da mesma base para ver mais médias.</p>"+grupo(r.opcionais),"Mais indicadores · opcional"):""}
+      <section id="estimativa"></section></div>`,()=>{
+        const calculo=Motor.estimar(estado);
+        const chave=Object.keys(calculo.erros)[0]||calculo.faltam[0];
+        if(chave)erro("p-"+chave,campos[chave][0]+" · "+(calculo.erros[chave]||"Preencha para projetar o mês."));
+        if(calculo.pronto)revisao(calculo);
+      },prever,"Revisar");
+    if(Object.values(estado.valores).some(Boolean))el("mudanca").hidden=false;
+    if(el("p-dias")){anexarSemana(estado,"p-dias",mesDoPlano(novo));prever()}
+    el("outraFonte").onclick=escolher;
+    for(const [id,chave] of [["base","base"],["distancia","distancia"],["receitaBase","receita"]]){
+      el(id).onchange=e=>{
+        estado[chave]=e.target.value;
+        if(chave==="base"){estado.valores={};delete estado.week;delete estado.diasManuais}
+        titulo=estado.hipotese?"Simular sem histórico":"Combinar fontes";
+        const ativos=Motor.estimar(estado);
+        for(const k in estado.valores)if(![...ativos.obrigatorios,...ativos.opcionais].includes(k))delete estado.valores[k];
+        formulario(id);
+      };
+    }
+    if(foco)el(foco).focus();
+    if(r.opcionais.some(k=>estado.valores[k]))editor.querySelector("details").open=true;
+  }
+  function conta(){
+    const unitario=Motor.estimar(estado).unitario;
+    return [unitario?"Km por corrida":formulas[estado.distancia],unitario && estado.receita==="media"?"Repasse por corrida":pagamentos[estado.receita],
+      {lote:unitario?"Médias × corridas previstas":"Totais × corridas previstas ÷ observadas",dia:"Dia × dias previstos",periodo:"Totais × dias previstos ÷ dias trabalhados",mes:"Sem extrapolação"}[estado.base]].join(" · ");
+  }
+  function prever(){
+    for(const input of editor.querySelectorAll('input[name^="p-"]'))estado.valores[input.name.slice(2)]=input.value.trim();
+    const r=Motor.estimar(estado);
+    const dados=[
+      ["Distância",r.km,"km"],["Repasse",r.repasse,"R$"],["Consumo",r.litros,"L"],
+      ["Por dia",r.kmDia,"km"],["Por dia",r.repasseDia,"R$"],["Por dia",r.viagensDia,"corridas"],
+      ["Por km",r.porKm,"R$"],["Por corrida",r.unitario?undefined:r.kmViagem,"km"],["Por corrida",r.unitario?undefined:r.porViagem,"R$"],
+      ["Por hora",r.kmHora,"km"],["Por hora",r.porHora,"R$"],
+      ["Previsão mensal",r.viagensMes,"corridas"],["Previsão mensal",r.horasMes,"h"]
+    ];
+    const linhas=dados.filter(([,v])=>v!==undefined).map(([nome,v,u])=>
+      `<div><dt>${nome}</dt><dd>${u==="R$"?moeda(v):v+" "+u}</dd></div>`).join("");
+    el("estimativa").innerHTML=`<h3>${r.unitario?"Uma corrida":bases[estado.base]}</h3><dl>${linhas}</dl><p>${conta()}</p>
+      <p>Confira se a amostra representa essa jornada. O ritmo e a demanda podem variar entre dias.</p>`;
+    const invalido=Object.keys(r.erros)[0];
+    const aviso=invalido?campos[invalido][0]+" · "+r.erros[invalido]:
+      r.faltam.length?"Falta preencher · "+campos[r.faltam[0]][0]:"";
+    const resumo=estado.base!=="mes" && !r.kmMes && !r.repasseMes ?
+      [r.unitario?"Corrida":estado.base==="dia"?"Dia":"Amostra",r.km,r.repasse]:["Mês",r.kmMes,r.repasseMes];
+    const [rotulo,km,repasse]=resumo;
+    const valor=km!==undefined||repasse!==undefined?
+      `${rotulo} · ${km===undefined?"km pendentes":km+" km"} · ${repasse===undefined?"repasse pendente":moeda(repasse)}`:
+      `${r.obrigatorios.length-r.faltam.length-Object.keys(r.erros).filter(k=>r.obrigatorios.includes(k)).length} de ${r.obrigatorios.length} dados essenciais`;
+    el("previa").innerHTML=`${valor}${aviso?"<small>"+aviso+"</small>":""}`;
+    el("previa").classList.toggle("bad",!!invalido);
+  }
+
+  /** A justificativa viaja no campo existente do JSON, sem novo esquema de arquivo. */
+  function revisao(r){
+    editarDados(novo);
+    const area=editor.querySelector(".campos");
+    area.insertAdjacentHTML("afterbegin",voltar());
+    el("outraFonte").onclick=escolher;
+    if(r){
+      el("mudanca").hidden=false;
+      const v=estado.valores;
+      const origem=r.historico?"Histórico":[estado.hipotese?"Hipótese sem histórico":"Estimativa informada",bases[estado.base],
+        ...[...r.obrigatorios,...r.opcionais].filter(k=>v[k]).map(k=>campos[k][0]+" = "+v[k]),conta()].join(" · ");
+      const manter=estado.anterior && v.km===atual().totalDistanceKm && v.repasse===atual().revenue && !v.horas && !v.viagens;
+      el("outraFonte").remove();
+      el("edTitle").textContent=novo?"Conferir novo cálculo":"Conferir estimativas";
+      if(novo)editor.querySelector(".cap p").textContent=cenario().name+" · 100% · 1S";
+      prepararComparacao(novo,estado,r,manter?estado.anterior:origem,()=>r.historico?historico():formulario());
+    }else{
+      const fonte=el("fonte").value;
+      for(const id of ["receita","km"])el(id).addEventListener("input",()=>{
+        if(el("fonte").value===fonte)el("fonte").value="";
+      });
+    }
+    if(!r&&atual()?.week)area.insertAdjacentHTML("afterbegin",'<p class="nota">Editar os totais diretamente desvincula a escala semanal. Para conservar o vínculo, use Semana de trabalho em Jornadas.</p>');
+    if(novo){
+      const incluir=el("incluirEtanol");
+      const grupo=incluir.closest(".toggle");
+      const preco=el("novoPreco").closest(".campo"),consumo=el("novoConsumo").closest(".campo");
+      preco.before(grupo);
+      configurarNovo(grupo);
+      incluir.checked=false;
+      incluir.onchange=()=>{preco.hidden=consumo.hidden=!incluir.checked};
+      incluir.onchange();
+    }
+  }
+  escolher();
+}
+
+/* módulo: pacto */
+/** Controles comuns ao novo cálculo e aos ajustes do contexto. */
+function camposPacto(p) {
+  return liga("pactoAtivo","Incluir oferta / pacto",!!p,"Opcional e independente do dízimo. Reduz o lucro do mês.")+
+    '<div id="pactoCampos" hidden>'+
+    escolha("tipoPacto","Como definir a oferta?",p?.mode||"amount",{amount:"Valor mensal em reais",percent:"Percentual do repasse"},"O valor mensal permanece fixo. O percentual acompanha o repasse líquido, antes dos custos e do dízimo.")+
+    campo("valorPacto","Valor mensal (R$)",p?.mode==="amount"?p.value:"","Informe quanto separar por mês, com até duas casas decimais.")+
+    campo("taxaPacto","Percentual do repasse (%)",p?.mode==="percent"?p.value:"","Digite 2,5 para reservar 2,5% do mesmo repasse usado no dízimo. Máximo de 100%.")+
+    '<p id="pactoPrevia" class="nota" role="status"></p></div>';
+}
+function pactoInformado() {
+  if(!el("pactoAtivo").checked)return;
+  const mode=el("tipoPacto").value,id=mode==="amount"?"valorPacto":"taxaPacto";
+  const p={mode,value:decimal(id,true,true,2)};
+  if(!Motor.pactoValido(p))erro(id,mode==="percent"?"Use um percentual positivo de até 100%.":"Use até 12 dígitos inteiros e duas casas decimais.");
+  return p;
+}
+function definirPacto(r,p) {
+  if(p)r.pledge={...p};
+  else delete r.pledge;
+}
+function preverPacto(){
+  const ativo=el("pactoAtivo").checked,mode=el("tipoPacto").value;
+  el("pactoCampos").hidden=!ativo;
+  for(const id of ["taxaPacto","valorPacto"]){
+    const fora=(id==="valorPacto")!==(mode==="amount");
+    el(id).disabled=!ativo||fora;
+    el(id).closest(".campo").hidden=fora;
+  }
+  if(!ativo)return;
+  const value=el(mode==="amount"?"valorPacto":"taxaPacto").value.trim().replace(".",",");
+  const base=(el("receita")?.value??atual()?.revenue)?.replace(".",",");
+  const taxa=mode==="percent"?numero(value):0;
+  const total=taxa+((el("novoDizimo")||el("dizimo")).checked?10:0)+(el("tributo")?.checked?numero(el("aliquota").value):0);
+  const previa=el("pactoPrevia"),estimado=Motor.previaPacto(base,{mode,value});
+  previa.textContent=!Motor.pactoValido({mode,value})?"Preencha um valor positivo"+(mode==="percent"?" até 100%.":"."):
+    estimado===null?"Informe o repasse para estimar a oferta.":
+    (el("alcance")?"Oferta em "+duracao(grade.hours[jornada()])+" h/d · ":"Oferta mensal estimada · ")+reais(estimado)+
+    (mode==="percent"?" sobre "+moeda(base):" fixa")+(total>=100?" · As deduções atingem ou superam 100% do repasse. Mínimos indisponíveis.":"");
+}
+/** Usa somente os custos do exemplo. Nenhuma receita ou fluxo fictício é copiado. */
+function custosDeExemplo(){
+  const x=amostra(true).inputs,k=cenario().id;
+  dados().fixedExpensesByScenario[k]=x.fixedExpensesByScenario[k];
+  dados().usageExpensesByScenario[k]=x.usageExpensesByScenario[k].map(r=>({...r,byDistance:true}));
+}
+function configurarNovo(grupo){
+  grupo.insertAdjacentHTML("beforebegin",liga("usarExemplo","Usar custos do exemplo",false,
+    "R$ 1.010/mês de fixos e R$ 0,30 por km de manutenção. Preenche o etanol a R$ 4/L e 6,8 km/L. Confira e ajuste.")+
+    liga("novoDizimo","Incluir dízimo de 10%",true,"Sobre o repasse líquido da plataforma antes das despesas, mesmo no prejuízo.")+camposPacto());
+  let anterior;
+  el("usarExemplo").onchange=()=>{
+    const campos=[el("novoPreco"),el("novoConsumo")],incluir=el("incluirEtanol");
+    const marcar=el("usarExemplo").checked;
+    if(marcar)anterior=[...campos.map(e=>e.value),incluir.checked];
+    const combustivel=amostra(true).inputs.fuel.ethanol;
+    const valores=[combustivel.price,combustivel.efficiency];
+    campos.forEach((e,i)=>{if(marcar||e.value===valores[i])e.value=marcar?valores[i]:anterior[i]});
+    incluir.checked=marcar||anterior[2];
+    incluir.onchange();
+  };
+  grupo.closest("form").addEventListener("input",preverPacto);
+  preverPacto();
+}
+function daJornada(row){return Motor.porDistancia(row,atual()?.totalDistanceKm??"")}
+function preverDistancia(){
+  const campo=el("porKm"),km=el("unidade").value==="km";
+  campo.closest(".toggle").hidden=!km;
+  el("quantidade").disabled=km&&campo.checked;
+  el("quantidade").closest(".campo").hidden=km&&campo.checked;
+}
+function resumoDeducoes(d,j){
+  if(d.status!=="ready")return "";
+  const {totalDistanceKm:km,pledge,week}=dados().projectionsByContext[contexto(j)];
+  const itens=["Repasse "+reais(d.receita)];
+  if(week)itens.push(Motor.contarSemana(week).efetivos+" dias");
+  if(km)itens.push(numero(km).toLocaleString("pt-BR")+" km");
+  for(const i of [0,1,2,3,9,4,5,6,7,8]){
+    const nome=i===9&&pledge?(pledge.mode==="percent"?"Oferta ("+pledge.value+"%)":"Oferta fixa"):nomes[i];
+    if(numero(d.parcelas[i])>0||i===9&&pledge)itens.push(nome+" "+reais(d.parcelas[i]));
+  }
+  return '<span class="deducoes">'+itens.map(t=>"<span>"+esc(t)+"</span>").join("")+"</span>";
+}
+
+/** Uma cópia rasa por contexto. Nada é gravado durante a prévia. */
+function compararContribuicoes(){
+  const originais=dados().projectionsByContext,agora=atual();
+  if(!agora?.revenue)return abrirPremissas(false);
+  const antes=pendente?matriz():resultados;
+  const meta=objetivo(),indice=jornada(),alvos=[];
+  grade.hours.forEach((h,j)=>grade.goals.forEach((g,o)=>{
+    const id=contexto(j,o);
+    if(antes[j][o].status==="ready")alvos.push({id,j,o});
+  }));
+  const conteudo=escolha("alcance","Onde aplicar?","uma",{
+    uma:"Só nesta jornada e meta",meta:"Todas as jornadas desta meta",perfil:"Todas as jornadas e metas"
+  },"Só entram combinações calculáveis deste perfil. Os demais custos e as premissas ficam intactos.")+
+    liga("dizimo","Incluir dízimo de 10%",agora.titheEnabled,"Sobre o repasse líquido da plataforma, antes dos custos e da oferta.")+
+    camposPacto(agora.pledge)+
+    '<div id="efeitoPacto" tabindex="-1" role="region" aria-label="Comparação do lucro"></div>';
+  function simular(confirmar){
+    const area=el("efeitoPacto");
+    const alcance=el("alcance").value;
+    const destinos=alvos.filter(({j,o})=>alcance==="perfil"||o===meta&&(alcance==="meta"||j===indice));
+    const ativo=el("pactoAtivo").checked,mode=el("tipoPacto").value;
+    const value=el(mode==="amount"?"valorPacto":"taxaPacto").value.trim().replace(".",",");
+    const p=ativo?{mode,value}:undefined;
+    const botao=el("editor").querySelector(".base .primary");
+    const dizimo=el("dizimo").checked;
+    if(confirmar)pactoInformado();
+    if(ativo&&!Motor.pactoValido(p)){
+      area.replaceChildren();
+      botao.disabled=true;
+      el("previa").textContent="Confira o valor da oferta.";
+      return;
+    }
+    const map={...originais},alterados=[];
+    for(const {id} of destinos){
+      const x=originais[id];
+      if(x.titheEnabled===dizimo&&x.pledge?.mode===p?.mode&&x.pledge?.value===p?.value)continue;
+      map[id]={...x,titheEnabled:dizimo};
+      definirPacto(map[id],p);
+      alterados.push(id);
+    }
+    // Renderizar a meta visível. Conferir também as demais no momento da aplicação.
+    const teste={...doc,inputs:{...dados(),projectionsByContext:map}},lote=new Map();
+    const linhas=[];
+    for(const {id,j,o} of destinos){
+      if(!confirmar&&o!==meta)continue;
+      const r=Motor.projetar(teste,perfil(),id,lote);
+      if(r.status!=="ready")throw Error(r.reason);
+      if(o===meta)linhas.push(`<tr><th scope="row">${duracao(grade.hours[j])} h</th><td>${reais(antes[j][o].lucro)}</td><td>${reais(r.lucro)}</td></tr>`);
+    }
+    const n=alterados.length;
+    area.innerHTML=`<table><caption>Lucro mensal · ${Motor.label(grade.goals[meta].value)}</caption>
+      <thead><tr><th>Dia</th><th>Antes</th><th>Depois</th></tr></thead><tbody>${linhas.join("")}</tbody></table>
+      <small>${alcance==="perfil"?"A tabela mostra a meta selecionada. A mudança inclui as demais metas calculadas. ":""}Só dízimo e oferta serão substituídos em ${esc(cenario().name)}.</small>`;
+    botao.disabled=!n;
+    el("previa").textContent="Nenhuma alteração para aplicar.";
+    if(n){
+      const ver=document.createElement("button");
+      ver.type="button";
+      ver.className="ver-impacto";
+      ver.textContent=`Ver impacto · ${n} de ${destinos.length} combinações`;
+      ver.onclick=()=>{
+        area.focus({preventScroll:true});
+        area.scrollIntoView({block:"start"});
+      };
+      el("previa").replaceChildren(ver);
+    }
+    if(!confirmar||!n)return;
+    dados().projectionsByContext=map;
+    editor.close();
+    mudou();
+  }
+  painel("Dízimo e oferta",resumoContexto(),conteudo,()=>simular(true),()=>{
+    preverPacto();
+    simular(false);
+  },"Aplicar ajustes");
+}
+
+/* módulo: semana */
+const semanaNomes=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"];
+const abreviaDia=i=>semanaNomes[i-1].slice(0,3);
+function textoSemana(w,h){
+  if(!w)return "";
+  const {efetivos}=Motor.contarSemana(w);
+  const dias=w.days.length===7?"Todos os dias":Motor.ordemSemana.filter(i=>w.days.includes(i)).map(abreviaDia).join(" · ");
+  return dias+" · "+efetivos+" dias"+(w.loss?" após "+w.loss+(w.loss===1?" folga":" folgas"):"")+" · "+(efetivos*h).toLocaleString("pt-BR")+" h/mês";
+}
+function mesDoPlano(novo){
+  return (!novo&&doc.competence)||new Date().toLocaleDateString("sv-SE").slice(0,7);
+}
+function controlesSemana(w,mes,editarMes=true){
+  const dias=w?.days??Motor.diasPadrao;
+  return `<fieldset class="semana" id="semana">
+    <legend>Em quais dias você trabalha?</legend>
+    <div class="dias-semana">${Motor.ordemSemana.map(i=>`<label>
+      <input type="checkbox" aria-label="${semanaNomes[i-1]}" data-dia="${i}" ${dias.includes(i)?"checked":""}>
+      <span>${abreviaDia(i)}</span></label>`).join("")}</div>
+    <div class="atalhos-semana">${[["Seg a sex",Motor.diasPadrao.join("")],["Fim de semana","67"],["Todos","1234567"]].map(([nome,ids])=>`<button type="button" data-semana="${ids}">${nome}</button>`).join("")}</div>
+    <div class="par-fonte">${editarMes?campo("mesSemana","Mês de trabalho",mes,"Dias da semana são contados no calendário real deste mês.","month"):""}
+    ${campo("folgasSemana","Folgas extras",String(w?.loss??0),"Dias marcados em que você não vai trabalhar. Conte cada ausência uma vez, inclusive feriados que decidir folgar.")}</div>
+    <div class="totais-semana" id="contagemSemana" role="status"></div>
+    </fieldset>`;
+}
+function lerSemana(mes){
+  const days=[...editor.querySelectorAll("[data-dia]:checked")].map(e=>Number(e.dataset.dia)).sort((a,b)=>a-b);
+  const texto=el("folgasSemana").value.trim();
+  const loss=/^\d{1,2}$/.test(texto)?Number(texto):NaN;
+  return {days,month:el("mesSemana")?.value??mes,loss};
+}
+function contarEscolha(mes,h){
+  const w=lerSemana(mes),saida=el("contagemSemana");
+  try{
+    const c=Motor.contarSemana(w);
+    saida.textContent=`${w.days.length} d/semana · ${c.previstos} no mês − ${w.loss} folgas = ${c.efetivos} dias de trabalho`+
+      (h?" · "+(c.efetivos*h).toLocaleString("pt-BR")+" h":"");
+    if(!c.efetivos)throw Error("Sem dias efetivos. Revise as folgas para projetar o mês.");
+    return {w,c};
+  }catch(e){saida.textContent=e.message;return null}
+}
+function ligarAtalhos(){
+  for(const b of editor.querySelectorAll("[data-semana]"))b.onclick=()=>{
+    for(const d of editor.querySelectorAll("[data-dia]"))d.checked=b.dataset.semana.includes(d.dataset.dia);
+    b.dispatchEvent(new Event("input",{bubbles:true}));
+  };
+}
+/** A entrada mensal existente permanece como fonte alternativa, sem somar dois calendários. */
+function anexarSemana(estado,id,mes,externo=false){
+  const entrada=el(id),campoDias=entrada.closest(".campo"),bloco=campoDias.closest(".par-fonte")||campoDias;
+  if(!estado.week&&estado.diasManuais===undefined&&!entrada.value){
+    const salva=!estado.novo&&atual()?.week;
+    estado.week={month:mes,days:salva?.days??[...Motor.diasPadrao],loss:salva?.loss??0};
+  }
+  bloco.insertAdjacentHTML("afterend",liga("usarSemana","Escolher dias da semana",!!estado.week,
+    "A sugestão é de segunda a sexta. Desative para informar apenas o total mensal.")+controlesSemana(estado.week,estado.week?.month||mes,!externo));
+  const form=editor.querySelector("form");
+  const sincronizar=()=>{
+    const ligada=el("usarSemana").checked;
+    el("semana").hidden=!ligada;
+    campoDias.hidden=ligada;
+    entrada.disabled=ligada;
+    if(!ligada){
+      if(estado.week)entrada.value=estado.diasManuais||"";
+      delete estado.week;
+      estado.diasManuais=entrada.value;
+      return;
+    }
+    const mesAtual=externo?el("mes").value:mes;
+    const t=contarEscolha(mesAtual);
+    estado.week=lerSemana(mesAtual);
+    entrada.value=t?String(t.c.efetivos):"";
+  };
+  sincronizar();
+  ligarAtalhos();
+  if(estado.week&&!externo)estado.valores.dias=entrada.value;
+  form.addEventListener("input",sincronizar,true);
+  form.addEventListener("submit",e=>{
+    if(!estado.week||entrada.value||(externo&&el("destinos").hidden))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    el("previa").textContent=el("contagemSemana").textContent;
+    editor.querySelector(estado.week.days.length?"#folgasSemana":"[data-dia]").focus();
+  },true);
+}
+function definirSemana(d,w){
+  if(!w){delete d.week;return}
+  const count=Motor.contarSemana(w).efetivos;
+  d.week={...w,basis:{count,km:d.totalDistanceKm,revenue:d.revenue}};
+}
+
+/** Compara rascunhos independentes no perfil escolhido, sempre a partir da base original. */
+function planejarSemana(){
+  const x=atual(),m=doc.competence;
+  if(!x?.revenue||!x.totalDistanceKm||!m)return abrirPremissas(false);
+  const tabela=dados().projectionsByContext,horas=grade.hours;
+  const linhas=[];
+  for(const [j,h] of horas.entries())for(const o of grade.goals.keys()){
+    const id=contexto(j,o),d=tabela[id];
+    if(d?.revenue&&d.totalDistanceKm)linhas.push({id,d,j,o,h});
+  }
+  const campos=controlesSemana(x.week,m,false)+
+    escolha("ondeSemana","Aplicar a","uma",{uma:"Só nesta jornada e meta",meta:"Jornadas desta meta",perfil:"Todas as jornadas e metas preenchidas"},"A escala e os totais serão ajustados apenas nas combinações preenchidas deste perfil.")+
+    campo("diasOrigem","Quantos dias geraram os totais atuais?","","Informe a base de todos os destinos sem escala. Se as bases forem diferentes, ajuste cada jornada separadamente.")+
+    '<p id="explicaSemana"></p><div id="resultadoSemana"></div>';
+  function atualizar(aplicar){
+    const total=contarEscolha(m,horas[jornada()].value),alcance=el("ondeSemana").value;
+    const destinos=linhas.filter(({j,o})=>alcance==="perfil"||o===objetivo()&&(alcance==="meta"||j===jornada()));
+    const semBase=destinos.filter(t=>!t.d.week).length;
+    el("diasOrigem").closest(".campo").hidden=!semBase;
+    el("explicaSemana").textContent="Mantém o ritmo diário e os fixos mensais. As folgas substituem os dias perdidos do orçamento. Confira os custos de uso manual.";
+    const area=el("resultadoSemana"),botao=editor.querySelector(".base .primary");
+    botao.disabled=true;
+    area.replaceChildren();
+    if(!total){el("previa").textContent=el("contagemSemana").textContent;return}
+    const count=Number(el("diasOrigem").value.trim());
+    if(semBase&&(!/^\d{1,2}$/.test(el("diasOrigem").value.trim())||count<1||count>total.c.limite)){
+      el("previa").textContent="Informe quantos dias geraram os valores atuais.";return;
+    }
+    const map={...tabela},teste={...doc,inputs:{...dados(),projectionsByContext:map}},lote=new Map(),itens=[];
+    try{
+      for(const {id,d,o,h} of destinos){
+        const basis=d.week?.basis||{count,km:d.totalDistanceKm,revenue:d.revenue};
+        const week={...total.w,basis};
+        map[id]={...d,week,...Motor.escalarSemana(week)};
+        if(o!==objetivo())continue;
+        const r=Motor.projetar(teste,perfil(),id,lote);
+        itens.push(`<tr><th scope="row">${duracao(h)} h</th><td>${moeda(map[id].revenue)}</td><td>${reais(r.lucro)}</td></tr>`);
+      }
+    }catch(e){el("previa").textContent=e.message;return}
+    area.innerHTML=`<table><caption>Prévia mensal · ${Motor.label(grade.goals[objetivo()].value)}</caption><thead><tr><th>Dia</th><th>Repasse</th><th>Lucro</th></tr></thead><tbody>${itens.join("")}</tbody></table>`;
+    botao.disabled=false;
+    const ver=document.createElement("button");
+    ver.type="button";ver.className="ver-impacto";
+    ver.textContent="Ver prévia · "+total.c.efetivos+" dias · "+destinos.length+(destinos.length===1?" combinação":" combinações");
+    ver.onclick=()=>{area.tabIndex=-1;area.focus({preventScroll:true});area.scrollIntoView({block:"nearest"})};
+    el("previa").replaceChildren(ver);
+    if(aplicar){dados().projectionsByContext=map;editor.close();mudou()}
+  }
+  painel("Semana de trabalho",mes()+" · "+resumoContexto(),campos,()=>atualizar(true),()=>atualizar(false),"Aplicar escala");
+  ligarAtalhos();
+}
+
+/* módulo: orientacao */
+
+/** Rótulos sobre a origem acompanham a seleção, inclusive após ler um arquivo. */
+function origemDaJornada(j){
+  const texto=dados().projectionsByContext[contexto(j)]?.assumption||"";
+  if(!texto)return "";
+  const nome=texto.startsWith("Exemplo fictício")?"Exemplo":
+    texto.startsWith("Hipótese")?"Hipótese":
+    texto.includes("Ritmo constante")?"Por hora":texto.includes("Mesma duração")?"Histórico":"Informada";
+  return `<span class="tipo-origem">${nome}</span>`;
+}
+
+/** Em telas estreitas mover o cartão real para antes dos comandos, sem duplicar controles. */
+const estreito=matchMedia("screen and (max-width: 48rem)");
+function posicionarResumo(){
+  const painel=el("painel"),slot=el("resultado-curto");
+  const cartao=painel.querySelector(".hero,.missing")||slot.firstElementChild;
+  if(!cartao||!painel.classList.contains("resumo"))return;
+  if(estreito.matches)slot.append(cartao);
+  else if(slot.contains(cartao))painel.prepend(cartao);
+}
+estreito.addEventListener("change",posicionarResumo);
+
+function orientarResumo(rota,ok){
+  el("resultado-curto").replaceChildren();
+  const texto=atual()?.assumption||"";
+  el("localReferencia").hidden=!texto.startsWith("Exemplo fictício");
+  if(rota==="resumo")posicionarResumo();
+  const ajuda=el("conteudo").querySelector(".missing");
+  if(ajuda&&!ok&&!atual()?.revenue)ajuda.insertAdjacentHTML("beforeend",acao("premissas","Informar premissas","Calculator"));
+  if(rota==="jornadas"||rota==="resumo"){
+    const lista=el("painel").querySelector(".comparison");
+    const dica=texto.startsWith("Exemplo fictício")?"Os valores são fictícios. Comece com os km e o repasse de um dia.":
+      "Só os horários escolhidos recebem a estimativa. Refaça a projeção após mudar suas premissas.";
+    const anteriores=grade.hours.filter((hora,j)=>{
+      const memo=dados().projectionsByContext[contexto(j)]?.assumption||"";
+      const anterior=memo.match(/× (\d+(?:,\d+)?) h\/d ÷/);
+      return anterior&&numero(anterior[1])!==hora.value;
+    });
+    if(anteriores.length)lista.insertAdjacentHTML("afterbegin",`<p class="nota">Horas alteradas em ${anteriores.map(duracao).join(", ")} h/d. Os totais foram mantidos. Revise as premissas dessas jornadas.</p>`);
+    lista.insertAdjacentHTML("beforeend",`<div class="comparar-cta"><p>${dica}</p>${acao("premissas","Projetar jornadas","Clock3","secondary")}</div>`);
+    if(rota==="jornadas"&&atual()?.revenue)lista.querySelector(".row").insertAdjacentHTML("afterend",
+      '<div class="linha-semana">'+acao("semana","Semana de trabalho","CalendarDays","secondary")+
+      '<span>'+esc(atual().week?textoSemana(atual().week,grade.hours[jornada()].value):"Escolha os dias que pretende trabalhar.")+'</span></div>');
+    if(rota==="jornadas"&&ok)lista.querySelector(".comparar-cta button").insertAdjacentHTML("beforebegin",
+      acao("contribuir","Dízimo e oferta","SlidersHorizontal","secondary"));
+    if(ok&&atual()?.excludedGroups?.fixed&&atual()?.excludedGroups?.usage){
+      const aviso=document.createElement("p");
+      aviso.className="nota aviso-custos";
+      aviso.innerHTML='Fixos e variáveis estão fora do lucro. '+acao("opcoes","Revisar grupos","Settings2","text");
+      document.querySelector(".hero").append(aviso);
+    }
+  }
+}
+
+/** Descreve o alcance das sete ferramentas sem duplicar os respectivos formulários. */
+let observador;
+function orientarFerramenta(host){
+  const orientacoes=[
+    "Quanto fica disponível depois de separar as reservas? Simule antes de aplicar.",
+    "Revise primeiro o perfil e a jornada. Os custos do perfil afetam mais de um horário.",
+    "Inclua o caminho até o passageiro e o retorno. Compare o repasse com o tempo total.",
+    "Quantas corridas cabem na jornada? Considere também a espera entre ofertas.",
+    "Compare o custo por km no mesmo tipo de percurso.",
+    "Use despesas de manutenção já conhecidas e confira o que já foi reservado.",
+    "Para baixar o cálculo completo, volte ao resumo e escolha Salvar."
+  ];
+  const nav=host.querySelector(".dock nav"),antes=host.querySelector(".surface");
+  if(!nav||!antes)return;
+  const guia=document.createElement("div");
+  guia.className="contexto-ferramenta";
+  antes.before(guia);
+  const atualizar=()=>{
+    const botoes=Array.from(nav.querySelectorAll("button"));
+    const atual=botoes.findIndex(b=>b.getAttribute("aria-pressed")==="true");
+    guia.textContent=orientacoes[atual]||"";
+  };
+  observador?.disconnect();
+  observador=new MutationObserver(atualizar);
+  observador.observe(nav,{subtree:true,attributes:true,attributeFilter:["aria-pressed"]});
+  atualizar();
+}
+function retomarFerramenta(aba){
+  observador?.disconnect();
+  el("oficina").querySelector(".contexto-ferramenta")?.remove();
+  const origem=document.querySelector(`.quick-tools [data-act="${aba}"]`);
+  const botao=origem?.getClientRects().length?origem:document.querySelector('header [data-act="config"]');
+  botao.focus();
 }
 
 return {iniciarPlanejador, avisar, mensagem};

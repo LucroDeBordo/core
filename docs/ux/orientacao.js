@@ -1,6 +1,4 @@
-/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-041 · _RCF/jornadas.md
- */
+/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
 "use strict";
 
 /** Rótulos sobre a origem acompanham a seleção, inclusive após ler um arquivo. */
@@ -66,7 +64,7 @@ function orientarFerramenta(host){
     "Quantas corridas cabem na jornada? Considere também a espera entre ofertas.",
     "Compare o custo por km no mesmo tipo de percurso.",
     "Use despesas de manutenção já conhecidas e confira o que já foi reservado.",
-    "Este cadastro é separado da biblioteca do resumo. Para baixar ou nomear uma cópia, volte e escolha Salvar."
+    "Para baixar o cálculo completo, volte ao resumo e escolha Salvar."
   ];
   const nav=host.querySelector(".dock nav"),antes=host.querySelector(".surface");
   if(!nav||!antes)return;

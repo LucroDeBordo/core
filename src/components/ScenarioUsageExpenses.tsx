@@ -1,3 +1,4 @@
+import * as P from '../ui/pacto'
 /** MPL-2.0 · FT-014 · RCF §§8 e 10. */
 import { SalaryEntry } from './FinancialPlan';
 import type { UsageExpensesByScenario } from '../calculation-inputs';
@@ -15,14 +16,14 @@ const limits = { maxInputLength: 128, maxDigits: 256 };
 type Rows = UsageExpensesByScenario[string];
 type Row = Rows[number];
 
-export function ScenarioUsageExpenses({ scenario, competence, monthly, state: [byScenario, setByScenario] }: {
-  scenario: OperationalScenario; competence: string | null; monthly?: Metric; state: InputState<UsageExpensesByScenario>;
+export function ScenarioUsageExpenses({ distance, scenario, competence, monthly, state: [byScenario, setByScenario] }: {
+  distance?: string; scenario: OperationalScenario; competence: string | null; monthly?: Metric; state: InputState<UsageExpensesByScenario>;
 }) {
   const rows = byScenario[scenario.id] ?? [];
   const current = rows.filter(row => !row.archived);
   const archived = rows.filter(row => row.archived);
   const toll = rows.find(row => row.referenceId === pirassunungaToll.id);
-  const subtotal = monthly ?? monthlyUsageExpenseSubtotal(current, scenario.id, competence, limits);
+  const subtotal = monthly ?? monthlyUsageExpenseSubtotal(current.map(row=>P.porDistancia(row,distance??'')), scenario.id, competence, limits);
   function update(transform: (previous: Rows) => Rows) {
     setByScenario(previous => ({ ...previous, [scenario.id]: transform(previous[scenario.id] ?? []) }));
   }
@@ -71,7 +72,7 @@ export function ScenarioUsageExpenses({ scenario, competence, monthly, state: [b
       })}</ul>
     </details>
     {current.map(row => {
-      const values = row.valuesByUnit[row.unit];
+      const values = P.porDistancia(row,distance??'').valuesByUnit[row.unit];
       const preset = usagePresets.find(item => item.category === row.category);
       return <fieldset key={row.id}>
         <legend>{row.name.trim() || 'Nova despesa variável'}</legend>
@@ -79,13 +80,13 @@ export function ScenarioUsageExpenses({ scenario, competence, monthly, state: [b
           <> <a href={cleaningGuide} target="_blank" rel="noreferrer">Consultar o guia de preços de lavagem</a></>}</p>}
         <label>Nome da despesa<input type="text" value={row.name} maxLength={MAX_MAINTENANCE_DRAFT_LENGTH}
           onChange={event => edit(row.id, { name: event.currentTarget.value })} /></label>
-        <label>Unidade de uso<select value={row.unit} disabled={row.referenceId === pirassunungaToll.id} onChange={event => edit(row.id, { unit: event.currentTarget.value as Row['unit'] })}>
+        <label>Unidade de uso<select value={row.unit} disabled={!!row.byDistance||row.referenceId === pirassunungaToll.id} onChange={event => edit(row.id, { unit: event.currentTarget.value as Row['unit'] })}>
           {Object.entries(units).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
         <label>Taxa por {units[row.unit]} (R$)<input type="text" inputMode="decimal" value={values?.rate ?? ''} maxLength={maxSimulationTextLength}
           onChange={event => setValue(row.id, row.unit, 'rate', event.currentTarget.value)} /></label>
         <SalaryEntry label="Tarifa" tip="Multiplique pelo uso do mês. Antes de excluir, veja se combustível ou manutenção já cobrem este item." apply={v=>setValue(row.id,row.unit,'rate',v)} />
-        <label>Quantidade no mês ({units[row.unit]})<input type="text" inputMode="decimal" value={values?.quantity ?? ''} maxLength={maxSimulationTextLength}
+        <label>{row.byDistance?"Km da jornada · edite o vínculo em Custos":"Quantidade no mês ("+units[row.unit]+")"}<input readOnly={!!row.byDistance} type="text" inputMode="decimal" value={values?.quantity ?? ''} maxLength={maxSimulationTextLength}
           onChange={event => setValue(row.id, row.unit, 'quantity', event.currentTarget.value)} /></label>
         <label><input type="checkbox" checked={row.enabled} onChange={event => edit(row.id, { enabled: event.currentTarget.checked })} /> Ativa</label>
         <button type="button" onClick={() => edit(row.id, { archived: true })}>Excluir</button>

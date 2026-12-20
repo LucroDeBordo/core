@@ -246,6 +246,7 @@ export const INITIAL_WORK_SCHEDULES: readonly WorkSchedule[] = Object.freeze([
   } as const)
 ] as const);
 /** Regras iniciais de simulação, não presença comprovada; horas no dia orçamentário limitadas dimensionalmente a24. */
+export const DEFAULT_WORKDAYS = Object.freeze([1,2,3,4,5])
 export const INITIAL_TIME_PARAMETERS: readonly NumericParameter[] = Object.freeze([
   Object.freeze({
     "id": "time-workdays-week",
@@ -254,7 +255,7 @@ export const INITIAL_TIME_PARAMETERS: readonly NumericParameter[] = Object.freez
     "category": "calendar",
     "input": Object.freeze({
       "status": "provided",
-      "value": "4"
+      "value": String(DEFAULT_WORKDAYS.length)
     } as const),
     "provenance": Object.freeze({
       "kind": "current-decision",

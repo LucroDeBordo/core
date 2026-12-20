@@ -1,3 +1,6 @@
+import type { Semana } from '../ui/semana'
+import * as P from '../ui/pacto'
+import {previewScheduledFlow} from './scheduled-flow'
 /** MPL-2.0 · FT-012/014 · RCF §§7.2 e 8.2. */
 import { calculateBudgetFinancialRates, type BudgetFinancialRateContext } from '../domain/budget-financial-rates';
 import type { ExactRational } from '../domain/exact';
@@ -10,11 +13,23 @@ const periods = [
   ['perMonth', 'Mês'], ['perYear', 'Ano'],
 ] as const;
 type Props = {
-  contextId: string; monthlyLostDays: string;
+  week?: Semana; contextId: string; monthlyLostDays: string;
   value: { revenue: ExactRational; plannedTotalCost: ExactRational; netProfit: ExactRational };
 };
 
-export function ProjectionPeriods({ contextId, monthlyLostDays, value }: Props) {
+export function ProjectionPeriods({ week,contextId, monthlyLostDays, value }: Props) {
+  if(week){
+    const dias=P.contarSemana(week).efetivos
+    const horas=previewScheduledFlow(contextId,{status:"unavailable",reason:""},monthlyLostDays,week)?.month.hours
+    if(horas?.status!=="ready")return <p>Confira a duração da jornada.</p>
+    const por=(n:number,d=1)=>({numerator:String(n),denominator:String(d)})
+    const fatores=[por(Number(horas.value.denominator),Number(horas.value.numerator)),por(1,dias),por(week.days.length,dias),por(1),por(12)]
+    return <div className="projection-periods"><table><caption>Semana de trabalho · {dias} dias em {week.month} · {formatAmount(horas.value,2)} h</caption>
+      <thead><tr><th>Período</th><th>Repasse</th><th>Deduções</th><th>Lucro</th></tr></thead>
+      <tbody>{periods.map(([k,label],i)=><tr key={k}><th>{label}</th>{[value.revenue,value.plannedTotalCost,value.netProfit].map((v,j)=>
+        <td key={j}>{formatAmount({numerator:String(BigInt(v.numerator)*BigInt(fatores[i].numerator)),denominator:String(BigInt(v.denominator)*BigInt(fatores[i].denominator))},2)}</td>)}</tr>)}</tbody>
+      </table><p>Semana típica sem folgas extras. Ano equivalente a 12 meses iguais. Valores em R$.</p></div>
+  }
   const schedule = resolveScheduleForContext(contextId, monthlyLostDays);
   if (!schedule) return <p>Selecione um contexto com calendário orçamentário para comparar os períodos.</p>;
   function parameter(field: CalendarParameterBinding['field']) {
