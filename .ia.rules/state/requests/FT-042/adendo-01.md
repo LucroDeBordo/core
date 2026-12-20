@@ -1,0 +1,1 @@
+Escolho o mais correto, mais adequado e melhor desempenho.

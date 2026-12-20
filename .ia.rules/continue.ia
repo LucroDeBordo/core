@@ -33,3 +33,4 @@ FT-036|nome=Verificação e Pages|criado_em=2026-12-18T20:07:18-03:00|tipo=imple
 FT-038|nome=Assistente de premissas|criado_em=2026-12-19T22:14:17-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Prototipar derivação parcial, revisão e uso no cálculo.|detalhe=.ia.rules/state/fronts/FT-038.ia
 FT-040|nome=Assistente progressivo|criado_em=2026-12-20T04:10:35-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Projetar variações com origem e confirmação.|detalhe=.ia.rules/state/fronts/FT-040.ia
 FT-041|nome=Auditoria do Planejador|criado_em=2026-12-20T04:10:35-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Revisar e validar fluxos do protótipo.|detalhe=.ia.rules/state/fronts/FT-041.ia
+FT-043|nome=Deduções opcionais|criado_em=2026-12-20T12:13:38-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Comparar custos por jornada e separar oferta e dízimo.|detalhe=.ia.rules/state/fronts/FT-043.ia

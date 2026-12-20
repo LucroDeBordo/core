@@ -1,0 +1,2 @@
+Agora aplique os custos do exemplo original do protótipo, incluindo combustível, custos fixos, variáveis e dízimo, e deixe a comparação das jornadas aberta para eu avaliar o lucro líquido efetivo de cada uma.
+Inclua, tanto no normativo quanto na prototipação UI, oferta/pacto (contexto de dizimo, com percentual ou valor arbitrário) opcional. IMportante dizimo sempre é 10% sobre o recebimento liquido.
