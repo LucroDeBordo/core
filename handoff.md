@@ -33,3 +33,6 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-043** — Deduções opcionais. Comparar custos por jornada e separar oferta e dízimo.
 - **FT-045** — Simulações e desempenho. Verificar as projeções e otimizar o cálculo e a comparação no protótipo.
 - **FT-047** — Semana de trabalho. Prototipar seleção semanal e corrigir a representação da oferta.
+- **FT-049** — Produto e UI. Integrar projeções, entradas, contribuições e semana ao produto.
+- **FT-050** — Release e publicação. Entregar 0.1.14 e verificar o site publicado.
+- **FT-051** — Busca e compartilhamento. Entregar metadados e imagens por formato para o site público.
