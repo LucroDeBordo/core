@@ -218,3 +218,35 @@ No Chrome 159, sem interceptação de rede, o aceite liberou o exemplo de R$ 1.8
 - Chrome em 390 px. O exemplo original de R$ 4.820 recusou 101%, manteve dízimo de R$ 482 e, com oferta de 2,5%, mostrou R$ 120,50 e lucro de R$ 1.721,50 em uma página A4. Oferta mensal de R$ 100 com dízimo desligado resultou em R$ 2.224. Retirar a oferta e religar o dízimo restaurou R$ 1.842.
 - No cálculo novo com oferta fixa de R$ 100, cada lucro acima diminuiu em R$ 100. Em 6 h o detalhamento mostrou 2.400 km e R$ 720. A prévia manual de 1.000 km mostrou R$ 300 e o vínculo restaurou R$ 720.
 - `node docs/ux/auditoria.mjs 320 390 768 1366` passou nos dois temas e a impressão do exemplo ocupou uma página em cada execução. Após isolar a cópia dos custos de exemplo da grade anterior, a execução final no Chrome confirmou as quatro jornadas visíveis, as três metas por jornada e a seleção de 6 h. A produtividade constante é hipótese, sem garantia de repetição. O site publicado não recebeu a extensão.
+
+## FT-045 · Comparação de contribuições
+
+Em 20/12/2026 o Chrome exibiu a comparação do estudo 7864699 com 6 h selecionadas, quatro jornadas visíveis e todas as metas preenchidas. Dados da FT-043, acrescentando 5% de oferta sobre o mesmo repasse que o dízimo de 10%. Mantidos os custos e a hipótese de produtividade constante. Cada linha adicional varia somente a premissa indicada. Lucro mensal em reais.
+
+| Condição | 4 h/d | 6 h/d | 8 h/d | 10 h/d |
+|---|---:|---:|---:|---:|
+| 20 dias, R$ 40/h, 20 km/h, R$ 4/L e 6,8 km/L | 288,82 | 938,24 | 1.587,65 | 2.237,06 |
+| 15 dias | −35,88 | 451,18 | 938,24 | 1.425,29 |
+| R$ 5/L | 53,53 | 585,29 | 1.117,06 | 1.648,82 |
+| R$ 30/h | −391,18 | −81,76 | 227,65 | 537,06 |
+| 8 km/L | 430,00 | 1.150,00 | 1.870,00 | 2.590,00 |
+
+A jornada de 6 h gera R$ 4.800 de repasse. Deduzir R$ 1.010 de fixos, R$ 720 de manutenção, R$ 480 de dízimo, R$ 240 de oferta e etanol de 2.400 ÷ 6,8 × 4. O saldo arredondado é R$ 938,24. As alternativas não são somáveis. O resultado não inclui imposto simulado, encargos ou reservas adicionais não informados.
+
+### Desempenho local
+
+Chrome sem janela em 1366 × 900, exemplo original, meta de 100%, mesmo perfil, 36 execuções por operação descartando 5 de aquecimento. Medições com performance.now em ms. A navegação inclui seleção, reconstrução da tela e persistência síncrona, sem aguardar pintura. O recálculo completo foi medido uma vez por versão, com a janela de progresso.
+
+| Operação | Antes mediana / p95 | Depois mediana / p95 |
+|---|---:|---:|
+| Projetar 4 jornadas × 3 metas | 6,8 / 13,7 | 4,8 / 6,5 |
+| Alternar jornada | 10,5 / 16,7 | 3,1 / 3,6 |
+| Recálculo com progresso, amostra única | 2.954,1 | 572,8 |
+
+O maior ganho de tempo percebido decorre da redução de pausas. As medições dependem de máquina, carga e versão do navegador. Nenhuma garantia de latência em outros dispositivos.
+
+### Verificações
+
+- `node --test docs/ux/pacto.test.mjs docs/ux/jornadas.test.mjs docs/ux/premissas.test.mjs` passou nos 27 testes. Referência independente em centavos para 60 combinações, comparação com cálculo isolado, arredondamento de meio centavo, integridade de arquivos e isolamento de perfis. O Node avisou da detecção automática de módulo em TypeScript.
+- `node docs/ux/auditoria.mjs 320 390 768 1366` passou em claro e escuro, com 54–55 telas ou estados e 282–290 controles distintos pela classificação do script. Conferidos cancelamento e bloqueio de impressão pendente. Testes adicionais no Chrome confirmaram prévia, aplicação de 12 combinações, troca de perfil e meta, recuperação após recarga e relatório de 6 h em uma folha A4 com a oferta.
+- Produto de referência sem mudanças. `app:typecheck`, `app:lint` e `app:test` passaram, incluindo 913 testes em 134 arquivos. A cobertura automatizada do estudo é separada da suíte do aplicativo. A avaliação de usabilidade por pessoas e a verificação em dispositivos físicos permanecem abertas.
