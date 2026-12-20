@@ -1,4 +1,4 @@
-FT-054|nome=Pesquisa de nomes|criado_em=2026-12-20T14:32:27-03:00|tipo=pesquisa|status=pendente_validacao|escopo=Negócio|prioridade=normal|fonte=.ia.rules/state/requests/FT-054/request.md|origem=Prompt do usuário em 20/12/2026|sha256=af3cdbd25e4e7e725757db66a87928fc8bfc20874cb0a29b076a9d552cccd974
+FT-054|nome=Pesquisa de nomes|criado_em=2026-12-20T14:32:27-03:00|tipo=pesquisa|status=concluida|escopo=Negócio|prioridade=normal|fonte=.ia.rules/state/requests/FT-054/request.md|origem=Prompt do usuário em 20/12/2026|sha256=af3cdbd25e4e7e725757db66a87928fc8bfc20874cb0a29b076a9d552cccd974
 Objetivo e aceite: sugerir pelo menos cinco nomes memoráveis que expressem o valor para o motorista, com evidências e limites da consulta a marcas e organizações GitHub.
 Plano 1/1: ler RCF.md §§1, 8 e 9 e módulos relacionados, pesquisar usos públicos, conferir marcas no Brasil e identificadores GitHub e recomendar na conversa. Sem renomear, reservar, publicar ou alterar o RCF e o produto. Sem dependência da FT-053.
 
@@ -9,4 +9,4 @@ Conferência após pesquisa na web, com identificadores em minúsculas sem espa�
 - GET api.github.com/orgs/{id} e /users/{id}, rdap.registro.br/domain/{id}.com.br e rdap.verisign.com/com/v1/domain/{id}.com devolveram 404 para os seis. Descartados Rodávit por usuário existente e RodaConta pelos domínios registrados.
 - ClickHouse público, github_events, de 12/02/2011 a 16/12/2026 por file_time. Nenhuma ocorrência entre 11.206.523.585 eventos ao comparar o primeiro segmento de repo_name em minúsculas com os identificadores.
 
-Retomada — aguardar avaliação humana. A triagem não garante registro, disponibilidade futura ou ausência de organizações sem atividade pública. Antes de adotar, revisar semelhança fonética e de mercado e reconfirmar a disponibilidade.
+Decisão humana em 20/12/2026 — Lucro de Bordo aprovado na FT-055. A triagem não garante registro, disponibilidade futura ou ausência de organizações sem atividade pública.
