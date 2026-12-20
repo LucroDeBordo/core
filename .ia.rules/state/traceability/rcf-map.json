@@ -398,13 +398,13 @@
         "scripts/verificar-login.mjs",
         "src/config/acesso.ts"
       ],
-      "commit": "",
+      "commit": "4905b5edb4cedc578574cdfcf31f66994e859a44",
       "ft": "FT-053",
       "id": "98b47ae62f02f21f2e100c26",
       "line": 43,
       "rcf": "_RCF/evolucao.md",
       "sentenceSha256": "835c8227f2c4c520ad5c3dc9fcecc3f2637f3e3297ce5cdc203aaf2dada13038",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
