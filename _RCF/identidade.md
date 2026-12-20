@@ -8,6 +8,8 @@ A [decisão da FT-055](../.ia.rules/state/requests/FT-055/request.md) substitui 
 
 O [estudo de símbolos](../docs/marca/index.html) DEVE ficar fora da distribuição. Comparar propostas vetoriais planas, isoladas e com o nome, em fundos claros e escuros, reduções e aplicações, incluindo simulação de relevo. Manter o ícone vigente até decisão expressa. [3ee3356]
 
+A [escolha da Dobra](../.ia.rules/state/requests/FT-058/request.md) encerra a espera da FT-057. A aplicação DEVE usar a geometria aprovada em verde-petróleo no tema claro e menta no escuro, com reprodução em uma cor na impressão. Manter a marca distinta dos ícones funcionais e dos estados financeiros. Usar a mesma geometria na entrada, no cabeçalho, no relatório, no ícone do site e nos cartões sociais. A galeria histórica permanece separada. [PENDENTE-CODIGO]
+
 ## Identidade
 
 1. Uma única fonte de configuração DEVE definir as cores de marca, neutros, estados, gráficos, arte e impressão. Dela derivar os papéis de fundo, superfície, texto, borda, ação, texto sobre ação, seleção, foco, ganho, perda e aviso nos dois temas. O componente consome o papel. Substituir a marca não requer editar cada tela. Incluir SVG e estilos compartilhados na verificação. Arquivos gerados são derivados rastreáveis. [PENDENTE-CODIGO]
