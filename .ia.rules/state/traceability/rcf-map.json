@@ -339,6 +339,48 @@
     },
     {
       "artifacts": [
+        "src/ui/modelo.ts",
+        "src/ui/planejador.js"
+      ],
+      "commit": "",
+      "ft": "FT-049",
+      "id": "7c1c9e91138f0fd6c039d3ce",
+      "line": 33,
+      "rcf": "_RCF/evolucao.md",
+      "sentenceSha256": "a890feceb9946435096e9ed2296e6cd64dfc16dda5e70ceb84c38bf0cb4a3984",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/ui/modelo.ts",
+        "src/ui/planejador.js"
+      ],
+      "commit": "",
+      "ft": "FT-049",
+      "id": "821310baaa60348db63f297b",
+      "line": 35,
+      "rcf": "_RCF/evolucao.md",
+      "sentenceSha256": "c72bfbc6ae9a8c5808f4c937bed4f22ae039c44f57d8f0463f937c8e26328a6f",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        ".github/workflows/release.yml",
+        ".ia.rules/hooks/release.js"
+      ],
+      "commit": "",
+      "ft": "FT-050",
+      "id": "a7feb854e48cae76b7b49b2c",
+      "line": 37,
+      "rcf": "_RCF/evolucao.md",
+      "sentenceSha256": "4b085808e9f048b1cbb05b50a8f41251a56f7a5d2f48c0644610714e4c13bf0f",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "docs/ux/oficina.tsx",
         "src/components/FinancialPlan.tsx",
         "src/domain/management.ts"
