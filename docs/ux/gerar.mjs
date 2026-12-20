@@ -38,6 +38,8 @@ for(const [i,name] of ['interacoes','cenarios','editores'].entries()){
      if(body.split(antes).length!==2)throw Error('Revise a integração de premissas em '+antes)
      body=body.replace(antes,depois)
    }
+   integrar('el("horas").selectedIndex=el("objetivo").selectedIndex=1;', 'el("horas").selectedIndex=Number(el("jornadaNova")?.value??1); el("objetivo").selectedIndex=1;')
+   integrar('editor.close(); mudou();\n      if(novo)', 'editor.querySelector("form").aplicarLote?.(); editor.close(); mudou();\n      if(novo)')
    integrar('case "novo":return editarDados(true);','case "novo":return abrirPremissas(true);')
    integrar('case "dados":return editarDados();','case "premissas":case "dados":return abrirPremissas(false);')
    integrar('A eficiência inicial é 6,8 km/L, editável em Veículo.")',

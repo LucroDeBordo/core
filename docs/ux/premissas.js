@@ -40,27 +40,47 @@ function abrirPremissas(novo) {
     combustivel:["Fuel","Sei quanto gastei","Estime os km com dinheiro ou litros.","dia","gasto","total"],
     horas:["Clock3","Conheço meu ritmo por hora","Horas conectadas e médias por hora.","dia","ritmo","ritmo"],
     mes:["Wallet","Tenho os totais do mês","Distância e repasse mensais.","mes","total","total"],
+    historico:["ChartNoAxesCombined","Tenho vários registros","Agrupe seus dias por duração da jornada."],
     inicio:["MapPin","Ainda não rodei","Veja o que anotar ou simule uma hipótese.","dia","odometro","total"]
   };
-  let estado, titulo;
+  let estado, titulo, ajuda=true;
+  function historico(){editarHistorico(estado,escolher,revisao)}
+  const orientacoes={
+    dia:"Poucos dados · Um dia pode ter trânsito ou demanda fora do comum.",
+    lote:"Poucos dados · Um lote pequeno ajuda a começar. Confira as médias depois de mais viagens.",
+    periodo:"Período registrado · Some apenas dias trabalhados, incluindo os de menor movimento.",
+    mes:"Mês registrado · Compare meses semelhantes antes de repetir a estimativa."
+  };
   function escolher() {
+    const atualizavel=!novo && atual()?.totalDistanceKm && atual()?.revenue;
     const itens=Object.entries(caminhos).map(([id,[icon,nome,desc]])=>
       acao("origem",`<span>${nome}<small>${desc}</small></span>${icone("ChevronRight")}`,icon,"atalho",`data-origem="${id}"`)).join("");
-    painel(novo?"Novo cálculo":"Premissas","Escolha o que você já sabe. Você pode combinar fontes.",
-      `<div class="fontes">${itens}</div>`+(novo?"":acao("direto","Revisar valores atuais","Pencil")));
+    painel(novo?"Novo cálculo":"Premissas","Quais dados você tem em mãos?",passos(1)+liga("explicar","Quero ajuda com os termos",ajuda,"Você escolhe a fonte. O Planejador pede só o que falta.")+
+      `<div class="fontes">${atualizavel?acao("reusar",`<span>Partir do mês atual<small>${duracao(grade.hours[jornada()])} h/d · ${esc(atual().totalDistanceKm)} km · ${moeda(atual().revenue)}</small></span>${icone("ChevronRight")}`,"Repeat2","atalho"):""}${itens}</div>`+(novo?"":acao("direto","Revisar valores atuais","Pencil")));
     for(const botao of editor.querySelectorAll("[data-origem]"))botao.onclick=()=>{
+      ajuda=el("explicar").checked;
       const id=botao.dataset.origem;
+      if(id==="historico"){
+        estado={base:"historico",registros:[{}],valores:{}};
+        return historico();
+      }
       const [,,,base,distancia,receita]=caminhos[id];
       titulo=caminhos[id][1];
       estado={base,distancia,receita,hipotese:false,valores:{}};
       if(id==="inicio") roteiro();
       else formulario();
     };
+    if(atualizavel)editor.querySelector('[data-act="reusar"]').onclick=()=>{
+      ajuda=el("explicar").checked;
+      estado={base:"mes",distancia:"total",receita:"total",valores:{km:atual().totalDistanceKm,repasse:atual().revenue},anterior:atual().assumption};
+      titulo="Mês atual";
+      formulario();
+    };
     const direto=editor.querySelector('[data-act="direto"]');
     if(direto)direto.onclick=()=>revisao();
   }
   function roteiro() {
-    painel("Sua primeira jornada","Você ainda não precisa ter uma média.",
+    painel("Sua primeira jornada","Você ainda não precisa ter uma média.",passos(1)+
       `<div class="passos">
         <h3>Antes de sair</h3><p>Anote a quilometragem inicial e a hora de conexão.</p>
         <h3>Na volta</h3><p>Registre a leitura final, sem uso pessoal. Conte as corridas e as horas com espera.</p>
@@ -96,9 +116,9 @@ function abrirPremissas(novo) {
       "Use o consumo de trabalho, descontando combustível que sobrou no tanque. O gasto sozinho não informa o repasse.":
       "Inclua km vazios. Use o repasse após retenções da plataforma e antes dos seus custos.";
     const grupo=lista=>`<div class="par-fonte">${lista.map(entrada).join("")}</div>`;
-    const sub=estado.hipotese?"Hipótese pessoal · sem histórico":novo?"Novo cálculo · 6 h/d":resumoContexto();
-    painel(titulo,sub,`<div class="premissas">${voltar()}${seletores}
-      <div class="orientacao">${aviso}</div>
+    const sub=estado.hipotese?"Hipótese pessoal · sem histórico":novo?"Novo cálculo":resumoContexto();
+    painel(titulo,sub,passos(2)+`<div class="premissas">${voltar()}${seletores}
+      <div class="orientacao">${aviso}${ajuda?`<p>${estado.hipotese?"Hipótese · Seus palpites não comprovam renda.":orientacoes[estado.base]} Repasse é o que entra. Lucro é o que sobra depois das deduções.</p>`:""}</div>
       <h3>${r.unitario?"Por corrida":{lote:"Total das corridas observadas",dia:"Por dia",periodo:"Total do período",mes:"Total do mês"}[estado.base]}</h3>
       ${grupo(medidos)}
       ${escala.length?"<h3>Projeção mensal</h3>"+grupo(escala):""}
@@ -165,36 +185,13 @@ function abrirPremissas(novo) {
     if(r){
       el("mudanca").hidden=false;
       const v=estado.valores;
-      const jornadaAlvo=novo?"6":duracao(grade.hours[jornada()]);
-      const observadas=v.horas && (estado.base==="dia"||estado.base==="periodo")?
-        Number(v.horas.replace(",","."))/Number(v.observados||1):undefined;
-      if(observadas && Math.abs(observadas-numero(jornadaAlvo))>0.000001)
-        el("outraFonte").insertAdjacentHTML("afterend",`<p class="nota">A amostra tem ${observadas.toLocaleString("pt-BR")} h/d e a jornada tem ${esc(jornadaAlvo)} h/d. Os totais foram projetados pelos dias, sem ajuste de horas. Confira antes de aplicar.</p>`);
-      const origem=[estado.hipotese?"Hipótese sem histórico":"Estimativa informada",bases[estado.base],
+      const origem=r.historico?"Histórico":[estado.hipotese?"Hipótese sem histórico":"Estimativa informada",bases[estado.base],
         ...[...r.obrigatorios,...r.opcionais].filter(k=>v[k]).map(k=>campos[k][0]+" = "+v[k]),conta()].join(" · ");
-      el("receita").value=r.repasseMes;
-      el("km").value=r.kmMes;
-      el("fonte").value=origem;
-      for(const k of ["receita","km","fonte"])el(k).readOnly=true;
-      el("ambas").checked=false;
-      el("outraFonte").innerHTML=icone("ArrowLeft")+"Ajustar dados de origem";
-      el("outraFonte").onclick=()=>formulario();
-      el("outraFonte").insertAdjacentHTML("afterend",`<div class="orientacao">
-        <strong>${estado.hipotese?"Hipótese sem histórico":"Projeção para o mês"}</strong>
-        <p>${esc(origem)}</p>Verifique a jornada, os custos e o veículo antes de calcular.
-        ${v.rendimento?"O consumo acima estima apenas os km. Confira separadamente o combustível incluído no orçamento.":""}</div>`);
-      const form=editor.querySelector("form"),aplicar=form.onsubmit;
-      form.onsubmit=e=>{
-        const [ano,mes]=el("mes").value.split("-").map(Number);
-        const dias=new Date(ano,mes,0).getDate();
-        if(Number(v.dias)>dias || (r.horasMes && numero(r.horasMes)>dias*24)){
-          e.preventDefault();
-          el("previa").textContent="Os dias ou horas ultrapassam o mês escolhido. Ajuste a origem ou o mês.";
-          el("previa").classList.add("bad");
-          return;
-        }
-        aplicar(e);
-      };
+      const manter=estado.anterior && v.km===atual().totalDistanceKm && v.repasse===atual().revenue && !v.horas && !v.viagens;
+      el("outraFonte").remove();
+      el("edTitle").textContent=novo?"Conferir novo cálculo":"Conferir estimativas";
+      if(novo)editor.querySelector(".cap p").textContent=cenario().name+" · 100% · 1S";
+      prepararComparacao(novo,estado,r,manter?estado.anterior:origem,()=>r.historico?historico():formulario());
     }else{
       const fonte=el("fonte").value;
       for(const id of ["receita","km"])el(id).addEventListener("input",()=>{

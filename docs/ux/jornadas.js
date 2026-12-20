@@ -1,0 +1,187 @@
+/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
+ * github.com/jcempro/uber · FT-040 · _RCF/jornadas.md
+ */
+"use strict";
+
+/** O nível de ajuda é uma escolha. O tipo de dado define o método, não a experiência da pessoa. */
+function passos(etapa){
+  return `<ol class="passos-guia" aria-label="Etapas">${["Origem","Dados","Conferência"].map((nome,i)=>
+    `<li ${etapa===i+1?'aria-current="step"':""}><b>${i+1}</b>${nome}</li>`).join("")}</ol>`;
+}
+
+/** Uma linha por conjunto de dias não sobrepostos com o mesmo número de horas conectadas. */
+function editarHistorico(estado,voltar,conferir){
+  const linhas=estado.registros;
+  const campos=[["dias","Dias"],["horas","Horas por dia"],["km","Km totais"],["repasse","Repasse total (R$)"]];
+  const linha=(r,i)=>`<fieldset class="medicao"><legend>Grupo ${i+1}</legend>
+    <div class="par-fonte">${campos.map(([k,nome])=>`<label class="campo">${nome}
+      <input required inputmode="decimal" maxlength="18" id="g-${i}-${k}" value="${esc(r[k])}"></label>`).join("")}</div>
+    ${linhas.length>1?acao("retirar","Remover grupo "+(i+1),"Trash2","text",`data-grupo="${i}"`):""}</fieldset>`;
+  function ler(){
+    linhas.forEach((r,i)=>campos.forEach(([k])=>r[k]=el("g-"+i+"-"+k).value.trim()));
+    estado.valores.dias=el("diasPlano").value.trim();
+  }
+  function conferirDados(){
+    ler();
+    Motor.compararTurnos({registros:linhas,dias:estado.valores.dias,duracoes:[4],extrapolar:false});
+    conferir({historico:true});
+  }
+  painel("Histórico por jornada","Compare períodos de trabalho parecidos.",passos(2)+
+    `<button id="origens" type="button" class="trocar">${icone("ArrowLeft")}Outras fontes</button>
+    <p class="orientacao">Agrupe dias com a mesma duração. Inclua espera e km vazios. Use o repasse depois das taxas da plataforma. Conte cada dia uma vez.</p>
+    ${linhas.map(linha).join("")}
+    ${acao("adicionarGrupo","Adicionar outro grupo","Plus","secondary")}
+    <label class="campo dias-plano">Dias previstos no mês<input id="diasPlano" inputmode="numeric" maxlength="2" value="${esc(estado.valores.dias)}"></label>`,
+    conferirDados,()=>{ler();el("previa").textContent="Use os totais de cada grupo, sem dividir por dia."},"Revisar");
+  el("origens").onclick=voltar;
+  editor.querySelector('[data-act="adicionarGrupo"]').onclick=()=>{
+    ler();linhas.push({});editarHistorico(estado,voltar,conferir);
+    el("g-"+(linhas.length-1)+"-dias").focus();
+  };
+  for(const b of editor.querySelectorAll("[data-grupo]"))b.onclick=()=>{
+    ler();linhas.splice(Number(b.dataset.grupo),1);editarHistorico(estado,voltar,conferir);
+  };
+}
+
+/** Prepara o lote num rascunho. O editor chama aplicarLote só após validar os outros campos. */
+function prepararComparacao(novo,estado,r,origem,voltar){
+  const form=editor.querySelector("form"), v=estado.valores;
+  const catalogo=novo?Motor.defaults():grade, horas=catalogo.hours;
+  const informado=r.historico?estado.registros[0].horas:
+    (estado.base==="dia"||estado.base==="periodo")&&v.horas?v.horas.replace(",",".")/Number(v.observados||1):"";
+  const correspondente=horas.findIndex(h=>Number(h.value)===Number(String(informado).replace(",",".")));
+  const indice=novo?(correspondente<0?1:correspondente):jornada(), meta=novo?1:objetivo();
+  const historico=!!r.historico;
+  const medido=estado.base==="dia"||estado.base==="periodo";
+  const baseMensal=!medido && (!v.horas||r.unitario);
+  const campos=el("mes").closest(".campo");
+  const marcado=(j)=>!novo && Boolean(dados().projectionsByContext[contexto(j,meta)]?.assumption ||
+    dados().projectionsByContext[contexto(j,meta)]?.revenue || dados().projectionsByContext[contexto(j,meta)]?.totalDistanceKm);
+  const opcoes=Object.fromEntries(horas.map((h,j)=>[j,duracao(h)+" h/dia"]));
+  const pedir=(id,nome,dica)=>`<div class="campo">${rotulo(id,nome,dica)}<input id="${id}" inputmode="decimal" maxlength="18" aria-describedby="tip-${id}"></div>`;
+  const principal=novo?escolha("jornadaNova","Jornada principal",String(indice),opcoes,"Escolha onde aplicar os dados principais."):"";
+  const horasFaltam=!historico&&(!v.horas||r.unitario);
+  const comparar=`<div id="destinos">
+    ${horasFaltam?pedir("exposicao",medido?(estado.base==="dia"?"Horas conectadas no dia":"Horas conectadas no período"):"Horas conectadas no mês","Some o tempo de trabalho com espera correspondente aos km e repasses informados."):""}
+    ${v.dias?"":pedir("diasAlvo","Dias previstos no mês","Mesma quantidade de dias em cada jornada comparada.")}
+    ${historico?liga("extrapolar","Estimar também horários sem registros",false,"Usa a média por hora de todos os grupos apenas quando faltar histórico da mesma duração."):""}
+    <p>O ritmo pode mudar com trânsito, espera e demanda. Confira os custos por uso e o calendário de cada jornada.</p>
+    <div id="linhasProjecao"></div></div>`;
+  const area=editor.querySelector(".campos");
+  area.insertAdjacentHTML("afterbegin",passos(3)+`<button type="button" class="trocar" id="retomarEntrada">${icone("ArrowLeft")}Ajustar dados</button>`);
+  el("retomarEntrada").onclick=voltar;
+  campos.insertAdjacentHTML("afterend",principal+`<div class="orientacao" id="baseResumo"></div>
+    ${historico?"":liga("compararTurnos","Projetar outras jornadas",false,"Simule o mesmo repasse e os mesmos km por hora conectada. Escolha quais estimativas aplicar.")}
+    ${comparar}<div id="divergencia" hidden>${liga("manterTotais","Usar os totais sem ajuste",false,"Confirmo que os totais representam a jornada principal apesar da diferença de horas.")}</div>`);
+  for(const k of ["receita","km","fonte"]){
+    el(k).readOnly=true;
+    el(k).closest(".campo").hidden=true;
+  }
+  el("ambas").checked=false;
+  const caixa=el("ambas").closest(".toggle");
+  caixa.querySelector("small").textContent="Também substitui os valores das demais metas só na jornada principal. Nas outras jornadas, vale a meta selecionada.";
+  const selecionados=new Set();
+  const alvo=()=>novo?Number(el("jornadaNova").value):indice;
+  const ativo=()=>historico||el("compararTurnos").checked;
+  const atualiza=()=>{
+    const j=alvo(),h=duracao(horas[j]);
+    const [ano,mes]=el("mes").value.split("-").map(Number);
+    const limite=new Date(ano,mes,0).getDate();
+    const dias=v.dias||el("diasAlvo")?.value.trim();
+    el("destinos").hidden=!ativo();
+    el("divergencia").hidden=true;
+    el("linhasProjecao").replaceChildren();
+    el("baseResumo").replaceChildren();
+    if(!ano||!mes||!Number.isFinite(limite))throw Error("Selecione o mês de referência.");
+    if(Number(v.dias)>limite || (r.horasMes && numero(r.horasMes)>limite*24))
+      throw Error("Os dias ou horas ultrapassam o mês escolhido. Ajuste os dados ou o mês.");
+    const totalH=v.horas||(ativo()?el("exposicao")?.value.trim():undefined);
+    const grupo=historico?estado.registros:[{
+      horas:totalH, dias:estado.base==="dia"?"1":undefined,
+      km:baseMensal?r.kmMes:r.km,repasse:baseMensal?r.repasseMes:r.repasse
+    }];
+    const comparar=ativo();
+    const original={totalDistanceKm:r.kmMes,revenue:r.repasseMes,memoria:origem};
+    let saidas=[];
+    if(comparar){
+      if(horasFaltam && !totalH)throw Error("Informe as horas conectadas para comparar jornadas.");
+      if(!dias)throw Error("Informe quantos dias pretende trabalhar no mês.");
+      if(!historico && numero(totalH.replace(".",","))>24*(baseMensal?limite:(v.observados|| (estado.base==="dia"?1:Infinity))))
+        throw Error("O tempo conectado ultrapassa a duração da base.");
+      saidas=Motor.compararTurnos({registros:grupo,dias,limite,duracoes:horas.map(h=>h.value),
+        extrapolar:!historico||el("extrapolar").checked});
+    }
+    const obs=medido&&totalH?Number(totalH.replace(",","."))/Number(v.observados||1):0;
+    const difere=obs>0 && Math.abs(obs-numero(h))>0.000001;
+    const ajustar=difere&&comparar;
+    const principal=historico||ajustar?saidas[j]:original;
+    if(comparar){
+      el("linhasProjecao").innerHTML=horas.map((hora,i)=>{
+        if(i===j)return "";
+        const t=saidas[i],nome=duracao(hora)+" h/d";
+        if(!t)return `<p>${nome} · Sem dados dessa duração</p>`;
+        return `<label class="destino-turno"><input type="checkbox" data-turno="${i}" ${selecionados.has(i)?"checked":""}>
+          <span><strong>${nome} · ${moeda(t.revenue)}</strong>
+          <small>${t.totalDistanceKm} km · ${t.metodo}</small>
+          <small>${moeda(t.repasseHora)}/h · ${t.kmHora} km/h</small>
+          ${marcado(i)?"<b>Substituir dados existentes</b>":"Incluir esta estimativa"}</span></label>`;
+      }).join("") || "<p>Adicione jornadas em Cenários para comparar.</p>";
+    }
+    if(!principal)throw Error("Sem dados para "+h+" h/d. Ajuste a jornada ou autorize a estimativa por hora.");
+    el("divergencia").hidden=!difere||comparar;
+    const aviso=ajustar?"Jornada principal estimada pelo ritmo por hora da amostra.":difere?
+      `A amostra corresponde a ${obs.toLocaleString("pt-BR")} h/d. A jornada principal usa os totais originais, sem ajuste de horas.`:"";
+    const memoria=historico?"Histórico agrupado · "+principal.memoria:ajustar?origem+" · "+principal.memoria:origem;
+    el("baseResumo").innerHTML=`<strong>${h} h/d · ${moeda(principal.revenue)} · ${principal.totalDistanceKm} km</strong>
+      <p>${historico?principal.metodo:estado.hipotese?"Hipótese sem histórico":"Repasse mensal antes dos custos"}${marcado(j)?" · Substitui esta jornada e meta":""}</p>
+      ${aviso?`<p class="nota">${aviso}</p>`:""}
+      ${v.rendimento?"<p>O consumo estima os km. Confira o combustível no orçamento.</p>":""}
+      <details><summary>Como chegamos ao valor</summary>${esc(memoria)}</details>`;
+    el("receita").value=principal.revenue;
+    el("km").value=principal.totalDistanceKm;
+    el("fonte").value=memoria+(aviso?" · "+aviso:"");
+    if(difere&&!comparar&&!el("manterTotais").checked)
+      throw Error("Duração diferente. Projete por hora ou confirme os totais originais.");
+    const lote=comparar?[...selecionados].filter(i=>i!==j&&saidas[i]):[];
+    el("previa").textContent=lote.length?`Aplicar em ${lote.length+1} jornadas · confira as despesas`:"Aplicar só em "+h+" h/d · revise os custos depois";
+    return ()=>{
+      for(const i of lote){
+        const id=contexto(i,meta),t=saidas[i];
+        const destino=dados().projectionsByContext[id]??inicial();
+        if(!dados().projectionsByContext[id]){
+          destino.sources.ethanol.enabled=el("incluirEtanol").checked;
+          destino.excludedGroups={fixed:atual().excludedGroups?.fixed,usage:atual().excludedGroups?.usage,returns:true};
+        }
+        Object.assign(destino,{revenue:t.revenue,totalDistanceKm:t.totalDistanceKm,
+          assumption:(estado.hipotese?"Hipótese sem histórico":"Estimativa")+" · "+t.memoria+" · "+el("mes").value});
+        dados().projectionsByContext[id]=destino;
+      }
+    };
+  };
+  function ver(){
+    el("previa").classList.remove("bad");
+    try{return atualiza()}catch(e){
+      el("previa").textContent=e.message;el("previa").classList.add("bad");
+    }
+  }
+  const aplicar=form.onsubmit;
+  form.oninput=e=>{
+    el("mudanca").hidden=false;
+    if(e.target.hasAttribute("data-turno")){
+      const i=Number(e.target.dataset.turno);
+      if(e.target.checked)selecionados.add(i);else selecionados.delete(i);
+      el("previa").textContent="Outras jornadas selecionadas · "+selecionados.size;
+      return;
+    }
+    if(["extrapolar","compararTurnos","jornadaNova","exposicao","diasAlvo","mes"].includes(e.target.id)){
+      selecionados.clear();el("manterTotais").checked=false;
+    }
+    ver();
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    form.aplicarLote=ver();
+    if(form.aplicarLote)aplicar(e);
+  };
+  ver();
+}

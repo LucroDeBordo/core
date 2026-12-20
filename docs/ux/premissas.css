@@ -32,3 +32,23 @@
 @media (min-width:481px) {
   .fontes .atalho { padding-block:.72rem }
 }
+
+.passos-guia { display:flex; list-style:none; gap:.5rem; padding:0; margin:.35rem 0 .85rem; font-size:.83rem; color:var(--sub); flex-wrap:wrap }
+.passos-guia li { display:flex; align-items:center; gap:.3rem }
+.passos-guia b { display:grid; place-items:center; height:1.5rem; width:1.5rem; background:var(--bg); border-radius:50% }
+.passos-guia [aria-current] { font-weight:700; color:var(--main) }
+.passos-guia [aria-current] b { color:var(--paper); background:var(--main) }
+.medicao,.destino-turno { padding:.9rem; border:1px solid var(--control); border-radius:1rem; margin:.7rem 0; min-width:0 }
+.medicao legend { font-weight:700; padding-inline:.4rem }
+.destino-turno { display:flex; align-items:center; gap:.8rem; cursor:pointer; font-size:.9rem }
+.destino-turno:has(:checked) { background:var(--mint); border-color:var(--main) }
+.destino-turno input { width:1.3rem; height:1.3rem; accent-color:var(--main); flex:none }
+.destino-turno small { display:block; color:var(--sub); font-size:.86rem }
+.destino-turno b { color:var(--warn); font-size:.86rem }
+.medicao label,.dias-plano { display:block; font-weight:600; font-size:.9rem }
+.campo.dias-plano { margin-top:1rem }
+#baseResumo:empty { display:none }
+#baseResumo summary { color:var(--main); cursor:pointer; min-height:44px; align-content:center; font-weight:650 }
+#destinos { overflow-wrap:anywhere; font-size:.93rem }
+#editor .campo[hidden] { display:none }
+@media(max-width:370px){.passos-guia { gap:.3rem;font-size:.77rem } .passos-guia b { width:1.2rem; height:1.2rem } }

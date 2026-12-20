@@ -3,3 +3,4 @@
  */
 export * from '../../src/ui/oficina'
 export { estimar } from './premissas.ts'
+export { compararTurnos } from './jornadas.ts'

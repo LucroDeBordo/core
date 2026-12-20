@@ -339,7 +339,7 @@ function editarDados(novo=false) {
         dados().grid=Motor.defaults();
         if(referencia?.month===competencia) dados().grid.salary=referencia;
         carregarGrade();
-        el("horas").selectedIndex=el("objetivo").selectedIndex=1;
+        el("horas").selectedIndex=Number(el("jornadaNova")?.value??1); el("objetivo").selectedIndex=1;
         dados().fuel.ethanol.price=preco; dados().fuel.ethanol.efficiency=consumo;
         dados().dashboardScenarioId=cenario().id;
         dados().offer.contextId=contexto();
@@ -351,7 +351,7 @@ function editarDados(novo=false) {
         r.sources??={};
         r.sources.ethanol={counted:"0",...r.sources.ethanol,enabled:el("incluirEtanol").checked};
       });
-      editor.close(); mudou();
+      editor.querySelector("form").aplicarLote?.(); editor.close(); mudou();
       if(novo) location.hash="resumo";
     },()=>el("previa").textContent=novo?"Depois de criar, adicione custos e configure os opcionais.":"A competência é comum a todo o arquivo.",novo?"Criar cálculo":"Aplicar",!novo);
 }
