@@ -2,6 +2,12 @@
 
 [RCF](../RCF.md) §§1, 2 e 10 · [FT-023](../.ia.rules/state/requests/FT-023/request.md) e [escopo da FT-024](../.ia.rules/state/requests/FT-023/adendo-01.md) · 18/12/2026. Histórico das decisões de acesso. A [FT-033](evolucao.md) rege a versão integrada. A exigência de identificação e as regras de sessão abaixo aplicam-se ao modo autenticado. O modo livre é o padrão e requer apenas o aviso essencial.
 
+## Marca e compatibilidade
+
+A [decisão da FT-055](../.ia.rules/state/requests/FT-055/request.md) substitui a denominação anterior, inclusive no estudo de jornadas. O produto DEVE usar **Lucro de Bordo**, o pacote privado `@lucrodebordo/core`, o [repositório oficial](https://github.com/LucroDeBordo/core) e a origem `https://lucrodebordo.jcem.pro` nas superfícies e configurações pertinentes. Preservar os identificadores dos arquivos, as chaves de persistência, as versões aceitas e as referências operacionais a UberX e Rota Pro. Dados locais de outra origem exigem transferência por arquivo. A mudança de nome não ativa DNS, Pages ou Firebase. [PENDENTE-CODIGO]
+
+O [estudo de símbolos](../docs/marca/index.html) DEVE ficar fora da distribuição. Comparar propostas vetoriais planas, isoladas e com o nome, em fundos claros e escuros, reduções e aplicações, incluindo simulação de relevo. Manter o ícone vigente até decisão expressa. [PENDENTE-CODIGO]
+
 ## Identidade
 
 1. Uma única fonte de configuração DEVE definir as cores de marca, neutros, estados, gráficos, arte e impressão. Dela derivar os papéis de fundo, superfície, texto, borda, ação, texto sobre ação, seleção, foco, ganho, perda e aviso nos dois temas. O componente consome o papel. Substituir a marca não requer editar cada tela. Incluir SVG e estilos compartilhados na verificação. Arquivos gerados são derivados rastreáveis. [PENDENTE-CODIGO]

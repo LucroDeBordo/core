@@ -1,6 +1,6 @@
-# Planejador · comparação a partir de uma ou mais jornadas
+# Lucro de Bordo · comparação a partir de uma ou mais jornadas
 
-FT-039 → FT-040 e FT-041 · [pedido](../.ia.rules/state/requests/FT-039/request.md) e [marca confirmada](../.ia.rules/state/requests/FT-039/adendo-01.md). Exclusivo do estudo local. Complementa [premissas](premissas.md), [cenários](cenarios.md) e [interface](evolucao.md). O horário de um cenário, sozinho, continua sem criar produção.
+FT-039 → FT-040 e FT-041 · [pedido](../.ia.rules/state/requests/FT-039/request.md) e [decisão histórica de marca, substituída pela FT-055](../.ia.rules/state/requests/FT-039/adendo-01.md). Exclusivo do estudo local. Complementa [premissas](premissas.md), [cenários](cenarios.md) e [interface](evolucao.md). O horário de um cenário, sozinho, continua sem criar produção.
 
 O assistente DEVE orientar em três passos, distinguir volume de evidência de familiaridade com gestão, aceitar ajuste da orientação e pedir só dados faltantes para a saída escolhida. [a8bf3b2]
 
@@ -8,7 +8,7 @@ A comparação DEVE distinguir dados diretos, média ponderada de jornadas equiv
 
 O estudo DEVE manter cada destino independente, identificar projeções no orçamento, exigir ação específica para substituir dados existentes e preservar perfis, parâmetros e vínculos alheios, inclusive ao cancelar. [a8bf3b2]
 
-A revisão do Planejador DEVE confrontar cada superfície com o contrato aplicável, documentar evidências e lacunas e preservar funções, termos claros, ações identificáveis, foco, acesso a ajuda, responsividade e leitura do relatório. [af5fc66]
+A revisão do Lucro de Bordo DEVE confrontar cada superfície com o contrato aplicável, documentar evidências e lacunas e preservar funções, termos claros, ações identificáveis, foco, acesso a ajuda, responsividade e leitura do relatório. [af5fc66]
 
 ## Escolher, medir e conferir
 

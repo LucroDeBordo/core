@@ -1,10 +1,10 @@
-# RCF.md — Planejador UberX / Rota Pro · contrato funcional e técnico web
+# RCF.md — Lucro de Bordo · contrato funcional e técnico web
 
 **Natureza:** especificação normativa para um **novo aplicativo web estático, integralmente client-side**, em pt-BR; contexto operacional inicial: **Pirassununga/SP, 2026**. **DEVE/NÃO DEVE** são vinculantes; **PODE** é facultativo; **HIPÓTESE**, **SUGESTÃO** e **PENDÊNCIA** não autorizam execução como fatos. Este documento é autossuficiente: nenhum arquivo histórico, plataforma de cálculo ou sistema externo é requisito de execução. **Não implementar nem presumir a existência de repositório, cadastro, integração ou infraestrutura ainda não inspecionados.** [PENDENTE-CODIGO]
 
 ## 1. Escopo, precedência e integridade
 
-A [identidade visual e a decisão sobre acesso](_RCF/identidade.md) regem a evolução dos temas e os limites da identificação federada. A [revisão de integração](_RCF/evolucao.md) exige aceite essencial e torna a identificação configurável, desativada por padrão. O cálculo permanece local.
+A [marca, a identidade visual e a decisão sobre acesso](_RCF/identidade.md) regem a evolução dos temas e os limites da identificação federada. A [revisão de integração](_RCF/evolucao.md) exige aceite essencial e torna a identificação configurável, desativada por padrão. O cálculo permanece local.
 
 Integram este contrato os módulos de [interface e resultados](_RCF/interface-resultados.md), [painéis por domínio](_RCF/paineis-de-configuracao.md) e [custos e arquivo do cálculo](_RCF/custos-e-arquivo-do-calculo.md). Eles especificam a apresentação, a organização dos editores e o intercâmbio, preservando as definições financeiras e os critérios verificáveis das seções seguintes.
 
