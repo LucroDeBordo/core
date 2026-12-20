@@ -38,4 +38,4 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-051** — Busca e compartilhamento. Entregar metadados e imagens por formato para o site público.
 - **FT-053** — Login Google e conferência de cenários. Validar as projeções públicas e ativar login na entrega com Firebase configurado.
 - **FT-056** — Identidade do produto. Atualizar origem, metadados, site e documentação.
-- **FT-057** — Estudo de símbolos. Comparar símbolos e assinaturas sem promover uma marca gráfica.
+- **FT-059** — Aplicação da Dobra. Validar a Dobra em verde-petróleo e menta nos dois temas.

@@ -23,6 +23,16 @@ try {
   assert.equal(resposta.status(),200)
   console.log(width,page.url(),await page.locator('script[src]').first().getAttribute('src'))
 
+  const marca=page.locator('#entrada .brand')
+  await marca.waitFor({state:'visible'})
+  assert.equal(await marca.innerText(),'Lucro de Bordo')
+  assert.equal(await marca.locator('use').getAttribute('href'),'#Dobra')
+  for(const dark of [true,false]){
+    await page.click('#tema-entrada')
+    assert.equal(await page.locator('body').evaluate(body=>body.classList.contains('dark')),dark)
+    assert.ok(await marca.locator('svg').isVisible())
+    assert.ok(await marca.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+  }
   if(entry){
     await page.waitForSelector('#entrada[open] #login #identificar:enabled')
     await page.keyboard.press('Escape')
@@ -95,6 +105,8 @@ try {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route)
   }
   assert.equal(await page.locator('#painel :is(input,textarea,select)').count(),0)
+  assert.ok(await page.locator('header .brand use[href="#Dobra"]').count())
+  assert.ok(await page.locator('#folha .letterhead use[href="#Dobra"]').count())
   const pdf=await page.pdf({format:'A4',preferCSSPageSize:true})
   const pages=pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length
   console.log('A4',pages,'páginas',file.suggestedFilename())

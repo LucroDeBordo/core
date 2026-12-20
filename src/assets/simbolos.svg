@@ -1,5 +1,10 @@
 <!-- Lucide React 1.91.0 · ISC e MIT · src/assets/icon-licenses.txt · RCF §3 -->
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
+    <!-- Dobra · Lucro de Bordo · github.com/LucroDeBordo/core · MPL-2.0 · _RCF/identidade.md -->
+    <symbol id="Dobra" viewBox="0 0 100 100" stroke="none">
+      <path fill="var(--dobra-base)" d="M3 39H22Q26 39 29 43L49 67L35 85L2 45Q0 42 3 39Z"/>
+      <path fill="var(--dobra-seta)" d="M34 85Q38 90 42 85L93 23Q98 16 90 16H53Q50 16 48 19L36 34H62L25 74Z"/>
+    </symbol>
     <symbol id="Target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></symbol>
     <symbol id="Route" viewBox="0 0 24 24"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"></path><circle cx="18" cy="19" r="3"></circle><circle cx="6" cy="5" r="3"></circle></symbol>
     <symbol id="LayoutDashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></symbol>

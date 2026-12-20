@@ -53,4 +53,4 @@ FT-051|nome=Busca e compartilhamento|criado_em=2026-12-20T13:27:48-03:00|tipo=im
 
 FT-053|nome=Login Google e conferência de cenários|criado_em=2026-12-20T14:03:46-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Validar as projeções públicas e ativar login na entrega com Firebase configurado.|detalhe=.ia.rules/state/fronts/FT-053.ia
 FT-056|nome=Identidade do produto|criado_em=2026-12-20T14:47:01-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Atualizar origem, metadados, site e documentação.|detalhe=.ia.rules/state/fronts/FT-056.ia
-FT-059|nome=Aplicação da Dobra|criado_em=2026-12-20T15:00:15-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Comparar a cor, aplicar a Dobra e validar ambos os temas.|detalhe=.ia.rules/state/fronts/FT-059.ia
+FT-059|nome=Aplicação da Dobra|criado_em=2026-12-20T15:00:15-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Validar a Dobra em verde-petróleo e menta nos dois temas.|detalhe=.ia.rules/state/fronts/FT-059.ia

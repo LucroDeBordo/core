@@ -42,8 +42,6 @@
   --headlight:hsl(calc(var(--sun) + 6) 100% 79%);
   --car:hsl(calc(var(--sun) - 7) 94% 62%);
   --taillight:hsl(var(--alert) 76% 54%);
-  --logo:hsl(var(--brand) 81% 22%);
-  --logo-icon:hsl(calc(var(--leaf) - 29) 97% 82%);
   --gain:hsl(calc(var(--leaf) - 7) 85% 83%);
   --gain-ink:hsl(151 54% 15%);
   --loss:hsl(calc(var(--alert) + 17) 98% 84%);

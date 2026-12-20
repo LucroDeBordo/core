@@ -36,7 +36,13 @@ for(const id of ['resumo','jornadas','custos','relatorio']) assert.ok(html.inclu
 assert.match(html,/class="bloqueado"/);
 assert.doesNotMatch(html,/Simular entrada|Ana Martins|id="biblioteca"|acervo\.js|docs\/ux/);
 const symbols=new Set(Array.from(html.matchAll(/<symbol id="(\w+)"/g),m=>m[1]));
-assert.ok(symbols.has('Route'));
+assert.ok(symbols.has('Route') && symbols.has('Dobra'));
+assert.equal(html.match(/<use href="#Dobra"/g)?.length, 2, 'Dobra ausente na entrada ou no cabeçalho');
+const logo=html.match(/<symbol id="Dobra"[^>]*>([^]*?)<\/symbol>/)?.[1];
+const favicon=readFileSync(resolve(root,'icone.svg'),'utf8');
+const paths=[...logo.matchAll(/ d="([^"]+)"/g)];
+assert.equal(paths.length,2);
+for(const [,path] of paths) assert.ok(favicon.includes('d="'+path+'"'),'Regere o ícone com scripts/cartoes.mjs');
 for(const match of html.matchAll(/<use href="#(\w+)"/g))assert.ok(symbols.has(match[1]),match[1]);
 for(const file of assets)if(file.endsWith('.js'))assert.doesNotMatch(readFileSync(resolve(root,file),'utf8'),/estudo-ft035|estudo-ft032|Simular entrada com Google/);
 

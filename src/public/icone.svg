@@ -1,5 +1,8 @@
-<!-- Route · Lucide, licença em Sobre e src/assets/icon-licenses.txt -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="96" height="96">
-  <rect width="32" height="32" rx="8" fill="rgb(7, 60, 57)"/>
-  <g transform="translate(4 4)" fill="none" stroke="rgb(158, 235, 205)" stroke-width="2.2" stroke-linecap="round"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"></path><circle cx="18" cy="19" r="3"></circle><circle cx="6" cy="5" r="3"></circle></g>
+<!-- Lucro de Bordo · JeanCarloEM · github.com/LucroDeBordo/core · MPL-2.0 https://mozilla.org/MPL/2.0/ · FT-059 · Gerado por scripts/cartoes.mjs -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="96" height="96">
+  <rect width="120" height="120" rx="29" fill="rgb(7, 60, 57)"/>
+  <g transform="translate(11 8)">
+  <path fill="rgb(86, 200, 170)" d="M3 39H22Q26 39 29 43L49 67L35 85L2 45Q0 42 3 39Z"></path>
+  <path fill="rgb(158, 235, 205)" d="M34 85Q38 90 42 85L93 23Q98 16 90 16H53Q50 16 48 19L36 34H62L25 74Z"></path>
+  </g>
 </svg>

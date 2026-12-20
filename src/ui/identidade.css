@@ -40,8 +40,6 @@
   --headlight:hsl(calc(var(--sun) + 6) 100% 79%);
   --car:hsl(calc(var(--sun) - 7) 94% 62%);
   --taillight:hsl(var(--alert) 76% 54%);
-  --logo:hsl(var(--brand) 81% 22%);
-  --logo-icon:hsl(calc(var(--leaf) - 29) 97% 82%);
   --gain:hsl(calc(var(--leaf) - 7) 85% 83%);
   --gain-ink:hsl(151 54% 15%);
   --loss:hsl(calc(var(--alert) + 17) 98% 84%);
@@ -83,6 +81,9 @@ body {
   --c6:hsl(calc(var(--brand) + 132) 30% 54%);
   --c7:hsl(calc(var(--leaf) - 26) 43% 52%);
   --c8:hsl(calc(var(--sun) - 19) 28% 58%);
+  /* A Dobra usa as duas faces da fita, sem assumir a cor de um resultado. */
+  --dobra-base:var(--hero);
+  --dobra-seta:var(--c0);
 }
 @media screen {
   body.dark {
@@ -103,6 +104,8 @@ body {
     --track:var(--sub);
     --thumb:var(--bg);
     --c0:hsl(var(--brand) 74% 65%);
+    --dobra-base:var(--c1);
+    --dobra-seta:var(--hero-icon);
   }
 }
 @media print {
@@ -110,5 +113,6 @@ body {
     color-scheme:light;
     --ink:#111; --sub:#333; --main:var(--hero); --line:#a6a6a6;
     --paper:white; --bg:white;
+    --dobra-base:var(--ink); --dobra-seta:var(--ink);
   }
 }

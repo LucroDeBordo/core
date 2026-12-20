@@ -1,12 +1,17 @@
 # Lucro de Bordo
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/marca/oficial/simbolo-escuro.svg">
+  <img src="docs/marca/oficial/simbolo-claro.svg" width="84" height="84" alt="Dobra, símbolo do Lucro de Bordo">
+</picture>
+
 O Lucro de Bordo compara receitas, custos e metas do motorista. A tela inicial mostra um exemplo fictício. Use **Novo** para informar seus dados e **Calcular** para atualizar o relatório. As frentes de implementação e os critérios de aceite estão no [resumo de andamento](handoff.md), no [TODO](TODO.ia.md) e no [RCF](RCF.md).
 
 O [guia de ferramentas e gestão](docs/ux/ferramentas.md) explica reservas, hipóteses de tributação, consulta do salário mínimo ao Banco Central e critérios do relatório. A simulação gerencial usa um arquivo próprio. O JSON do cálculo inclui a grade de cenários e os dados v16. Arquivos anteriores continuam aceitos. A tela Sobre reúne autoria e licenças.
 
 O [estudo de interface responsiva](docs/ux/README.md) reúne o protótipo local, os mockups e exemplos A4 com dados fictícios. O app compartilha a interface e o motor. A retomada automática por perfil e a biblioteca nomeada ficam só no estudo. Para recuperar entradas no app, use **Salvar** ou **Editar dados → Cálculos salvos**.
 
-O repositório [LucroDeBordo/core](https://github.com/LucroDeBordo/core) contém a aplicação web e seu motor de cálculo. O pacote `@lucrodebordo/core` é privado. As [propostas de símbolo](docs/marca/README.md) ficam fora do aplicativo.
+O repositório [LucroDeBordo/core](https://github.com/LucroDeBordo/core) contém a aplicação web e seu motor de cálculo. O pacote `@lucrodebordo/core` é privado. A [identidade oficial](docs/marca/README.md) usa a Dobra em verde-petróleo e menta.
 
 ## Domínio e transferência dos cálculos
 
@@ -42,6 +47,6 @@ Para publicar a revisão de `main`, use `npm run publish` em uma árvore limpa e
 
 ### Busca e compartilhamento
 
-O HTML de entrada contém os metadados de busca, a URL canônica e os dados estruturados da aplicação. O [Open Graph](https://ogp.me/) oferece 1200 × 630 e, como alternativa, 1080 × 1080. O cartão amplo usa 1200 × 600. A plataforma decide qual prévia exibir. Para regenerar a arte e o ícone após mudanças na identidade, execute `node scripts/cartoes.mjs` com Chrome, Playwright e Segoe UI e confira o resultado antes de versionar. A publicação usa as imagens estáticas já revisadas.
+O HTML de entrada contém os metadados de busca, a URL canônica e os dados estruturados da aplicação. O [Open Graph](https://ogp.me/) oferece 1200 × 630 e, como alternativa, 1080 × 1080. O cartão amplo usa 1200 × 600. A plataforma decide qual prévia exibir. Para regenerar a arte, os vetores oficiais e o ícone após mudanças na identidade, execute `node scripts/cartoes.mjs` com Chrome, Playwright e Segoe UI e confira o resultado antes de versionar. A publicação usa as imagens estáticas já revisadas.
 
 Autoria de [JeanCarloEM](https://www.jeancarloem.com). [Repositório do projeto](https://github.com/LucroDeBordo/core) · [Licença MPL-2.0](https://www.mozilla.org/MPL/2.0/).

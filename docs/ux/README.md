@@ -1,6 +1,6 @@
 # Lucro de Bordo · Estudo de interface
 
-As capturas históricas mantêm o nome da época. O [estudo de marca](../marca/README.md) apresenta os símbolos em avaliação.
+As capturas históricas mantêm o nome da época. O [guia de marca](../marca/README.md) apresenta as versões oficiais da Dobra e o estudo original.
 
 **Quanto sobra no mês se eu mudar de jornada?** O resumo relaciona essa decisão ao repasse previsto, aos custos e às metas de lucro. A mesma escolha acompanha a consulta das despesas e a impressão.
 
