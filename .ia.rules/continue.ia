@@ -1,6 +1,6 @@
 # Planejador UberX — retomada da FT-001
 
-20/12/2026 · FT-048 concluída. FT-049 e FT-051 em validação humana. FT-050 em entrega de 0.1.14. Ver docs/ux/validacao.md.
+20/12/2026 · FT-048 concluída. FT-049, FT-050 e FT-051 em validação humana. 0.1.14 publicada e verificada em https://uber.jcem.pro/ (a400098). Ver docs/ux/validacao.md.
 
 20/12/2026 · FT-046 concluída. FT-047 em validação humana. Escala semanal de domingo a sábado no estudo e correção da legenda da oferta. Ver docs/ux/validacao.md.
 
@@ -46,5 +46,5 @@ FT-045|nome=Simulações e desempenho|criado_em=2026-12-20T12:38:25-03:00|tipo=i
 FT-047|nome=Semana de trabalho|criado_em=2026-12-20T12:51:45-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Prototipar seleção semanal e corrigir a representação da oferta.|detalhe=.ia.rules/state/fronts/FT-047.ia
 
 FT-049|nome=Produto e UI|criado_em=2026-12-20T13:13:51-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Integrar projeções, entradas, contribuições e semana ao produto.|detalhe=.ia.rules/state/fronts/FT-049.ia
-FT-050|nome=Release e publicação|criado_em=2026-12-20T13:13:51-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Entregar 0.1.14 e verificar o site publicado.|detalhe=.ia.rules/state/fronts/FT-050.ia
+FT-050|nome=Release e publicação|criado_em=2026-12-20T13:13:51-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Entregar 0.1.14 e verificar o site publicado.|detalhe=.ia.rules/state/fronts/FT-050.ia
 FT-051|nome=Busca e compartilhamento|criado_em=2026-12-20T13:27:48-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Entregar metadados e imagens por formato para o site público.|detalhe=.ia.rules/state/fronts/FT-051.ia
