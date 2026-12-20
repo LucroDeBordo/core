@@ -2,11 +2,11 @@
 
 FT-037 · extensão dos §§4, 7 e 8 · FT-038 limitada ao estudo em docs/ux. Sem alteração do arquivo, do produto publicado ou das suas referências.
 
-O assistente DEVE agrupar por experiência e fonte, permitir combinar uma medida de distância e uma de repasse na mesma base e pedir apenas os operandos necessários, sem preencher lacunas com amostras, metas ou padrões. [PENDENTE-CODIGO]
+O assistente DEVE agrupar por experiência e fonte, permitir combinar uma medida de distância e uma de repasse na mesma base e pedir apenas os operandos necessários, sem preencher lacunas com amostras, metas ou padrões. [5802f32]
 
-A prévia DEVE calcular cada saída identificável independentemente, explicar o que falta e distinguir totais, taxas, hipótese, observação e extrapolação, sem divisão por zero nem arredondamento intermediário de apresentação. [PENDENTE-CODIGO]
+A prévia DEVE calcular cada saída identificável independentemente, explicar o que falta e distinguir totais, taxas, hipótese, observação e extrapolação, sem divisão por zero nem arredondamento intermediário de apresentação. [5802f32]
 
-A transferência DEVE exigir revisão explícita de ambos os totais mensais e da origem, preservar o contexto e a edição em caso de cancelamento, manter os demais parâmetros independentes e sinalizar a necessidade de recálculo. [PENDENTE-CODIGO]
+A transferência DEVE exigir revisão explícita de ambos os totais mensais e da origem, preservar o contexto e a edição em caso de cancelamento, manter os demais parâmetros independentes e sinalizar a necessidade de recálculo. [5802f32]
 
 ## Mínimos suficientes
 
