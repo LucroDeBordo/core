@@ -1,6 +1,6 @@
-# Auditoria dos comandos do Planejador
+# Auditoria dos comandos do Lucro de Bordo
 
-132 entradas do package.json no início da auditoria da governança 0.1.16, com 54 execuções diretas do runtime. Foi acrescentada a entrada app:verify, totalizando 133. O cabeçalho original agents-governance@0.1.14-rc5 vinha da identidade npm do manifesto raiz. O consumidor passou a se identificar como planejador-uberx e foi marcado privado no npm. O destino público é Pages.
+132 entradas do package.json no início da auditoria da governança 0.1.16, com 54 execuções diretas do runtime. Foi acrescentada a entrada app:verify, totalizando 133. O cabeçalho original agents-governance@0.1.14-rc5 vinha da identidade npm do manifesto raiz. O consumidor usa o nome `@lucrodebordo/core` e foi marcado privado no npm. O destino público é Pages.
 
 | Comando | Destino ou contrato | Evidência e aplicabilidade |
 | --- | --- | --- |
@@ -46,7 +46,7 @@
 | `agent:build` | alias de agent:dist | Entrada presente. Execução com efeitos depende do cenário e de sua entrada. |
 | `agent:clean` | remove artefatos gerados locais com escopo controlado | Fonte inclui dist, index.json e handoff.md versionado. A entrada clean do aplicativo remove apenas dist. |
 | `agent:verify` | Integridade da governança instalada | VERIFY_CONSUMER_OK para 164 arquivos e 47 nós normativos. O runtime apenas informa o nome do gate do produto. O workflow executa app:verify explicitamente. |
-| `app:verify` | Gate do Planejador | Tipos, lint, suíte, build e conferência de dist em sequência. A primeira falha interrompe o processo. |
+| `app:verify` | Gate do Lucro de Bordo | Tipos, lint, suíte, build e conferência de dist em sequência. A primeira falha interrompe o processo. |
 | `agent:dist` | gera dist/ otimizado com release.json | Entrada presente. Execução com efeitos depende do cenário e de sua entrada. |
 | `agent:index` | gera index.json normativo a partir de src/ | Entrada presente. Execução com efeitos depende do cenário e de sua entrada. |
 | `agent:status` | resume workspace e capacidades agent:* | Execução local: saída 0, 1 linha(s) do comando. |

@@ -1,4 +1,4 @@
-/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
+/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/LucroDeBordo/core · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
 "use strict";
 const semanaNomes=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"];
 const abreviaDia=i=>semanaNomes[i-1].slice(0,3);

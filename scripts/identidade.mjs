@@ -1,9 +1,9 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-034 · _RCF/evolucao.md
+ * github.com/LucroDeBordo/core · FT-034 · _RCF/evolucao.md
  */
 import fs from 'node:fs'
 import {compile} from 'sass'
-const head='/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */\n'
+const head='/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/LucroDeBordo/core · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */\n'
 const save=(name,contents)=>{
  const file='src/ui/'+name
  if(fs.existsSync(file)&&!fs.lstatSync(file).isFile())throw Error(name)

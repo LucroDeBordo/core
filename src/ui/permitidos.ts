@@ -1,5 +1,5 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-022 · _RCF/cenarios.md
+ * github.com/LucroDeBordo/core · FT-022 · _RCF/cenarios.md
  */
 import {hIds,gIds} from './catalogo'
 import {INITIAL_SCENARIOS} from '../domain/initial-scenarios'

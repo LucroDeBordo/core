@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§§4/8.1/8.2, FT-003.16.
+ * Origem: github.com/LucroDeBordo/core; RCF§§4/8.1/8.2, FT-003.16.
  * Autoria: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import { readFileSync } from 'node:fs';

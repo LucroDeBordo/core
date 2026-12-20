@@ -1,6 +1,6 @@
 import * as P from '../ui/pacto'
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-020 · _RCF/gestao.md
+ * github.com/LucroDeBordo/core · FT-020 · _RCF/gestao.md
  */
 import { INITIAL_EVALUATION_CONTEXTS, INITIAL_SCENARIOS } from '../domain/initial-scenarios'
 import { monthlyFixedExpenseSubtotal } from '../components/fixed-expenses'

@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§4/FT-003.37b.2; catálogo provenance-cases.json.
+ * Origem: github.com/LucroDeBordo/core; RCF§4/FT-003.37b.2; catálogo provenance-cases.json.
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  * Gerado pelo harness interno; expectativas vêm do contrato canônico, não do schema executado.
  */

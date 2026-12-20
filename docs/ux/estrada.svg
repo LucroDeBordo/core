@@ -1,7 +1,7 @@
-<!-- MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md -->
+<!-- MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/LucroDeBordo/core · FT-018 · _RCF/prototipo-responsivo.md -->
 <svg data-paleta="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 270" fill="none">
   <style><![CDATA[/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-024 · _RCF/identidade.md
+ * github.com/LucroDeBordo/core · FT-024 · _RCF/identidade.md
  */
 /* Ajuste os matizes em graus. A raiz é compartilhada pelo documento e pela arte. */
 :root {

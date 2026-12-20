@@ -1,4 +1,6 @@
-# Planejador · Estudo de interface
+# Lucro de Bordo · Estudo de interface
+
+As capturas históricas mantêm o nome da época. O [estudo de marca](../marca/README.md) apresenta os símbolos em avaliação.
 
 **Quanto sobra no mês se eu mudar de jornada?** O resumo relaciona essa decisão ao repasse previsto, aos custos e às metas de lucro. A mesma escolha acompanha a consulta das despesas e a impressão.
 
@@ -64,7 +66,7 @@ Use **Abrir** para escolher arquivo ou biblioteca. **Salvar** oferece download c
 
 ## Entrada e privacidade
 
-[![Entrada do Planejador no desktop](mockups/iniciar-estudo.png)](index.html)
+[![Entrada do Lucro de Bordo no desktop](mockups/iniciar-estudo.png)](index.html)
 
 1. Selecione **Entrar na demonstração**. O perfil fictício de Ana Martins permite testar a experiência sem fornecer credenciais. **Sobre e privacidade** fica disponível mesmo antes da entrada.
 2. Confira o aviso. **Recusar e sair** volta à entrada. **Aceitar e continuar** abre o planejador e libera a consulta salarial. Em **Testar outros estados**, experimente cancelamento, janela bloqueada ou falta de conexão.
@@ -196,4 +198,4 @@ A amostra cruza três perfis, quatro jornadas e três metas, com premissas edit�
 
 A ilustração [Estrada](estrada.svg) é original deste estudo. Os 41 símbolos do HTML vêm do Lucide React 1.91.0 já instalado no projeto, com [avisos locais de licença](LICENCA-ICONES.txt). O JavaScript de demonstração permite abertura direta por arquivo. O [adaptador do estudo](modelo.ts) usa as rotinas atuais do projeto e suas [licenças](LICENCAS.md). A aplicação mantém TypeScript, TSX, Sass e o catálogo central.
 
-[Projeto de JeanCarloEM](https://github.com/jcempro/uber) · [MPL-2.0](https://www.mozilla.org/MPL/2.0/) · [Governança](../../AGENTS.md) · [RCF](../../RCF.md)
+[Projeto de JeanCarloEM](https://github.com/LucroDeBordo/core) · [MPL-2.0](https://www.mozilla.org/MPL/2.0/) · [Governança](../../AGENTS.md) · [RCF](../../RCF.md)

@@ -1,6 +1,6 @@
 /**
  * MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§2.
+ * Origem: github.com/LucroDeBordo/core; RCF§2.
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import { defineConfig } from 'vite'
@@ -31,7 +31,7 @@ export default defineConfig({
       output: {
         comments: { legal: true },
         // Inserir depois da minificação preserva a identificação da licença.
-        postBanner: '/*! MPL-2.0 — https://www.mozilla.org/MPL/2.0/ | jcem.pro-uber | RCF§2 */'
+        postBanner: '/*! MPL-2.0 — https://www.mozilla.org/MPL/2.0/ | github.com/LucroDeBordo/core | RCF§2 */'
       }
     }
   }

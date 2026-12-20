@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; FT-014.
+ * Origem: github.com/LucroDeBordo/core; FT-014.
  */
 
 import type { BudgetPeriod } from '../domain/model';

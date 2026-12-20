@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§4/model.ParameterScope, FT-003.39.2.
+ * Origem: github.com/LucroDeBordo/core; RCF§4/model.ParameterScope, FT-003.39.2.
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  * Fixtures sintéticas: identidade literal e dependências do contrato canônico.
  */

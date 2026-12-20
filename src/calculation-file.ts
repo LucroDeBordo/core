@@ -1,4 +1,4 @@
-/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §4.2 · FT-016. */
+/** MPL-2.0 · JeanCarloEM · github.com/LucroDeBordo/core · RCF §4.2 · FT-016. */
 import * as v from 'valibot';
 import { createCalculationInputs, type CalculationInputs } from './calculation-inputs';
 import { inspectCalculationInputs } from './calculation-validation';

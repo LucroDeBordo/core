@@ -1,4 +1,4 @@
-/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
+/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/LucroDeBordo/core · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
 "use strict";
 const editor=el("editor"), operacao=el("operacao");
 let grupo="fixos", ocultar=false, temporizador;
@@ -463,7 +463,7 @@ function salvar() {
   const arq=serializar();
   if(arq.status!=="ready") return mensagem("Não foi possível salvar",esc(arq.reason));
   const a=document.createElement("a");
-  a.download=`planejador-calculo-${doc.competence||"rascunho"}-${doc.calculationId.slice(0,8)}.json`;
+  a.download=`lucro-de-bordo-calculo-${doc.competence||"rascunho"}-${doc.calculationId.slice(0,8)}.json`;
   a.href=URL.createObjectURL(new Blob([arq.text],{type:"application/json"}));
   document.body.append(a);
   a.click();

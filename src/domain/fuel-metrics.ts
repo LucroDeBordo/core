@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§6.1, FT-003.32.
+ * Origem: github.com/LucroDeBordo/core; RCF§6.1, FT-003.32.
  * Autoria: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import type {FuelConfiguration,NumericParameter} from './model';

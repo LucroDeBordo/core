@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§§4/5/7/8, FT-003.8a/003.8b/003.8c, autoria JeanCarloEM <jeancarlo@jeancarloem.com>.
+ * Origem: github.com/LucroDeBordo/core; RCF§§4/5/7/8, FT-003.8a/003.8b/003.8c, autoria JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 
 import type { Provenance, BudgetPeriod } from './model';

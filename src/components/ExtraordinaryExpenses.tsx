@@ -1,4 +1,4 @@
-/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · FT-012/014/016 · RCF §§8.1 e 10. */
+/** MPL-2.0 · JeanCarloEM · github.com/LucroDeBordo/core · FT-012/014/016 · RCF §§8.1 e 10. */
 import { SalaryEntry } from './FinancialPlan';
 import type { Metric } from '../domain/planning-arithmetic';
 import { extraordinaryBreakdown, extraordinaryCategories, extraordinaryItemCost, extraordinaryLabels, monthlyExtraordinaryCost,

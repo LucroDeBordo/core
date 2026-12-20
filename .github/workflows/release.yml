@@ -1,16 +1,16 @@
-name: Release do Planejador
+name: Release do Lucro de Bordo
 on:
   push:
     branches: [dev]
     paths: [release]
 permissions: {}
 concurrency:
-  group: planejador-release
+  group: lucro-de-bordo-release
   cancel-in-progress: false
 jobs:
   release:
     if: >-
-      github.repository == 'jcempro/uber' && startsWith(github.event.head_commit.message, 'chore: aciona release v')
+      github.repository == 'LucroDeBordo/core' && startsWith(github.event.head_commit.message, 'chore: aciona release v')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

@@ -1,0 +1,74 @@
+/* Lucro de Bordo · JeanCarloEM · github.com/LucroDeBordo/core · MPL-2.0 https://mozilla.org/MPL/2.0/ · _RCF/identidade.md · FT-057 */
+* {box-sizing:border-box}
+body{margin:0;background:#fafaf8;color:#191d24;font:1rem/1.4 "Segoe UI",Arial,sans-serif}
+main{width:min(100%,76rem);margin:auto;padding:0 clamp(1rem,4vw,3rem) 5rem}
+section,article{min-width:0}
+header,.strip,footer,footer div{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+header{padding:2.4rem 0 1.7rem;align-items:end}
+header p{margin:0;text-align:right;color:#53595f;font-size:.91rem}
+h1,h2{margin:.45rem 0 0;line-height:1.06;letter-spacing:-.052em;font-size:clamp(2rem,4vw,3.4rem)}
+.label{font-size:.72rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+header .label{color:#59616b}
+nav,.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+a{color:inherit;text-underline-offset:.22em}
+a:focus-visible{outline:.22rem solid #0868cf;outline-offset:.22rem}
+nav a{color:var(--deep);text-decoration:none;display:block;overflow:hidden;border-radius:1.1rem}
+.face{background:var(--bg);position:relative;display:grid;place-items:center;aspect-ratio:2.14}
+.face span{position:absolute;top:1.2rem;left:1.5rem}
+.face span+span{left:auto;right:1.5rem;top:.85rem;font-size:1.4rem}
+.face img{width:28%;margin-top:3%}
+nav a:hover .face img{transform:scale(1.05)}
+.strip,.night{background:var(--deep)}
+.strip{padding:1.12rem 1.45rem}
+.strip img:first-child{width:42%}
+.neg{filter:brightness(0) invert(1);width:1.55rem}
+article{margin-top:5rem;border-top:1px solid #cfd3d6}
+article header{color:var(--deep);padding-bottom:.8rem}
+article>p{max-width:62ch;margin:0 0 1.6rem;font-size:1.12rem;color:#42484d}
+.grid section{border-radius:1rem;overflow:hidden}
+.paper,.surface{aspect-ratio:1.65;display:flex;flex-direction:column;justify-content:center}
+.paper,.sizes{background:#fff;border:1px solid #e3e4e6}
+.paper{padding:8%;color:var(--deep)}
+.paper img{width:55%}
+.line{width:100%;height:1px;background:#d8dadd;margin:6% 0 5%}
+.paper strong{font-size:clamp(1.6rem,3.6vw,3rem);letter-spacing:-.05em}
+.legend,figcaption{font-size:.85rem;color:#505861}
+.night{display:grid;place-items:center;padding:2rem}
+.night img{width:70%}
+.sizes{display:flex;align-items:end;justify-content:space-evenly;gap:.4rem;padding:1.45rem .6rem;flex-wrap:wrap}
+figure{margin:0;text-align:center}
+figcaption{font-size:.76rem;margin-top:.4rem}
+.surface{background:radial-gradient(ellipse at 12% 0%,var(--ink),transparent 86%),var(--deep);position:relative;align-items:center;isolation:isolate}
+.surface .label{position:absolute;bottom:1rem;left:1.5rem;color:white;font-size:.63rem}
+/* Cada cópia usa a silhueta real. As camadas formam a borda de uma peça em perspectiva. */
+.tile{position:relative;width:32%;aspect-ratio:1;transform:perspective(42rem) rotateX(33deg) rotateZ(-24deg) translate(1%,-10%)}
+.tile img{position:absolute;width:100%;inset:0;transform:translateY(calc((8 - var(--d)) * 1%));filter:brightness(0) invert(calc(33% + var(--d)*4%))}
+.tile img:first-child{filter:brightness(0) drop-shadow(0 1.15rem .85rem #0009) drop-shadow(0 .32rem .16rem #0008)}
+.tile img:last-child{filter:brightness(0) invert(.97) drop-shadow(0 .1rem .08rem #fff8)}
+footer{padding:1.35rem 0;flex-wrap:wrap;font-size:.92rem;color:var(--deep)}
+footer div{flex-wrap:wrap;gap:.8rem}
+@media(max-width:46rem){
+nav,.grid{grid-template-columns:1fr}
+header{padding-top:1.6rem;flex-wrap:wrap}
+header p{display:none}
+.face{aspect-ratio:1.8}
+.face img{margin-top:7%;width:32%}
+.strip img:first-child{width:55%}
+.paper,.surface{aspect-ratio:1.42}
+footer{display:grid}footer div{justify-content:start}
+article{margin-top:2rem}
+}
+@page{size:A4;margin:13mm}
+@media print{
+body{print-color-adjust:exact;background:white;font-size:10pt}
+main{padding:0}
+nav,.grid{grid-template-columns:1fr 1fr}
+article{break-before:page;margin:0}
+.face{aspect-ratio:1.25}
+.face img{width:45%}
+.paper,.surface{aspect-ratio:1.1}
+header a,footer,.face span+span{display:none}
+.strip img:first-child{width:70%}
+.strip{padding:.95rem}
+.neg{width:1.1rem}
+}

@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§8.2, FT-003.40.1a.
+ * Origem: github.com/LucroDeBordo/core; RCF§8.2, FT-003.40.1a.
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import { inspectExactLimits, type ExactLimits } from './exact-budget';

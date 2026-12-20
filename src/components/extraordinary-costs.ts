@@ -1,4 +1,4 @@
-/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §§6.2 e 8.1 · FT-012/016. */
+/** MPL-2.0 · JeanCarloEM · github.com/LucroDeBordo/core · RCF §§6.2 e 8.1 · FT-012/016. */
 import { planningArithmetic, type Metric } from '../domain/planning-arithmetic';
 import { NUMERIC_RULES } from '../domain/validation';
 import { parseSimulationInput } from './simulation-input';

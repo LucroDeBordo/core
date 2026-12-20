@@ -1,6 +1,6 @@
 import type { Semana } from '../ui/semana'
 import * as P from '../ui/pacto'
-/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §§7, 8 e 10 · FT-004.7b. */
+/** MPL-2.0 · JeanCarloEM · github.com/LucroDeBordo/core · RCF §§7, 8 e 10 · FT-004.7b. */
 import type { Metric } from '../domain/planning-arithmetic';
 import { projectDriverRevenue } from '../domain/projected-driver-revenue';
 import { maxSimulationTextLength, parseSimulationInput } from './simulation-input';

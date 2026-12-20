@@ -1,5 +1,5 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-040 · _RCF/jornadas.md
+ * github.com/LucroDeBordo/core · FT-040 · _RCF/jornadas.md
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'

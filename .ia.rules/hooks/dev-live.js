@@ -7,7 +7,7 @@ exports.execute = async function ({ args, configuration, rootDir }) {
   execFileSync(process.execPath, [join(rootDir, 'scripts/check-runtime.mts')], { stdio: 'inherit' });
   const { host, port, protocol, proxy, reload } = configuration.devLive;
   if (protocol !== 'http' || proxy !== '' || reload !== 'watch') {
-    throw new Error('O Planejador usa HTTP direto com recarga por alteração. Confira devLive.');
+    throw new Error('O Lucro de Bordo usa HTTP direto com recarga por alteração. Confira devLive.');
   }
   if (typeof host !== 'string' || !host || !Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('Host ou porta devLive inválidos.');

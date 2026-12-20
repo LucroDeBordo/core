@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0
- * Origem: repositório jcem.pro-uber.
+ * Origem: repositório github.com/LucroDeBordo/core.
  * @author JeanCarloEM <jeancarlo@jeancarloem.com>
  * @see {@link https://www.mozilla.org/MPL/2.0/}
  * @see RCF§2, RCF§10

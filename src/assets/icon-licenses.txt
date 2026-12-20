@@ -1,4 +1,4 @@
-Ícones distribuídos com o Planejador UberX
+Ícones distribuídos com o Lucro de Bordo
 
 Fluent UI System Icons — document_add_24_regular (Microsoft)
 https://github.com/microsoft/fluentui-system-icons

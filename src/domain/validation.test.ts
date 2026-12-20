@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§§2/4, FT-003.3; oráculos numeric-validation-unit.md.
+ * Origem: github.com/LucroDeBordo/core; RCF§§2/4, FT-003.3; oráculos numeric-validation-unit.md.
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import { describe, expect, it } from 'vitest';

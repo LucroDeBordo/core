@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: MPL-2.0
  * Fonte: FT-003.45.2 — proposta de captura estrutural de reconhecimento
- * Contexto: D:\trampo\jcem.pro-uber
+ * Contexto: github.com/LucroDeBordo/core
  * Geração: read-only, sem ferramentas, sem aplicação/teste
  */
 

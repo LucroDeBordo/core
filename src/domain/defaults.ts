@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§§4/5/6.1/6.2/7/8/11, FT-003.5/003.7/003.9/003.10.
+ * Origem: github.com/LucroDeBordo/core; RCF§§4/5/6.1/6.2/7/8/11, FT-003.5/003.7/003.9/003.10.
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import type { DecimalText, Provenance, CostNature, CostRecognition, Vehicle, FuelConfiguration, NumericParameter } from './model';

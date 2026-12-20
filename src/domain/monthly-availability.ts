@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§7.2, FT-003.24b.
+ * Origem: github.com/LucroDeBordo/core; RCF§7.2, FT-003.24b.
  * Autoria: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import type { ExactRational } from './exact';

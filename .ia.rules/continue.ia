@@ -10,7 +10,7 @@
 
 20/12/2026 · FT-042 concluída e FT-043 em validação humana. Ver _RCF/dizimo.md e docs/ux/validacao.md. Somente protótipo e normas.
 
-20/12/2026 · FT-039 concluída. FTs 040 e 041 em validação humana do Planejador. Ver docs/ux/auditoria.md. Sem alterações no produto ou nova publicação.
+20/12/2026 · FT-039 concluída. FTs 040 e 041 em validação humana do Lucro de Bordo. Ver docs/ux/auditoria.md. Sem alterações no produto ou nova publicação.
 
 19/12/2026 · FT-037 concluída e FT-038 em validação humana apenas no estudo. Ver docs/ux/README.md e docs/ux/validacao.md. Sem nova publicação.
 
@@ -42,7 +42,7 @@ FT-035|nome=Acervo da demonstração|criado_em=2026-12-18T20:07:18-03:00|tipo=im
 FT-036|nome=Verificação e Pages|criado_em=2026-12-18T20:07:18-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Verificar a integração e publicar pelo fluxo existente.|detalhe=.ia.rules/state/fronts/FT-036.ia
 FT-038|nome=Assistente de premissas|criado_em=2026-12-19T22:14:17-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Prototipar derivação parcial, revisão e uso no cálculo.|detalhe=.ia.rules/state/fronts/FT-038.ia
 FT-040|nome=Assistente progressivo|criado_em=2026-12-20T04:10:35-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Projetar variações com origem e confirmação.|detalhe=.ia.rules/state/fronts/FT-040.ia
-FT-041|nome=Auditoria do Planejador|criado_em=2026-12-20T04:10:35-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Revisar e validar fluxos do protótipo.|detalhe=.ia.rules/state/fronts/FT-041.ia
+FT-041|nome=Auditoria do Lucro de Bordo|criado_em=2026-12-20T04:10:35-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Revisar e validar fluxos do protótipo.|detalhe=.ia.rules/state/fronts/FT-041.ia
 FT-043|nome=Deduções opcionais|criado_em=2026-12-20T12:13:38-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Comparar custos por jornada e separar oferta e dízimo.|detalhe=.ia.rules/state/fronts/FT-043.ia
 FT-045|nome=Simulações e desempenho|criado_em=2026-12-20T12:38:25-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Verificar as projeções e otimizar o cálculo e a comparação no protótipo.|detalhe=.ia.rules/state/fronts/FT-045.ia
 FT-047|nome=Semana de trabalho|criado_em=2026-12-20T12:51:45-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Prototipar seleção semanal e corrigir a representação da oferta.|detalhe=.ia.rules/state/fronts/FT-047.ia
@@ -52,5 +52,5 @@ FT-050|nome=Release e publicação|criado_em=2026-12-20T13:13:51-03:00|tipo=impl
 FT-051|nome=Busca e compartilhamento|criado_em=2026-12-20T13:27:48-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Entregar metadados e imagens por formato para o site público.|detalhe=.ia.rules/state/fronts/FT-051.ia
 
 FT-053|nome=Login Google e conferência de cenários|criado_em=2026-12-20T14:03:46-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Validar as projeções públicas e ativar login na entrega com Firebase configurado.|detalhe=.ia.rules/state/fronts/FT-053.ia
-FT-056|nome=Identidade do produto|criado_em=2026-12-20T14:47:01-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Atualizar origem, metadados, site e documentação.|detalhe=.ia.rules/state/fronts/FT-056.ia
-FT-057|nome=Estudo de símbolos|criado_em=2026-12-20T14:47:02-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Comparar símbolos e assinaturas sem promover uma marca gráfica.|detalhe=.ia.rules/state/fronts/FT-057.ia
+FT-056|nome=Identidade do produto|criado_em=2026-12-20T14:47:01-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Atualizar origem, metadados, site e documentação.|detalhe=.ia.rules/state/fronts/FT-056.ia
+FT-057|nome=Estudo de símbolos|criado_em=2026-12-20T14:47:02-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Comparar símbolos e assinaturas sem promover uma marca gráfica.|detalhe=.ia.rules/state/fronts/FT-057.ia

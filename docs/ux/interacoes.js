@@ -1,4 +1,4 @@
-/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
+/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/LucroDeBordo/core · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */
 "use strict";
 const el = id => document.getElementById(id);
 const icone = Motor.icone;
@@ -148,7 +148,7 @@ function relatorio(d) {
   const x=atual(),e=dados().fuel.ethanol;
   const linhas=parcelas(d);
   const extras=x.excludedGroups?.extraordinary?{}:x.extraordinaryByMonth?.[doc.competence]||{};
-  return `<div class="letterhead">${icone("Route")}Planejador <small>${origem} · ${mes()}</small></div>
+  return `<div class="letterhead">${icone("Route")}Lucro de Bordo <small>${origem} · ${mes()}</small></div>
     <h2>Orçamento mensal</h2><p>${resumoContexto()} · S = ${moeda(grade.salary.amount)} (${grade.salary.month})</p>
     <div class="result">Lucro líquido projetado <strong>${reais(d.lucro)}</strong></div>
     <p>${d.margem==null?"Margem indefinida":'Margem de '+d.margem+'%'} sobre o repasse projetado ao motorista. ${analitico?"Meta · "+reais(d.meta)+" · "+situacao(d.saldo,d.sinal):""}</p>

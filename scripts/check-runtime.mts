@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§2.
+ * Origem: github.com/LucroDeBordo/core; RCF§2.
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  *
  * Uso: node scripts/check-runtime.mts [--help].

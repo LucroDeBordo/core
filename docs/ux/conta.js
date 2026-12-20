@@ -1,5 +1,5 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-032 · _RCF/identidade.md · demonstração isolada
+ * github.com/LucroDeBordo/core · FT-032 · _RCF/identidade.md · demonstração isolada
  */
 "use strict";
 /** Máquina visual isolada. Nenhuma URL, cookie ou dado persistido autentica um visitante. */

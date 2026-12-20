@@ -1,5 +1,5 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-035 · _RCF/evolucao.md
+ * github.com/LucroDeBordo/core · FT-035 · _RCF/evolucao.md
  */
 "use strict";
 /** Dois perfis fictícios. O acervo desta experiência não integra o build do aplicativo. */

@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§§4/6.2, FT-003.38b.1a.
+ * Origem: github.com/LucroDeBordo/core; RCF§§4/6.2, FT-003.38b.1a.
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import { check, literal, pipe, strictObject, string, type GenericSchema } from 'valibot';

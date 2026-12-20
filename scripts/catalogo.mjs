@@ -1,5 +1,5 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-034 · _RCF/evolucao.md
+ * github.com/LucroDeBordo/core · FT-034 · _RCF/evolucao.md
  */
 import {readFileSync} from 'node:fs'
 import {normalizePath} from 'vite'
@@ -11,7 +11,7 @@ export default {
   /** Incorporar somente os símbolos registrados. Os ícones permanecem locais no HTML final. */
   transformIndexHtml(html){
     const symbols=readFileSync(new URL('../src/assets/simbolos.svg',import.meta.url),'utf8')
-    return html.replace('  <!-- simbolos-do-planejador -->',symbols.trimEnd())
+    return html.replace('  <!-- simbolos-lucro-de-bordo -->',symbols.trimEnd())
   },
   resolveId(id,from=''){
     const file=from.replaceAll('\\','/')

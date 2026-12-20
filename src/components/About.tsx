@@ -1,5 +1,5 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-020 · _RCF/gestao.md
+ * github.com/LucroDeBordo/core · FT-020 · _RCF/gestao.md
  */
 import notices from '../assets/icon-licenses.txt?raw'
 import react from '../../node_modules/react/LICENSE?raw'
@@ -25,10 +25,10 @@ export function About({study=false}:{study?:boolean}){
   return <dialog className="about-screen" id="about-screen" aria-labelledby="about-title">
     <div><form method="dialog"><button type="submit" aria-label="Fechar Sobre">Fechar</button></form>
     <small>Sobre o projeto</small>
-    <h2 id="about-title">Planejador UberX</h2>
+    <h2 id="about-title">Lucro de Bordo</h2>
     <p>Planejamento de custos, jornadas e resultados mensais.</p>
     <p>Criação original de <a href="https://www.jeancarloem.com" target="_blank" rel="noreferrer">JeanCarloEM</a></p>
-    <p><a href="https://github.com/jcempro/uber" target="_blank" rel="noreferrer">Código-fonte no GitHub ↗</a> · <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noreferrer">MPL-2.0</a></p>
+    <p><a href="https://github.com/LucroDeBordo/core" target="_blank" rel="noreferrer">Código-fonte no GitHub ↗</a> · <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noreferrer">MPL-2.0</a></p>
     <h3>Créditos e licenças</h3>
     <p>Interface com React. Cálculos com Decimal.js e Fraction.js. Validação com Valibot.</p>
     <p>Fluent UI System Icons, Bootstrap Icons via Iconify, Lucide e Font Awesome Free. <a href="https://fontawesome.com/icons/floppy-disk" target="_blank" rel="noreferrer">Floppy Disk</a> de Fonticons, Inc., sem alterações · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p>

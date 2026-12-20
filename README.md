@@ -1,22 +1,30 @@
-# Planejador UberX
+# Lucro de Bordo
 
-O [Planejador UberX](https://uber.jcem.pro/) compara receitas, custos e metas do motorista. A tela inicial mostra um exemplo fictício. Use **Novo** para informar seus dados e **Calcular** para atualizar o relatório. As frentes de implementação e os critérios de aceite estão no [resumo de andamento](handoff.md), no [TODO](TODO.ia.md) e no [RCF](RCF.md).
+O Lucro de Bordo compara receitas, custos e metas do motorista. A tela inicial mostra um exemplo fictício. Use **Novo** para informar seus dados e **Calcular** para atualizar o relatório. As frentes de implementação e os critérios de aceite estão no [resumo de andamento](handoff.md), no [TODO](TODO.ia.md) e no [RCF](RCF.md).
 
 O [guia de ferramentas e gestão](docs/ux/ferramentas.md) explica reservas, hipóteses de tributação, consulta do salário mínimo ao Banco Central e critérios do relatório. A simulação gerencial usa um arquivo próprio. O JSON do cálculo inclui a grade de cenários e os dados v16. Arquivos anteriores continuam aceitos. A tela Sobre reúne autoria e licenças.
 
 O [estudo de interface responsiva](docs/ux/README.md) reúne o protótipo local, os mockups e exemplos A4 com dados fictícios. O app compartilha a interface e o motor. A retomada automática por perfil e a biblioteca nomeada ficam só no estudo. Para recuperar entradas no app, use **Salvar** ou **Editar dados → Cálculos salvos**.
 
+O repositório [LucroDeBordo/core](https://github.com/LucroDeBordo/core) contém a aplicação web e seu motor de cálculo. O pacote `@lucrodebordo/core` é privado. As [propostas de símbolo](docs/marca/README.md) ficam fora do aplicativo.
+
+## Domínio e transferência dos cálculos
+
+O endereço oficial é `https://lucrodebordo.jcem.pro/`. Antes da publicação, confirme o DNS, o domínio personalizado no GitHub Pages, o certificado HTTPS e a autorização no Firebase. O endereço configurado no código não comprova que esses serviços estejam ativos.
+
+O navegador separa os dados de cada endereço. Antes da troca, exporte cada cálculo em **Salvar → Baixar arquivo JSON** e guarde as hipóteses de **Reservas** à parte. No novo endereço, entre novamente e importe os arquivos. O formato dos cálculos foi mantido.
+
 ## Acesso e privacidade
 
-O build de produção exige uma conta Google antes do aviso essencial. O servidor local de desenvolvimento aceita entrada sem login em localhost e nos endereços de loopback. O Planejador calcula no navegador. O Firebase e o Google processam a identificação e os dados de conexão. A sessão vale na aba ou, se você marcar **Permanecer conectado**, por até 30 dias no dispositivo pessoal. Saia ao terminar em computadores compartilhados. A consulta ao Banco Central usa cache por até 30 dias na mesma competência.
+O build de produção exige uma conta Google antes do aviso essencial. O servidor local de desenvolvimento aceita entrada sem login em localhost e nos endereços de loopback. O Lucro de Bordo calcula no navegador. O Firebase e o Google processam a identificação e os dados de conexão. A sessão vale na aba ou, se você marcar **Permanecer conectado**, por até 30 dias no dispositivo pessoal. Saia ao terminar em computadores compartilhados. A consulta ao Banco Central usa cache por até 30 dias na mesma competência.
 
-### Configurar o Firebase para o Planejador
+### Configurar o Firebase para o Lucro de Bordo
 
 1. No [Console Firebase](https://console.firebase.google.com/), abra o projeto existente ou crie um no plano [Spark](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans?hl=pt-br). Analytics é dispensável.
-2. Em **Visão geral do projeto → Adicionar app → Web (</>)**, registre o app como **Planejador**. Se já existe, selecione-o. Mantenha o GitHub Pages como hospedagem.
+2. Em **Visão geral do projeto → Adicionar app → Web (</>)**, registre o app como **Lucro de Bordo**. Se já existe, selecione-o. Mantenha o GitHub Pages como hospedagem.
 3. Em **Authentication → Começar → Método de login**, escolha [Google](https://firebase.google.com/docs/auth/web/google-signin?hl=pt-br), ative, escolha o e-mail de suporte e salve. Para editar, reabra o provedor.
-4. Em **Authentication → Configurações → Domínios autorizados**, adicione `uber.jcem.pro` sem protocolo nem barra. Mantenha os domínios padrão do Firebase.
-5. Na engrenagem **Configurações do projeto → Geral → Seus apps**, selecione o app Web e localize **Configuração do SDK → Config**. Copie para [src/config/acesso.ts](src/config/acesso.ts) apenas `projectId`, `apiKey`, `authDomain` e `appId` desse app. Preserve o `authDomain` fornecido pelo Firebase. O campo `origem` continua `https://uber.jcem.pro`. Use apenas [configuração Web pública](https://firebase.google.com/docs/projects/api-keys?hl=pt-br). Nunca grave senha, token, segredo OAuth, certificado ou chave de conta de serviço.
+4. Em **Authentication → Configurações → Domínios autorizados**, adicione `lucrodebordo.jcem.pro` sem protocolo nem barra. Mantenha os domínios padrão do Firebase.
+5. Na engrenagem **Configurações do projeto → Geral → Seus apps**, selecione o app Web e localize **Configuração do SDK → Config**. Copie para [src/config/acesso.ts](src/config/acesso.ts) apenas `projectId`, `apiKey`, `authDomain` e `appId` desse app. Preserve o `authDomain` fornecido pelo Firebase. O campo `origem` deve ser `https://lucrodebordo.jcem.pro`. Use apenas [configuração Web pública](https://firebase.google.com/docs/projects/api-keys?hl=pt-br). Nunca grave senha, token, segredo OAuth, certificado ou chave de conta de serviço.
 
 Antes da entrega, confira o projeto e o domínio no console. `node scripts/verificar-login.mjs` confere a estrutura local. Os fluxos de release e publicação param se a configuração obrigatória estiver incompleta. Esse teste não comprova habilitação do Google. Após publicar, confira a tela sem sessão com `node scripts/conferir-site.mjs --publicado --entrada`. Em janela privada, entre com Google, aceite, recarregue e saia. Confira que o acesso volta a ser bloqueado. Os cálculos sem provedor continuam testáveis com `node scripts/conferir-site.mjs --desenvolvimento`. Os testes de navegador usam Chrome e Playwright.
 
@@ -32,8 +40,8 @@ Para uma versão estável, ajuste o manifesto, o lockfile e `scripts/notas.json`
 
 Para publicar a revisão de `main`, use `npm run publish` em uma árvore limpa e sincronizada, com a CLI `gh` autenticada no repositório. O comando acompanha a execução do workflow até o resultado da verificação pública. O runner instala o Node fixado, executa os testes e empacota exclusivamente `dist/` para o GitHub Pages.
 
-Autoria de [JeanCarloEM](https://www.jeancarloem.com). [Repositório do projeto](https://github.com/jcempro/uber) · [Licença MPL-2.0](https://www.mozilla.org/MPL/2.0/).
-
 ### Busca e compartilhamento
 
 O HTML de entrada contém os metadados de busca, a URL canônica e os dados estruturados da aplicação. O [Open Graph](https://ogp.me/) oferece 1200 × 630 e, como alternativa, 1080 × 1080. O cartão amplo usa 1200 × 600. A plataforma decide qual prévia exibir. Para regenerar a arte e o ícone após mudanças na identidade, execute `node scripts/cartoes.mjs` com Chrome, Playwright e Segoe UI e confira o resultado antes de versionar. A publicação usa as imagens estáticas já revisadas.
+
+Autoria de [JeanCarloEM](https://www.jeancarloem.com). [Repositório do projeto](https://github.com/LucroDeBordo/core) · [Licença MPL-2.0](https://www.mozilla.org/MPL/2.0/).

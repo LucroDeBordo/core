@@ -1,4 +1,4 @@
-# Planejador · auditoria da experiência
+# Lucro de Bordo · auditoria da experiência
 
 FT-039 a FT-041 · 20/12/2026 · [pedido](../../.ia.rules/state/requests/FT-039/request.md) e [identidade confirmada](../../.ia.rules/state/requests/FT-039/adendo-01.md) · [abrir estudo](index.html). Esta revisão trata do protótipo local. Nenhuma mudança de produção ou implantação.
 

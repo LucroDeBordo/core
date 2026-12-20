@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; FT-003.44.5.1b.
+ * Origem: github.com/LucroDeBordo/core; FT-003.44.5.1b.
  * Expectativas literais do contrato original, não calculadas pela implementação.
  */
 import { describe, it, expect } from 'vitest';

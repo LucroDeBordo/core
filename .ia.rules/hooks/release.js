@@ -21,7 +21,7 @@ exports.prepare = ({payload:{version}}) => {
   assert.match(version,/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
   for(const metadata of [pkg,lock,lock.packages['']]){
     assert.equal(metadata.version,version)
-    assert.equal(metadata.name,'planejador-uberx')
+    assert.equal(metadata.name,'@lucrodebordo/core')
   }
   assert.ok(pkg.private && pkg.license==='MPL-2.0')
   return {version,site:pkg.homepage}

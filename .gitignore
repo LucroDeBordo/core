@@ -240,7 +240,7 @@
 /agents-governance-backups/
 # END agents-governance managed
 
-# Hooks específicos do Planejador, consumidos pelo ciclo de vida instalado.
+# Hooks específicos do Lucro de Bordo, consumidos pelo ciclo de vida instalado.
 !/.ia.rules/hooks/
 !/.ia.rules/hooks/dev-live.js
 !/.ia.rules/hooks/publish.js

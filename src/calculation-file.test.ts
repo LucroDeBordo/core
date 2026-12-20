@@ -1,4 +1,4 @@
-/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §4.2 · FT-016. */
+/** MPL-2.0 · JeanCarloEM · github.com/LucroDeBordo/core · RCF §4.2 · FT-016. */
 import { emptyFlowDraft } from './components/offer-flow-draft';
 import { expect, it } from 'vitest';
 import { maxCalculationFileBytes, newCalculationDocument, readCalculationFile, writeCalculationFile } from './calculation-file';

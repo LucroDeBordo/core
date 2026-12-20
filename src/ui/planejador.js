@@ -1,9 +1,9 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-034 · _RCF/evolucao.md
+ * github.com/LucroDeBordo/core · FT-034 · _RCF/evolucao.md
  */
 /** Uma instância por página. O acesso libera a primeira projeção. */
 export function montar(Motor){
-/* MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md */
+/* MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/LucroDeBordo/core · FT-018 · _RCF/prototipo-responsivo.md */
 
 /* módulo: interacoes */
 const el = id => document.getElementById(id);
@@ -154,7 +154,7 @@ function relatorio(d) {
   const x=atual(),e=dados().fuel.ethanol;
   const linhas=parcelas(d);
   const extras=x.excludedGroups?.extraordinary?{}:x.extraordinaryByMonth?.[doc.competence]||{};
-  return `<div class="letterhead">${icone("Route")}Planejador <small>${origem} · ${mes()}</small></div>
+  return `<div class="letterhead">${icone("Route")}Lucro de Bordo <small>${origem} · ${mes()}</small></div>
     <h2>Orçamento mensal</h2><p>${resumoContexto()} · S = ${moeda(grade.salary.amount)} (${grade.salary.month})</p>
     <div class="result">Lucro líquido projetado <strong>${reais(d.lucro)}</strong></div>
     <p>${d.margem==null?"Margem indefinida":'Margem de '+d.margem+'%'} sobre o repasse projetado ao motorista. ${analitico?"Meta · "+reais(d.meta)+" · "+situacao(d.saldo,d.sinal):""}</p>
@@ -330,7 +330,7 @@ function gerenciar(){
   };
 }
 
-/* MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-018 · _RCF/prototipo-responsivo.md */
+/* MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/LucroDeBordo/core · FT-018 · _RCF/prototipo-responsivo.md */
 
 /* módulo: editores */
 const editor=el("editor"), operacao=el("operacao");
@@ -796,7 +796,7 @@ function salvar() {
   const arq=serializar();
   if(arq.status!=="ready") return mensagem("Não foi possível salvar",esc(arq.reason));
   const a=document.createElement("a");
-  a.download=`planejador-calculo-${doc.competence||"rascunho"}-${doc.calculationId.slice(0,8)}.json`;
+  a.download=`lucro-de-bordo-calculo-${doc.competence||"rascunho"}-${doc.calculationId.slice(0,8)}.json`;
   a.href=URL.createObjectURL(new Blob([arq.text],{type:"application/json"}));
   document.body.append(a);
   a.click();
@@ -1308,7 +1308,7 @@ function abrirPremissas(novo) {
     if(novo)opcoes.unshift(opcoes.pop());
     const itens=opcoes.map(([id,[icon,nome,desc]])=>
       acao("origem",`<span>${nome}<small>${desc}</small></span>${icone("ChevronRight")}`,icon,"atalho",`data-origem="${id}"`)).join("");
-    painel(novo?"Novo cálculo":"Premissas","Quais dados você tem em mãos?",passos(1)+liga("explicar","Quero ajuda com os termos",ajuda,"Você escolhe a fonte. O Planejador pede só o que falta.")+
+    painel(novo?"Novo cálculo":"Premissas","Quais dados você tem em mãos?",passos(1)+liga("explicar","Quero ajuda com os termos",ajuda,"Você escolhe a fonte. O Lucro de Bordo pede só o que falta.")+
       `<div class="fontes">${atualizavel?acao("reusar",`<span>Partir do mês atual<small>${duracao(grade.hours[jornada()])} h/d · ${esc(atual().totalDistanceKm)} km · ${moeda(atual().revenue)}</small></span>${icone("ChevronRight")}`,"Repeat2","atalho"):""}${itens}</div>`+(novo?"":acao("direto","Revisar valores atuais","Pencil")));
     for(const botao of editor.querySelectorAll("[data-origem]"))botao.onclick=()=>{
       ajuda=el("explicar").checked;

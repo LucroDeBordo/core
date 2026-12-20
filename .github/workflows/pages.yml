@@ -1,5 +1,5 @@
-name: Planejador no Pages
-run-name: Publicação do Planejador ${{ inputs.request_id || github.sha }}
+name: Lucro de Bordo no Pages
+run-name: Publicação do Lucro de Bordo ${{ inputs.request_id || github.sha }}
 on:
   workflow_dispatch:
     inputs:
@@ -13,7 +13,7 @@ on:
         required: false
 permissions: {}
 concurrency:
-  group: planejador-pages
+  group: lucro-de-bordo-pages
   cancel-in-progress: false
 jobs:
   build:
@@ -87,7 +87,7 @@ jobs:
           set -euo pipefail
           base="repos/$GITHUB_REPOSITORY/pages"
           url=$(gh api "$base" --jq '.html_url')
-          [[ "$url" == https://* ]]
+          [[ "${url%/}" == https://lucrodebordo.jcem.pro ]] || { echo "Confira o domínio personalizado do Pages."; exit 1; }
           jwt=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er .value)
           jq -n --arg id "$ARTIFACT_ID" --arg sha "$GITHUB_SHA" --arg token "$jwt" '{artifact_id:($id|tonumber),pages_build_version:$sha,oidc_token:$token}' |
             gh api -X POST "$base/deployments" --input - > "$RUNNER_TEMP/deployment.json"

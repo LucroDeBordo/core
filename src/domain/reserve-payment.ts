@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: https://github.com/jcempro/uber · RCF §§4, 6.2 e 8.1 · FT-003.47.
+ * Origem: https://github.com/LucroDeBordo/core · RCF §§4, 6.2 e 8.1 · FT-003.47.
  * Autoria: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 

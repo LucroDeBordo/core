@@ -197,7 +197,7 @@ A revisão local não comprova login Google de ponta a ponta, revogação remota
 
 ### Verificação do GitHub Pages
 
-Em 18/12/2026 o [workflow 50411396153](https://github.com/jcempro/uber/actions/runs/50411396153) publicou [a71e018](https://github.com/jcempro/uber/commit/a71e01804527a84ae6391865df1f6d4d3595c123) em [uber.jcem.pro](https://uber.jcem.pro/). Resultado success nas etapas de build e implantação. A abertura sem parâmetros e a consulta por revisão devolveram HTTP 200 e o mesmo SHA-256 do HTML, `35da4a59674b2508b9b40c3c4fb82b2e778302784b6e210f60088b9b3563172e`.
+Em 18/12/2026 o [workflow 50411396153](https://github.com/LucroDeBordo/core/actions/runs/50411396153) publicou [a71e018](https://github.com/LucroDeBordo/core/commit/a71e01804527a84ae6391865df1f6d4d3595c123) em [uber.jcem.pro](https://uber.jcem.pro/). Resultado success nas etapas de build e implantação. A abertura sem parâmetros e a consulta por revisão devolveram HTTP 200 e o mesmo SHA-256 do HTML, `35da4a59674b2508b9b40c3c4fb82b2e778302784b6e210f60088b9b3563172e`.
 
 O pacote github-pages 17277835771 teve SHA-256 `b0994ea840645b3a03089a72a8f44ea5051efdc4b7f3a18d66ccd765d7358626`, igual ao digest do GitHub. Os oito arquivos servidos coincidiram byte a byte com o conteúdo do pacote, incluindo JavaScript principal e Firebase. Esses dois arquivos e o HTML que referencia o principal diferiram do build Windows local. A verificação da implantação usou o artefato do runner.
 
@@ -270,7 +270,7 @@ O produto usa diretamente os módulos de src/ui. As adaptações de texto do est
 
 ## FT-050 e FT-051 · Publicação estável 0.1.14
 
-Em 20/12/2026, o [workflow de release](https://github.com/jcempro/uber/actions/runs/50651407985) publicou [v0.1.14](https://github.com/jcempro/uber/releases/tag/v0.1.14) em d7d9a80. O primeiro disparo falhou na leitura do YAML antes de iniciar o job. A correção preservou a versão. A finalização oficial retirou somente o arquivo de gatilho. O comando `npm run publish` acionou o [Pages](https://github.com/jcempro/uber/actions/runs/50651549189) sobre a400098. A implantação verificou o hash do HTML público.
+Em 20/12/2026, o [workflow de release](https://github.com/LucroDeBordo/core/actions/runs/50651407985) publicou [v0.1.14](https://github.com/LucroDeBordo/core/releases/tag/v0.1.14) em d7d9a80. O primeiro disparo falhou na leitura do YAML antes de iniciar o job. A correção preservou a versão. A finalização oficial retirou somente o arquivo de gatilho. O comando `npm run publish` acionou o [Pages](https://github.com/LucroDeBordo/core/actions/runs/50651549189) sobre a400098. A implantação verificou o hash do HTML público.
 
 - Quatro anexos baixados por API e conferidos por SHA-256 contra os hashes do GitHub. O manifesto relaciona os dois ZIPs, as notas e a revisão da tag. Os 13 arquivos públicos em [uber.jcem.pro](https://uber.jcem.pro/) conferiram com o manifesto. O índice interno do Vite não entra nesta contagem.
 - `node scripts/conferir-site.mjs --publicado` confirmou em Chrome a entrada, o aceite após recarga, os quatro lucros da FT-049, o ciclo de JSON e o relatório de uma folha A4 em 390, 768 e 1366 px. A prova usa o modo público padrão. Não foi necessário um provedor de login.

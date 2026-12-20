@@ -1,6 +1,6 @@
 // src/main.tsx — Inicialização React com proteção de elemento #root
 // MPL-2.0 — https://www.mozilla.org/MPL/2.0/
-// jcem.pro-uber — RCF§2/10
+// github.com/LucroDeBordo/core — RCF§2/10
 // Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>
 
 import './ui/identidade.css'

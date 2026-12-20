@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§§1/4/5/6.1/8, FT-003.1/003.4/003.6.
+ * Origem: github.com/LucroDeBordo/core; RCF§§1/4/5/6.1/8, FT-003.1/003.4/003.6.
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 // Tipos baseados em model-input-rcf.json e model-input-unit.md; sem validação runtime, cálculos ou dependências.

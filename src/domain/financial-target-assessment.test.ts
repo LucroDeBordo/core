@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§8.3/identidade financeira, FT-003.40.3.
+ * Origem: github.com/LucroDeBordo/core; RCF§8.3/identidade financeira, FT-003.40.3.
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import {describe,expect,it} from 'vitest';

@@ -22,7 +22,7 @@ export function CalculationFileActions({ active, onImport }: Readonly<{
       const link = document.createElement('a');
       try {
         link.href = url;
-        link.download = 'planejador-calculo-' + exportedAt.slice(0, 10) + '.json';
+        link.download = 'lucro-de-bordo-calculo-' + exportedAt.slice(0, 10) + '.json';
         document.body.append(link);
         link.click();
         setMessage('Download do cálculo solicitado.');

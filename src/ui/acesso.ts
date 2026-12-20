@@ -1,5 +1,5 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-034 · _RCF/evolucao.md
+ * github.com/LucroDeBordo/core · FT-034 · _RCF/evolucao.md
  */
 import * as consent from 'vanilla-cookieconsent'
 import { acesso, configuracaoWebValida } from '../config/acesso'
@@ -85,7 +85,7 @@ export async function entrada(open:(id:string)=>void){
     try{storage().removeItem(key)}catch{/* A sessão do SDK ainda deve encerrar. */}
     if(account)return account.leave()
     if(opened){location.reload();return}
-    status('erro-aviso','Acesso bloqueado. Para usar o planejador, aceite o aviso essencial.')
+    status('erro-aviso','Acesso bloqueado. Para usar o Lucro de Bordo, aceite o aviso essencial.')
     accept.focus()
   }
   logout.onclick=decline.onclick=leave

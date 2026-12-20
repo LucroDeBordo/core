@@ -1,4 +1,4 @@
-/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §§4.2 e 10 · FT-006/016. */
+/** MPL-2.0 · JeanCarloEM · github.com/LucroDeBordo/core · RCF §§4.2 e 10 · FT-006/016. */
 import { useRef, useState, type ChangeEvent } from 'react';
 import { Icon } from './Icon';
 import { INITIAL_PROFILE_REFERENCES } from '../domain/defaults';

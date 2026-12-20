@@ -9,7 +9,7 @@ const entry=process.argv.includes('--entrada')||(!live&&!development)
 assert.ok(!(live&&development))
 const server=live?null:development?await createServer({server:{host:'127.0.0.1',port:4273}}):await preview({preview:{host:'127.0.0.1',port:4273}})
 if(server&&'listen' in server)await server.listen()
-const target=server?.resolvedUrls.local[0]??'https://uber.jcem.pro/'
+const target=server?.resolvedUrls.local[0]??'https://lucrodebordo.jcem.pro/'
 const browser=await chromium.launch({channel:'chrome',headless:true})
 try {
  for(const width of [390,768,1366]){

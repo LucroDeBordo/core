@@ -1,12 +1,12 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · demonstração isolada
+ * github.com/LucroDeBordo/core · FT-022 · _RCF/cenarios.md · demonstração isolada
  */
 import study from '../../scripts/catalogo.mjs'
 import {build} from 'vite'
 import fs from 'node:fs'
 import '../../scripts/identidade.mjs'
 const [{output}]=await build({plugins:[study],configFile:false,publicDir:false,logLevel:'error',define:{'process.env.NODE_ENV':'"production"'},build:{write:false,target:'es2024',minify:true,lib:{entry:'docs/ux/oficina.tsx',name:'Motor',formats:['iife']},license:true}})
-const head='/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/jcempro/uber · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */\n'
+const head='/*! MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM · github.com/LucroDeBordo/core · FT-022 · _RCF/cenarios.md · oficina.tsx · LICENCAS.md */\n'
 const save=(name,contents)=>{
  const file='docs/ux/'+name
  if(fs.existsSync(file)&&!fs.lstatSync(file).isFile())throw Error(name)

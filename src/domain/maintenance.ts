@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§§4/6.2/8, FT-003.14b/003.14d.
+ * Origem: github.com/LucroDeBordo/core; RCF§§4/6.2/8, FT-003.14b/003.14d.
  * Autoria: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import type { NumericParameter, CostItem } from './model';

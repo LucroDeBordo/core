@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§§4/7, FT-003.13a/003.15/003.16.
+ * Origem: github.com/LucroDeBordo/core; RCF§§4/7, FT-003.13a/003.15/003.16.
  * Autoria: JeanCarloEM <jeancarlo@jeancarloem.com>.
  */
 import type { OperationalScenario, EvaluationContext } from './scenario';

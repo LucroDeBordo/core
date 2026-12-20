@@ -1,5 +1,5 @@
 // eslint.config.mjs — FT-002.5
-// MPL-2.0, https://www.mozilla.org/MPL/2.0/, origem jcem.pro-uber/RCF§2
+// MPL-2.0, https://www.mozilla.org/MPL/2.0/, origem github.com/LucroDeBordo/core/RCF§2
 // Autoria Git JeanCarloEM <jeancarlo@jeancarloem.com>
 
 import { defineConfig } from 'eslint/config';

@@ -18,7 +18,7 @@ for (const item of Object.values(manifest)) {
   }
 }
 for (const file of [entry.file, ...entry.css]) assert.ok(html.includes('"./' + file + '"'), file);
-assert.ok(html.includes('Planejador UberX'));
+assert.ok(html.includes('Lucro de Bordo'));
 const expected = new Set(['.vite/manifest.json', 'index.html', 'robots.txt', 'sitemap.xml', 'icone.svg',
   'social/horizontal.jpg', 'social/amplo.jpg', 'social/quadrado.jpg', ...assets]);
 for (const item of readdirSync(root, { recursive: true, withFileTypes: true })) {
@@ -41,9 +41,15 @@ for(const match of html.matchAll(/<use href="#(\w+)"/g))assert.ok(symbols.has(ma
 for(const file of assets)if(file.endsWith('.js'))assert.doesNotMatch(readFileSync(resolve(root,file),'utf8'),/estudo-ft035|estudo-ft032|Simular entrada com Google/);
 
 // SEO e compartilhamento independem de JavaScript, sessão e dados do cálculo.
-const url='https://uber.jcem.pro/';
+const url='https://lucrodebordo.jcem.pro/';
 const app=JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
 assert.equal(app.url,url);
+assert.equal(app.name,'Lucro de Bordo');
+assert.equal(JSON.parse(readFileSync('package.json','utf8')).homepage,url);
+for (const tag of ['name="application-name"','property="og:site_name"']) {
+  assert.ok(html.includes(tag+' content="'+app.name+'"'),tag);
+}
+assert.ok(html.includes('<title>'+app.name+' |'));
 assert.equal(app.isAccessibleForFree,true);
 assert.ok(html.includes('rel="canonical" href="'+url+'"'));
 assert.ok(html.includes('name="description" content="'+app.description+'"'));

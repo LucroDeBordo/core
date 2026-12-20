@@ -1,5 +1,5 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-020 · _RCF/gestao.md
+ * github.com/LucroDeBordo/core · FT-020 · _RCF/gestao.md
  */
 import {glyph} from '../assets/icons'
 export {icone} from '../assets/icons'

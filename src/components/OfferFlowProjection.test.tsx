@@ -1,4 +1,4 @@
-/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · RCF §7 · FT-004.7b. */
+/** MPL-2.0 · JeanCarloEM · github.com/LucroDeBordo/core · RCF §7 · FT-004.7b. */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import App from '../App';

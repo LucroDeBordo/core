@@ -1,4 +1,4 @@
-/** MPL-2.0 · FT-051 · Arte original do Planejador e símbolo Route do Lucide (src/assets/icon-licenses.txt). */
+/** MPL-2.0 · FT-051 · Arte original do Lucro de Bordo e símbolo Route do Lucide (src/assets/icon-licenses.txt). */
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
@@ -26,7 +26,7 @@ try{
       .square main{height:43%;padding:7% 8%}
       .square h1{font-size:100px}
       </style><body class="${square?'square':''}"><img alt="" src="data:image/svg+xml;base64,${road}">
-      <main><header><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${icon}</svg>Planejador</header>
+      <main><header><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${icon}</svg>Lucro de Bordo</header>
       <h1>Quanto sobra<br><span>no fim do mês?</span></h1>
       <footer>Compare jornadas, custos e lucro.</footer></main></body></html>`)
     await page.locator('img').evaluate(img=>img.decode())

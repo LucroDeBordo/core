@@ -1,11 +1,11 @@
 {
-  "name": "planejador-uberx",
+  "name": "@lucrodebordo/core",
   "version": "0.1.14",
-  "homepage": "https://uber.jcem.pro/",
-  "repository": "github:jcempro/uber",
+  "homepage": "https://lucrodebordo.jcem.pro/",
+  "repository": "github:LucroDeBordo/core",
   "private": true,
   "license": "MPL-2.0",
-  "description": "Planejador financeiro UberX para o motorista.",
+  "description": "Lucro de Bordo compara jornadas, custos e metas de lucro para motoristas de aplicativo.",
   "agentsUpstream": {
     "schema": 1,
     "upstreamRepository": "Axiotrel/agents.md",

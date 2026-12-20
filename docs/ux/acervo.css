@@ -1,5 +1,5 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
- * github.com/jcempro/uber · FT-035 · _RCF/evolucao.md
+ * github.com/LucroDeBordo/core · FT-035 · _RCF/evolucao.md
  */
 #biblioteca { width:min(92%,28rem); height:fit-content; margin:auto; max-height:90dvh; padding:1.4rem; border-radius:1.4rem; overflow-wrap:anywhere }
 #biblioteca :is(button.primary,button.secondary), #biblioteca input { width:100%; margin-block:.5rem; min-height:3rem }

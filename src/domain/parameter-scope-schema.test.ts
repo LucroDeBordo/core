@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0 — https://www.mozilla.org/MPL/2.0/
- * Origem: jcem.pro-uber; RCF§4/FT-003.37a.2b; catálogo parameter-scope-cases.json.
+ * Origem: github.com/LucroDeBordo/core; RCF§4/FT-003.37a.2b; catálogo parameter-scope-cases.json.
  * Autoria Git: JeanCarloEM <jeancarlo@jeancarloem.com>.
  * Gerado pelo harness interno; expectativas vêm do contrato canônico, não do schema executado.
  */

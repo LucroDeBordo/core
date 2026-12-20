@@ -1,4 +1,4 @@
-/** MPL-2.0 · JeanCarloEM · github.com/jcempro/uber · FT-012/014/016 · RCF §§8 e 10. */
+/** MPL-2.0 · JeanCarloEM · github.com/LucroDeBordo/core · FT-012/014/016 · RCF §§8 e 10. */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { ScenarioExpenseOverview } from './ScenarioExpenseOverview';

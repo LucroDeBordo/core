@@ -1,6 +1,6 @@
 /**
  * @license MPL-2.0
- * Origem: repositório jcem.pro-uber.
+ * Origem: repositório github.com/LucroDeBordo/core.
  * @author JeanCarloEM <jeancarlo@jeancarloem.com>
  * @see {@link https://www.mozilla.org/MPL/2.0/}
  * @see RCF§2, RCF§10
@@ -20,7 +20,7 @@ export function AppShell({ children, actions }: Readonly<{ children: ReactNode; 
   return (
     <>
       <header>
-        <h2>Planejador UberX</h2>
+        <h2>Lucro de Bordo</h2>
       </header>
       <nav role="toolbar" aria-label="Ferramentas globais">
         <a href="#conteudo">Planejamento</a>

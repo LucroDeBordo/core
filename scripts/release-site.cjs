@@ -6,7 +6,7 @@ const {setTimeout:wait}=require('node:timers/promises')
 const {inspectPreflight,runReleaseTrigger}=require('../.ia.rules/scenarios/release/scripts/release-publish')
 const {inspectCommitForRelease,finalizeRelease}=require('../.ia.rules/scenarios/release/scripts/release-workflow')
 const {runReleaseHook}=require('../.ia.rules/scenarios/release/scripts/release-hooks')
-const repo='jcempro/uber'
+const repo='LucroDeBordo/core'
 const cmd=(program,...args)=>execFileSync(program,args,{encoding:'utf8',timeout:120000,windowsHide:true}).trim()
 const git=(...args)=>cmd('git',...args)
 const api=route=>JSON.parse(cmd('gh','api','repos/'+repo+'/'+route))

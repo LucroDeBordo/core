@@ -29,7 +29,7 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-036** — Verificação e Pages. Verificar a integração e publicar pelo fluxo existente.
 - **FT-038** — Assistente de premissas. Prototipar derivação parcial, revisão e uso no cálculo.
 - **FT-040** — Assistente progressivo. Projetar variações com origem e confirmação.
-- **FT-041** — Auditoria do Planejador. Revisar e validar fluxos do protótipo.
+- **FT-041** — Auditoria do Lucro de Bordo. Revisar e validar fluxos do protótipo.
 - **FT-043** — Deduções opcionais. Comparar custos por jornada e separar oferta e dízimo.
 - **FT-045** — Simulações e desempenho. Verificar as projeções e otimizar o cálculo e a comparação no protótipo.
 - **FT-047** — Semana de trabalho. Prototipar seleção semanal e corrigir a representação da oferta.
@@ -37,3 +37,5 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-050** — Release e publicação. Entregar 0.1.14 e verificar o site publicado.
 - **FT-051** — Busca e compartilhamento. Entregar metadados e imagens por formato para o site público.
 - **FT-053** — Login Google e conferência de cenários. Validar as projeções públicas e ativar login na entrega com Firebase configurado.
+- **FT-056** — Identidade do produto. Atualizar origem, metadados, site e documentação.
+- **FT-057** — Estudo de símbolos. Comparar símbolos e assinaturas sem promover uma marca gráfica.
