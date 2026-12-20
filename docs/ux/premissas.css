@@ -1,0 +1,34 @@
+/** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
+ * github.com/jcempro/uber · FT-038 · _RCF/premissas.md
+ */
+.fontes .atalho { padding:.85rem .4rem; gap:.85rem }
+.fontes .atalho span { min-width:0 }
+.fontes .atalho .icon { flex:none }
+.fontes + button,.acoes-fonte { margin-top:1rem }
+.premissas,.fontes,.orientacao,#previa { overflow-wrap:anywhere }
+.trocar { display:flex; align-items:center; gap:.45rem; color:var(--main); font-weight:650; min-height:44px; margin-bottom:.35rem }
+.passos,.orientacao,#estimativa { padding:1rem; border-radius:1rem; background:var(--mint); color:var(--ink) }
+.orientacao,#estimativa { margin-block:.85rem; font-size:.9rem }
+.orientacao p,#estimativa p,.passos p { margin:.35rem 0 .6rem }
+.premissas h3,.passos h3 { font-size:1rem; margin:.7rem 0 .35rem }
+#estimativa h3,.passos h3:first-child { margin:0 }
+.par-fonte { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.1rem .85rem }
+.par-fonte .campo:last-child:nth-child(odd) { grid-column:1/-1 }
+.par-fonte .campo { display:flex; flex-direction:column; justify-content:end; min-width:0 }
+.par-fonte .fieldName { font-size:.91rem; justify-content:space-between }
+.acoes-fonte { display:flex; gap:.65rem; flex-wrap:wrap }
+#estimativa dl { margin:.65rem 0 }
+#estimativa dl div { display:flex; justify-content:space-between; gap:.5rem; border-bottom:1px solid var(--line); padding:.25rem 0 }
+#estimativa dd { margin:0; font-weight:650; text-align:right }
+#previa small { display:block; font-weight:450; color:var(--sub); font-size:.87rem }
+#editor input[readonly] { background:var(--mint); border-color:transparent; font-weight:600 }
+@media (max-width:480px) {
+ .par-fonte { grid-template-columns:minmax(0,1fr) }
+ .fontes .atalho { gap:.6rem; padding:.75rem 0 }
+ .fontes .atalho .icon:first-child { width:2.4rem; height:2.4rem; padding:.55rem }
+ .fontes .atalho small { font-size:.81rem }
+}
+.par-fonte .campo select { font-size:.95rem; padding-inline:.6rem }
+@media (min-width:481px) {
+  .fontes .atalho { padding-block:.72rem }
+}

@@ -2,3 +2,4 @@
  * github.com/jcempro/uber · FT-034 · _RCF/evolucao.md
  */
 export * from '../../src/ui/oficina'
+export { estimar } from './premissas.ts'

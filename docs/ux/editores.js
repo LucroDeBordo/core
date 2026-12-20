@@ -323,7 +323,7 @@ function editarDados(novo=false) {
     campo("receita","Repasse mensal (R$)",x.revenue,"Valor previsto para o motorista após retenções da plataforma, antes dos seus custos. Não é a tarifa do passageiro.")+
     campo("km","Distância no mês (km)",x.totalDistanceKm,"Some embarque, viagem e deslocamentos vazios. O consumo em litros usa essa distância dividida pela eficiência.")+
     campo("fonte","Como estimou o repasse?",x.assumption,"Descreva a origem da estimativa. Exemplo: média dos últimos três extratos.","text")+
-    (novo?campo("novoPreco","Preço do etanol (R$/L)","","Informe o preço local por litro. A eficiência inicial é 6,8 km/L, editável em Veículo."):"")+
+    (novo?campo("novoPreco","Preço do etanol (R$/L)","","Informe o preço local por litro. Use a mesma referência do rendimento.")+campo("novoConsumo","Rendimento do etanol (km/L)","","Informe a média do veículo para calcular os litros."):"")+
     avancado(liga("ambas","Usar em todas as metas",novo,"Copia repasse, distância e justificativa desta jornada, preservando as demais configurações.")+
     liga("incluirEtanol","Incluir combustível",!!x.sources?.ethanol?.enabled,"O custo estimado é distância ÷ consumo × preço."));
   painel(novo?"Novo cálculo":"Jornada e receita",novo?cenario().name+" · 6 h/d · 100% · 1S":resumoContexto(),
@@ -334,13 +334,13 @@ function editarDados(novo=false) {
       const revenue=decimal("receita"),totalDistanceKm=decimal("km"),assumption=el("fonte").value.trim();
       if(!assumption) erro("fonte","Descreva como estimou o repasse.");
       if(novo) {
-        const preco=decimal("novoPreco",el("incluirEtanol").checked,true);
+        const preco=decimal("novoPreco",el("incluirEtanol").checked,true), consumo=decimal("novoConsumo",el("incluirEtanol").checked,true);
         doc=Motor.newCalculationDocument();
         dados().grid=Motor.defaults();
         if(referencia?.month===competencia) dados().grid.salary=referencia;
         carregarGrade();
         el("horas").selectedIndex=el("objetivo").selectedIndex=1;
-        dados().fuel.ethanol.price=preco;
+        dados().fuel.ethanol.price=preco; dados().fuel.ethanol.efficiency=consumo;
         dados().dashboardScenarioId=cenario().id;
         dados().offer.contextId=contexto();
         origem="Rascunho";
@@ -575,11 +575,11 @@ document.addEventListener("click",evento=>{
     case "cenarios":return gerenciar();
     case "tentar":return consultarSalario();
     case "config":return configuracoes();
-    case "dados":return editarDados();
+    case "premissas":case "dados":return abrirPremissas(false);
     case "veiculo":return editarVeiculo();
     case "opcoes":return opcoes();
     case "retorno":return retorno();
-    case "novo":return editarDados(true);
+    case "novo":return abrirPremissas(true);
     case "abrir":return el("arquivo").click();
     case "salvar":return salvar();
     case "calcular":return calcular();

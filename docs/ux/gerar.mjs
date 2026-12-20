@@ -31,6 +31,20 @@ const markers=['const el =','let referencia;','const editor=','return {iniciarPl
 const at=markers.map(m=>planner.indexOf(m))
 if(at.some((n,i)=>n<0||i&&n<=at[i-1]))throw Error('Confira os limites dos módulos da interface')
 for(const [i,name] of ['interacoes','cenarios','editores'].entries()){
- const body=planner.slice(at[i],at[i+1]).replace(/\/\*\* MPL-2\.0[^]*?\*\/\s*$/,'')
+ let body=planner.slice(at[i],at[i+1]).replace(/\/\*\* MPL-2\.0[^]*?\*\/\s*$/,'')
+ // FT-038 · pontos de integração exclusivos da demonstração local.
+ if(name==='editores'){
+   const integrar=(antes,depois)=>{
+     if(body.split(antes).length!==2)throw Error('Revise a integração de premissas em '+antes)
+     body=body.replace(antes,depois)
+   }
+   integrar('case "novo":return editarDados(true);','case "novo":return abrirPremissas(true);')
+   integrar('case "dados":return editarDados();','case "premissas":case "dados":return abrirPremissas(false);')
+   integrar('A eficiência inicial é 6,8 km/L, editável em Veículo.")',
+     'Use a mesma referência do rendimento.")+campo("novoConsumo","Rendimento do etanol (km/L)","","Informe a média do veículo para calcular os litros.")')
+   integrar('const preco=decimal("novoPreco",el("incluirEtanol").checked,true);',
+     'const preco=decimal("novoPreco",el("incluirEtanol").checked,true), consumo=decimal("novoConsumo",el("incluirEtanol").checked,true);')
+   integrar('dados().fuel.ethanol.price=preco;', 'dados().fuel.ethanol.price=preco; dados().fuel.ethanol.efficiency=consumo;')
+ }
  save(name+'.js',head+'"use strict";\n'+body.replace('setTimeout(resolve,32)','setTimeout(resolve,480)').replace('Execução local · Etapas concluídas','Execução local · Ritmo de demonstração'))
 }
