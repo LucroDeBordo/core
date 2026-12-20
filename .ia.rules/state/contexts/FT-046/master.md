@@ -6,3 +6,9 @@ Base aprovada 3438e32. Chat 20/12/2026. [Pedido](../../requests/FT-046/request.m
 2. Aplicar apenas ao estudo local. Conferir dias reais, ausência de dupla contagem, projeções, arquivo, visibilidade e estados de edição. Corrigir a cor da oferta na legenda e gráfico, verificar os dois temas. Preservar o produto e a publicação.
 
 [Adendo 3](../../requests/FT-046/adendo-03.md) SHA-256 6972c2a9f132a426dad6fb53bf0885862c00e4b97dc52fa8e1d9da0372bb2c5f. Atualiza a ordem de apresentação para domingo–sábado e o padrão para cinco dias. Sugestão explícita de segunda a sexta editável. A escolha gravada prevalece. Substitui as duas sentenças pendentes das linhas 42 e 44 antes da materialização da FT-047.
+
+## Resultado
+
+Norma eb8b902 atualizada por 32f2def, estudo 41f53e5 e vínculo 5a95616. Entre 3438e32 e 5a95616, RCF.md cresceu de 101.636 para 101.897 bytes e _RCF/jornadas.md de 4.894 para 7.573 bytes. Mais 2.940 bytes na rota já existente (cerca de 735 tokens a quatro bytes por token, estimativa). São quatro critérios com exemplos de aceitação. Inserir a regra em cada painel repetiria o contrato. A norma mantém a referência configurável, a alternativa mensal e a separação entre observações e destino.
+
+[Verificação do estudo](../../../../docs/ux/validacao.md). Localworker b93dfbdf-6b6f-4792-b186-85ddf1035871 executou a suíte determinística. Resultado recebido uma vez, 33 testes conferidos por execução independente e revisão Q8S registrada. Estado Git do recibo idêntico aos 17 arquivos do supervisor antes da documentação e commits. Avaliação humana em aberto. Sem alteração no produto publicado.

@@ -1,5 +1,7 @@
 # Planejador UberX — retomada da FT-001
 
+20/12/2026 · FT-046 concluída. FT-047 em validação humana. Escala semanal de domingo a sábado no estudo e correção da legenda da oferta. Ver docs/ux/validacao.md.
+
 20/12/2026 · FT-044 concluída e FT-045 em validação humana. Comparação de contribuições no protótipo, medições em docs/ux/validacao.md. Produto e publicação intactos.
 
 20/12/2026 · FT-042 concluída e FT-043 em validação humana. Ver _RCF/dizimo.md e docs/ux/validacao.md. Somente protótipo e normas.
@@ -39,4 +41,4 @@ FT-040|nome=Assistente progressivo|criado_em=2026-12-20T04:10:35-03:00|tipo=impl
 FT-041|nome=Auditoria do Planejador|criado_em=2026-12-20T04:10:35-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Revisar e validar fluxos do protótipo.|detalhe=.ia.rules/state/fronts/FT-041.ia
 FT-043|nome=Deduções opcionais|criado_em=2026-12-20T12:13:38-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Comparar custos por jornada e separar oferta e dízimo.|detalhe=.ia.rules/state/fronts/FT-043.ia
 FT-045|nome=Simulações e desempenho|criado_em=2026-12-20T12:38:25-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Verificar as projeções e otimizar o cálculo e a comparação no protótipo.|detalhe=.ia.rules/state/fronts/FT-045.ia
-FT-047|nome=Semana de trabalho|criado_em=2026-12-20T12:51:45-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Prototipar seleção semanal e corrigir a representação da oferta.|detalhe=.ia.rules/state/fronts/FT-047.ia
+FT-047|nome=Semana de trabalho|criado_em=2026-12-20T12:51:45-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Prototipar seleção semanal e corrigir a representação da oferta.|detalhe=.ia.rules/state/fronts/FT-047.ia

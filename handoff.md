@@ -32,3 +32,4 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-041** — Auditoria do Planejador. Revisar e validar fluxos do protótipo.
 - **FT-043** — Deduções opcionais. Comparar custos por jornada e separar oferta e dízimo.
 - **FT-045** — Simulações e desempenho. Verificar as projeções e otimizar o cálculo e a comparação no protótipo.
+- **FT-047** — Semana de trabalho. Prototipar seleção semanal e corrigir a representação da oferta.
