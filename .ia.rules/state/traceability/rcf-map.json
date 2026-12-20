@@ -395,6 +395,20 @@
     },
     {
       "artifacts": [
+        "scripts/verificar-login.mjs",
+        "src/config/acesso.ts"
+      ],
+      "commit": "",
+      "ft": "FT-053",
+      "id": "98b47ae62f02f21f2e100c26",
+      "line": 43,
+      "rcf": "_RCF/evolucao.md",
+      "sentenceSha256": "835c8227f2c4c520ad5c3dc9fcecc3f2637f3e3297ce5cdc203aaf2dada13038",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "docs/ux/oficina.tsx",
         "src/components/FinancialPlan.tsx",
         "src/domain/management.ts"

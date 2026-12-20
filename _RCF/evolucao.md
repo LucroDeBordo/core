@@ -37,3 +37,7 @@ A promoção prevalece sobre restrições anteriores ao estudo nos módulos de p
 11. A entrega DEVE utilizar os ciclos extensíveis release e publish, com versão autorizada, verificação antes da distribuição, rastreio da revisão e conferência do Pages. [4b6c543]
 
 12. A página pública DEVE oferecer título, resumo e URL canônica no HTML estático, indexação e mapa do site, dados estruturados verídicos e prévias sociais acessíveis, com imagem própria por proporção, dimensões declaradas, URLs HTTPS absolutas e sem dados das simulações. Verificar as imagens no build e após publicar. [7288b9b]
+
+## Login da implantação pública
+
+13. Na implantação de https://uber.jcem.pro a configuração central DEVE exigir identificação Google via Firebase antes do aceite e de qualquer cálculo. Esta escolha substitui o padrão inicial do item 5 para produção. Preservar os demais requisitos dos itens 5 e 6, inclusive a separação de contas e a privacidade. O servidor de desenvolvimento local pode continuar livre. Parâmetros de URL ou do navegador não alteram a política do build. A distribuição com login ativo DEVE ser interrompida se faltar configuração Web pública válida. Antes da ativação, confirmar o provedor e o domínio autorizado. Falha de sessão não libera o aplicativo. [PENDENTE-CODIGO]
