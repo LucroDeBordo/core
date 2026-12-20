@@ -23,3 +23,7 @@ Com as dependências instaladas, execute `npm run dev-live` e abra `http://127.0
 Para publicar a revisão de `main`, use `npm run publish` em uma árvore limpa e sincronizada, com a CLI `gh` autenticada no repositório. O comando acompanha a execução do workflow até o resultado da verificação pública. O runner instala o Node fixado, executa os testes e empacota exclusivamente `dist/` para o GitHub Pages.
 
 Autoria de [JeanCarloEM](https://www.jeancarloem.com). [Repositório do projeto](https://github.com/jcempro/uber) · [Licença MPL-2.0](https://www.mozilla.org/MPL/2.0/).
+
+### Busca e compartilhamento
+
+O HTML de entrada contém os metadados de busca, a URL canônica e os dados estruturados da aplicação. O [Open Graph](https://ogp.me/) oferece 1200 × 630 e, como alternativa, 1080 × 1080. O cartão amplo usa 1200 × 600. A plataforma decide qual prévia exibir. Para regenerar a arte e o ícone após mudanças na identidade, execute `node scripts/cartoes.mjs` com Chrome, Playwright e Segoe UI e confira o resultado antes de versionar. A publicação usa as imagens estáticas já revisadas.

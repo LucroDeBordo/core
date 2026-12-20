@@ -19,7 +19,8 @@ for (const item of Object.values(manifest)) {
 }
 for (const file of [entry.file, ...entry.css]) assert.ok(html.includes('"./' + file + '"'), file);
 assert.ok(html.includes('Planejador UberX'));
-const expected = new Set(['.vite/manifest.json', 'index.html', ...assets]);
+const expected = new Set(['.vite/manifest.json', 'index.html', 'robots.txt', 'sitemap.xml', 'icone.svg',
+  'social/horizontal.jpg', 'social/amplo.jpg', 'social/quadrado.jpg', ...assets]);
 for (const item of readdirSync(root, { recursive: true, withFileTypes: true })) {
   const name = relative(root, resolve(item.parentPath, item.name)).split(sep).join('/');
   if (item.isDirectory()) {
@@ -38,3 +39,24 @@ const symbols=new Set(Array.from(html.matchAll(/<symbol id="(\w+)"/g),m=>m[1]));
 assert.ok(symbols.has('Route'));
 for(const match of html.matchAll(/<use href="#(\w+)"/g))assert.ok(symbols.has(match[1]),match[1]);
 for(const file of assets)if(file.endsWith('.js'))assert.doesNotMatch(readFileSync(resolve(root,file),'utf8'),/estudo-ft035|estudo-ft032|Simular entrada com Google/);
+
+// SEO e compartilhamento independem de JavaScript, sessão e dados do cálculo.
+const url='https://uber.jcem.pro/';
+const app=JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
+assert.equal(app.url,url);
+assert.equal(app.isAccessibleForFree,true);
+assert.ok(html.includes('rel="canonical" href="'+url+'"'));
+assert.ok(html.includes('name="description" content="'+app.description+'"'));
+assert.ok(readFileSync(resolve(root,'robots.txt'),'utf8').includes('Sitemap: '+url+'sitemap.xml'));
+assert.ok(readFileSync(resolve(root,'sitemap.xml'),'utf8').includes('<loc>'+url+'</loc>'));
+for(const [i,[file,width,height]] of [['horizontal',1200,630],['quadrado',1080,1080],['amplo',1200,600]].entries()){
+  const link=url+'social/'+file+'.jpg';
+  assert.equal(app.image[i],link);
+  assert.ok(html.includes((i===2?'name="twitter:image"':'property="og:image"')+' content="'+link+'"'));
+  const bytes=readFileSync(resolve(root,'social',file+'.jpg'));
+  assert.ok(bytes.length<180000&&bytes.readUInt16BE(0)===0xffd8);
+  let offset=2;
+  while(offset<bytes.length && ![0xffc0,0xffc2].includes(bytes.readUInt16BE(offset)))offset+=2+bytes.readUInt16BE(offset+2);
+  assert.equal(bytes.readUInt16BE(offset+5),height);
+  assert.equal(bytes.readUInt16BE(offset+7),width);
+}
