@@ -79,7 +79,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
   }
   el("ambas").checked=false;
   const caixa=el("ambas").closest(".toggle");
-  caixa.querySelector("small").textContent="Também substitui os valores das demais metas só na jornada principal. Nas outras jornadas, vale a meta selecionada.";
+  caixa.querySelector("small").textContent=novo?"Copia os dados e as deduções iniciais para todas as metas de cada jornada selecionada.":"Também substitui os valores das demais metas só na jornada principal. Nas outras jornadas, vale a meta selecionada.";
   const selecionados=new Set();
   const alvo=()=>novo?Number(el("jornadaNova").value):indice;
   const ativo=()=>historico||el("compararTurnos").checked;
@@ -145,12 +145,14 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     const lote=comparar?[...selecionados].filter(i=>i!==j&&saidas[i]):[];
     el("previa").textContent=lote.length?`Aplicar em ${lote.length+1} jornadas · confira as despesas`:"Aplicar só em "+h+" h/d · revise os custos depois";
     return ()=>{
-      for(const i of lote){
-        const id=contexto(i,meta),t=saidas[i];
+      const metas=novo&&el("ambas").checked?[...grade.goals.keys()]:[meta];
+      for(const i of lote)for(const o of metas){
+        const id=contexto(i,o),t=saidas[i];
         const destino=dados().projectionsByContext[id]??inicial();
         if(!dados().projectionsByContext[id]){
           destino.sources.ethanol.enabled=el("incluirEtanol").checked;
           destino.titheEnabled=atual().titheEnabled;
+          definirPacto(destino,atual().pledge);
           destino.excludedGroups={fixed:!!atual().excludedGroups?.fixed,usage:!!atual().excludedGroups?.usage,returns:true};
         }
         Object.assign(destino,{revenue:t.revenue,totalDistanceKm:t.totalDistanceKm,

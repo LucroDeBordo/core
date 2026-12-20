@@ -7,7 +7,7 @@ const destino = () => Object.hasOwn(destinos,location.hash.slice(1)) ? location.
 let grade=Motor.defaults();
 grade.cycle={km:"10",minutes:"30"};
 const duracao=h=>String(h.value).replace(".",",");
-const nomes = ["Combustível","Fixos e recorrentes","Variáveis","Dízimo","Extraordinárias","Encargos fixos","Imposto simulado","Manutenção vinculada","Retorno"];
+const nomes = ["Combustível","Fixos e recorrentes","Variáveis","Dízimo (10%)","Extraordinárias","Encargos fixos","Imposto simulado","Manutenção vinculada","Retorno","Oferta / pacto"];
 const perfil = () => el("perfil").selectedIndex;
 const jornada = () => el("horas").selectedIndex;
 const objetivo = () => el("objetivo").selectedIndex;
@@ -30,19 +30,20 @@ function inicial() {
     sources:{ethanol:{enabled:true,counted:"0"}},excludedGroups:{fixed:true,usage:true,returns:true}};
 }
 /** Cenários fictícios separados por identidade, com o mesmo caso de referência a 6 h/dia. */
-function amostra() {
+function amostra(soCustos=false) {
   const doc=Motor.newCalculationDocument(), x=doc.inputs;
   doc.competence="2026-12";
   x.grid=grade;
   x.fuel.ethanol.price="4,00";
   x.dashboardScenarioId=Motor.cenarios[1].id;
-  x.offer.contextId=contexto(1,1,1);
+  if(!soCustos)x.offer.contextId=contexto(1,1,1);
   const valores=[[[3020,118],[5460,239],[6580,312],[7700,374]],[[2560,125],[4820,250],[5940,335],[7060,412]],[[2110,137],[3950,267],[4830,370],[5710,455]]];
   Motor.cenarios.forEach((c,p)=>{
     x.fixedExpensesByScenario[c.id]=[["Seguro","275"],["Financiamento","550"],["Lavagem · Recorrente","105"],["Plano de dados · Recorrente","80"]]
       .map(([name,amount])=>({id:Motor.newPlannerId(),name,amount,period:"month",enabled:true,archived:false}));
     x.usageExpensesByScenario[c.id]=[{id:Motor.newPlannerId(),name:"Reserva de manutenção",unit:"km",
       valuesByUnit:{km:{rate:"0,30",quantity:["1400","1620","1750"][p]}},enabled:true,archived:false}];
+    if(soCustos)return;
     valores[p].forEach(([r,l],j)=>{
       for(const o of grade.goals.keys()) {
         const id=contexto(j,o,p);
@@ -101,13 +102,13 @@ function destaque(d) {
 /** Compara cada objetivo com sua própria projeção, inclusive se faltar um dos pares. */
 function comparacao(lista, resumo) {
   return `<section class="card comparison">
-    <div class="row"><h2>${resumo?"Comparar jornadas":"Objetivos mensais"}</h2>
+    <div class="row"><h2>${resumo?"Comparar jornadas":"Lucro líquido por jornada"}</h2>
     ${resumo?'<a href="#jornadas">Ver detalhes '+icone("ArrowRight")+'</a>':acao("cenarios","Gerenciar","SlidersHorizontal","text")}</div>
     <p>O valor em destaque é o lucro do mês. Veja abaixo quanto falta ou sobra para cada meta.</p>
     ${lista.map((par,j)=>`<button class="matrix" data-choice="${j}" aria-pressed="${j===jornada()}">
       <b>${icone(j===jornada()?"CircleCheck":"Clock3")}${duracao(grade.hours[j])} h/dia${origemDaJornada(j)}</b>
       <strong><small>Lucro líquido</small>${reais(par[objetivo()].lucro)}</strong>
-      <span class="goal-list">${par.map((r,i)=>`<span class="${r.saldo==null?"":r.sinal>=0?"good":"bad"}"><small>${Motor.label(grade.goals[i].value)}</small>${r.status==="ready"?situacao(r.saldo,r.sinal):"Sem dados"}</span>`).join("")}</span>
+      ${resumo?"":resumoDeducoes(par[objetivo()],j)}<span class="goal-list">${par.map((r,i)=>`<span class="${r.saldo==null?"":r.sinal>=0?"good":"bad"}"><small>${Motor.label(grade.goals[i].value)}</small>${r.status==="ready"?situacao(r.saldo,r.sinal):"Sem dados"}</span>`).join("")}</span>
     </button>`).join("")}
     ${resumo?"":"<p>Toque na jornada para selecioná-la. Em Premissas, use os dados de um dia para comparar horários. Confira os custos por uso do perfil.</p>"}</section>`;
 }
@@ -115,8 +116,8 @@ function comparacao(lista, resumo) {
 function parcelas(d) {
   const x=atual(),sem=x.excludedGroups||{};
   const inclui=[x.sources?.ethanol?.enabled,!sem.fixed,!sem.usage,x.titheEnabled,!sem.extraordinary,
-    !sem.fixedTaxes,x.taxMode==="on",x.sources?.maintenance?.enabled,!sem.returns];
-  return d.parcelas.map((valor,i)=>({nome:nomes[i],valor,i,incluida:inclui[i]}));
+    !sem.fixedTaxes,x.taxMode==="on",x.sources?.maintenance?.enabled,!sem.returns,!!x.pledge];
+  return d.parcelas.map((valor,i)=>({nome:i===9&&x.pledge?nomes[i]+(x.pledge.mode==="amount"?" (fixa)":" ("+esc(x.pledge.value)+"%)"):nomes[i],valor,i,incluida:inclui[i]}));
 }
 /** Mantém legenda e total legíveis quando não há deduções positivas. */
 function custos(d) {

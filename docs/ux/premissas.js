@@ -205,7 +205,7 @@ function abrirPremissas(novo) {
       const grupo=incluir.closest(".toggle");
       const preco=el("novoPreco").closest(".campo"),consumo=el("novoConsumo").closest(".campo");
       preco.before(grupo);
-      grupo.insertAdjacentHTML("beforebegin",liga("novoDizimo","Incluir dízimo de 10%",true,"Desconta 10% do repasse, mesmo se o mês fechar em prejuízo."));
+      configurarNovo(grupo);
       incluir.checked=false;
       incluir.onchange=()=>{preco.hidden=consumo.hidden=!incluir.checked};
       incluir.onchange();

@@ -20,7 +20,13 @@ O [assistente](mockups/origens-estudo.png) começa com o que você conhece. A [a
 
 Por exemplo, 120 km e R$ 240 em 6 horas equivalem a 20 km/h e R$ 40/h. Mantendo esse ritmo por 20 dias, a projeção de 8 h/d dá 3.200 km e R$ 6.400 de repasse. Esse valor ainda terá os custos e as deduções do contexto. Se houver medições de 8 h/d no histórico, elas têm prioridade sobre a extrapolação. [Ver modelos e limites](../../_RCF/jornadas.md).
 
-As projeções aplicadas são independentes. Se mudar dias, jornada, produtividade ou outra premissa, revise a seleção e projete de novo. As despesas por uso do perfil não mudam de quantidade automaticamente. Confira também combustível, dízimo e grupos excluídos.
+As projeções aplicadas são independentes. Se mudar dias, jornada, produtividade ou outra premissa, revise a seleção e projete de novo. A quantidade por perfil só acompanha a projeção se você marcar **Usar os km de cada jornada** na despesa por km. Confira também combustível, dízimo e grupos excluídos.
+
+### Dízimo e oferta
+
+Em **Novo → Conferir novo cálculo**, a opção **Usar custos do exemplo** traz R$ 1.010 em fixos, manutenção de R$ 0,30 por km da jornada e etanol de R$ 4,00/L a 6,8 km/L. O exemplo original continua com quantidades manuais por perfil. Use **Opções avançadas → Usar em todas as metas** para preencher também as demais metas das jornadas selecionadas no novo cálculo.
+
+Em **Editar dados → Dízimo e outros ajustes**, o dízimo ligado corresponde sempre a 10% do repasse líquido após retenções da plataforma, antes das despesas. **Incluir oferta / pacto** começa desligada. Escolha reais por mês ou percentual desse mesmo repasse. As duas contribuições são independentes. Confira a jornada e a meta no cabeçalho antes de aplicar e recalcule para atualizar o relatório. [Critérios e fórmulas](../../_RCF/dizimo.md).
 
 [Comparação no tablet](mockups/tablet-jornadas.png) · [Orçamento no desktop](mockups/painel-orcamento.png) · [Ferramentas no celular](mockups/ferramentas-compactas.png)
 
@@ -122,7 +128,7 @@ Em **Mais ferramentas**, toque no nome da seção no topo para trocar de painel.
 
 - **Novo** abre um orçamento independente para o perfil selecionado, com a grade padrão e a meta de 1S. Confira a jornada principal sugerida com base na duração informada ou no padrão de 6 h/d. Para incluir etanol, informe preço e rendimento. Em **Opções avançadas**, escolha se todas as metas usam os mesmos dados. Confirme a substituição em **Criar cálculo**.
 - **Abrir** valida e mostra a prévia do JSON antes de substituir o rascunho. Experimente os arquivos anteriores da v16 [inicial](exemplos/inicial.json) e [com custos editados](exemplos/custos.json).
-- **Salvar → Baixar arquivo JSON** exporta a grade e as entradas em `planejador-cenarios-1`. O produto também lê a versão anterior `estudo-cenarios-1`. As hipóteses gerenciais são salvas à parte em **Reservas**.
+- **Salvar → Baixar arquivo JSON** exporta a grade e as entradas em `planejador-cenarios-1`. Com oferta ativa ou despesa vinculada aos km, o protótipo usa `estudo-cenarios-2`, exclusivo desta versão do estudo. Reabra esse arquivo aqui. O produto também lê a versão anterior `estudo-cenarios-1`. As hipóteses gerenciais são salvas à parte em **Reservas**.
 - **Editar dados** abre as configurações. Jornada, dízimo e demais opções pertencem à combinação de perfil, jornada e meta indicada. A competência e o etanol são compartilhados. A aparência fica no fim desse painel.
 - **Calcular** valida o rascunho e percorre as jornadas cadastradas do perfil. A barra reflete as etapas concluídas. Pausas curtas permitem acompanhar a demonstração. Uma falha no contexto selecionado ou cancelamento mantém o aviso de pendência.
 

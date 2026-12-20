@@ -170,8 +170,8 @@ function ajustarGrupo(g,primeiro) {
 function descricao(r) {
   const item=origemItem(r);
   if(r.unit) {
-    const v=r.valuesByUnit[r.unit];
-    return `${esc(v?.quantity)} × R$ ${esc(v?.rate)} / ${Motor.usageUnitNames[r.unit]}`;
+    const v=daJornada(r).valuesByUnit[r.unit];
+    return `${esc(v?.quantity)}${r.byDistance?" km da jornada":""} × R$ ${esc(v?.rate)} / ${Motor.usageUnitNames[r.unit]}`;
   }
   if(r.percentage?.enabled) return `${esc(r.percentage.rate)}% de R$ ${esc(r.percentage.baseAmount)} · ${periodos[r.period]}`;
   return `${/^\d+(,\d{1,2})?$/.test(item.amount)?moeda(item.amount):"R$ "+esc(item.amount)} · ${periodos[item.period]}`;
@@ -189,7 +189,7 @@ function listaCustos(d) {
     ${excluida?'<p class="nota">Grupo excluído deste contexto. '+acao("opcoes","Rever inclusão","Settings2","text")+'</p>':""}
     ${visiveis.map(r=>`<div class="lancamento">
       <div><b>${esc(origemItem(r).name||"Sem nome")}</b><small>${descricao(r)}</small></div>
-      <strong>${r.archived?"Arquivado":!r.enabled?"Inativo":excluida?"Excluído":reais(Motor.exibir(Motor.mensal(r,perfil(),doc.competence)))+" / mês"}</strong>
+      <strong>${r.archived?"Arquivado":!r.enabled?"Inativo":excluida?"Excluído":reais(Motor.exibir(Motor.mensal(daJornada(r),perfil(),doc.competence)))+" / mês"}</strong>
       <div class="rowControls">${r.archived?acao("restaurar","Restaurar","RotateCcw","text",`data-id="${esc(r.id)}"`):`
         <input type="checkbox" role="switch" aria-label="Ativar ${esc(origemItem(r).name)}" data-toggle="${esc(r.id)}" ${r.enabled?"checked":""}>
         ${acao("editar","","Pencil","square",`data-id="${esc(r.id)}" aria-label="Editar ${esc(origemItem(r).name)}"`)}
@@ -213,6 +213,7 @@ function editarItem(r) {
   const campos=variavel?
     escolha("unidade","Unidade de cobrança",unidade,Motor.usageUnitNames,"Escolha a unidade da tarifa. O custo mensal é a tarifa multiplicada pelo uso mensal.")+
     campo("tarifa","Tarifa por unidade (R$)",valores[unidade]?.rate,"Preço de uma unidade. Para desgaste de R$ 0,12 por km, digite 0,12.")+
+    liga("porKm","Usar os km de cada jornada",base.byDistance,"A tarifa acompanha a distância total projetada. Substitui a quantidade manual em todo o perfil.")+
     campo("quantidade","Quantidade no mês",valores[unidade]?.quantity,"Uso mensal neste perfil. Exemplo: 1.200 km devem ser digitados como 1200. A quantidade é independente da distância da jornada."):
     escolha("periodo","Periodicidade",item.period||"month",periodos,"Escolha o intervalo real da cobrança. O padrão é mensal. O equivalente mensal será calculado para você.")+
     campo("valor","Valor por período (R$)",item.amount,"Digite o valor de uma cobrança, sem multiplicar. R$ 80 a cada 15 dias representam R$ 160 por mês.");
@@ -228,7 +229,10 @@ function editarItem(r) {
     const linha={...base,name,enabled:el("ativo").checked};
     if(variavel) {
       const unit=el("unidade").value;
-      return {...linha,unit,valuesByUnit:{...valores,[unit]:{rate:valor("tarifa"),quantity:valor("quantidade")}}};
+      if(unit==="km"&&el("porKm").checked)linha.byDistance=true;
+      else delete linha.byDistance;
+      const quantity=linha.byDistance?(base.valuesByUnit?.km?.quantity||""):valor("quantidade");
+      return {...linha,unit,valuesByUnit:{...valores,[unit]:{rate:valor("tarifa"),quantity}}};
     }
     const percentual=el("percentual").checked;
     const periodo=el("periodo").value;
@@ -256,9 +260,10 @@ function editarItem(r) {
       el("basePc").hidden=!el("percentual").checked;
       el("valor").disabled=el("percentual").checked;
     }
+    if(variavel)preverDistancia();
     const item=ler(false);
-    const m=item&&Motor.exibir(Motor.mensal(item,perfil(),doc.competence));
-    const fator=variavel?"Tarifa × quantidade":({day:"30 dias",week:"30 ÷ 7 semanas",fortnight:"2 quinzenas",month:"1 mês",bim:"÷ 2 meses",tri:"÷ 3 meses",sem:"÷ 6 meses",year:"÷ 12 meses"})[el("periodo").value];
+    const m=item&&Motor.exibir(Motor.mensal(daJornada(item),perfil(),doc.competence));
+    const fator=item?.byDistance?"Tarifa × "+atual()?.totalDistanceKm+" km":variavel?"Tarifa × quantidade":({day:"30 dias",week:"30 ÷ 7 semanas",fortnight:"2 quinzenas",month:"1 mês",bim:"÷ 2 meses",tri:"÷ 3 meses",sem:"÷ 6 meses",year:"÷ 12 meses"})[el("periodo").value];
     el("previa").textContent=m?`${fator} · ${reais(m)}/mês${item.enabled?"":" (inativo)"}`:"Preencha os valores para ver o equivalente mensal.";
   }
   painel(r?"Editar custo":"Adicionar custo",grupos[grupo][1]+" · Todas as jornadas do perfil "+cenario().name,
@@ -266,7 +271,7 @@ function editarItem(r) {
     campos+avancado(percentual+liga("ativo","Incluir no cálculo",base.enabled,"Desative para guardar sem somar.")),()=>{
       const item=ler(true);
       if(!item) return;
-      const m=Motor.mensal(item,perfil(),doc.competence);
+      const m=Motor.mensal(daJornada(item),perfil(),doc.competence);
       if(m.status!=="ready") throw Error(m.reason);
       const arr=dados()[colecao(grupo)][cenario().id]??=[];
       const primeiro=!arr.some(r=>!r.archived);
@@ -283,7 +288,7 @@ function configuracoes() {
   const atalhos=[
     ["dados","Banknote","Premissas da jornada","Informar dados ou projetar outros horários"],
     ["veiculo","Fuel","Veículo e combustível","Preço, consumo e tanque"],
-    ["opcoes","SlidersHorizontal","Dízimo e outros ajustes","Despesas, impostos e grupos opcionais"],
+    ["opcoes","SlidersHorizontal","Dízimo e outros ajustes","Oferta / pacto, despesas, impostos e grupos"],
     ["retorno","Route","Retorno sem passageiro","Distância, tempo e custo adicional"],
     ["incluir","Plus","Adicionar custo","Fixo, por uso ou recorrente"],
     ["finance","ShieldCheck","Reservas e provisões","Fundo, INSS, proteção e tributos"],
@@ -327,8 +332,9 @@ function editarDados(novo=false) {
     avancado(liga("ambas","Usar em todas as metas",novo,"Copia repasse, distância e justificativa desta jornada, preservando as demais configurações.")+
     liga("incluirEtanol","Incluir combustível",!!x.sources?.ethanol?.enabled,"O custo estimado é distância ÷ consumo × preço."));
   painel(novo?"Novo cálculo":"Jornada e receita",novo?cenario().name+" · 6 h/d · 100% · 1S":resumoContexto(),
-    (novo?'<p class="nota">Novo orçamento sem despesas cadastradas. Ao criar, o rascunho atual será substituído. Salve o JSON se quiser mantê-lo.</p>':"")+
+    (novo?'<p class="nota">Comece sem despesas ou use os custos do exemplo. Ao criar, o rascunho atual será substituído. Salve o JSON se quiser mantê-lo.</p>':"")+
     campos,()=>{
+      const pacto=novo?pactoInformado():undefined;
       const competencia=el("mes").value;
       if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(competencia)) erro("mes","Escolha um mês válido.");
       const revenue=decimal("receita"),totalDistanceKm=decimal("km"),assumption=el("fonte").value.trim();
@@ -342,13 +348,18 @@ function editarDados(novo=false) {
         el("horas").selectedIndex=Number(el("jornadaNova")?.value??1); el("objetivo").selectedIndex=1;
         dados().fuel.ethanol.price=preco; dados().fuel.ethanol.efficiency=consumo;
         dados().dashboardScenarioId=cenario().id;
+        if(el("usarExemplo").checked)custosDeExemplo();
         dados().offer.contextId=contexto();
         origem="Rascunho";
       }
       doc.competence=competencia;
       aplicarContexto(r=>{
         Object.assign(r,{revenue,totalDistanceKm,assumption});
-        if(novo) r.titheEnabled=el("novoDizimo").checked;
+        if(novo){
+          r.titheEnabled=el("novoDizimo").checked;
+          definirPacto(r,pacto);
+          if(el("usarExemplo").checked)r.excludedGroups={returns:true};
+        }
         r.sources??={};
         r.sources.ethanol={counted:"0",...r.sources.ethanol,enabled:el("incluirEtanol").checked};
       });
@@ -378,7 +389,7 @@ function opcoes() {
   const nomesGrupos={fixed:"Fixos e recorrentes",usage:"Variáveis",extraordinary:"Despesas extraordinárias",fixedTaxes:"Encargos fixos",returns:"Retorno sem passageiro"};
   const controles=Object.entries(nomesGrupos).map(([k,v])=>liga(k,v,!ex[k],"Inclui este grupo só no contexto selecionado.")).join("");
   painel("Dízimo e outros ajustes",resumoContexto(),
-    liga("dizimo","Incluir dízimo de 10%",x.titheEnabled,"Incide sobre o repasse antes das despesas. Ativo por padrão.")+
+    liga("dizimo","Incluir dízimo de 10%",x.titheEnabled,"Sobre o repasse líquido da plataforma, antes das despesas. Ativo por padrão.")+camposPacto(x.pledge)+
     liga("tributo","Simular imposto",x.taxMode==="on","Percentual hipotético do repasse. Desativado no novo cálculo.")+
     campo("aliquota","Alíquota simulada (%)",x.taxPercent||"0","De 0 a 100. O exemplo não apura imposto legal.")+
     campo("extra","Outras despesas do mês (R$)",x.extraordinary,"Parcela avulsa fora dos itens já cadastrados. Padrão de R$ 0.")+
@@ -390,6 +401,7 @@ function opcoes() {
       campo("coberto","Manutenção já coberta (R$)",x.sources?.maintenance?.counted||"0","Reduz a provisão pelo valor já lançado.")+
       campo("motivo","Motivo da adoção",dados().maintenance.reason,"Ao ativar, justifique a hipótese de manutenção compartilhada pelo veículo.","text",true)),
     ()=>{
+      const pacto=pactoInformado();
       const taxPercent=decimal("aliquota",el("tributo").checked);
       if(numero(taxPercent)>100) erro("aliquota","O percentual máximo é 100.");
       const extraordinary=decimal("extra",el("extraordinary").checked);
@@ -398,6 +410,7 @@ function opcoes() {
       const motivo=el("motivo").value.trim();
       if(el("manut").checked&&!motivo) erro("motivo","Descreva a origem da provisão.");
       aplicarContexto(r=>{
+        definirPacto(r,pacto);
         Object.assign(r,{titheEnabled:el("dizimo").checked,taxPercent,taxMode:el("tributo").checked?"on":"off",extraordinary,fixedTaxes});
         r.excludedGroups=Object.fromEntries(Object.keys(nomesGrupos).map(k=>[k,!el(k).checked]));
         r.sources={ethanol:{enabled:el("etanol").checked,counted:etanol},
@@ -406,6 +419,7 @@ function opcoes() {
       if(el("manut").checked) Object.assign(dados().maintenance,{adopted:true,reason:motivo});
       editor.close(); mudou();
     },()=>{
+      preverPacto();
       el("aliquota").disabled=!el("tributo").checked;
       el("extra").disabled=!el("extraordinary").checked;
       el("encargo").disabled=!el("fixedTaxes").checked;
