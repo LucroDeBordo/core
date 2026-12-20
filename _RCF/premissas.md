@@ -17,7 +17,8 @@ Considere K como todos os km de trabalho, inclusive coleta, retorno, deslocament
 | Mês completo | K e B | Dois totais independentes, sem escala |
 | Dia típico | K e B do dia + dias de trabalho previstos no mês | Multiplicar ambos pelos dias previstos |
 | Semana ou outro período | K e B acumulados + dias trabalhados na amostra + dias previstos | Multiplicar pela razão previstos / observados, não por quatro semanas fixas |
-| Poucas viagens | km totais médios por corrida, repasse médio por corrida e volume previsto | Volume mensal ou média diária × dias previstos. Incluir deslocamentos entre corridas nas médias |
+| Amostra de corridas | K e B do lote + número de corridas observadas + volume mensal previsto | Multiplicar os totais pela razão previstas / observadas, sem presumir a duração de um dia. Se os dois valores já são médias por corrida, usar diretamente o volume previsto com as médias |
+| Médias por viagem | km totais médios por corrida, repasse médio por corrida e volume previsto | Volume mensal ou média diária × dias previstos. Incluir deslocamentos entre corridas nas médias |
 | Horas conectadas | km/h, repasse/h e horas incluindo esperas | Horas da base, sem confundir velocidade em movimento com produtividade |
 | Extrato e odômetro | Leituras final e inicial + repasse | K = final − inicial, descontar previamente trechos pessoais |
 | Consumo medido | Litros consumidos e km/L + B | Em dinheiro substituir litros por gasto efetivamente consumido ÷ preço médio ponderado por litro |
