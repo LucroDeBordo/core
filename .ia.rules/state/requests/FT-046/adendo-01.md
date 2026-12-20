@@ -1,0 +1,1 @@
+Aplique prototipação prevendo a decisão da jornada de trablho semanal.

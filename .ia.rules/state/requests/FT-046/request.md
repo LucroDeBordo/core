@@ -1,0 +1,1 @@
+Normatize que tanto o sistema quanto a UI DEVE permitir e ter opção para que o usuário selecione que dias da semana ele trabalha, afinal, ao planejar, é fundamente o usuário decidir se ele irá trabalhar 2, 3,... 7 dias por semanas e isso sem duvida influencia o resultado.

@@ -1,0 +1,1 @@
+Anexo sem texto · codex-clipboard-73f30d34-8b60-4e02-a505-8e7049006160.png · SHA-256 3c61a546687fc64cf384ec2b2975bb2ed4e01c0b8d347f7b3bc8a8b1ded84554. Destaques no arco e na legenda de Oferta / pacto (5%) de R$ 240,00 no cartão Custos do mês de R$ 3.861,76.
