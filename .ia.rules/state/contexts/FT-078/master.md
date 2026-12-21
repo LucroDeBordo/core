@@ -10,3 +10,4 @@ FT-078 concluída. Reutilizar categorias contratuais e de uso, editor livre para
 Reabertura FT-078 pelo [adendo de manutenção](../../requests/FT-078/adendo-01.md) SHA-256 21BA13357BA50DA3BF0D873C8FD5186225D5B3F6273E6254BCE5D6D9A44E0DDC. Rastrear a amostra, distinguir histórico e base própria e validar alternativas sem sobreposição em FT-079 e FT-080.
 FT-078 complementada e concluída. O valor da amostra não é o valor histórico do §6.2. A provisão para os demais itens exclui pneus e óleo quando separados.
 Revisão de FT-078 pelo [adendo sobre rubricas individuais](../../requests/FT-078/adendo-02.md) SHA-256 BF279BEE44FB196A9A638A31DFD65E3481021BEFE87766BB9B0A5F666F1B0C6A. Prevalece sobre hipótese agregada. Separar desembolsos em toda criação e revisão, preservar legados sem rateio inventado.
+FT-078 concluída. Adendo 02 prevalece sobre hipóteses agregadas, inclusive nas sugestões e na edição.
