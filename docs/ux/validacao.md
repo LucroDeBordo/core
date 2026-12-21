@@ -340,3 +340,7 @@ FT-073 · Relatório em leitura. As quatro sínteses de teste cabem em uma pági
 ## Composição de custos · FT-076
 
 A lista abre antes das guias de cadastro e mantém as mesmas cores do gráfico. Os controles de edição abrem o veículo, as obrigações, os ajustes ou o lançamento correspondente. Em Chrome, a soma dos itens fechou com o cartão no exemplo anterior e nos quatro tipos de veículo em 320, 390, 768 e 1366 px. Conferidos troca de jornada, filtro, edição de pneus, dízimo, energia e acesso a recorrentes, encargos e avulsos. As 33 verificações do estudo passaram. A exposição das mesmas parcelas no detalhamento do orçamento e na leitura analítica depende da ligação com o motor tipado.
+
+## Despesas sugeridas e troca conjunta · FT-079
+
+Chrome em 320, 390, 768 e 1366 px, quatro motorizações. Conferidos preço em branco, inclusão e revisão da prestação, suspensão da depreciação e retorno à escolha anterior, desistência de estacionamento, bloqueio de reserva genérica, pneu com alinhamento e filtro de óleo avulso, aviso de cobertura e edição dos pneus. O protótipo conserva o nome do serviço em memória e simula o arquivo anterior na reabertura. Persistência do nome e relatório dependem do motor tipado. Passaram as 34 verificações, inclusive os valores da amostra antiga em arquivo de teste independente.

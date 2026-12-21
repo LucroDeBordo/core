@@ -155,3 +155,12 @@
   #folha .ride-guide .comparison :is(th,td) { padding:.55mm 0 }
   #folha .levels p { margin:.7mm 0 }
 }
+.comuns { margin:1rem 0; padding:.9rem; border:1px solid var(--line); border-radius:1rem; scroll-margin-top:1rem }
+.comuns p,.medicao p { margin:.35rem 0 .7rem; font-size:.9rem; line-height:1.45 }
+.comuns>div,.comuns details>div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.45rem }
+.comuns button.secondary { width:100%; min-width:0; height:auto; white-space:normal; text-align:start; justify-content:flex-start; font-size:.87rem; flex-wrap:wrap; padding:.6rem; line-height:1.3 }
+.comuns button:first-child[data-comum="financing"] { color:var(--main); border-color:currentColor }
+.comuns summary { cursor:pointer; padding:.8rem 0 .25rem; font-weight:600 }
+.linha-guia small { display:block }
+.servicos { display:flex; flex-wrap:wrap; gap:.3rem }
+.servicos .text { font-size:.85rem; padding:.4rem }

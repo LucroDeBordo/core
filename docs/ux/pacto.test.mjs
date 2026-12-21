@@ -1,4 +1,5 @@
 /** MPL-2.0 · FT-043 · Teste do motor efetivamente carregado pela página. */
+import {amostraAnterior} from './amostra-anterior.mjs'
 import {readFileSync} from 'node:fs'
 import {compileFunction} from 'node:vm'
 import {test} from 'node:test'
@@ -12,7 +13,7 @@ const write=d=>M.writeCalculationFile(d.inputs,{calculationId:d.calculationId,co
 const pct=value=>({mode:'percent',value})
 
 test('exemplo original, oferta percentual e fixa, com e sem dízimo',()=>{
-  const d=M.amostra(),v=d.inputs.projectionsByContext[id]
+  const d=amostraAnterior(M),v=d.inputs.projectionsByContext[id]
   assert.equal(sim(d).lucro,'1.842,00')
   v.pledge=pct('2,5')
   let r=sim(d)
@@ -30,7 +31,7 @@ test('exemplo original, oferta percentual e fixa, com e sem dízimo',()=>{
 })
 
 test('prejuízo e fator zero preservam bases independentes',()=>{
-  const d=M.amostra(),v=d.inputs.projectionsByContext[id]
+  const d=amostraAnterior(M),v=d.inputs.projectionsByContext[id]
   Object.assign(v,{revenue:'100',pledge:pct('80'),taxMode:'on',taxPercent:'10'})
   const r=sim(d)
   assert.equal(r.parcelas[3],'10,00')
@@ -43,7 +44,7 @@ test('prejuízo e fator zero preservam bases independentes',()=>{
 })
 
 test('20 dias de 20 km/h e R$ 40/h, sem duplicar a quantidade do perfil',()=>{
-  const d=M.amostra(),row=d.inputs.usageExpensesByScenario[profile][0]
+  const d=amostraAnterior(M),row=d.inputs.usageExpensesByScenario[profile][0]
   row.byDistance=true
   for(const [j,h] of [4,6,8,10].entries()){
     const k=M.contexto(j,1,1)
@@ -57,7 +58,7 @@ test('20 dias de 20 km/h e R$ 40/h, sem duplicar a quantidade do perfil',()=>{
 })
 
 test('intercâmbio antigo, extensão e rejeição de valores ou vínculos adulterados',()=>{
-  const d=M.amostra(),before=write(d)
+  const d=amostraAnterior(M),before=write(d)
   assert.equal(JSON.parse(before.text).kind,'planejador-cenarios-1')
   assert.equal(M.readCalculationFile(before.text).status,'preview')
   const v=d.inputs.projectionsByContext[id]
@@ -87,7 +88,7 @@ for(const [nome,dias,preco,porHora,consumo] of [
   ['repasse de R$ 30/h',20,4,30,68],['8 km/L',20,4,40,80]
 ]){
   test('oferta 5% e dízimo 10% · '+nome,()=>{
-    const d=M.amostra(),x=d.inputs
+    const d=amostraAnterior(M),x=d.inputs
     Object.assign(x.fuel.ethanol,{price:String(preco),efficiency:String(consumo/10).replace('.',',')})
     x.usageExpensesByScenario[profile][0].byDistance=true
     const lote=new Map(),lucros=[]
@@ -127,7 +128,7 @@ test('a prévia arredonda meio centavo como o núcleo e distingue valor ausente 
   assert.equal(M.previaPacto('999999999999,99',pct('99,99')),'999.899.999.999,99')
 })
 test('exclusões individuais e perfis não compartilham valores líquidos',()=>{
-  const d=M.amostra(),lote=new Map()
+  const d=amostraAnterior(M),lote=new Map()
   for(const perfil of [1,2,0]){
     for(const o of [0,1,2]){
       const k=M.contexto(1,o,perfil)
@@ -138,4 +139,11 @@ test('exclusões individuais e perfis não compartilham valores líquidos',()=>{
   const primeiro=sim(d)
   d.inputs.fixedExpensesByScenario[profile][0].amount='900'
   assert.notEqual(M.projetar(d,1,id,new Map()).lucro,primeiro.lucro)
+})
+
+test('a nova amostra não cria provisão genérica',()=>{
+  const d=M.amostra()
+  assert.equal(sim(d).lucro,'2.328,00')
+  assert.ok(Object.values(d.inputs.usageExpensesByScenario).every(rows=>rows.length===0))
+  assert.ok(M.readCalculationFile(write(d)))
 })

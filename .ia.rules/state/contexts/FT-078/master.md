@@ -15,3 +15,5 @@ FT-078 reaberta pelo [adendo sobre troca conjunta](../../requests/FT-078/adendo-
 FT-078 concluída conforme adendo 03. A referência histórica inclui revisões e inspeções e continua incompatível com a troca conjunta isolada.
 Revisão FT-078 pelo [adendo de cobertura de alinhamento](../../requests/FT-078/adendo-04.md) SHA-256 FE20C578C581FCCFC9E31503EC5D83A39668BB36AFD7A774D3EA47CC945A842A. Conferir cobertura na troca parcial, total ou no rodízio, sem presumir inclusão ou cobrança.
 FT-078 concluída com a regra de incidência pelo preço adicional efetivo.
+
+FT-079 verificada em Chrome nos quatro fluxos e 34 testes. Ver docs/ux/validacao.md. FT-080 deve persistir o nome e expor a mesma parcela no relatório.

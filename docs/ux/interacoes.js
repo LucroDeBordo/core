@@ -41,8 +41,7 @@ function amostra(soCustos=false) {
   Motor.cenarios.forEach((c,p)=>{
     x.fixedExpensesByScenario[c.id]=[["Seguro","275"],["Financiamento","550"],["Lavagem · Recorrente","105"],["Plano de dados · Recorrente","80"]]
       .map(([name,amount])=>({id:Motor.newPlannerId(),name,amount,period:"month",enabled:true,archived:false}));
-    x.usageExpensesByScenario[c.id]=[{id:Motor.newPlannerId(),name:"Reserva de manutenção",unit:"km",
-      valuesByUnit:{km:{rate:"0,30",quantity:["1400","1620","1750"][p]}},enabled:true,archived:false}];
+    x.usageExpensesByScenario[c.id]=[];
     if(soCustos)return;
     valores[p].forEach(([r,l],j)=>{
       for(const o of grade.goals.keys()) {
@@ -52,7 +51,7 @@ function amostra(soCustos=false) {
           zoneAssumption:"Exemplo fictício",greenAssumption:"Exemplo fictício",monthlyLostDays:"2",averageDriverPayout:""};
         x.projectionsByContext[id]={...inicial(),revenue:String(r),
         assumption:"Exemplo fictício de repasse mensal ao motorista",totalDistanceKm:String(l*68/10).replace(".",","),
-        excludedGroups:{returns:true}};
+        excludedGroups:{returns:true,usage:true}};
       }
     });
   });

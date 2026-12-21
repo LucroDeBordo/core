@@ -194,7 +194,7 @@ async function executar(width,escuro){
     await p.selectOption('#tipoPacto','percent');await p.fill('#taxaPacto','5')
     await aplicar()
     await p.fill('#fipe','50000');await aplicar()
-    await p.fill('#pneus','0,05');await p.fill('#oleo','0,03')
+    await p.fill('#pneus','0,05');await p.fill('#oleo','0,03');await p.fill('#manutencaoNome','Alinhamento');await p.fill('#manutencao','0,30')
     await p.selectOption('#ipvaPeriodo','na');await p.fill('#ipvaMotivo','Isenção no exemplo de teste')
     await p.selectOption('#licencaPeriodo','year');await p.fill('#licenca','120');await aplicar()
     await click('#pendencia button');await p.waitForSelector('#pendencia',{state:'hidden',timeout:13000})

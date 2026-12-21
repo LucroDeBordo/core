@@ -1,4 +1,5 @@
 /** MPL-2.0 · FT-047 · Teste do motor efetivamente carregado pela página. */
+import {amostraAnterior} from './amostra-anterior.mjs'
 import {readFileSync} from 'node:fs'
 import {compileFunction} from 'node:vm'
 import {test} from 'node:test'
@@ -39,7 +40,7 @@ test('não presume escala nem projeta com zero dias de produção',()=>{
   assert.throws(()=>M.escalarSemana(semana([6,7],8)))
 })
 test('escala altera produção, km, etanol e contribuições, mantendo os fixos e a base',()=>{
-  const d=M.amostra(),x=d.inputs.projectionsByContext[id]
+  const d=amostraAnterior(M),x=d.inputs.projectionsByContext[id]
   d.inputs.usageExpensesByScenario[profile][0].byDistance=true
   x.pledge={mode:'percent',value:'5'}
   for(const [week,net] of [[semana(dias.slice(0,5),3),'938,24'],[semana([6,7]),'-230,71'],[semana([2,3]),'-35,88'],[semana(dias.slice(0,5),3),'938,24']]){
@@ -61,7 +62,7 @@ test('escala altera produção, km, etanol e contribuições, mantendo os fixos 
   }
 })
 test('arquivos anteriores conservam os totais sem adivinhar dias',()=>{
-  const d=M.amostra(),f=write(d)
+  const d=amostraAnterior(M),f=write(d)
   const back=M.readCalculationFile(f.text)
   assert.equal(back.inputs.projectionsByContext[id].week,undefined)
   assert.equal(sim({...d,inputs:back.inputs}).lucro,'1.842,00')
