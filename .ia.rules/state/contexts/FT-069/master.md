@@ -9,3 +9,5 @@ Mantenedor no chat em 21/12/2026, durante a prévia da FT-067. Base 75d0ae1, sem
 2. FT-070 · Integrar a prévia da FT-067. Validar atalhos de etapas visitadas e bloqueio das inéditas, ajuda nas bordas e fluxo dos novos custos.
 3. FT-071 · Integrar com a FT-068 no editor, motor e arquivo nativos. Validar exatidão, saída, retorno, edição e regressões.
 Adendo do mantenedor em 21/12/2026 sobre a base de cálculo [adendo-03.md](../../requests/FT-069/adendo-03.md) SHA-256 2E56E92155E6F470B82A87D9E00FDED54049DDE96A1FAC0BFBF88FFA1F729D7F
+
+FT-069 concluída. Vínculos às quatro fontes conferidos, itens anteriores preservados. A reserva é opcional para evitar duplicação e o retorno mantém o domínio existente.
