@@ -16,7 +16,7 @@ function editarHistorico(estado,voltar,conferir,mes){
       <input required inputmode="decimal" maxlength="18" id="g-${i}-${k}" value="${esc(r[k])}"></label>`).join("")}</div>
     ${linhas.length>1?acao("retirar","Remover grupo "+(i+1),"Trash2","text",`data-grupo="${i}"`):""}</fieldset>`;
   function ler(){
-    linhas.forEach((r,i)=>campos.forEach(([k])=>r[k]=el("g-"+i+"-"+k).value.trim()));
+    linhas.forEach((r,i)=>campos.forEach(([k])=>r[k]=lerValor(el("g-"+i+"-"+k))));
     estado.valores.dias=el("diasPlano").value.trim();
   }
   function conferirDados(){
@@ -102,7 +102,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     if(!ano||!mes||!Number.isFinite(limite))throw Error("Selecione o mês de referência.");
     if(numero(v.dias||"0")>limite || (r.horasMes && numero(r.horasMes)>limite*24))
       throw Error("Os dias ou horas ultrapassam o mês escolhido. Ajuste os dados ou o mês.");
-    const totalH=v.horas||(ativo()?el("exposicao")?.value.trim():undefined);
+    const totalH=v.horas||(ativo()?el("exposicao")&&lerValor(el("exposicao")):undefined);
     const grupo=historico?estado.registros:[{
       horas:totalH, dias:estado.base==="dia"?"1":undefined,
       km:baseMensal?r.kmMes:r.km,repasse:baseMensal?r.repasseMes:r.repasse
@@ -147,8 +147,8 @@ function prepararComparacao(novo,estado,r,origem,voltar){
       ${aviso?`<p class="nota">${aviso}</p>`:""}
       ${v.rendimento?"<p>O consumo estima os km. Confira o combustível no orçamento.</p>":""}
       <details><summary>Como chegamos ao valor</summary>${esc(memoria)}</details>`;
-    el("receita").value=principal.revenue;
-    el("km").value=principal.totalDistanceKm;
+    mostrarValor(el("receita"),principal.revenue);
+    mostrarValor(el("km"),principal.totalDistanceKm);
     el("fonte").value=memoria+(aviso?" · "+aviso:"");
     if(difere&&!comparar&&!el("manterTotais").checked)
       throw Error("Duração diferente. Projete por hora ou confirme os totais originais.");

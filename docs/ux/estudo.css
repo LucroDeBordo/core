@@ -618,3 +618,11 @@ body :is(.campo input,.campo select,.selectors select,#editor .axis-row input,bu
   body.tools::after {content:"Volte ao relatório após concluir a edição."}
 }
 footer.wrap .about-link {display:inline-flex}
+/* FT-070 · plano superior e quebra de textos extensos, mesmo no painel lateral. */
+.hint [role=tooltip][popover], .fieldName .hint [role=tooltip][popover] {
+  position:fixed; inset:auto; transform:none; margin:0; box-sizing:border-box;
+  width:min(21rem,calc(100vw - 20px)); white-space:normal; overflow-wrap:anywhere;
+  overflow:auto; text-align:left; line-height:1.45; border:1px solid var(--line);
+}
+.hint [role=tooltip][popover]:not(:popover-open) { display:none }
+.hint [role=tooltip]:popover-open { display:block }

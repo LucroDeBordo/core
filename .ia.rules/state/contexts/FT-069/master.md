@@ -12,3 +12,5 @@ Adendo do mantenedor em 21/12/2026 sobre a base de cálculo [adendo-03.md](../..
 
 FT-069 concluída. Vínculos às quatro fontes conferidos, itens anteriores preservados. A reserva é opcional para evitar duplicação e o retorno mantém o domínio existente.
 Adendo do mantenedor em 21/12/2026 [adendo-04.md](../../requests/FT-069/adendo-04.md) SHA-256 926395B5C1D2A6551D0B494D958A13611594A8CA8EA1D0DB4F58E42CFD9CFA60. Reabrir a FT-069 antes da prévia da busca. O catálogo público da Parallelum confirmou marca 21 e modelo 530 na referência 339. O histórico 327 exige assinatura. Usar 5% se indisponível e permitir informar a referência anterior.
+
+FT-070 verificada em Chrome. Dicas por teclado com Escape nas duas superfícies, navegação de ida e volta, pesquisa e código, custo manual e histórico e inclusão de retorno com rascunho preservado. Conferidos os quatro tipos e a base com as duas opções desmarcadas. A projeção financeira das novas opções pertence à etapa 3.

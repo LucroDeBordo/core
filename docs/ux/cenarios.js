@@ -58,7 +58,7 @@ function gerenciar(){
       const list=rows(k);
       el(k).querySelector("button").disabled=list.length>=12;
       list.forEach((row,i)=>{
-        const n=Number(row.querySelector("input").value.replace(",","."));
+        const n=Number(lerValor(row.querySelector("input")).replace(",","."));
         const remove=row.querySelector("button");
         remove.disabled=list.length===1;
         remove.setAttribute("aria-label","Remover opção "+(i+1)+" · "+titulos[k]);

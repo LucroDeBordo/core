@@ -7,3 +7,5 @@
 3. FT-068 · Integrar aos componentes nativos e regenerar a projeção. Conferir cálculo, reabertura e edição posterior no Chrome, testes, tipos, lint e build.
 
 FT-066 concluída. O item 15 complementa a edição pt-BR do RCF e o item 3, sem trocar o contrato do motor. Inclusão verificada por diff e vínculo à fonte.
+
+FT-067 verificada em Chrome. Digitação, separadores e seis casas, colagem, edição no meio, descarte, inferência e reabertura em quatro larguras com FT-070. 33 testes passaram.

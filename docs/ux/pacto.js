@@ -29,8 +29,8 @@ function preverPacto(){
     el(id).closest(".campo").hidden=fora;
   }
   if(!ativo)return;
-  const value=el(mode==="amount"?"valorPacto":"taxaPacto").value.trim().replace(".",",");
-  const base=(el("receita")?.value??atual()?.revenue)?.replace(".",",");
+  const value=lerValor(el(mode==="amount"?"valorPacto":"taxaPacto"));
+  const base=el("receita")?lerValor(el("receita")):atual()?.revenue;
   const taxa=mode==="percent"?numero(value):0;
   const total=taxa+((el("novoDizimo")||el("dizimo")).checked?10:0)+(el("tributo")?.checked?numero(el("aliquota").value):0);
   const previa=el("pactoPrevia"),estimado=Motor.previaPacto(base,{mode,value});
@@ -42,6 +42,7 @@ function preverPacto(){
 function configurarNovo(area){
   area.insertAdjacentHTML("beforeend",liga("novoDizimo","Incluir dízimo de 10%",true,"Sobre o repasse líquido da plataforma antes das despesas, mesmo no prejuízo.")+camposPacto()+
     liga("usarExemplo","Partir do exemplo",false,"Sugere o Yaris, etanol e despesas fictícias. Revise os valores e complete o que faltar."));
+  prepararValores(area);
   area.closest("form").addEventListener("input",preverPacto);
   preverPacto();
 }
@@ -86,7 +87,7 @@ function compararContribuicoes(){
     const alcance=el("alcance").value;
     const destinos=alvos.filter(({j,o})=>alcance==="perfil"||o===meta&&(alcance==="meta"||j===indice));
     const ativo=el("pactoAtivo").checked,mode=el("tipoPacto").value;
-    const value=el(mode==="amount"?"valorPacto":"taxaPacto").value.trim().replace(".",",");
+    const value=lerValor(el(mode==="amount"?"valorPacto":"taxaPacto"));
     const p=ativo?{mode,value}:undefined;
     const botao=el("editor").querySelector(".base .primary");
     const dizimo=el("dizimo").checked;

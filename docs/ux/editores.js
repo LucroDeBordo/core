@@ -56,6 +56,84 @@ function rotulo(id,nome,ajuda) {
     <span class="hint"><button type="button" class="square" data-help="${id}" aria-label="Ajuda sobre ${nome}" aria-describedby="tip-${id}">${icone("CircleHelp")}</button>
     <span role="tooltip" id="tip-${id}">${esc(ajuda)}</span></span></div>`;
 }
+/** FT-067 · Só a apresentação recebe pontos de milhar e zeros de preenchimento.
+ * O texto decimal original segue para o motor, inclusive quando inválido. */
+const edicoesNumericas=new WeakMap();
+function lerValor(input){
+  const estado=edicoesNumericas.get(input);
+  return estado?.tela===input.value?estado.texto.replace(/^(\d+),$/,"$1"):input.value.trim();
+}
+function mostrarValor(input,texto,cursor){
+  const estado=edicoesNumericas.get(input);
+  const limite=estado?.limite??input.maxLength;
+  const dinheiro=input.labels[0]?.textContent.includes("R$");
+  const valido=/^\d+(,\d*)?$/.test(texto);
+  let tela=texto;
+  if(valido){
+    const [inteiro,fracao=""]=texto.split(",");
+    tela=inteiro.replace(/\B(?=(\d{3})+$)/g,".");
+    if(dinheiro||texto.includes(","))tela+=","+fracao.padEnd(dinheiro?2:0,"0");
+  }
+  // A pontuação visual não consome o limite de caracteres da entrada.
+  input.removeAttribute("maxlength");
+  edicoesNumericas.set(input,{texto,tela,limite,dinheiro,valido});
+  if(input.value!==tela)input.value=tela;
+  if(cursor!==undefined){
+    let pos=0;
+    while(pos<tela.length&&cursor>0){
+      if(!valido||tela[pos]!==".")cursor--;
+      pos++;
+    }
+    input.setSelectionRange(pos,pos);
+  }
+}
+function prepararValores(form){
+  for(const input of form.querySelectorAll('input[inputmode="decimal"]'))if(!edicoesNumericas.has(input))mostrarValor(input,input.value.trim());
+}
+/** Aceita colagem brasileira e o ponto decimal de teclado. Não reinterpreta grupos incompletos. */
+function trechoNumerico(texto,dinheiro){
+  let t=texto.trim();
+  if(dinheiro)t=t.replace(/^R\$\s*/,"");
+  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))return t.replaceAll(".","");
+  return /^\d*\.\d*$/.test(t)?t.replace(".",","):t;
+}
+editor.addEventListener("beforeinput",e=>{
+  const campo=e.target,estado=edicoesNumericas.get(campo);
+  if(!estado||e.isComposing||estado.tela!==campo.value)return;
+  estado.selecao=[campo.selectionStart,campo.selectionEnd];
+},true);
+editor.addEventListener("input",e=>{
+  const campo=e.target,estado=edicoesNumericas.get(campo);
+  if(!estado||e.isComposing||!e.inputType&&estado.tela===campo.value)return;
+  const {tela,texto,limite,dinheiro,valido,selecao}=estado;
+  let valor=trechoNumerico(campo.value,dinheiro),cursor=valor.length;
+  if(selecao&&valido&&!e.inputType?.startsWith("history")){
+    const [a,b]=selecao;
+    const logico=i=>tela.slice(0,i).replaceAll(".","").length;
+    let inicio=logico(a),fim=logico(b);
+    const apagar=e.inputType?.startsWith("delete");
+    if(apagar&&a===b){
+      inicio=logico(campo.selectionStart);
+      fim=logico(tela.length-(campo.value.length-campo.selectionStart));
+      if(inicio===fim){
+        if(e.inputType.endsWith("Backward"))inicio=Math.max(0,inicio-1);
+        else fim++;
+      }
+    }
+    // Um toque na fração permite editar também os centavos sugeridos.
+    const base=inicio>texto.length?tela.replaceAll(".","").slice(0,inicio):texto;
+    const inserir=apagar?"":trechoNumerico(campo.value.slice(a,campo.selectionStart),dinheiro);
+    valor=base.slice(0,inicio)+inserir+base.slice(fim);
+    cursor=inicio+inserir.length;
+  }
+  if(valor.length>limite&&limite>=0){
+    mostrarValor(campo,texto);
+    if(selecao)campo.setSelectionRange(...selecao);
+    return;
+  }
+  mostrarValor(campo,valor,cursor);
+},true);
+
 /** Usa vírgula decimal no arquivo, com unidade no nome acessível do campo. */
 function campo(id,nome,valor,ajuda,tipo="decimal",opcional=false) {
   const attrs=tipo==="decimal"?'type="text" inputmode="decimal" maxlength="128"':`type="${tipo}" maxlength="32768"`;
@@ -80,6 +158,7 @@ function avancado(conteudo,nome="Opções avançadas") {
 function painel(titulo,sub,corpo,aplicar,prever,botao="Aplicar",voltar=false) {
   el('aviso').hidden=true;
   if(!pendente) el('estado').textContent=resultados[jornada()][objetivo()].status==='ready'?'Cálculo atualizado':'Dados pendentes';
+  recolherDica();
   editor.innerHTML=`<form novalidate><div class="cap"><div class="row"><h2 id="edTitle">${titulo}</h2>${fechar()}</div>
     <p>${esc(sub)}</p><div id="mudanca" role="status" hidden>Resultados desatualizados para esta edição. Aplique e recalcule.</div></div>
     <div class="campos">${corpo}</div>
@@ -87,6 +166,7 @@ function painel(titulo,sub,corpo,aplicar,prever,botao="Aplicar",voltar=false) {
       ${acao(voltar?"config":"fechar",voltar?"Voltar":"Cancelar",voltar?"ArrowLeft":"X")}
       <button class="primary">${icone("Check")}${botao}</button></div></div>`:""}</form>`;
   const form=editor.querySelector("form");
+  prepararValores(form);
   if(!editor.open) editor.showModal();
   editor.scrollTop=0;
   editor.querySelector(".square").focus({preventScroll:true});
@@ -111,6 +191,7 @@ function painel(titulo,sub,corpo,aplicar,prever,botao="Aplicar",voltar=false) {
   prever?.();
 }
 editor.addEventListener("close",()=>{
+  recolherDica();
   if(editor.open) return;
   el("estado").textContent=pendente?"Desatualizado":resultados[jornada()][objetivo()].status==="ready"?"Cálculo atualizado":"Dados pendentes";
 });
@@ -125,7 +206,7 @@ function erro(id,texto) {
 }
 /** Valida a escrita antes de construir o rascunho, sem converter vazio em zero. */
 function decimal(id,obrigatorio=true,positivo=false,casas=6) {
-  const v=el(id).value.trim().replace(".",",");
+  const v=lerValor(el(id));
   if(!v&&!obrigatorio) return "";
   if(!/^\d+(,\d+)?$/.test(v)||(v.split(",")[1]||"").length>casas || (positivo&&numero(v)===0))
     erro(id,`${el(id).labels[0].innerText} · Use um valor ${positivo?"positivo":"não negativo"} com até ${casas} casas decimais.`);
@@ -215,7 +296,7 @@ function editarItem(r,rascunho,aba=grupo) {
     escolha("unidade","Unidade de cobrança",unidade,Motor.usageUnitNames,"Escolha a unidade da tarifa. O custo mensal é a tarifa multiplicada pelo uso mensal.")+
     campo("tarifa","Tarifa por unidade (R$)",valores[unidade]?.rate,"Preço de uma unidade. Para desgaste de R$ 0,12 por km, digite 0,12.")+
     liga("porKm","Usar os km de cada jornada",base.byDistance,"A tarifa acompanha a distância total projetada. Substitui a quantidade manual em todo o perfil.")+
-    campo("quantidade","Quantidade no mês",valores[unidade]?.quantity,"Uso mensal neste perfil. Exemplo: 1.200 km devem ser digitados como 1200. A quantidade é independente da distância da jornada."):
+    campo("quantidade","Quantidade no mês",valores[unidade]?.quantity,"Uso mensal neste perfil. Exemplo: digite 1200 para ver 1.200 km. A quantidade é independente da distância da jornada."):
     escolha("periodo","Periodicidade",item.period||"month",periodos,"Escolha o intervalo real da cobrança. O padrão é mensal. O equivalente mensal será calculado para você.")+
     campo("valor","Valor por período (R$)",item.amount,"Digite o valor de uma cobrança, sem multiplicar. R$ 80 a cada 15 dias representam R$ 160 por mês.");
   const percentual=variavel?"":liga("percentual","Calcular por percentual",pc.enabled,"Substitui o valor direto por base × taxa no período.")+
@@ -224,7 +305,7 @@ function editarItem(r,rascunho,aba=grupo) {
     ${campo("taxa","Taxa por período (%)",pc.rate,"Digite 4 para aplicar 4% sobre a base.")}</div>`;
   /** A leitura da prévia não grava, nem move o foco em campos incompletos. */
   function ler(validar) {
-    const valor=id=>validar?decimal(id):el(id).value.trim().replace(".",",");
+    const valor=id=>validar?decimal(id):lerValor(el(id));
     const name=el("nome").value.trim();
     if(validar&&!name) erro("nome","Dê um nome ao custo.");
     const linha={...base,name,enabled:el("ativo").checked};
@@ -252,10 +333,10 @@ function editarItem(r,rascunho,aba=grupo) {
   /** Mostra a fórmula no mesmo intervalo em que a pessoa paga. */
   function previa() {
     if(variavel&&el("unidade").value!==unidade) {
-      valores[unidade]={rate:el("tarifa").value,quantity:el("quantidade").value};
+      valores[unidade]={rate:lerValor(el("tarifa")),quantity:lerValor(el("quantidade"))};
       unidade=el("unidade").value;
-      el("tarifa").value=valores[unidade]?.rate||"";
-      el("quantidade").value=valores[unidade]?.quantity||"";
+      mostrarValor(el("tarifa"),valores[unidade]?.rate||"");
+      mostrarValor(el("quantidade"),valores[unidade]?.quantity||"");
     }
     if(!variavel){
       el("basePc").hidden=!el("percentual").checked;
@@ -364,7 +445,7 @@ function editarVeiculo() {
       dados().fuel.ethanol={price,efficiency,usableLitres};
       editor.close(); mudou();
     },()=>{
-      const custo=Number(el("preco").value.replace(",","."))/Number(el("consumo").value.replace(",","."));
+      const custo=Number(lerValor(el("preco")).replace(",","."))/Number(lerValor(el("consumo")).replace(",","."));
       el("previa").textContent=Number.isFinite(custo)&&custo>0?moeda(custo)+"/km · "+moeda(custo*numero(atual()?.totalDistanceKm||"0"))+" antes de abatimentos":"Informe preço e consumo positivos.";
     },"Aplicar",true);
 }
@@ -414,27 +495,37 @@ function opcoes() {
     },"Aplicar",true);
 }
 /** Separa o custo do trecho vazio de parcelas anteriormente apropriadas. */
-function retorno() {
-  const r=dados().offer.returnsByContext[contexto()]||Motor.emptyReturnDraft;
-  painel("Retorno sem passageiro",resumoContexto(),
-    liga("volta","Incluir retorno",!!atual()&&!atual().excludedGroups?.returns,"Considere apenas o trecho adicional sem passageiro.")+
-    escolha("base","Base de cobrança",r.basis,{distance:"Por km",time:"Por hora"},"Escolha uma só base para evitar duplicação.")+
+function camposRetorno(r){
+  return escolha("base","Base de cobrança",r.basis,{distance:"Por km",time:"Por hora"},"Escolha uma só base para evitar duplicação.")+
     campo("n","Retornos no mês",r.monthlyEquivalentReturns,"Quantidade estimada de trechos equivalentes no mês.")+
     campo("dist","Distância por retorno (km)",r.distanceKm,"Informe só o deslocamento vazio.")+
     campo("minutos","Duração por retorno (min)",r.durationMinutes,"Usada ao cobrar por hora. Não inclua o tempo da corrida.")+
     campo("porKm","Tarifa (R$/km)",r.variableCostPerKm,"Custo adicional por quilômetro de retorno.")+
     campo("porHora","Tarifa (R$/h)",r.timeRatePerHour,"Multiplicada pelos minutos divididos por 60.")+
-    avancado(campo("abatido","Já coberto por retorno (R$)",r.alreadyCountedCost,"Opcional. Desconta o valor já calculado em outro grupo.","decimal",true)),()=>{
-      const on=el("volta").checked, basis=el("base").value;
-      const obj={...r,basis,monthlyEquivalentReturns:decimal("n",on),distanceKm:decimal("dist",on),
-        durationMinutes:decimal("minutos",on),variableCostPerKm:decimal("porKm",on&&basis==="distance"),
-        timeRatePerHour:decimal("porHora",on&&basis==="time"),alreadyCountedCost:decimal("abatido",false)};
+    avancado(campo("abatido","Já coberto por retorno (R$)",r.alreadyCountedCost,"Opcional. Desconta o valor já calculado em outro grupo.","decimal",true));
+}
+function lerRetorno(r,on,validar=true){
+  const basis=el("base").value;
+  const ler=(id,ativo)=>validar?decimal(id,ativo):lerValor(el(id));
+  return {...r,basis,monthlyEquivalentReturns:ler("n",on),distanceKm:ler("dist",on),
+    durationMinutes:ler("minutos",on),variableCostPerKm:ler("porKm",on&&basis==="distance"),
+    timeRatePerHour:ler("porHora",on&&basis==="time"),alreadyCountedCost:ler("abatido",false)};
+}
+function baseRetorno(){
+  el("porKm").disabled=el("base").value!=="distance";
+  el("porHora").disabled=!el("porKm").disabled;
+}
+function retorno() {
+  const r=dados().offer.returnsByContext[contexto()]||Motor.emptyReturnDraft;
+  painel("Retorno sem passageiro",resumoContexto(),
+    liga("volta","Incluir retorno",!!atual()&&!atual().excludedGroups?.returns,"Considere apenas o trecho adicional sem passageiro.")+
+    camposRetorno(r),()=>{
+      const on=el("volta").checked,obj=lerRetorno(r,on);
       dados().offer.returnsByContext[contexto()]=obj;
       aplicarContexto(x=>{x.excludedGroups={...x.excludedGroups,returns:!on}});
       editor.close(); mudou();
     },()=>{
-      el("porKm").disabled=el("base").value!=="distance";
-      el("porHora").disabled=!el("porKm").disabled;
+      baseRetorno();
       el("previa").textContent="Apenas para esta jornada e objetivo.";
     },"Aplicar",true);
 }
@@ -552,6 +643,7 @@ document.addEventListener("click",evento=>{
   if(b.matches(".close")||b.dataset.act==="fechar") return b.closest("dialog").close();
   if(b.dataset.open==="ajuda"){b.parentElement.classList.add("dismissed");return el("ajuda").showModal()}
   if(b.dataset.help){
+    dispensar();
     b.parentElement.classList.add("dismissed");
     el("guia").innerHTML=`<div class="row"><h2 id="dicaTitle">${esc(el(b.dataset.help).labels[0].textContent)}</h2>${fechar()}</div><p>${esc(el("tip-"+b.dataset.help).textContent)}</p>`;
     return el("guia").showModal();
@@ -638,6 +730,7 @@ window.onhashchange=()=>{
 
 /** Evita manter dicas abertas ao sair pelo teclado. */
 function dispensar() {
+  recolherDica();
   document.querySelectorAll(".hint").forEach(h=>h.classList.add("dismissed"));
 }
 for(const d of [el("ajuda"),el("guia")]) d.onclose=dispensar;
@@ -648,10 +741,48 @@ document.addEventListener("keydown",e=>{
   if(editor.open&&!el("guia").open&&dica?.getClientRects().length) e.preventDefault();
   dispensar();
 });
-for(const evento of ["pointerenter","focusin"]) {
-  document.addEventListener(evento,e=>{
-    if(e.target.matches?.(".hint, .hint button")) e.target.closest(".hint").classList.remove("dismissed");
-  },true);
+/** Dicas no plano superior do navegador, fora do recorte do painel rolável. */
+let dicaAtiva;
+function recolherDica(){
+  if(!dicaAtiva)return;
+  const {dica}=dicaAtiva;
+  if(dica.matches(":popover-open"))dica.hidePopover();
+  dicaAtiva=null;
+}
+function posicionarDica(){
+  if(!dicaAtiva)return;
+  const {alvo,dica}=dicaAtiva;
+  if(!alvo.isConnected||!alvo.matches(":hover,:focus-within")||alvo.classList.contains("dismissed"))return recolherDica();
+  const a=alvo.getBoundingClientRect(),m=10;
+  const area=alvo.closest(".campos")?.getBoundingClientRect();
+  if(area&&(a.bottom<area.top||a.top>area.bottom))return recolherDica();
+  const janela=window.visualViewport;
+  const w=janela?.width??innerWidth,h=janela?.height??innerHeight;
+  const x=janela?.offsetLeft??0,y=janela?.offsetTop??0;
+  dica.style.maxWidth=(w-2*m)+"px";
+  dica.style.maxHeight=(h-2*m)+"px";
+  const caixa=dica.getBoundingClientRect();
+  const abaixo=a.bottom+m,acima=a.top-m-caixa.height;
+  const top=abaixo+caixa.height<=y+h-m?abaixo:acima;
+  dica.style.left=Math.max(x+m,Math.min(a.left+(a.width-caixa.width)/2,x+w-m-caixa.width))+"px";
+  dica.style.top=Math.max(y+m,Math.min(top,y+h-m-caixa.height))+"px";
+}
+function abrirDica(e){
+  const alvo=e.target.closest?.(".hint");
+  if(!alvo||alvo===dicaAtiva?.alvo)return;
+  recolherDica();
+  alvo.classList.remove("dismissed");
+  const dica=alvo.querySelector('[role="tooltip"]');
+  if(!dica)return;
+  if(dica.showPopover){dica.popover="manual";dica.showPopover()}
+  dicaAtiva={alvo,dica};
+  posicionarDica();
+}
+for(const evento of ["pointerover","focusin"])document.addEventListener(evento,abrirDica,true);
+for(const evento of ["pointerout","focusout"])document.addEventListener(evento,()=>{if(dicaAtiva)requestAnimationFrame(posicionarDica)},true);
+for(const node of [window,window.visualViewport].filter(Boolean)){
+  node.addEventListener("resize",posicionarDica);
+  node.addEventListener("scroll",posicionarDica,true);
 }
 document.addEventListener("focusin",e=>{
   if(!e.target.closest("main")) return;

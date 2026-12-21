@@ -130,6 +130,17 @@ function abrirPremissas(novo) {
         if(chave)erro("p-"+chave,campos[chave][0]+" · "+(calculo.erros[chave]||"Preencha para projetar o mês."));
         if(calculo.pronto)revisao(calculo);
       },prever,"Revisar");
+    if(novo&&guia.alcance>1){
+      const form=editor.querySelector("form");
+      for(const b of form.querySelectorAll("[data-etapa]")){
+        const destino=Number(b.dataset.etapa);
+        b.disabled=destino===1||destino>guia.alcance;
+        b.onclick=()=>{
+          form.requestSubmit();
+          if(!form.isConnected)editor.querySelector('[data-etapa="'+destino+'"]')?.click();
+        };
+      }
+    }
     if(Object.values(estado.valores).some(Boolean))el("mudanca").hidden=false;
     if(el("p-dias")){anexarSemana(estado,"p-dias",mesDoPlano(novo));prever()}
     el("outraFonte").onclick=escolher;
@@ -152,7 +163,7 @@ function abrirPremissas(novo) {
       {lote:unitario?"Médias × corridas previstas":"Totais × corridas previstas ÷ observadas",dia:"Dia × dias previstos",periodo:"Totais × dias previstos ÷ dias trabalhados",mes:"Sem extrapolação"}[estado.base]].join(" · ");
   }
   function prever(){
-    for(const input of editor.querySelectorAll('input[name^="p-"]'))estado.valores[input.name.slice(2)]=input.value.trim();
+    for(const input of editor.querySelectorAll('input[name^="p-"]'))estado.valores[input.name.slice(2)]=lerValor(input);
     const r=Motor.estimar(estado);
     const dados=[
       ["Distância",r.km,"km"],["Repasse",r.repasse,"R$"],["Consumo",r.litros,"L"],
@@ -202,7 +213,11 @@ function abrirPremissas(novo) {
       });
     }
     if(!r&&atual()?.week)area.insertAdjacentHTML("afterbegin",'<p class="nota">Editar os totais diretamente desvincula a escala semanal. Para conservar o vínculo, use Semana de trabalho em Jornadas.</p>');
-    if(novo)configurarNovo(area);
+    if(novo){
+      configurarNovo(area);
+      if(!area.querySelector("[data-etapa]"))area.insertAdjacentHTML("afterbegin",etapasCarro(1));
+      prepararValores(area);navegarGuia(guia,1);
+    }
   }
   escolher();
 }
@@ -211,7 +226,34 @@ const regrasCarro=Motor.regrasCarro;
 /** FT-061 · O formulário de premissas fica intacto até a confirmação. */
 function etapasCarro(n){
   return '<ol class="passos-guia" aria-label="Novo cálculo">'+["Premissas","Veículo","Custos"].map((t,i)=>
-    '<li '+(n===i+1?'aria-current="step"':'')+'><b>'+(i+1)+'</b>'+t+'</li>').join("")+'</ol>';
+    '<li '+(n===i+1?'aria-current="step"':'')+'><button type="button" data-etapa="'+(i+1)+'" disabled><b>'+(i+1)+'</b>'+t+'</button></li>').join("")+'</ol>';
+}
+function navegarGuia(g,n){
+  if(n!==1&&!g.form)return;
+  g.alcance=Math.max(n,g.alcance||1);
+  const form=editor.querySelector("form");
+  const preparar=()=>{
+    for(const b of form.querySelectorAll("[data-etapa]")){
+      const para=Number(b.dataset.etapa);
+      b.disabled=para===n||para>g.alcance;
+      b.onclick=()=>{
+        if(n===1){
+          g.destino=para;
+          form.requestSubmit();
+          delete g.destino;
+        }else if(para===3)form.requestSubmit();
+        else{
+          guardarCampos(g.car);
+          if(n===3)guardarDeslocamento(g);
+          if(para===1)retomarGuia(g.form);
+          else editarCarro(g);
+        }
+      };
+    }
+  };
+  if(n===1)g.preparar=preparar;
+  preparar();
+  g.preparar?.();
 }
 function voltarGuia(fn){
   const b=editor.querySelector(".base .secondary");
@@ -225,7 +267,7 @@ function retomarGuia(form){
 }
 function iniciarGuia(g,p){
   if(g.p&&g.p.competencia!==p.competencia){
-    delete g.car.fipe;delete g.car.consulta;
+    delete g.car.fipe;delete g.car.consulta;limparHistorico(g.car);
   }
   g.form=editor.querySelector("form");
   g.p=p;
@@ -239,14 +281,16 @@ function iniciarGuia(g,p){
         preco:x.fuel.ethanol.price,rendimento:x.fuel.ethanol.efficiency,seguro:seguro.amount,seguroPeriodo:"month",
         manutencao:x.usageExpensesByScenario[id][0].valuesByUnit.km.rate};
       g.extras=outros;
+      g.extras[0].category="financing";
     }else if(g.anterior)Object.assign(g,g.anterior);
     g.exemplo=exemplo;
   }
   editarCarro(g);
+  if(g.destino===3)editor.querySelector("form").requestSubmit();
 }
 function guardarCampos(c){
   for(const input of editor.querySelectorAll(".ficha input[name],.ficha select[name]")){
-    c[input.name]=input.inputMode==="decimal"?input.value.trim().replace(".",","):input.value.trim();
+    c[input.name]=input.inputMode==="decimal"?lerValor(input):input.value.trim();
   }
 }
 function validarPositivo(id){
@@ -266,11 +310,12 @@ function editarCarro(g){
   painel("Seu veículo",g.p.competencia+" · Dados comuns aos perfis",
     (g.form?etapasCarro(2):"")+(c.exemplo?'<p class="nota">Exemplo fictício · Confira os dados antes de usar.</p>':"")+'<div class="ficha">'+
     escolha("tipo","Propulsão",c.tipo,{"":"Escolha o tipo",...tipos},"Define quais despesas se aplicam.")+
+    '<button type="button" id="pesquisarFipe" class="secondary">'+icone("CarFront")+'Pesquisar veículo na FIPE</button><div role="status" id="retornoFipe"></div>'+
     campo("modelo","Marca, modelo e ano",c.modelo,"Identifique também a versão do veículo.","text")+
     campo("fipe","Valor FIPE (R$)",c.fipe,"Use a referência do mês do cálculo. Este valor não define o IPVA.")+
     '<div id="origemFipe" class="origem"></div>'+
     avancado(campo("codigo","Código FIPE",c.codigo,"Exemplo de formato 001004-9. A consulta envia só código e variante à Parallelum.","text",true)+
-    '<button type="button" class="secondary" id="buscarFipe">Consultar na Parallelum</button><div role="status" id="retornoFipe"></div>',"Consultar FIPE pelo código")+
+    '<button type="button" class="secondary" id="buscarFipe">Consultar na Parallelum</button>',"Consultar FIPE pelo código")+
     (c.tipo?'<h3>'+(eletrico?"Eletricidade":"Combustível")+'</h3>'+
     (eletrico?"":escolha("fonte","Combustível usado",c.fonte,{"":"Escolha o combustível",...fontes},"Para mistura, use o rendimento medido.")+
     (g.medida&&un==="L"?'<button type="button" id="medido" class="text">Usar medição da mesma fonte e ciclo</button>':"")+
@@ -295,18 +340,19 @@ function editarCarro(g){
     const entrada={...c};guardarCampos(entrada);
     el("previa").textContent=Motor.previaEnergia(entrada,g.p.totalDistanceKm)||"Preço ÷ rendimento = custo por km";
   }
+  navegarGuia(g,2);
   if(g.form)voltarGuia(()=>{guardarCampos(c);retomarGuia(g.form)});
   el("tipo").onchange=()=>{
     guardarCampos(c);
     if(c.tipo!==anterior){
-      delete c.medicao;
+      delete c.medicao;limparHistorico(c);
       if(c.consulta){delete c.consulta;delete c.fipe}
     }
     editarCarro(g);
     el("tipo").focus();
   };
   if(el("fonte"))el("fonte").onchange=()=>{
-    if(c.fonte&&el("fonte").value!==c.fonte){el("preco").value=el("rendimento").value="";delete c.medicao}
+    if(c.fonte&&el("fonte").value!==c.fonte){mostrarValor(el("preco"),"");mostrarValor(el("rendimento"),"");delete c.medicao}
     travar();el("fonte").focus();
   };
   const origens=()=>{
@@ -316,31 +362,31 @@ function editarCarro(g){
   origens();
   if(el("medido"))el("medido").onclick=()=>{
     if(!el("fonte").value)return el("fonte").focus();
-    if(g.medida.preco)el("preco").value=g.medida.preco;
-    el("rendimento").value=g.medida.rendimento;
+    if(g.medida.preco)mostrarValor(el("preco"),g.medida.preco);
+    mostrarValor(el("rendimento"),g.medida.rendimento);
     c.medicao="Rendimento"+(g.medida.preco?" e preço":"")+" das premissas · uso confirmado";
     origens();atualizar();
   };
   editor.querySelector("form").addEventListener("input",e=>{
-    if(["modelo","fipe","codigo"].includes(e.target.id))delete c.consulta;
+    if(["modelo","fipe","codigo"].includes(e.target.id)){delete c.consulta;limparHistorico(c)}
     if(["rendimento","preco"].includes(e.target.id))delete c.medicao;
     origens();
   });
   ligarFipe(g,origens);
 }
-/** Consulta opcional. Uma resposta só oferece uma escolha dentro do formulário original. */
+/** Catálogo e código usam a mesma referência e a mesma confirmação. */
 function ligarFipe(g,origens){
   const box=el("retornoFipe"),form=box.closest("form");
   let pedido;
   const invalidar=()=>{pedido?.abort();box.replaceChildren()};
   const mes=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(new Date(g.p.competencia+"-01T12:00:00"));
   form.addEventListener("input",e=>{if(["codigo","modelo","fipe"].includes(e.target.id))invalidar()});
-  editor.addEventListener("close",invalidar,{once:true});
-  form.addEventListener("submit",invalidar);
-  el("buscarFipe").onclick=async()=>{
+  el("buscarFipe").onclick=()=>buscar(false);
+  el("pesquisarFipe").onclick=()=>buscar(true);
+  async function buscar(catalogo){
     invalidar();
     const codigo=el("codigo").value.trim();
-    if(!/^\d{6}-\d$/.test(codigo)){box.textContent="Use o formato 001004-9.";return}
+    if(!catalogo&&!/^\d{6}-\d$/.test(codigo)){box.textContent="Use o formato 001004-9.";return}
     pedido=new AbortController();
     const {signal}=pedido;
     const atual=()=>box.isConnected&&!signal.aborted&&editor.open;
@@ -357,42 +403,148 @@ function ligarFipe(g,origens){
       const referencias=tabelas.filter(t=>t?.month===mes.replace(" de ","/")&&/^\d+$/.test(t.code));
       if(referencias.length!==1)throw Error();
       const referencia=referencias[0].code;
-      const variantes=final=>get("cars/"+codigo+"/years"+final+"?reference="+referencia);
-      const anos=await variantes("");
-      if(!atual())return;
-      if(!Array.isArray(anos)||!anos.length)throw Error();
-      const select=document.createElement("select");
-      select.setAttribute("aria-label","Ano e combustível FIPE");
-      select.add(new Option("Escolha ano e combustível",""));
-      for(const a of anos)if(typeof a?.name==="string"&&/^\d{4,5}-\d+$/.test(a.code))select.add(new Option(a.name,a.code));
-      if(select.length<2)throw Error();
-      box.replaceChildren(select);
-      select.onchange=async()=>{
-        if(!select.value)return;
-        const variante=select.value;
-        box.textContent="Buscando valor…";
+      const carregar=path=>get("cars/"+path+"?reference="+referencia);
+      let versao=0;
+      box.replaceChildren();
+      async function lista(path,titulo,proxima,ano=false){
+        const id=++versao;
+        const grupo=document.createElement("div");
+        box.append(grupo);
+        grupo.textContent="Buscando "+titulo+"…";
         try{
-          const d=await variantes("/"+variante);
-          if(!atual())return;
-          if(typeof d.price!=="string"||!/^R\$\s*\d{1,3}(?:\.\d{3})*,\d{2}$/.test(d.price)||
-            ![d.brand,d.model,d.fuel].every(x=>typeof x==="string"&&x.trim()))throw Error();
-          const valor=d.price.replace(/^R\$\s*/,"").replaceAll(".","");
-          if(d.vehicleType!==1||d.codeFipe!==codigo||d.referenceMonth!==mes||String(d.modelYear)!==variante.split("-")[0]||
-            !regrasCarro.positivo(valor)||!d.brand||!d.model||!d.fuel)throw Error();
-          const modelo=[d.brand,d.model,d.modelYear].join(" ");
-          const usar=document.createElement("button");
-          usar.type="button";usar.className="secondary";
-          usar.textContent="Usar "+d.price;
-          usar.onclick=()=>{
-            el("modelo").value=modelo;el("fipe").value=valor;
-            g.car.consulta="Parallelum · "+codigo+" · "+d.fuel+" · "+mes+" · tabela "+referencia+" · "+new Date().toISOString().slice(0,10);
-            origens();invalidar();el("fipe").focus();
+          const itens=await carregar(path);
+          if(!atual()||id!==versao)return;
+          const opcoes=itens.filter(i=>typeof i?.name==="string"&&(ano?/^\d{4,5}-\d+$/:/^\d+$/).test(i.code));
+          if(!opcoes.length)throw Error();
+          const select=document.createElement("select");
+          select.setAttribute("aria-label",titulo+" FIPE");
+          const montar=filtro=>{
+            select.replaceChildren(new Option("Escolha "+titulo,""));
+            for(const o of opcoes)if(o.name.toLowerCase().includes(filtro))select.add(new Option(o.name,o.code));
+            if(!select.options[1])select.options[0].textContent="Nenhuma opção encontrada";
           };
-          box.replaceChildren(modelo+" · "+d.fuel+" · "+mes+" ",usar);
-        }catch{falha()}
-      };
+          const limpar=()=>{versao++;while(grupo.nextElementSibling)grupo.nextElementSibling.remove()};
+          grupo.className="campo";
+          grupo.replaceChildren(titulo);
+          if(!ano){
+            const filtro=document.createElement("input");
+            filtro.placeholder="Filtrar "+titulo;
+            filtro.setAttribute("aria-label",filtro.placeholder);
+            filtro.oninput=()=>{limpar();montar(filtro.value.trim().toLowerCase())};
+            grupo.append(filtro);
+          }
+          montar("");
+          grupo.append(select);
+          select.onchange=()=>{limpar();if(select.value)proxima(select.value)};
+        }catch{if(id===versao)falha()}
+      }
+      function anos(base){
+        lista(base+"/years","ano e combustível",async variante=>{
+          const id=++versao;
+          const resultado=document.createElement("div");
+          resultado.textContent="Buscando valor…";
+          box.append(resultado);
+          try{
+            const d=await carregar(base+"/years/"+variante);
+            if(!atual()||id!==versao)return;
+            if(typeof d.price!=="string"||!/^R\$\s*\d{1,3}(?:\.\d{3})*,\d{2}$/.test(d.price)||
+              ![d.brand,d.model,d.fuel].every(x=>typeof x==="string"&&x.trim()))throw Error();
+            const valor=d.price.replace(/^R\$\s*/,"").replaceAll(".","");
+            if(d.vehicleType!==1||!catalogo&&d.codeFipe!==codigo||!/^\d{6}-\d$/.test(d.codeFipe)||
+              d.referenceMonth!==mes||String(d.modelYear)!==variante.split("-")[0]||!regrasCarro.positivo(valor))throw Error();
+            const modelo=[d.brand,d.model,d.modelYear].join(" ");
+            const usar=document.createElement("button");
+            usar.type="button";usar.className="secondary";
+            usar.textContent="Usar "+d.price;
+            usar.onclick=()=>{
+              if(!atual()||id!==versao)return;
+              limparHistorico(g.car);
+              el("codigo").value=d.codeFipe;
+              el("modelo").value=modelo;mostrarValor(el("fipe"),valor);
+              g.car.consulta="Parallelum · "+d.codeFipe+" · "+d.fuel+" · "+mes+" · tabela "+referencia+" · "+new Date().toISOString().slice(0,10);
+              origens();invalidar();el("fipe").focus();
+            };
+            resultado.replaceChildren(modelo+" · "+d.fuel+" · "+mes+" ",usar);
+          }catch{if(id===versao)falha()}
+        },true);
+      }
+      if(catalogo)await lista("brands","marca",marca=>{
+        const modelos="brands/"+marca+"/models";
+        lista(modelos,"modelo",modelo=>anos(modelos+"/"+modelo));
+      });
+      else anos(codigo);
     }catch{falha()}
-  };
+  }
+}
+function limparHistorico(c){
+  delete c.fipeAnterior;
+  if(c.origemDep==="historico")delete c.origemDep;
+}
+function hipoteseAnual(c){
+  if(c.origemDep==="manual")return c.depreciacao;
+  if(!c.fipeAnterior)return "5";
+  return regrasCarro.positivo(c.fipeAnterior)?String(+Math.max(0,100*(1-numero(c.fipe)/numero(c.fipeAnterior))).toFixed(6)).replace(".",","):"";
+}
+function guardarDeslocamento(g){
+  if(!el("volta"))return;
+  g.incluirVolta=el("volta").checked;
+  g.retorno=lerRetorno(g.retorno,g.incluirVolta,false);
+}
+function temPrestacao(g){
+  const linhas=g.form?g.extras:dados().fixedExpensesByScenario[cenario().id]||[];
+  return linhas.some(r=>r.enabled&&!r.archived&&(r.category==="financing"||r.name.trim().toLowerCase()==="financiamento"));
+}
+function opcoesVeiculo(g){
+  const c=g.car;
+  const incluir=!temPrestacao(g)&&(c.reserva?c.reserva==="sim":!!g.form);
+  return '<h3>Depreciação</h3>'+liga("incluirDep","Reservar a perda de valor",incluir,
+    temPrestacao(g)?"Reserva suspensa. O financiamento já está incluído.":"Estimativa mensal sobre a FIPE. Desative se a prestação integral já faz parte do orçamento.")+
+    '<div id="reservaGrupo">'+campo("depreciacao","Depreciação anual (%)",hipoteseAnual(c),
+    "Informe de 0 a 100%. Sem histórico, sugerimos 5% ao ano. Não é uma previsão da FIPE.")+
+    '<small id="reservaResumo"></small>'+avancado(campo("fipeAnterior","FIPE há 12 meses (R$)",c.fipeAnterior,
+    "Use o mesmo modelo, ano e combustível. A API gratuita não garante acesso ao histórico. Se houve valorização, a perda será zero.","decimal",true)+
+    '<button type="button" class="text" id="reporDep">Usar taxa sugerida</button>',"Calcular pela FIPE anterior")+'</div>'+
+    (g.form?'<h3>Reposicionamento</h3>'+liga("volta","Incluir custo de retorno vazio",!!g.incluirVolta,
+      "Apenas custos adicionais. Desconte o que já estiver nos km e despesas do mês.")+
+      '<div id="retornoGrupo">'+camposRetorno(g.retorno||Motor.emptyReturnDraft)+'<small id="voltaResumo"></small></div>':"");
+}
+function configurarReservas(g){
+  const c=g.car;
+  function atualizar(alvo){
+    c.reserva=el("incluirDep").checked?"sim":"nao";
+    el("reservaGrupo").hidden=c.reserva!=="sim";
+    if(alvo==="depreciacao")c.origemDep="manual";
+    if(alvo==="fipeAnterior"||alvo==="reporDep")delete c.origemDep;
+    c.fipeAnterior=lerValor(el("fipeAnterior"));
+    if(c.origemDep!=="manual"){
+      c.origemDep=c.fipeAnterior?"historico":"padrao";
+      mostrarValor(el("depreciacao"),hipoteseAnual(c));
+    }
+    c.depreciacao=lerValor(el("depreciacao"));
+    const origem={manual:"Taxa informada",historico:"Variação em 12 meses",padrao:"Hipótese de 5% ao ano"}[c.origemDep];
+    const taxa=numero(c.depreciacao);
+    el("reservaResumo").textContent=c.depreciacao&&taxa>=0&&taxa<=100?
+      origem+" · "+moeda(c.fipe)+" × "+c.depreciacao+"% ÷ 12 = "+monetario.format(numero(c.fipe)*taxa/1200)+"/mês":"Confira a taxa e a FIPE anterior.";
+    if(el("volta")){
+      guardarDeslocamento(g);
+      el("retornoGrupo").hidden=!g.incluirVolta;
+      baseRetorno();
+      el("voltaResumo").textContent="Aplique a tarifa somente à parte que ainda não foi contabilizada.";
+    }
+  }
+  el("incluirDep").disabled=temPrestacao(g);
+  el("reporDep").onclick=()=>atualizar("reporDep");
+  editor.querySelector("form").addEventListener("input",e=>atualizar(e.target.id));
+  atualizar();
+}
+function validarReservas(g){
+  if(g.car.reserva==="sim"){
+    if(g.car.origemDep==="historico"){
+      if(!regrasCarro.positivo(g.car.fipeAnterior))erro("fipeAnterior","Confira a FIPE anterior.");
+    }
+    if(numero(decimal("depreciacao"))>100)erro("depreciacao","Use de 0 a 100% ao ano.");
+  }
+  if(g.incluirVolta)g.retorno=lerRetorno(g.retorno,true);
 }
 function editarEssenciais(g){
   const c=g.car, fixos=Object.entries(regrasCarro.fixos),uso=regrasCarro.aplicaveis(c.tipo);
@@ -421,7 +573,7 @@ function editarEssenciais(g){
   painel("Custos do veículo",c.modelo+" · "+g.p.totalDistanceKm+" km no mês",
     cabecalho+'<div class="ficha"><div class="orientacao"><b>Energia · '+esc(g.energia)+'</b><p>Calculada pelo preço e rendimento. Volte para ajustar.</p></div>'+
     '<h3>Desgaste e manutenção</h3><p>Inclua cada gasto uma vez. Considere filtros, revisões e câmbio quando aplicáveis.</p>'+
-    desgaste+'<h3>Fixos e recorrentes</h3>'+contas+'</div>'+
+    desgaste+'<h3>Fixos e recorrentes</h3>'+contas+'</div>'+opcoesVeiculo(g)+
     (g.form?'<h3>Outras despesas do perfil</h3>'+adicionais+'<div class="acoes-fonte">'+
       Object.entries(grupos).map(([k,[i,n]])=>acao("incluirExtra",n,i,"secondary",'data-extra="'+k+'"')).join("")+
       '</div><p class="nota">Ao criar, você substitui o rascunho atual. Os cálculos salvos ficam preservados.</p>':""),
@@ -437,6 +589,7 @@ function editarEssenciais(g){
           if(!c[id+"Motivo"])erro(id+"Motivo","Justifique a não incidência de "+n+".");
         }else validarPositivo(id);
       }
+      validarReservas(g);
       concluirGuia(g);
     },()=>{
       const ficha={...c};guardarCampos(ficha);
@@ -447,7 +600,7 @@ function editarEssenciais(g){
         entrada.closest(".campo").hidden=na;
         if(motivo)motivo.closest(".campo").hidden=!na;
         if(km)km.closest(".campo").hidden=!ciclo;
-        const valor=entrada.value.trim().replace(".",","),divisor=ciclo?km.value.trim().replace(".",","):periodo==="year"?"12":"1";
+        const valor=lerValor(entrada),divisor=ciclo?lerValor(km):periodo==="year"?"12":"1";
         const ok=na?motivo.value.trim():periodo!==""&&regrasCarro.positivo(valor)&&regrasCarro.positivo(divisor);
         if(!ok)faltam++;
         const formula=ciclo?"Valor ÷ intervalo × km":km?"Tarifa × km":periodo==="year"?"Anual ÷ 12":"Mensal";
@@ -458,13 +611,15 @@ function editarEssenciais(g){
       }
       el("previa").textContent=faltam?"Itens a conferir · "+faltam:"Custos essenciais definidos";
     },g.form?"Criar cálculo":"Salvar alterações");
-  voltarGuia(()=>{guardarCampos(c);editarCarro(g)});
+  configurarReservas(g);
+  navegarGuia(g,3);
+  voltarGuia(()=>{guardarCampos(c);guardarDeslocamento(g);editarCarro(g)});
   for(const botao of editor.querySelectorAll("[data-sugestao]"))botao.onclick=()=>{
     const id=botao.dataset.sugestao;
     if(id==="licenca"){
-      el("licencaPeriodo").value="year";el(id).value=licenca.amount;c.licencaSP="sim";
+      el("licencaPeriodo").value="year";mostrarValor(el(id),licenca.amount);c.licencaSP="sim";
     }else{
-      el(id+"Base").value="km";el(id).value=regrasCarro.referenciaKm(id,perfil);c[id+"Perfil"]=perfil;
+      el(id+"Base").value="km";mostrarValor(el(id),regrasCarro.referenciaKm(id,perfil));c[id+"Perfil"]=perfil;
     }
     el(id).dispatchEvent(new Event("input",{bubbles:true}));el(id).focus();
   };
@@ -495,7 +650,7 @@ function resumoVeiculo(c){
 }
 function reverCarro(){
   const car={...dados().veiculo};
-  if(car.mes!==doc.competence){delete car.fipe;delete car.consulta}
+  if(car.mes!==doc.competence){delete car.fipe;delete car.consulta;limparHistorico(car)}
   editarCarro({car,extras:[],p:{competencia:doc.competence,totalDistanceKm:atual()?.totalDistanceKm||""}});
 }
 function concluirGuia(g){
@@ -529,6 +684,10 @@ function concluirGuia(g){
       definirPacto(d,pacto);
     });
     g.form.aplicarLote();
+    if(g.incluirVolta)for(const [id,d] of Object.entries(x.projectionsByContext)){
+      d.excludedGroups.returns=false;
+      x.offer.returnsByContext[id]={...g.retorno};
+    }
     const arquivo=serializar();
     if(arquivo.status!=="ready")throw Error(arquivo.reason);
     for(const chave of Object.keys(x.projectionsByContext)){
