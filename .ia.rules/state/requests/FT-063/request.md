@@ -1,0 +1,1 @@
+Integre com a api parallelum e depois publique.

@@ -1,0 +1,1 @@
+Autorizar temporariamente a publicação sem login, mantendo o aviso essencial e os cálculos locais

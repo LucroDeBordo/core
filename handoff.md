@@ -41,3 +41,6 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-059** — Aplicação da Dobra. Validar a Dobra em verde-petróleo e menta nos dois temas.
 - **FT-061** — Protótipo de criação guiada. Percorrer e validar as etapas antes do produto.
 - **FT-062** — Criação guiada no planejador. Integrar a interface validada, persistir e comprovar os cálculos.
+- **FT-063** — Acesso temporário e consulta FIPE. Definir a exceção de acesso e a referência mensal.
+- **FT-064** — Parallelum por competência. Conferir o fluxo da API real e o modo livre.
+- **FT-065** — Publicação do assistente. Publicar no Pages e validar o site entregue.
