@@ -13,3 +13,4 @@ Reabertura de FT-072 pelo [adendo-02.md](../../requests/FT-072/adendo-02.md) SHA
 FT-072 revista e concluída. Grade em todos os perfis na criação. Comparação de pisos com repasse projetado por km total, mantendo a competência técnica.
 
 FT-073 verificada. Chrome nas quatro larguras e motorizações, 33 testes do estudo aprovados. Conferidos os três perfis, quatro jornadas, três metas e cinco indicadores por km. Integrar as contas de demonstração aos racionais e às referências fiscais do produto em FT-074.
+Reabertura FT-072 e FT-073 antes de prosseguir em FT-074. [adendo-03](../../requests/FT-072/adendo-03.md) SHA-256 CD2EC2AD8A872E2CBB006E5AD2C2166210C04B5F69DB7DF39D134C97D11225FF e [adendo-04](../../requests/FT-072/adendo-04.md) SHA-256 FC45DD585EB5FAB5A209C1D2CDB1D66CCAA5465DB5A5C5C1627AF86AFC9EFA3E. Priorizar transferência manual sem vínculo a fornecedor.
