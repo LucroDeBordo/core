@@ -43,3 +43,6 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-062** — Criação guiada no planejador. Integrar a interface validada, persistir e comprovar os cálculos.
 - **FT-064** — Parallelum por competência. Conferir o fluxo da API real e o modo livre.
 - **FT-065** — Publicação do assistente. Publicar no Pages e validar o site entregue.
+- **FT-066** — Formatação numérica em pt-BR. Consolidar a apresentação automática.
+- **FT-067** — Formatação no protótipo. Validar edição e precisão na prévia.
+- **FT-068** — Formatação nos editores. Aplicar aos campos e verificar o arquivo e o cálculo.

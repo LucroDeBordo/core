@@ -1,0 +1,7 @@
+# Campos numéricos em pt-BR
+
+[Pedido do mantenedor](../../requests/FT-066/request.md) no chat de 21/12/2026. SHA-256 0A0B2FB5CCEF57B560E2179D458B4DC260C0100F2CB3533F6BF1A96307859278. Base 3e38efb. Sem recusa registrada. Aplicar à criação guiada e aos mesmos editores na revisão, inclusive valores programáticos. Preservar vazio, limites, precisão, cálculos, FIPE e formato de arquivo. Seguir as fases anteriores.
+
+1. FT-066 · Consolidar no módulo _RCF/evolucao.md a exibição pt-BR e separar a edição do contrato de cálculo.
+2. FT-067 · Ensaiar digitação, colagem, substituição, exclusão e valores automáticos na prévia local. Conferir as quatro motorizações e a escala.
+3. FT-068 · Integrar aos componentes nativos e regenerar a projeção. Conferir cálculo, reabertura e edição posterior no Chrome, testes, tipos, lint e build.
