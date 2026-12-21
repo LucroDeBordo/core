@@ -182,7 +182,7 @@ function listaCustos(d) {
   const ativas=rows.filter(r=>r.enabled&&!r.archived);
   const excluida=atual()?.excludedGroups?.[chave(grupo)];
   const visiveis=rows.filter(r=>!ocultar||ativas.includes(r));
-  return `<section class="card ledger"><div class="row"><h2>Meus custos</h2>${acao("adicionar","Adicionar","Plus","primary")}</div>
+  return `<section class="card ledger"><div class="row"><h2>${dados().veiculo?"Custos opcionais":"Meus custos"}</h2>${acao("adicionar","Adicionar","Plus","primary")}</div>
     <div class="grupos">${Object.entries(grupos).map(([k,[i,n]])=>acao(k,n,i,"tab",`aria-pressed="${k===grupo}"`)).join("")}</div>
     <div class="row filtro"><small>${ativas.length} ativos · ${cenario().name}</small>
     ${acao("filtrar",ocultar?"Mostrar todos":"Só ativos","ListFilter","text",`aria-pressed="${ocultar}"`)}</div>
@@ -332,7 +332,7 @@ function editarDados(novo=false,guia) {
     campo("km","Distância no mês (km)",x.totalDistanceKm,"Some embarque, viagem e deslocamentos vazios. O consumo em litros usa essa distância dividida pela eficiência.")+
     campo("fonte","Como estimou o repasse?",x.assumption,"Descreva a origem da estimativa. Exemplo: média dos últimos três extratos.","text")+
     avancado(liga("ambas","Usar em todas as metas",novo,"Copia repasse, distância e justificativa desta jornada, preservando as demais configurações.")+
-    (novo?'<input type="hidden" id="incluirEtanol">':liga("incluirEtanol","Incluir combustível",!!x.sources?.ethanol?.enabled,"O custo estimado é distância ÷ consumo × preço.")));
+    (novo||dados().veiculo?"":liga("incluirEtanol","Incluir combustível",!!x.sources?.ethanol?.enabled,"O custo estimado é distância ÷ consumo × preço.")));
   painel(novo?"Novo cálculo":"Jornada e receita",novo?cenario().name+" · 6 h/d · 100% · 1S":resumoContexto(),
     campos,()=>{
       const pacto=novo?pactoInformado():undefined;
@@ -348,10 +348,9 @@ function editarDados(novo=false,guia) {
         Object.assign(r,{revenue,totalDistanceKm,assumption});
         delete r.week;
         r.sources??={};
-        r.sources.ethanol={counted:"0",...r.sources.ethanol,enabled:el("incluirEtanol").checked};
+        r.sources.ethanol={counted:"0",...r.sources.ethanol,enabled:!!el("incluirEtanol")?.checked};
       });
       editor.querySelector("form").aplicarLote?.(); editor.close(); mudou();
-      if(novo) location.hash="resumo";
     },()=>el("previa").textContent=novo?"Confira as premissas antes de seguir.":"A competência é comum a todo o arquivo.",novo?"Veículo":"Aplicar",!novo);
 }
 /** A fonte de etanol é única no contrato v16. */
@@ -373,7 +372,7 @@ function editarVeiculo() {
 /** Mantém valores de grupos excluídos para que possam ser reativados. */
 function opcoes() {
   const x=atual()||inicial(), ex=x.excludedGroups||{};
-  const nomesGrupos={fixed:"Fixos e recorrentes",usage:"Variáveis",extraordinary:"Despesas extraordinárias",fixedTaxes:"Encargos fixos",returns:"Retorno sem passageiro"};
+  const nomesGrupos={fixed:dados().veiculo?"Fixos e recorrentes opcionais":"Fixos e recorrentes",usage:dados().veiculo?"Variáveis opcionais":"Variáveis",extraordinary:"Despesas extraordinárias",fixedTaxes:"Encargos fixos",returns:"Retorno sem passageiro"};
   const controles=Object.entries(nomesGrupos).map(([k,v])=>liga(k,v,!ex[k],"Inclui este grupo só no contexto selecionado.")).join("");
   painel("Dízimo e outros ajustes",resumoContexto(),
     liga("dizimo","Incluir dízimo de 10%",x.titheEnabled,"Sobre o repasse líquido da plataforma, antes das despesas. Ativo por padrão.")+camposPacto(x.pledge)+
@@ -382,8 +381,8 @@ function opcoes() {
     campo("extra","Outras despesas do mês (R$)",x.extraordinary,"Parcela avulsa fora dos itens já cadastrados. Padrão de R$ 0.")+
     campo("encargo","Encargos fixos adicionais (R$)",x.fixedTaxes,"Adicione somente a parte ainda não incluída em outras rubricas. Padrão de R$ 0.")+
     avancado(controles,"Grupos incluídos")+
-    avancado(liga("etanol","Incluir combustível",x.sources?.ethanol?.enabled,"Usa distância e preço do etanol.")+
-      campo("contado","Combustível já coberto (R$)",x.sources?.ethanol?.counted||"0","Parcela já computada em outro item, descontada uma única vez.")+
+    avancado((dados().veiculo?'<p>O custo de energia é obrigatório. Edite o veículo para ajustá-lo.</p>':liga("etanol","Incluir combustível",x.sources?.ethanol?.enabled,"Usa distância e preço do etanol.")+
+      campo("contado","Combustível já coberto (R$)",x.sources?.ethanol?.counted||"0","Parcela já computada em outro item, descontada uma única vez."))+
       liga("manut","Provisão histórica",x.sources?.maintenance?.enabled,"Habilite só com hipótese adotada. Evite somar com uma reserva manual.")+
       campo("coberto","Manutenção já coberta (R$)",x.sources?.maintenance?.counted||"0","Reduz a provisão pelo valor já lançado.")+
       campo("motivo","Motivo da adoção",dados().maintenance.reason,"Ao ativar, justifique a hipótese de manutenção compartilhada pelo veículo.","text",true)),
@@ -393,14 +392,14 @@ function opcoes() {
       if(numero(taxPercent)>100) erro("aliquota","O percentual máximo é 100.");
       const extraordinary=decimal("extra",el("extraordinary").checked);
       const fixedTaxes=decimal("encargo",el("fixedTaxes").checked);
-      const etanol=decimal("contado",el("etanol").checked), manut=decimal("coberto",el("manut").checked);
+      const etanol=dados().veiculo?"0":decimal("contado",el("etanol").checked), manut=decimal("coberto",el("manut").checked);
       const motivo=el("motivo").value.trim();
       if(el("manut").checked&&!motivo) erro("motivo","Descreva a origem da provisão.");
       aplicarContexto(r=>{
         definirPacto(r,pacto);
         Object.assign(r,{titheEnabled:el("dizimo").checked,taxPercent,taxMode:el("tributo").checked?"on":"off",extraordinary,fixedTaxes});
         r.excludedGroups=Object.fromEntries(Object.keys(nomesGrupos).map(k=>[k,!el(k).checked]));
-        r.sources={ethanol:{enabled:el("etanol").checked,counted:etanol},
+        r.sources={ethanol:{enabled:!!el("etanol")?.checked,counted:etanol},
           maintenance:{...r.sources?.maintenance,enabled:el("manut").checked,counted:manut}};
       });
       if(el("manut").checked) Object.assign(dados().maintenance,{adopted:true,reason:motivo});
@@ -579,7 +578,13 @@ document.addEventListener("click",evento=>{
     case "tentar":return consultarSalario();
     case "config":return configuracoes();
     case "premissas":case "dados":return abrirPremissas(false);
-    case "veiculo":return editarVeiculo();
+    case "essenciais":{
+      const p={competencia:doc.competence,totalDistanceKm:atual()?.totalDistanceKm||""};
+      const car={...dados().veiculo};
+      if(car.mes!==p.competencia)return reverCarro();
+      return editarEssenciais({p,car,extras:[],energia:Motor.previaEnergia(car,p.totalDistanceKm)||"Distância pendente"});
+    }
+    case "veiculo":return dados().veiculo?reverCarro():editarVeiculo();
     case "contribuir":return compararContribuicoes();
     case "opcoes":return opcoes();
     case "retorno":return retorno();

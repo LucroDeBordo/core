@@ -13,7 +13,8 @@ import { contractExpenses } from './contract-expenses';
 const limits = { maxInputLength: 128, maxDigits: 256 };
 type Rows = FixedExpensesByScenario[string];
 
-export function ScenarioFixedExpenses({ scenario, monthly, competence, state: [byScenario, setByScenario] }: {
+export function ScenarioFixedExpenses({ scenario, monthly, competence, guided, state: [byScenario, setByScenario] }: {
+  guided?: boolean;
   scenario: OperationalScenario; monthly?: Metric; state: InputState<FixedExpensesByScenario>;
   competence?: string | null;
 }) {
@@ -46,7 +47,7 @@ export function ScenarioFixedExpenses({ scenario, monthly, competence, state: [b
     <p>Cadastre as despesas recorrentes de {scenario.name}. O subtotal considera as despesas ativas e converte os valores para o mês orçamentário.</p>
     {licensing?.enabled && !licensing.archived && !inReferenceYear &&
       <p role="status">O licenciamento cadastrado partiu da referência de 2026. Confira se o valor se aplica ao orçamento selecionado.</p>}
-    <details><summary>Referência de licenciamento anual em SP</summary>
+    {guided?<p>Confira seguro, licenciamento e IPVA em Custos essenciais do veículo. Lance aqui só despesas adicionais.</p>:<details><summary>Referência de licenciamento anual em SP</summary>
       <p>Em {licensingReference.year}, a taxa foi de R$ {licensingReference.amount} por veículo registrado em São Paulo.
         Inclua a taxa se você arca com ela e ainda não a cadastrou. O orçamento distribui o valor anual pelos meses.</p>
       <a href={licensingReference.source} target="_blank" rel="noreferrer">Consultar a publicação do Governo de São Paulo</a>
@@ -54,10 +55,10 @@ export function ScenarioFixedExpenses({ scenario, monthly, competence, state: [b
         : 'Referência já incluída neste cenário. Você pode editar o valor ou a ativação no cadastro.'}</p>
         : inReferenceYear && <button type="button" onClick={() => includeReference(licensingReference.id)}>Incluir licenciamento de SP no orçamento</button>}
       {!inReferenceYear && <p>A referência vale para 2026. Confira o exercício antes de usar um valor já cadastrado.</p>}
-    </details>
+    </details>}
     {ipva?.enabled && !ipva.archived && !ipvaApplies &&
       <p role="status">O IPVA cadastrado usa uma referência paulista de 2026 para o Yaris. Confira o veículo e o exercício.</p>}
-    {scenario.vehicleId === ipvaReference.vehicleId && <details><summary>Referência de IPVA do Yaris em SP</summary>
+    {!guided&&scenario.vehicleId === ipvaReference.vehicleId && <details><summary>Referência de IPVA do Yaris em SP</summary>
       <p>Para o Yaris Sedan XL 1.5 automático fabricado em 2019, código {ipvaReference.vehicleCode}, a base de 2026
         é R$ {Number(ipvaReference.baseAmount).toLocaleString('pt-BR')},00. A simulação aplica a alíquota geral de {ipvaReference.rate}% ao ano.</p>
       <p>Confira o código do veículo, a UF de registro e se há isenção ou alíquota especial. Inclua esta despesa apenas
@@ -72,7 +73,7 @@ export function ScenarioFixedExpenses({ scenario, monthly, competence, state: [b
     <details className="contract-expenses">
       <summary>Incluir despesas de contratos e serviços recorrentes</summary>
       <p>Escolha as despesas que você paga neste cenário. Em cada lançamento, informe o valor e o período que constam na sua cobrança.</p>
-      <ul>{contractExpenses.map(item => {
+      <ul>{contractExpenses.filter(item=>!guided||item.category!=='insurance').map(item => {
         const existing = rows.find(row => row.category === item.category);
         return <li key={item.category}>
           <button type="button" data-contract-category={item.category} disabled={Boolean(existing)} onClick={() => {

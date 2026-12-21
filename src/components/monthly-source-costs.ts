@@ -7,7 +7,7 @@ import { resolveOperationalEthanol } from './ethanol-preview';
 import type { MonthlyProjectionDraft } from './monthly-projection';
 import { parseSimulationInput } from './simulation-input';
 
-export type OperatingInputs = { ethanol: CalculationInputs['fuel']['ethanol']; maintenance: CalculationInputs['maintenance'] };
+export type OperatingInputs = { ethanol: CalculationInputs['fuel']['ethanol']; maintenance: CalculationInputs['maintenance']; veiculo?: CalculationInputs['veiculo'] };
 export const sourceNames = { ethanol: 'Etanol operacional', maintenance: 'Provisão de manutenção' } as const;
 export type MonthlySource = keyof typeof sourceNames;
 const limits = { maxInputLength: 128, maxDigits: 256 };

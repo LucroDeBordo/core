@@ -161,7 +161,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
         const id=contexto(i,o),t=saidas[i];
         const destino=dados().projectionsByContext[id]??inicial();
         if(!dados().projectionsByContext[id]){
-          destino.sources.ethanol.enabled=el("incluirEtanol").checked;
+          destino.sources.ethanol.enabled=!!el("incluirEtanol")?.checked;
           destino.titheEnabled=atual().titheEnabled;
           definirPacto(destino,atual().pledge);
           destino.excludedGroups={fixed:!!atual().excludedGroups?.fixed,usage:!!atual().excludedGroups?.usage,returns:true};

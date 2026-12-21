@@ -45,7 +45,7 @@ function orientarResumo(rota,ok){
       '<span>'+esc(atual().week?textoSemana(atual().week,grade.hours[jornada()].value):"Escolha os dias que pretende trabalhar.")+'</span></div>');
     if(rota==="jornadas"&&ok)lista.querySelector(".comparar-cta button").insertAdjacentHTML("beforebegin",
       acao("contribuir","Dízimo e oferta","SlidersHorizontal","secondary"));
-    if(ok&&atual()?.excludedGroups?.fixed&&atual()?.excludedGroups?.usage){
+    if(ok&&!dados().veiculo&&atual()?.excludedGroups?.fixed&&atual()?.excludedGroups?.usage){
       const aviso=document.createElement("p");
       aviso.className="nota aviso-custos";
       aviso.innerHTML='Fixos e variáveis estão fora do lucro. '+acao("opcoes","Revisar grupos","Settings2","text");

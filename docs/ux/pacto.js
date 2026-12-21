@@ -59,7 +59,7 @@ function resumoDeducoes(d,j){
   if(week)itens.push(Motor.contarSemana(week).efetivos+" dias");
   if(km)itens.push(numero(km).toLocaleString("pt-BR")+" km");
   for(const i of [0,1,2,3,9,4,5,6,7,8]){
-    const nome=i===9&&pledge?(pledge.mode==="percent"?"Oferta ("+pledge.value+"%)":"Oferta fixa"):nomes[i];
+    const nome=i===0&&dados().veiculo?"Energia e combustível":i===9&&pledge?(pledge.mode==="percent"?"Oferta ("+pledge.value+"%)":"Oferta fixa"):nomes[i];
     if(numero(d.parcelas[i])>0||i===9&&pledge)itens.push(nome+" "+reais(d.parcelas[i]));
   }
   return '<span class="deducoes">'+itens.map(t=>"<span>"+esc(t)+"</span>").join("")+"</span>";

@@ -1,4 +1,5 @@
 import * as P from '../ui/pacto'
+import { incluirVeiculo, limites } from '../ui/veiculo'
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com>
  * github.com/LucroDeBordo/core · FT-020 · _RCF/gestao.md
  */
@@ -13,7 +14,7 @@ import { formatAmount } from '../components/format-amount'
 import type { CalculationDocument } from '../calculation-file'
 export const cenarios = INITIAL_SCENARIOS
 export const contextos = INITIAL_EVALUATION_CONTEXTS
-export const limites = { maxInputLength: 128, maxDigits: 256 }
+export { limites }
 const { arithmetic } = planningArithmetic(limites)
 
 /** Arredonda somente a representação da métrica calculada, nunca a soma. */
@@ -30,11 +31,11 @@ export function projetar(doc: CalculationDocument, perfil: number, id: string,lo
   if (!d || !c) return {status:'unavailable',reason:'Informe os dados desta jornada e objetivo.'} as const
   const fixos = (dados.fixedExpensesByScenario[c.id] ?? []).filter(r=>!r.archived)
   const uso = (dados.usageExpensesByScenario[c.id] ?? []).filter(r=>!r.archived)
-  const fixo = budgetGroupAmount(d,'fixed',P.subtotal(lote,'fixed:'+c.id,()=>monthlyFixedExpenseSubtotal(fixos,c.calendarId,limites)))
-  const variavel = budgetGroupAmount(d,'usage',P.subtotal(lote,JSON.stringify([c.id,d.totalDistanceKm]),()=>
+  const extrasFixos = budgetGroupAmount(d,'fixed',P.subtotal(lote,'fixed:'+c.id,()=>monthlyFixedExpenseSubtotal(fixos,c.calendarId,limites)))
+  const extrasUso = budgetGroupAmount(d,'usage',P.subtotal(lote,JSON.stringify([c.id,d.totalDistanceKm]),()=>
     monthlyUsageExpenseSubtotal(uso.map(r=>P.porDistancia(r,d.totalDistanceKm)),c.id,mes,limites)))
   const fontes = {ethanol:dados.fuel.ethanol, maintenance:dados.maintenance}
-  const combustivel = monthlySourceCost('ethanol',c.id,d,fontes)
+  const {fixo,variavel,combustivel}=incluirVeiculo(dados.veiculo,mes,d,c.calendarId,extrasFixos,extrasUso,monthlySourceCost('ethanol',c.id,d,fontes))
   const reserva = monthlySourceCost('maintenance',c.id,d,fontes)
   const retorno = dados.offer.returnsByContext[id]
   const volta = budgetGroupAmount(d,'returns',retorno ? monthlyDraftReturnExpense(retorno,limites)

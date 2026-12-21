@@ -115,12 +115,12 @@ function Workspace({initial,start,exit}:{initial:CalculationDocument;start:Page;
       {page==='budget'&&<>
         <label>Mês de referência<input type="month" value={active.competence||''} onChange={e=>update({...active,competence:e.target.value||null})}/></label>
         <PlanningDashboard selection={inputField(fields,'dashboardScenarioId')} expenses={inputField(fields,'fixedExpensesByScenario')}
-          operating={{ethanol:fuel[0].ethanol,maintenance:maintenance[0]}} projections={inputField(fields,'projectionsByContext')}
+          operating={{ethanol:fuel[0].ethanol,maintenance:maintenance[0],veiculo:active.inputs.veiculo}} projections={inputField(fields,'projectionsByContext')}
           usageExpenses={inputField(fields,'usageExpensesByScenario')} competence={active.competence} offer={offer[0]} onSelectOfferContext={setContext}/>
       </>}
       {page==='offer'&&<OfferSimulator state={offer} competence={active.competence}/>}
       {page==='flow'&&<OfferFlowProjection week={active.inputs.projectionsByContext[offer[0].contextId]?.week} state={inputField(offer,'flowByContext')} contextId={offer[0].contextId}/>}
-      {page==='fuel'&&<><EthanolPreview state={inputField(fuel,'ethanol')}/><FuelComparison state={fuel}/></>}
+      {page==='fuel'&&<>{active.inputs.veiculo&&<p>Comparação independente. Para alterar a energia do orçamento, edite o veículo no Resumo.</p>}<EthanolPreview state={inputField(fuel,'ethanol')}/><FuelComparison state={fuel}/></>}
       {page==='maintenance'&&<MaintenancePreview {...editor}/>}
       <div hidden={page!=='files'}>
         <h2>Cálculos neste navegador</h2>

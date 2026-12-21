@@ -22,6 +22,7 @@ export function mensal(item: FixedExpenseDraft | UsageExpenseDraft, perfil: numb
 }
 
 export { estimar } from './premissas'
+export { regrasCarro, configurarCarro, previaEnergia, custoEssencial } from './veiculo'
 export { compararTurnos } from './jornadas'
 export { extraordinaryItemCost } from '../components/extraordinary-costs'
 

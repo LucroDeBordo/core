@@ -11,6 +11,7 @@ const { arithmetic } = planningArithmetic({ maxInputLength: 128, maxDigits: 256 
 export type ContextReturn = Readonly<{ label: string; monthly: Metric }>;
 
 type Props = Readonly<{
+  guided?: boolean;
   scenarioName: string;
   competence: string | null;
   fixed: Metric;
@@ -22,7 +23,7 @@ type Props = Readonly<{
   onEdit: (group: 'fixed' | 'usage' | 'return') => void;
 }>;
 
-export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage, linked, excludedGroups, contextReturn, onEdit, children }: Props) {
+export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage, linked, excludedGroups, guided, contextReturn, onEdit, children }: Props) {
   const exclusions = (Object.keys(budgetGroupLabels) as BudgetGroup[]).filter(key => excludedGroups?.[key]);
   const groups = [
     { key: 'fixed', name: 'Despesas fixas', metric: fixed },
@@ -44,7 +45,7 @@ export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage
     </tr>)}</tbody>
   </table>
     {contextReturn && <div className="expense-context">
-      {exclusions.length > 0 && <p>Fora deste orçamento por sua escolha · {exclusions.map(key => budgetGroupLabels[key]).join(', ')}.</p>}
+      {exclusions.length > 0 && <p>Fora deste orçamento por sua escolha · {exclusions.map(key => budgetGroupLabels[key]).join(', ')}. {guided&&'Os custos essenciais do veículo continuam incluídos.'}</p>}
       <dl className="context-return-budget">
         <dt>Retorno sem passageiro · {contextReturn.label}</dt>
         <dd>{competence ? <>
@@ -52,7 +53,7 @@ export function ScenarioExpenseOverview({ scenarioName, competence, fixed, usage
             ? 'R$ ' + formatAmount(contextReturn.monthly.value, 2) : contextReturn.monthly.reason}
         </> : 'Informe a competência do cálculo para incluir a estimativa no orçamento mensal.'}</dd>
         {subtotal && <>
-          {linked && <><dt>Etanol e manutenção vinculados · parcela adicional no mês</dt>
+          {linked && <><dt>{guided?'Energia e manutenção adicional':'Etanol e manutenção vinculados'} · parcela adicional no mês</dt>
             <dd>{linked.status === 'ready' ? 'R$ ' + formatAmount(linked.value, 2) : linked.reason}</dd></>}
           <dt>Subtotal mensal de despesas fixas, por uso e com retornos</dt>
           <dd data-context-expense-subtotal>{subtotal.status === 'ready'

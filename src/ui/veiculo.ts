@@ -1,0 +1,128 @@
+/** MPL-2.0 · FT-060/062 · _RCF/premissas.md · Criação guiada */
+import {planningArithmetic,type Metric} from '../domain/planning-arithmetic'
+import {NUMERIC_RULES} from '../domain/validation'
+import {parseSimulationInput,maxSimulationTextLength} from '../components/simulation-input'
+import type {MonthlyProjectionDraft} from '../components/monthly-projection'
+import {formatAmount} from '../components/format-amount'
+import {monthlyFixedExpenseSubtotal} from '../components/fixed-expenses'
+import {INITIAL_VEHICLES,INITIAL_PROFILE_REFERENCES,MAINTENANCE_RATE_REFERENCES,type InitialProfileId} from '../domain/defaults'
+import {licensingReference} from '../components/fixed-expense-references'
+
+export type Veiculo=Record<string,string>
+export const limites={maxInputLength:maxSimulationTextLength,maxDigits:256}
+const {arithmetic,read}=planningArithmetic(limites)
+const valor=(v:string)=>read(parseSimulationInput(v),NUMERIC_RULES.nonNegative,'Valor')
+const vezes=(a:Metric,b:Metric)=>arithmetic('multiply',a,b)
+const dividir=(a:Metric,b:Metric)=>arithmetic('divide',a,b)
+const somar=(a:Metric,b:Metric)=>arithmetic('add',a,b)
+const zero=valor('0')
+const desgaste={pneus:'Pneus',oleo:'Óleo e filtros do motor',manutencao:'Demais manutenções'}
+
+/** Mesmos domínios do painel mensal. Sem teto de preço, taxa fiscal ou consumo presumido. */
+export const regrasCarro={
+  referencia:INITIAL_VEHICLES[0].name,
+  perfis:INITIAL_PROFILE_REFERENCES,
+  licenciamento:licensingReference,
+  categoriasAtendidas:['fuel','insurance','ipva','licensing','oil-service','tires-alignment'],
+  referenciaKm:(id:string,perfil:InitialProfileId)=>{
+    if(!INITIAL_PROFILE_REFERENCES.some(p=>p.id===perfil))return undefined
+    const item=id==='pneus'?'tires-alignment':id==='oleo'?'oil-service':null
+    return MAINTENANCE_RATE_REFERENCES.find(r=>r.id===item)?.rates[perfil]?.replace('.',',')
+  },
+  tipos:{combustao:'Combustão ou flex',eletrico:'Elétrico',hibrido:'Híbrido sem recarga',plugin:'Híbrido com recarga externa'},
+  fontes:{etanol:'Etanol',gasolina:'Gasolina',diesel:'Diesel',mistura:'Mistura medida',gnv:'Gás natural',energia:'Eletricidade'},
+  desgaste,fixos:{seguro:'Seguro',ipva:'IPVA',licenca:'Licenciamento'},
+  unidades:{energia:'kWh',gnv:'m³'},
+  positivo:(v:string)=>typeof v==='string'&&v.length<=maxSimulationTextLength&&/^\d+(,\d{1,6})?$/.test(v)&&
+    read(parseSimulationInput(v),NUMERIC_RULES.positive,'Valor').status==='ready',
+  aplicaveis:(tipo:string)=>Object.entries(desgaste).filter(([k])=>k!=='oleo'||tipo!=='eletrico'),
+  parcial:(v:string)=>regrasCarro.positivo(v)&&Number(v.replace(',','.'))<100
+}
+const texto=(v:unknown):v is string=>typeof v==='string'&&!!v.trim()&&v.length<=32768
+/** Só materializa campos aplicáveis. O rascunho pode guardar temporariamente outros modos. */
+export function configurarCarro(c:Veiculo,mes:string):Veiculo|null{
+  const {tipos,fontes,positivo,aplicaveis,fixos}=regrasCarro
+  if(!texto(c.tipo)||!Object.hasOwn(tipos,c.tipo)||!texto(c.modelo)||!positivo(c.fipe)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes))return null
+  const v:Veiculo={mes,tipo:c.tipo,modelo:c.modelo,fipe:c.fipe}
+  if(c.consulta){
+    if(!texto(c.consulta)||!texto(c.codigo)||!/^\d{6}-\d$/.test(c.codigo)||!c.consulta.startsWith('Parallelum · '+c.codigo+' · '))return null
+    v.consulta=c.consulta
+    v.codigo=c.codigo
+  }
+  if(c.exemplo==='sim')v.exemplo='sim'
+  if(c.tipo!=='eletrico'){
+    if(!texto(c.fonte)||!Object.hasOwn(fontes,c.fonte)||c.fonte==='energia'||!positivo(c.preco)||!positivo(c.rendimento))return null
+    Object.assign(v,{fonte:c.fonte,preco:c.preco,rendimento:c.rendimento})
+    if(texto(c.medicao))v.medicao=c.medicao
+  }
+  if(c.tipo==='eletrico'||c.tipo==='plugin'){
+    if(!positivo(c.tarifaKwh)||!positivo(c.autonomia))return null
+    v.tarifaKwh=c.tarifaKwh
+    v.autonomia=c.autonomia
+    if(c.tipo==='plugin'){
+      if(!regrasCarro.parcial(c.parcela))return null
+      v.parcela=c.parcela
+    }
+  }
+  for(const [id] of aplicaveis(c.tipo)){
+    const base=c[id+'Base']
+    if(!['km','ciclo'].includes(base)||!positivo(c[id]))return null
+    v[id+'Base']=base
+    v[id]=c[id]
+    const perfil=c[id+'Perfil'] as InitialProfileId
+    if(perfil&&base==='km'&&regrasCarro.referenciaKm(id,perfil)===c[id])v[id+'Perfil']=perfil
+    if(base==='ciclo'){
+      if(!positivo(c[id+'Km']))return null
+      v[id+'Km']=c[id+'Km']
+    }
+  }
+  for(const id of Object.keys(fixos)){
+    const periodo=c[id+'Periodo'],key=periodo==='na'?id+'Motivo':id
+    if(!['month','year','na'].includes(periodo)||!(periodo==='na'?texto(c[key]):positivo(c[key])))return null
+    v[id+'Periodo']=periodo
+    v[key]=c[key]
+  }
+  if(c.licencaSP==='sim'&&mes.startsWith(licensingReference.year+'-')&&v.licencaPeriodo==='year'&&
+    v.licenca===licensingReference.amount)v.licencaSP='sim'
+  return v
+}
+export function carroValido(raw:unknown,mes:string|null):raw is Veiculo{
+  if(typeof mes!=='string'||!raw||typeof raw!=='object'||Array.isArray(raw)||Object.values(raw).some(v=>typeof v!=='string'))return false
+  const c=raw as Veiculo,v=configurarCarro(c,mes)
+  return !!v&&Object.keys(v).length===Object.keys(c).length&&Object.entries(v).every(([k,x])=>Object.hasOwn(c,k)&&x===c[k])
+}
+function tarifa(c:Veiculo):Metric{
+  const combustivel=()=>dividir(valor(c.preco),valor(c.rendimento))
+  const recarga=()=>dividir(valor(c.tarifaKwh),valor(c.autonomia))
+  if(c.tipo==='eletrico')return recarga()
+  if(c.tipo!=='plugin')return combustivel()
+  const fracao=dividir(valor(c.parcela),valor('100'))
+  return somar(vezes(combustivel(),arithmetic('subtract',valor('1'),fracao)),vezes(recarga(),fracao))
+}
+export function previaEnergia(c:Veiculo,km:string){
+  const {positivo,parcial}=regrasCarro
+  if(!c.tipo||c.tipo!=='eletrico'&&(!c.fonte||!positivo(c.preco)||!positivo(c.rendimento))||
+    c.tipo==='plugin'&&!parcial(c.parcela)||['plugin','eletrico'].includes(c.tipo)&&(!positivo(c.tarifaKwh)||!positivo(c.autonomia)))return null
+  const taxa=tarifa(c),mes=vezes(taxa,valor(km))
+  return taxa.status==='ready'&&mes.status==='ready'?'R$ '+formatAmount(taxa.value,2)+'/km · R$ '+formatAmount(mes.value,2)+' no mês':null
+}
+export function custoEssencial(c:Veiculo,id:string,km:string,calendarId:string){
+  const periodo=c[id+'Periodo']
+  if(periodo==='na')return zero
+  if(periodo==='year'||periodo==='month')return monthlyFixedExpenseSubtotal(
+    [{id,name:id,period:periodo,amount:c[id],enabled:true}],calendarId,limites)
+  const montante=valor(c[id])
+  return vezes(valor(km),c[id+'Base']==='ciclo'?dividir(montante,valor(c[id+'Km'])):montante)
+}
+/** Exclusões do orçamento atuam só nas linhas opcionais. Fontes legadas permanecem no caminho anterior. */
+export function incluirVeiculo(c:Veiculo|undefined,mes:string|null,d:MonthlyProjectionDraft,calendarId:string,
+  fixo:Metric,variavel:Metric,combustivel:Metric){
+  if(!c)return {fixo,variavel,combustivel}
+  if(!carroValido(c,mes)||d.sources?.ethanol?.enabled){
+    const erro={status:'unavailable',reason:'Confira o veículo, a competência e as fontes de energia.'} as const
+    return {fixo:erro,variavel:erro,combustivel:erro}
+  }
+  for(const id of Object.keys(regrasCarro.fixos))fixo=somar(fixo,custoEssencial(c,id,d.totalDistanceKm,calendarId))
+  for(const [id] of regrasCarro.aplicaveis(c.tipo))variavel=somar(variavel,custoEssencial(c,id,d.totalDistanceKm,calendarId))
+  return {fixo,variavel,combustivel:vezes(tarifa(c),valor(d.totalDistanceKm))}
+}

@@ -19,6 +19,7 @@ import { ScenarioExpenseOverview, type ContextReturn } from './ScenarioExpenseOv
 import { monthlyFixedExpenseSubtotal } from './fixed-expenses';
 import { monthlyUsageExpenseSubtotal } from './usage-expense-draft';
 import { monthlySourceCost, type OperatingInputs } from './monthly-source-costs';
+import { incluirVeiculo, regrasCarro } from '../ui/veiculo';
 import { budgetGroupAmount, emptyMonthlyProjection } from './monthly-projection';
 import { planningArithmetic } from '../domain/planning-arithmetic';
 
@@ -40,10 +41,10 @@ function ScenarioExpenses({ report, scenario, expenses, usageExpenses, competenc
   const fixed = monthlyFixedExpenseSubtotal(fixedRows, scenario.calendarId, limits);
   const usage = monthlyUsageExpenseSubtotal(usageRows, scenario.id, competence, limits);
   const draft = (contextReturn && contextId && projections[0][contextId]) || emptyMonthlyProjection;
-  const includedFixed = budgetGroupAmount(draft, 'fixed', fixed);
-  const includedUsage = budgetGroupAmount(draft, 'usage', usage);
+  const {fixo:includedFixed,variavel:includedUsage,combustivel:ethanol}=incluirVeiculo(
+    operating.veiculo,competence,draft,scenario.calendarId,budgetGroupAmount(draft,'fixed',fixed),budgetGroupAmount(draft,'usage',usage),
+    monthlySourceCost('ethanol',scenario.id,draft,operating));
   const includedReturn = contextReturn && { ...contextReturn, monthly: budgetGroupAmount(draft, 'returns', contextReturn.monthly) };
-  const ethanol = monthlySourceCost('ethanol', scenario.id, draft, operating);
   const maintenance = monthlySourceCost('maintenance', scenario.id, draft, operating);
   const { arithmetic } = planningArithmetic(limits);
   const linked = arithmetic('add', ethanol, maintenance);
@@ -65,17 +66,17 @@ function ScenarioExpenses({ report, scenario, expenses, usageExpenses, competenc
   }
   return <>
     <ScenarioExpenseOverview scenarioName={scenario.name} competence={competence} fixed={includedFixed} usage={includedUsage}
-      excludedGroups={draft.excludedGroups}
-      linked={draft.sources?.ethanol?.enabled || draft.sources?.maintenance?.enabled ? linked : undefined}
+      excludedGroups={draft.excludedGroups} guided={!!operating.veiculo}
+      linked={operating.veiculo || draft.sources?.ethanol?.enabled || draft.sources?.maintenance?.enabled ? linked : undefined}
       contextReturn={includedReturn} onEdit={openEditor}>
       {includedReturn && <BudgetExpenseBreakdown scenario={scenario} competence={competence}
         fixedRows={draft.excludedGroups?.fixed ? [] : fixedRows} usageRows={draft.excludedGroups?.usage ? [] : usageRows} />}
       {contextId && includedReturn && <MonthlyProjection contextId={contextId} competence={competence}
         state={projections} fixed={includedFixed} usage={allUsage} returns={includedReturn.monthly} monthlyLostDays={monthlyLostDays}
-        sourceCosts={{ ethanol, maintenance }} maintenanceProfile={operating.maintenance.profile} />}
+        vehicle={operating.veiculo?.modelo} sourceCosts={{ ethanol, maintenance }} maintenanceProfile={operating.maintenance.profile} />}
       {includedReturn && report}
     </ScenarioExpenseOverview>
-    <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} competence={competence} />
+    <ScenarioFixedExpenses scenario={scenario} state={expenses} monthly={fixed} competence={competence} guided={!!operating.veiculo} />
     <ScenarioUsageExpenses distance={draft.totalDistanceKm} scenario={scenario} state={usageExpenses} monthly={usage} competence={competence} />
   </>;
 }
@@ -146,7 +147,8 @@ export function PlanningDashboard({ report, selection: [selected, setSelected], 
             projections={projections} contextId={context?.id}
             monthlyLostDays={offer.flowByContext[offer.contextId]?.monthlyLostDays ?? ''}
             contextReturn={context?.scenarioId === scenario.id ? { label: context.label, monthly } : undefined} />
-          <ScenarioCostGaps scenario={scenario} requirements={INITIAL_COST_REQUIREMENTS}
+          <ScenarioCostGaps scenario={scenario} requirements={operating.veiculo?INITIAL_COST_REQUIREMENTS.filter(
+            item=>!regrasCarro.categoriasAtendidas.includes(item.category)&&!(item.category==='cvt-preventive'&&operating.veiculo?.tipo==='eletrico')):INITIAL_COST_REQUIREMENTS}
             fixedBudget={{ rows: expenses[0][scenario.id] ?? [], calendarId: scenario.calendarId, competence }} />
         </div>
       ))}

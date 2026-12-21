@@ -1,0 +1,78 @@
+/** MPL-2.0 · FT-062 · _RCF/premissas.md */
+import {describe,expect,it} from 'vitest'
+import {newCalculationDocument,readCalculationFile,writeCalculationFile} from './arquivo'
+import {defaults} from './catalogo'
+import {carroValido,configurarCarro,previaEnergia,type Veiculo} from './veiculo'
+import {emptyMonthlyProjection} from '../components/monthly-projection'
+import {cenarios,contextos,projetar} from '../components/plan-snapshot'
+
+const mes='2026-12'
+const carro:Veiculo={tipo:'combustao',modelo:'Teste',mes,fipe:'60000',fonte:'gasolina',preco:'6',rendimento:'12',
+  pneusBase:'ciclo',pneus:'2000',pneusKm:'40000',oleoBase:'km',oleo:'0,03',manutencaoBase:'km',manutencao:'0,1',
+  seguroPeriodo:'month',seguro:'180',ipvaPeriodo:'na',ipvaMotivo:'Isenção informada',licencaPeriodo:'year',licenca:'120'}
+function preparar(){
+  const doc=newCalculationDocument(),id=contextos[0].id
+  const perfil=cenarios.findIndex(c=>c.id===contextos[0].scenarioId)
+  doc.competence=mes
+  doc.inputs.veiculo=carro
+  doc.inputs.projectionsByContext[id]={...emptyMonthlyProjection,assumption:'Teste',totalDistanceKm:'1200',revenue:'4600',
+    extraordinary:'0',fixedTaxes:'0',taxMode:'off',excludedGroups:{fixed:true,usage:true,returns:true}}
+  return {doc,id,perfil}
+}
+describe('Condições da criação guiada',()=>{
+  it.each(['preco','rendimento','fipe','pneus','pneusKm','oleo','manutencao','seguro','licenca'])('bloqueia %s ausente, inválido ou zerado',id=>{
+    for(const valor of ['',undefined,null,0,'0','0,00','-1','NaN','1e5','1.2',{},false]){
+      expect(carroValido({...carro,[id]:valor},mes)).toBe(false)
+    }
+  })
+  it('exige justificativa e não infere a obrigação fiscal da FIPE',()=>{
+    expect(carroValido({...carro,ipvaMotivo:' '},mes)).toBe(false)
+    expect(carroValido({...carro,ipvaPeriodo:'year'},mes)).toBe(false)
+    expect(carroValido({...carro,ipva:'0'},mes)).toBe(false)
+    expect(carroValido(carro,'2027-01')).toBe(false)
+  })
+  it('troca de propulsão elimina parâmetros incompatíveis, mas mantém óleo no híbrido',()=>{
+    const troca={...carro,tipo:'eletrico',tarifaKwh:'1',autonomia:'5'}
+    const eletrico=configurarCarro(troca,mes)!
+    expect(carroValido(troca,mes)).toBe(false)
+    expect(carroValido(eletrico,mes)).toBe(true)
+    for(const k of ['fonte','preco','rendimento','oleo','oleoBase'])expect(eletrico).not.toHaveProperty(k)
+    expect(previaEnergia(eletrico,'1200')).toContain('240,00')
+    expect(configurarCarro({...eletrico,tipo:'hibrido'},mes)).toBeNull()
+    const plugin={...troca,tipo:'plugin',parcela:'40'}
+    expect(previaEnergia(plugin,'1200')).toContain('456,00')
+    for(const parcela of ['','0','100','101'])expect(configurarCarro({...plugin,parcela},mes)).toBeNull()
+  })
+  it('não exclui o veículo com os opcionais nem multiplica os fixos por distância',()=>{
+    const {doc,id,perfil}=preparar()
+    expect(projetar(doc,perfil,id)).toMatchObject({status:'ready',lucro:'3.134,00'})
+    const d=doc.inputs.projectionsByContext[id]
+    doc.inputs.projectionsByContext[id]={...d,totalDistanceKm:'0'}
+    expect(projetar(doc,perfil,id)).toMatchObject({status:'ready',lucro:'3.950,00'})
+    doc.inputs.projectionsByContext[id]={...d,sources:{ethanol:{enabled:true,counted:'0'}}}
+    expect(projetar(doc,perfil,id).status).toBe('unavailable')
+  })
+  it('aplica a razão exata antes de formatar e respeita o caminho anterior',()=>{
+    const {doc,id,perfil}=preparar()
+    doc.inputs.veiculo={...carro,preco:'1',rendimento:'3'}
+    expect(projetar(doc,perfil,id)).toMatchObject({lucro:'3.334,00'})
+    delete doc.inputs.veiculo
+    expect(projetar(doc,perfil,id)).toMatchObject({lucro:'4.140,00'})
+  })
+  it('faz ida e volta sem perda e rejeita substituição, ausência e duplicação de fontes',()=>{
+    const {doc,id}=preparar()
+    const metadata={calculationId:doc.calculationId,competence:mes,exportedAt:new Date().toISOString()}
+    const gravar=()=>writeCalculationFile({...doc.inputs,grid:defaults()},metadata)
+    const salvo=gravar()
+    if(salvo.status!=='ready')throw Error(salvo.reason)
+    const raw=JSON.parse(salvo.text)
+    expect(raw.document.header.schemaVersion).toBe(16)
+    expect(readCalculationFile(salvo.text)).toMatchObject({status:'preview',inputs:{veiculo:carro}})
+    for(const veiculo of [null,undefined,{...carro,oleo:undefined},{...carro,fipe:'0'},{...carro,extra:1}]){
+      expect(readCalculationFile(JSON.stringify({...raw,veiculo})).status).toBe('unavailable')
+    }
+    const d=doc.inputs.projectionsByContext[id]
+    doc.inputs.projectionsByContext[id]={...d,sources:{ethanol:{enabled:true,counted:'0'}}}
+    expect(gravar().status).toBe('unavailable')
+  })
+})

@@ -2,6 +2,23 @@
 
 [Galeria e roteiro de reprodução](README.md) · FT-018 · 18/12/2026
 
+## FT-060 a FT-062 · Criação guiada
+
+21/12/2026 · [Contrato](../../_RCF/premissas.md#criação-guiada) · [Regras e cálculos](../../src/ui/veiculo.ts) · [Roteiro interativo](criacao.mjs) · [Intercâmbio](../../src/ui/arquivo.ts)
+
+Em **Novo**, escolha a origem. Confira os dias de trabalho nas premissas. Segunda a sexta já vêm marcadas. Para o mês completo, a escala aparece na conferência mesmo sem comparar jornadas. Ajustar os dias nessa tela mantém os totais do mês. Para redimensionar uma projeção gravada, use **Semana de trabalho** em Jornadas.
+
+Em **Veículo**, informe preço e rendimento no mesmo ciclo. Para recarga externa e combustível combinados, informe a fração dos km atribuída à eletricidade. A consulta opcional da [Parallelum v2](https://deividfortuna.github.io/fipe/v2/) envia código e variante, sem placa. Confirme o modelo, ano e preço sugeridos. A resposta só é oferecida se a competência coincidir. Digitar o valor ou o modelo cancela a consulta pendente. O teste no navegador simula as respostas e a falha de rede. A conferência separada da API pública verificou CORS, código, variantes e preço em dezembro de 2026.
+
+Em **Custos**, informe tarifa por km ou valor e intervalo por troca. Para seguro, licenciamento e IPVA, declare valor e período ou justifique a não incidência. Confira as sugestões antes de usá-las. O veículo vale para os perfis do documento. Os opcionais pertencem ao perfil selecionado. **Revisar custos essenciais** abre a mesma ficha depois de criar. O envelope `planejador-veiculo-1` mantém a v16 interna, a grade, os vínculos de km, a escala e as contribuições. Os envelopes anteriores mantêm o caminho anterior.
+
+### Evidência local
+
+- Primeiro foi exercitado o estudo isolado no commit a502e10. Após a integração, o gerador restaurou a fonte comum. O aviso de recálculo prematuro no topo da ficha foi removido e as telas foram verificadas de novo.
+- `node docs/ux/criacao.mjs` percorreu cancelamento, retorno, dias vazios, 23 dias úteis ou 8 de fim de semana em dezembro, medição confirmada, FIPE, custo por ciclo, não incidência, edição de opcionais e bloqueio de zero. Com 1.200 km, a energia custou R$ 240 no elétrico, R$ 456 no híbrido com 40% dos km elétricos e R$ 600 nos dois casos a gasolina. Resumo e orçamento detalhado coincidiram. Edição de pneus, recálculo, gravação, abertura e relatório mantiveram o vínculo.
+- Chrome local, `node docs/ux/auditoria.mjs`, 320, 390, 768 e 1366 px em ambos os temas. Sem ocorrência detectada, A4 de uma página. Os 33 testes do estudo passaram. Não houve sessão com usuários ou leitor de tela real.
+- Node 24.24.0, `npm run app:verify`, TypeScript, ESLint, 930 testes, build e seis recursos verificados. Aviso do Vite sobre tamanho do JavaScript principal (686,54 kB minificado). `node scripts/conferir-site.mjs --desenvolvimento` reproduziu R$ 288,82, R$ 938,24, R$ 1.587,65 e R$ 2.237,06 com o mesmo total de custos discriminado em rubricas. A reabertura conservou a jornada de 6 h. O build de produção local foi testado até a barreira de login da FT-053. Nenhuma publicação.
+
 ## FT-039 a FT-041 · Assistente por jornada e auditoria
 
 A [matriz de revisão](auditoria.md) registra alterações, cenários verificados e limites. O [roteiro reproduzível](auditoria.mjs) usa perfis descartáveis. Os resultados abaixo correspondem às respectivas revisões anteriores.

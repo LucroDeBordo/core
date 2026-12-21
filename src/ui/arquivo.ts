@@ -8,6 +8,8 @@ import * as v from 'valibot'
 import {defaults,hIds,gIds,type Grid} from './catalogo'
 import {INITIAL_SCENARIOS,INITIAL_EVALUATION_CONTEXTS} from '../domain/initial-scenarios'
 export * from '../calculation-file'
+import {carroValido} from './veiculo'
+const comVeiculo='planejador-veiculo-1'
 const kind='planejador-cenarios-1'
 const fail=()=>({status:'unavailable',reason:'Confira versão, jornadas, metas e vínculos do documento. O cálculo atual foi preservado.'} as const)
 const axis=(ids:string[],hours:boolean)=>v.pipe(v.array(v.strictObject({
@@ -35,15 +37,20 @@ function related(input:Draft,grid:Grid,legacy=false){
   return (!o.contextId||ids.has(o.contextId))&&[input.projectionsByContext,o.flowByContext,o.returnsByContext,o.territoriesByContext,o.policiesByContext]
     .every(map=>Object.keys(map).every(k=>!k||ids.has(k)))
 }
+function fontesValidas(input:Draft){
+  return Object.values(input.projectionsByContext).every(d=>!d.sources?.ethanol?.enabled)&&
+    Object.values(input.fixedExpensesByScenario).every(rows=>rows.every(row=>!row.referenceId&&row.category!=='insurance'))
+}
 /** Envelope versionado do catálogo. A grade nunca é gravada em um arquivo rotulado como v16. */
 export function writeCalculationFile(input:Draft,metadata:Parameters<typeof base.writeCalculationFile>[1]){
-  const {grid,...fields}=input
+  const {grid,veiculo,...fields}=input
+  if(veiculo!==undefined&&(!carroValido(veiculo,metadata.competence)||!fontesValidas(input)))return fail()
   if(!v.is(schema,grid)||!dated(grid)||!related(input,grid))return fail()
   const parts=P.separar(fields)
   if(!parts)return fail()
   const result=base.writeCalculationFile(parts.copy,metadata)
   if(result.status!=='ready')return result
-  const text=JSON.stringify({kind:parts.extras?.weeks?P.comSemana:parts.extras?P.versao:kind,extras:parts.extras,grid,document:JSON.parse(result.text)})
+  const text=JSON.stringify({veiculo,kind:veiculo?comVeiculo:parts.extras?.weeks?P.comSemana:parts.extras?P.versao:kind,extras:parts.extras??(veiculo?null:undefined),grid,document:JSON.parse(result.text)})
   return fits(text)?{status:'ready' as const,text}:fail()
 }
 /** A v16 conserva as chaves históricas. A duração curta passa a 4 h, sem copiar receitas para novos contextos. */
@@ -51,12 +58,18 @@ export function readCalculationFile(text:string){
   if(!fits(text))return fail()
   let raw
   try{raw=JSON.parse(text)}catch{return fail()}
-  const extended=raw?.kind===P.versao||raw?.kind===P.comSemana; const study=extended||raw?.kind===kind||raw?.kind==='estudo-cenarios-1'
-  if(study&&(Object.keys(raw).length!==(extended?4:3)||raw.document?.header?.schemaVersion!==16))return fail()
+  const guiado=raw?.kind===comVeiculo
+  if(guiado&&(!Object.hasOwn(raw,'extras')||!carroValido(raw.veiculo,raw.document?.header?.competence)))return fail()
+  const extended=guiado||raw?.kind===P.versao||raw?.kind===P.comSemana; const study=extended||raw?.kind===kind||raw?.kind==='estudo-cenarios-1'
+  if(study&&(Object.keys(raw).length!==(guiado?5:extended?4:3)||raw.document?.header?.schemaVersion!==16))return fail()
   const result=base.readCalculationFile(study?JSON.stringify(raw.document):text)
   if(result.status!=='preview')return result
   const grid=v.safeParse(schema,study?raw.grid:defaults())
   if(!grid.success||!dated(grid.output)||!related(result.inputs,grid.output,!study))return fail()
-  if(extended&&!P.restaurar(result.inputs,raw.extras,raw.kind===P.comSemana))return fail()
+  if(extended&&!(guiado&&raw.extras===null)&&!P.restaurar(result.inputs,raw.extras,guiado?!!raw.extras?.weeks:raw.kind===P.comSemana))return fail()
+  if(guiado){
+    if(!fontesValidas(result.inputs))return fail()
+    result.inputs.veiculo=raw.veiculo
+  }
   return {...result,legacy:!study,inputs:{...result.inputs,grid:grid.output}}
 }

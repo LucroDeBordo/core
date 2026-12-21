@@ -16,7 +16,10 @@ import type { MonthlyProjectionDraft } from './components/monthly-projection';
 export type FixedExpensesByScenario = Record<string, (FixedExpenseDraft & { archived: boolean })[]>;
 export type UsageExpensesByScenario = Record<string, (UsageExpenseDraft & { archived: boolean })[]>;
 
+import type { Veiculo } from './ui/veiculo';
+
 export type CalculationInputs = {
+  veiculo?: Veiculo;
   projectionsByContext: Record<string, MonthlyProjectionDraft>;
   dashboardScenarioId: string;
   fixedExpensesByScenario: FixedExpensesByScenario;

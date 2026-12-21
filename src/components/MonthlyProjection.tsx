@@ -15,6 +15,7 @@ import { ExtraordinaryExpenses, ExtraordinaryReport } from './ExtraordinaryExpen
 import type { ExtraordinaryCategory, ExtraordinaryItem } from './extraordinary-costs';
 
 type Props = {
+  vehicle?: string;
   contextId: string; competence: string | null; fixed: Metric; usage: Metric; returns: Metric;
   state: InputState<CalculationInputs['projectionsByContext']>;
   monthlyLostDays?: string;
@@ -38,12 +39,12 @@ const results = [
 ] as const;
 
 /** Mantém editor, tela e impressão na mesma seleção de contexto e competência. */
-export function MonthlyProjection({ contextId, competence, fixed, usage, returns, sourceCosts, maintenanceProfile, monthlyLostDays = '', state: [monthly, setMonthly] }: Props) {
+export function MonthlyProjection({ contextId, competence, fixed, usage, returns, sourceCosts, vehicle, maintenanceProfile, monthlyLostDays = '', state: [monthly, setMonthly] }: Props) {
   const draft = monthly[contextId] ?? emptyMonthlyProjection;
   const items = (competence && draft.extraordinaryByMonth?.[competence]) || {};
   const result = projectMonth(contextId, competence, draft, fixed, usage, returns);
   const kilometers = projectedKilometerCosts(competence, draft, fixed, usage, returns, result);
-  const enabledSources = (['ethanol', 'maintenance'] as const).filter(key => draft.sources?.[key]?.enabled);
+  const enabledSources = (['ethanol', 'maintenance'] as const).filter(key => key==='ethanol'&&vehicle||draft.sources?.[key]?.enabled);
   function edit(change: Partial<MonthlyProjectionDraft>) {
     setMonthly(previous=>{
       const next={...(previous[contextId]??emptyMonthlyProjection),...change}
@@ -127,6 +128,7 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
       </label>
       <small id="projection-distance-hint">Some coleta, viagem com passageiro, retorno e demais deslocamentos do contexto. Este campo permite calcular os custos por quilômetro.</small>
       {(['ethanol', 'maintenance'] as const).map(key => {
+        if(vehicle&&key==='ethanol')return <p key={key}>Energia e custos essenciais de {vehicle} incluídos. Ajuste em Veículo. As exclusões de fixos e variáveis valem somente para os itens opcionais.</p>;
         const source = draft.sources?.[key];
         const metric = sourceCosts[key];
         return <fieldset key={key}>
@@ -179,7 +181,7 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
             const metric = sourceCosts[key];
             return (
               <tr key={key}>
-                <th scope="row">{sourceNames[key]}</th>
+                <th scope="row">{vehicle&&key==='ethanol'?'Energia e combustível':sourceNames[key]}</th>
                 <td>{metric.status === 'ready' ? 'R$ ' + formatAmount(metric.value, 2) : metric.reason}</td>
               </tr>
             );
