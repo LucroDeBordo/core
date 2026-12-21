@@ -45,3 +45,6 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-065** — Publicação do assistente. Publicar no Pages e validar o site entregue.
 - **FT-067** — Formatação no protótipo. Validar edição e precisão na prévia.
 - **FT-068** — Formatação nos editores. Aplicar aos campos e verificar o arquivo e o cálculo.
+- **FT-069** — Regras de revisão e custos. Conciliar as três solicitações com os contratos.
+- **FT-070** — Revisão e custos na prévia. Exercitar ajuda, etapas e custos na prévia.
+- **FT-071** — Revisão e custos no planejador. Integrar e validar a nova criação.
