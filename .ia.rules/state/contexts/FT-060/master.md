@@ -1,0 +1,7 @@
+# Criação guiada · Lucro de Bordo
+
+[Pedido do mantenedor](../../requests/FT-060/request.md), chat de 21/12/2026, SHA-256 a34ab16b11d2c934ece0b4b36ce2c5d5622c12f4044928bac26945b409fdb615. Sem recusa registrada. Base íntegra e última versão local 8977669. A autorização cobre as três etapas em sequência, sem publicação nem alteração de login. Cada frente herda este plano e o aceite da anterior.
+
+1. FT-060 · RCF.md §1 e _RCF/premissas.md. Conferir pelo localworker e por leitura direta a fronteira entre projeção e custo, §§4–8, referência Yaris, catálogo, arquivos e editores. Incorporar aplicabilidade, precedência, inferências, consulta e bloqueios sem impor taxas ou preços. Validar rastreabilidade e alcance pelo índice.
+2. FT-061 · docs/ux. Evoluir o estudo interativo em código para conservar Dobra, teclado, painéis e motor real sem dependência de design adicional. Validar ida, volta, cancelamento, origens, erros, combustão, elétrico, híbrido, revisão e edição em telas estreitas e amplas. Não gerar o estudo a partir do produto antes do aceite técnico.
+3. FT-062 · integrar ao planejador e à projeção por contexto, mantendo fonte única pelo gerador do estudo. Validar edição, bases e exclusões, importação atômica, projeções, arquivo anterior, testes, verificação estática e build. Sem preço fictício implícito, dupla contagem, mutação de acervo prévio ou restrição nova sobre documentos antigos.
