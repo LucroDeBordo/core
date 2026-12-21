@@ -306,3 +306,11 @@ Em 20/12/2026 o Chrome abriu a instalação pública 0.1.14 com 6 h, 120 km e R$
 | 8 km/L | 430,00 | 1.150,00 | 1.870,00 | 2.590,00 |
 
 O build com login ativo e sem configuração permaneceu bloqueado em #jornadas, inclusive após Escape, em 390, 768 e 1366 px. Sem consulta ao Banco Central. O verificador de publicação retornou 1, como esperado. O modo de desenvolvimento local repetiu os quatro valores da base, JSON e A4 nas três larguras. A entrada real no provedor, a persistência entre recargas e a saída dependem do cadastro Firebase do mantenedor. A versão pública ainda não exige login.
+
+## Assistente publicado em 21/12/2026
+
+A [implantação de f208b4f](https://github.com/LucroDeBordo/core/actions/runs/50843865898) confirmou a integridade do HTML no [domínio do produto](https://lucrodebordo.jcem.pro/). A autorização temporária do §14 de evolução mantém o aviso obrigatório e o cálculo local. A ativação do login Google continua pendente.
+
+O comando `node scripts/conferir-site.mjs --publicado --parallelum` passou no Chrome. Em 390, 768 e 1366 px o aviso resistiu a Escape, sem chamadas prévias ao BCB ou à Parallelum. A escala inicial marcou cinco dias por semana. Em dezembro de 2026 os 23 dias previstos com três folgas resultaram em 20 dias trabalhados. As quatro saídas da base acima coincidiram. A reabertura do JSON e o A4 de uma página passaram nas três larguras.
+
+Em 390 px a consulta voluntária do código 001004-9, ano 1998 a gasolina, retornou o Fiat Palio EX 1.0 mpi 2p por R$ 7.434,00 na tabela 339 de novembro de 2026. O campo permaneceu vazio até a confirmação. A alteração posterior para R$ 7.500,00 foi identificada como manual.
