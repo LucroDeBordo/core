@@ -10,3 +10,4 @@ Mantenedor no chat em 21/12/2026. Base 62d2700, sem recusa. Fontes e SHA-256
 
 FT-072 concluída. Inclusões em jornadas e premissas sem remoção de contratos. Pirassununga/SP, 2026 é o contexto de origem. Referências da Sefaz e do licenciamento já disponíveis. Faixa informativa delimitada pela fonte. A ativação do cálculo é única no encerramento da criação.
 Reabertura de FT-072 pelo [adendo-02.md](../../requests/FT-072/adendo-02.md) SHA-256 905178745E08E53DDC744854375062644A658FCEB63D5303914F516E3B89EF22. Revisar a finalidade da projeção e validar o comparativo de viabilidade e precificação em FT-073 e FT-074.
+FT-072 revista e concluída. Grade em todos os perfis na criação. Comparação de pisos com repasse projetado por km total, mantendo a competência técnica.
