@@ -4,6 +4,8 @@ const { join } = require('node:path');
 
 exports.execute = async function ({ args, configuration, rootDir }) {
   if (args.some(arg => arg !== '--')) throw new Error('Configure devLive na configuração central.');
+  const { relaunchIfNeeded } = await import('../../scripts/dev-live.mjs');
+  if (relaunchIfNeeded(args,configuration.devLive)) return;
   execFileSync(process.execPath, [join(rootDir, 'scripts/check-runtime.mts')], { stdio: 'inherit' });
   const { host, port, protocol, proxy, reload } = configuration.devLive;
   if (protocol !== 'http' || proxy !== '' || reload !== 'watch') {

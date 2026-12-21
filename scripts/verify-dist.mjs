@@ -19,6 +19,7 @@ for (const item of Object.values(manifest)) {
 }
 for (const file of [entry.file, ...entry.css]) assert.ok(html.includes('"./' + file + '"'), file);
 assert.ok(html.includes('Lucro de Bordo'));
+assert.ok(html.includes('<script data-cfasync="false" type="module"'), 'O proxy deve preservar o módulo de entrada.');
 const expected = new Set(['.vite/manifest.json', 'index.html', 'robots.txt', 'sitemap.xml', 'icone.svg',
   'social/horizontal.jpg', 'social/amplo.jpg', 'social/quadrado.jpg', ...assets]);
 for (const item of readdirSync(root, { recursive: true, withFileTypes: true })) {

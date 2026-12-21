@@ -1,10 +1,9 @@
-// MPL-2.0 · Seleciona o Node da aplicação antes de chamar o ciclo de vida instalado.
+// MPL-2.0 · Seleciona o Node da aplicação no hook do ciclo de vida instalado.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { delimiter, dirname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import semver from 'semver';
-import governance from '../.ia.rules/core/runtime/scripts/configuration.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -28,20 +27,20 @@ function selectNode() {
   return executable;
 }
 
-try {
+export function relaunchIfNeeded(args, {protocol,host,port}) {
   if (!npm || !isAbsolute(npm)) throw new Error('Inicie pelo comando npm run dev-live.');
   const node = selectNode();
-  const { protocol, host, port } = governance.loadConfiguration(root).devLive;
-  const hostname = host.includes(':') && !host.startsWith('[') ? '[' + host + ']' : host;
-  console.log(`dev-live: endereço configurado ${protocol}://${hostname}:${port}/ · Ctrl+C para encerrar.`);
+  if (node === process.execPath) {
+    const hostname = host.includes(':') && !host.startsWith('[') ? '[' + host + ']' : host;
+    console.log(`dev-live: endereço configurado ${protocol}://${hostname}:${port}/ · Ctrl+C para encerrar.`);
+    return false
+  }
   const env = { ...process.env };
   const pathKey = Object.keys(env).find(key => key.toUpperCase() === 'PATH') ?? 'PATH';
   env[pathKey] = dirname(node) + delimiter + (env[pathKey] ?? '');
-  const result = spawnSync(node, [npm, 'run', 'shared:dev-live', '--', ...process.argv.slice(2)],
+  const result = spawnSync(node, [npm, 'run', 'shared:dev-live', '--', ...args],
     { cwd: root, env, stdio: 'inherit' });
   if (result.error) throw result.error;
-  process.exitCode = result.status ?? 1;
-} catch (error) {
-  console.error('dev-live: ' + error.message);
-  process.exitCode = 1;
+  if (result.status !== 0) throw new Error('dev-live encerrado sem sucesso.')
+  return true
 }

@@ -2,10 +2,13 @@
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 import { createServer, preview } from 'vite'
+import { acesso } from '../src/config/acesso.ts'
 const { chromium }=createRequire(import.meta.url)('playwright')
 const live=process.argv.includes('--publicado')
 const development=process.argv.includes('--desenvolvimento')
-const entry=process.argv.includes('--entrada')||(!live&&!development)
+const login=acesso.exigirLogin&&!development
+const entry=process.argv.includes('--entrada')||login
+const parallelum=process.argv.includes('--parallelum')
 assert.ok(!(live&&development))
 const server=live?null:development?await createServer({server:{host:'127.0.0.1',port:4273}}):await preview({preview:{host:'127.0.0.1',port:4273}})
 if(server&&'listen' in server)await server.listen()
@@ -18,7 +21,8 @@ try {
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(12000)
   const consultas=[]
-  page.on('request',r=>{if(new URL(r.url()).hostname.endsWith('.bcb.gov.br'))consultas.push(r.url())})
+  const api='https://fipe.parallelum.com.br/api/v2/'
+  page.on('request',r=>{if(new URL(r.url()).hostname.endsWith('.bcb.gov.br')||r.url().startsWith(api))consultas.push(r.url())})
   const resposta=await page.goto(entry?target+'#jornadas':target,{waitUntil:'domcontentloaded'})
   assert.equal(resposta.status(),200)
   console.log(width,page.url(),await page.locator('script[src]').first().getAttribute('src'))
@@ -33,7 +37,7 @@ try {
     assert.ok(await marca.locator('svg').isVisible())
     assert.ok(await marca.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
   }
-  if(entry){
+  if(login){
     await page.waitForSelector('#entrada[open] #login #identificar:enabled')
     await page.keyboard.press('Escape')
     assert.ok(await page.locator('#entrada[open] #login').isVisible())
@@ -51,8 +55,37 @@ try {
     continue
   }
   const click=s=>page.locator(s).first().click(),go=()=>click('#editor .base .primary')
+  await page.waitForSelector('#aviso-essencial #aceitar-aviso')
+  await page.keyboard.press('Escape')
+  assert.ok(await page.isVisible('#aviso-essencial'))
+  assert.ok(await page.isHidden('#login'))
+  assert.equal(await page.locator('#painel .matrix').count(),0)
+  assert.deepEqual(consultas,[])
+  if(entry){await page.close();continue}
   await click('#aceitar-aviso')
   await page.reload()
+  if(parallelum&&width===390){
+    await click('[data-act=novo]:visible')
+    await click('[data-origem=mes]')
+    await page.fill('#p-km','1200');await page.fill('#p-repasse','4600')
+    await go();await page.fill('#mes','2026-11');await go()
+    await page.selectOption('#tipo','combustao')
+    await click('.ficha summary')
+    await page.fill('#codigo','001004-9')
+    assert.ok(!consultas.some(url=>url.startsWith(api)))
+    await click('#buscarFipe')
+    await page.selectOption('#retornoFipe select','1998-1')
+    await page.waitForSelector('#retornoFipe button')
+    assert.match(await page.innerText('#retornoFipe'),/Palio.*1998.*Gasolina.*novembro de 2026/)
+    assert.equal(await page.inputValue('#fipe'),'')
+    await click('#retornoFipe button')
+    assert.equal(await page.inputValue('#fipe'),'7434,00')
+    assert.match(await page.innerText('#origemFipe'),/Parallelum.*tabela 339/)
+    assert.deepEqual(consultas.filter(url=>url.startsWith(api)),['references','cars/001004-9/years?reference=339','cars/001004-9/years/1998-1?reference=339'].map(s=>api+s))
+    console.log('FIPE real',await page.inputValue('#modelo'),await page.inputValue('#fipe'),await page.innerText('#origemFipe'))
+    await page.fill('#fipe','7500');assert.match(await page.innerText('#origemFipe'),/manualmente/)
+    await page.keyboard.press('Escape')
+  }
   await click('[data-act=novo]:visible')
   await click('[data-origem=dia]')
   await page.fill('#p-km','120')

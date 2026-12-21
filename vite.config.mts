@@ -14,7 +14,14 @@ export default defineConfig({
   base: './',
   // Cache gerado fica fora da árvore de fontes, inclusive durante testes.
   cacheDir: fileURLToPath(new URL('./.cache/vite', import.meta.url)),
-  plugins: [react(), process.env.VITEST ? null : catalogo],
+  plugins: [react(), process.env.VITEST ? null : catalogo, {
+    name: 'preservar-modulo-no-proxy',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: html => html.replace('<script type="module"', '<script data-cfasync="false" type="module"')
+    }
+  }],
   css: {
     preprocessorOptions: {
       // A página já declara UTF-8; manter a licença antes de qualquer regra CSS.

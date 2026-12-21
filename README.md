@@ -15,13 +15,15 @@ O repositório [LucroDeBordo/core](https://github.com/LucroDeBordo/core) contém
 
 ## Domínio e transferência dos cálculos
 
-O endereço oficial é `https://lucrodebordo.jcem.pro/`. Antes da publicação, confirme o DNS, o domínio personalizado no GitHub Pages, o certificado HTTPS e a autorização no Firebase. O endereço configurado no código não comprova que esses serviços estejam ativos.
+O endereço oficial é `https://lucrodebordo.jcem.pro/`. Antes da publicação, confirme o DNS, o domínio personalizado no GitHub Pages, o certificado HTTPS e, quando o login estiver ativo, a autorização no Firebase. O endereço configurado no código não comprova que esses serviços estejam ativos.
 
-O navegador separa os dados de cada endereço. Antes da troca, exporte cada cálculo em **Salvar → Baixar arquivo JSON** e guarde as hipóteses de **Reservas** à parte. No novo endereço, entre novamente e importe os arquivos. O formato dos cálculos foi mantido.
+O navegador separa os dados de cada endereço. Antes da troca, exporte cada cálculo em **Salvar → Baixar arquivo JSON** e guarde as hipóteses de **Reservas** à parte. No novo endereço, aceite o aviso e importe os arquivos. O leitor mantém os formatos anteriores e inclui os dados do veículo nos novos cálculos.
 
 ## Acesso e privacidade
 
-O build de produção exige uma conta Google antes do aviso essencial. O servidor local de desenvolvimento aceita entrada sem login em localhost e nos endereços de loopback. O Lucro de Bordo calcula no navegador. O Firebase e o Google processam a identificação e os dados de conexão. A sessão vale na aba ou, se você marcar **Permanecer conectado**, por até 30 dias no dispositivo pessoal. Saia ao terminar em computadores compartilhados. A consulta ao Banco Central usa cache por até 30 dias na mesma competência.
+A [implantação temporária](_RCF/evolucao.md#login-da-implantação-pública) funciona sem login. O aviso essencial continua obrigatório. O orçamento é calculado no navegador. Quem usa o mesmo perfil do navegador pode acessar os cálculos salvos. A consulta ao Banco Central usa cache por até 30 dias na mesma competência.
+
+Em **Novo → Veículo → Consultar FIPE pelo código**, digite o código FIPE e selecione **Consultar na Parallelum**. Escolha ano e combustível e confira modelo, mês e preço antes de usar. A [API pública da Parallelum](https://deividfortuna.github.io/fipe/v2/) recebe o código, a variante e a referência mensal. Você pode digitar o valor a qualquer momento. Se a tabela não estiver disponível, o app mantém a entrada manual.
 
 ### Configurar o Firebase para o Lucro de Bordo
 
@@ -31,7 +33,7 @@ O build de produção exige uma conta Google antes do aviso essencial. O servido
 4. Em **Authentication → Configurações → Domínios autorizados**, adicione `lucrodebordo.jcem.pro` sem protocolo nem barra. Mantenha os domínios padrão do Firebase.
 5. Na engrenagem **Configurações do projeto → Geral → Seus apps**, selecione o app Web e localize **Configuração do SDK → Config**. Copie para [src/config/acesso.ts](src/config/acesso.ts) apenas `projectId`, `apiKey`, `authDomain` e `appId` desse app. Preserve o `authDomain` fornecido pelo Firebase. O campo `origem` deve ser `https://lucrodebordo.jcem.pro`. Use apenas [configuração Web pública](https://firebase.google.com/docs/projects/api-keys?hl=pt-br). Nunca grave senha, token, segredo OAuth, certificado ou chave de conta de serviço.
 
-Antes da entrega, confira o projeto e o domínio no console. `node scripts/verificar-login.mjs` confere a estrutura local. Os fluxos de release e publicação param se a configuração obrigatória estiver incompleta. Esse teste não comprova habilitação do Google. Após publicar, confira a tela sem sessão com `node scripts/conferir-site.mjs --publicado --entrada`. Em janela privada, entre com Google, aceite, recarregue e saia. Confira que o acesso volta a ser bloqueado. Os cálculos sem provedor continuam testáveis com `node scripts/conferir-site.mjs --desenvolvimento`. Os testes de navegador usam Chrome e Playwright.
+Para retomar o login obrigatório, confirme o projeto, o provedor e o domínio no console e reative `exigirLogin` na configuração central. Google e Firebase processarão a identificação e os dados de conexão. A sessão vale na aba ou, com **Permanecer conectado**, por até 30 dias no dispositivo pessoal. Saia ao terminar em computadores compartilhados. `node scripts/verificar-login.mjs` confere a estrutura local. Com login exigido, os fluxos de release e publicação param se a configuração estiver incompleta. Esse teste não comprova habilitação do Google. Após publicar, confira a tela sem sessão com `node scripts/conferir-site.mjs --publicado --entrada`. Em janela privada, entre com Google, aceite, recarregue e saia. Confira que o acesso volta a ser bloqueado. Os cálculos sem provedor continuam testáveis com `node scripts/conferir-site.mjs --desenvolvimento`. Os testes de navegador usam Chrome e Playwright. Durante a implantação sem login, execute `node scripts/conferir-site.mjs --publicado --parallelum` para conferir a consulta real e o cálculo.
 
 ## Desenvolvimento e publicação
 

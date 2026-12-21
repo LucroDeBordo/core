@@ -24,7 +24,7 @@
     "release": "npm run shared:lifecycle:release --",
     "publish": "npm run shared:lifecycle:publish --",
     "update:agents": "npm run shared:update:agents --",
-    "dev-live": "node scripts/dev-live.mjs",
+    "dev-live": "npm run shared:dev-live --",
     "release:trigger": "npm run agent:release:trigger",
     "release:publish": "npm run agent:release:publish --",
     "test": "npm run app:test",
@@ -178,6 +178,15 @@
     "optionalDependencies": [],
     "installedScripts": {},
     "repositoryProfile": "consumer",
+    "release": {
+      "assembly": true,
+      "assets": [
+        {
+          "name": "lucro-de-bordo-v{version}.zip",
+          "source": ".ia.rules/cache/assembly/{commit}/lucro-de-bordo-v{version}.zip"
+        }
+      ]
+    },
     "productVerifyScript": "app:verify"
   },
   "dependencies": {

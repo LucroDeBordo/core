@@ -49,8 +49,19 @@ jobs:
           node docs/ux/gerar.mjs
           git diff --exit-code --stat -- docs/ux
           node --test docs/ux/*.test.mjs
-          node scripts/pacote-site.cjs build
+          VERSION=$(cat release)
+          node .ia.rules/core/runtime/scripts/repo-tools.js agent:release "$VERSION"
       - name: Publicar a versão e validar os hashes remotos
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/pacote-site.cjs upload
+        run: |
+          set -euo pipefail
+          VERSION=$(cat release)
+          dir=".ia.rules/cache/site-$GITHUB_SHA"
+          action=$(node scripts/pacote-site.cjs preflight)
+          if [[ "$action" == criar ]]; then
+            gh release create "v$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+              --title "Lucro de Bordo $VERSION" --notes-file "$dir/release-note.txt" \
+              "$dir/lucro-de-bordo-v$VERSION.zip" "$dir/documentation-v$VERSION.pkzip" "$dir/release-note.txt" "$dir/manifest.json"
+          fi
+          node .ia.rules/scenarios/release/scripts/release-hooks.js published "$VERSION"

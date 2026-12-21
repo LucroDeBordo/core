@@ -27,7 +27,26 @@ exports.prepare = ({payload:{version}}) => {
   return {version,site:pkg.homepage}
 }
 
-exports.verify = ({payload:{dir,manifest}}) => {
+// A montagem qualifica o site antes que o núcleo acrescente dist/releases.
+exports.assemble = ({payload:{plan,commit}}) => {
+  const input = plan.files[0].source
+  fs.mkdirSync(path.dirname(input), {recursive:true})
+  execFileSync(process.execPath,['scripts/pacote-site.cjs','build'],{stdio:'inherit'})
+  fs.copyFileSync(path.join('.ia.rules/cache','site-'+commit,plan.files[0].name),input)
+}
+
+exports.verify = ({payload:{dir,manifest,assets,commit,directory}}) => {
+  if (assets) {
+    const base=path.join('.ia.rules/cache','site-'+commit)
+    const qualified=JSON.parse(fs.readFileSync(path.join(base,'manifest.json'),'utf8'))
+    assert.equal(qualified.revision,commit)
+    for(const file of [qualified.site,...Object.keys(qualified.assets).filter(name=>name.endsWith('.pkzip'))]){
+      const measured=assets.find(item=>item.name===file)
+      assert.equal(measured.sha256,qualified.assets[file])
+      assert.equal(hash(path.join(directory,file)),measured.sha256)
+    }
+    return {revision:commit,verified:assets.map(item=>item.name)}
+  }
   execFileSync(process.execPath,['scripts/verify-dist.mjs'])
   assert.deepEqual(inventory('dist'),manifest.files)
   for(const [name,digest] of Object.entries(manifest.assets)){
@@ -48,6 +67,10 @@ exports.verify = ({payload:{dir,manifest}}) => {
 }
 
 exports.published = ({payload:{manifest,release,dir,latest,commit}}) => {
+  if (!manifest) {
+    execFileSync(process.execPath,['scripts/pacote-site.cjs','confirm'],{stdio:'inherit'})
+    return {confirmed:true}
+  }
   assert.equal(commit,manifest.revision)
   assert.equal(latest,manifest.tag)
   assert.equal(release.tag_name,latest)

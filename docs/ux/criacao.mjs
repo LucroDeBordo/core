@@ -21,8 +21,13 @@ async function fluxo(width,dark,tipo){
   }
   try{
     await p.route('https://api.bcb.gov.br/**',r=>r.fulfill({json:[{data:'01/12/2026',valor:'1621.00'}]}))
-    await p.route('https://fipe.parallelum.com.br/**',r=>r.fulfill({json:r.request().url().endsWith('years')?
-      [{code:'1998-1',name:'1998 Gasolina'}]:{brand:'Fiat',model:'Palio EX',modelYear:1998,codeFipe:'001004-9',fuel:'Gasolina',referenceMonth:'dezembro de 2026',price:'R$ 7.508,00'}}))
+    await p.route('https://fipe.parallelum.com.br/**',r=>{
+      const url=new URL(r.request().url())
+      if(url.pathname.endsWith('/references'))return r.fulfill({json:[{code:'339',month:'novembro/2026'},{code:'340',month:'dezembro/2026'}]})
+      assert.equal(url.searchParams.get('reference'),'340')
+      return r.fulfill({json:url.pathname.endsWith('/years')?
+        [{code:'1998-1',name:'1998 Gasolina'}]:{vehicleType:1,brand:'Fiat',model:'Palio EX',modelYear:1998,codeFipe:'001004-9',fuel:'Gasolina',referenceMonth:'dezembro de 2026',price:'R$ 7.508,00'}})
+    })
     await p.goto(new URL('./index.html',import.meta.url).href)
     if(dark)await click('#tema-entrada')
     await click('#identificar');await click('#aceitar-aviso')

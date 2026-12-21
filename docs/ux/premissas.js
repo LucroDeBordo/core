@@ -333,6 +333,7 @@ function ligarFipe(g,origens){
   const box=el("retornoFipe"),form=box.closest("form");
   let pedido;
   const invalidar=()=>{pedido?.abort();box.replaceChildren()};
+  const mes=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(new Date(g.p.competencia+"-01T12:00:00"));
   form.addEventListener("input",e=>{if(["codigo","modelo","fipe"].includes(e.target.id))invalidar()});
   editor.addEventListener("close",invalidar,{once:true});
   form.addEventListener("submit",invalidar);
@@ -344,20 +345,26 @@ function ligarFipe(g,origens){
     const {signal}=pedido;
     const atual=()=>box.isConnected&&!signal.aborted&&editor.open;
     const get=async path=>{
-      const r=await fetch("https://fipe.parallelum.com.br/api/v2/cars/"+codigo+"/years"+path,{signal,credentials:"omit",referrerPolicy:"no-referrer"});
+      const r=await fetch("https://fipe.parallelum.com.br/api/v2/"+path,{signal,credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"});
       if(!r.ok)throw Error();
       return r.json();
     };
     const falha=()=>{if(atual())box.textContent="Consulta indisponível para esse mês. Confira o código ou informe o valor."};
     box.textContent="Consultando… Você pode digitar o valor.";
     try{
-      const anos=await get("");
+      const tabelas=await get("references");
+      if(!atual())return;
+      const referencias=tabelas.filter(t=>t?.month===mes.replace(" de ","/")&&/^\d+$/.test(t.code));
+      if(referencias.length!==1)throw Error();
+      const referencia=referencias[0].code;
+      const variantes=final=>get("cars/"+codigo+"/years"+final+"?reference="+referencia);
+      const anos=await variantes("");
       if(!atual())return;
       if(!Array.isArray(anos)||!anos.length)throw Error();
       const select=document.createElement("select");
       select.setAttribute("aria-label","Ano e combustível FIPE");
       select.add(new Option("Escolha ano e combustível",""));
-      for(const a of anos)if(/^\d{4,5}-\d+$/.test(a.code))select.add(new Option(a.name,a.code));
+      for(const a of anos)if(typeof a?.name==="string"&&/^\d{4,5}-\d+$/.test(a.code))select.add(new Option(a.name,a.code));
       if(select.length<2)throw Error();
       box.replaceChildren(select);
       select.onchange=async()=>{
@@ -365,13 +372,12 @@ function ligarFipe(g,origens){
         const variante=select.value;
         box.textContent="Buscando valor…";
         try{
-          const d=await get("/"+variante);
+          const d=await variantes("/"+variante);
           if(!atual())return;
-          const month=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(new Date(g.p.competencia+"-01T12:00:00"));
           if(typeof d.price!=="string"||!/^R\$\s*\d{1,3}(?:\.\d{3})*,\d{2}$/.test(d.price)||
             ![d.brand,d.model,d.fuel].every(x=>typeof x==="string"&&x.trim()))throw Error();
           const valor=d.price.replace(/^R\$\s*/,"").replaceAll(".","");
-          if(d.codeFipe!==codigo||d.referenceMonth!==month||String(d.modelYear)!==variante.split("-")[0]||
+          if(d.vehicleType!==1||d.codeFipe!==codigo||d.referenceMonth!==mes||String(d.modelYear)!==variante.split("-")[0]||
             !regrasCarro.positivo(valor)||!d.brand||!d.model||!d.fuel)throw Error();
           const modelo=[d.brand,d.model,d.modelYear].join(" ");
           const usar=document.createElement("button");
@@ -379,10 +385,10 @@ function ligarFipe(g,origens){
           usar.textContent="Usar "+d.price;
           usar.onclick=()=>{
             el("modelo").value=modelo;el("fipe").value=valor;
-            g.car.consulta="Parallelum · "+codigo+" · "+d.fuel+" · "+month+" · "+new Date().toISOString().slice(0,10);
+            g.car.consulta="Parallelum · "+codigo+" · "+d.fuel+" · "+mes+" · tabela "+referencia+" · "+new Date().toISOString().slice(0,10);
             origens();invalidar();el("fipe").focus();
           };
-          box.replaceChildren(modelo+" · "+d.fuel+" · "+month+" ",usar);
+          box.replaceChildren(modelo+" · "+d.fuel+" · "+mes+" ",usar);
         }catch{falha()}
       };
     }catch{falha()}

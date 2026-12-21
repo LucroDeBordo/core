@@ -86,8 +86,10 @@ jobs:
         run: |
           set -euo pipefail
           base="repos/$GITHUB_REPOSITORY/pages"
-          url=$(gh api "$base" --jq '.html_url')
-          [[ "${url%/}" == https://lucrodebordo.jcem.pro ]] || { echo "Confira o domínio personalizado do Pages."; exit 1; }
+          domain=$(gh api "$base" --jq '.cname')
+          [[ "$domain" == lucrodebordo.jcem.pro ]] || { echo "Confira o domínio personalizado do Pages."; exit 1; }
+          url="https://$domain"
+          curl --proto '=https' --max-time 15 -fsS "$url/" -o /dev/null
           jwt=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er .value)
           jq -n --arg id "$ARTIFACT_ID" --arg sha "$GITHUB_SHA" --arg token "$jwt" '{artifact_id:($id|tonumber),pages_build_version:$sha,oidc_token:$token}' |
             gh api -X POST "$base/deployments" --input - > "$RUNNER_TEMP/deployment.json"
@@ -103,7 +105,7 @@ jobs:
           done
           test "$state" = succeed
           for i in {1..12}; do
-            if curl -fsSL --max-time 15 "${url%/}/?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/public.html" &&
+            if curl --proto '=https' -fsS --max-time 15 "$url/?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/public.html" &&
               echo "$INDEX_HASH  $RUNNER_TEMP/public.html" | sha256sum --check --status; then
               echo "url=$url" >> "$GITHUB_OUTPUT"
               exit 0

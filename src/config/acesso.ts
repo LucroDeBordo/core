@@ -3,8 +3,9 @@
  */
 /** Configuração pública da instância. Para ativar, cadastrar a origem e preencher a configuração Web. */
 export const acesso = {
-  exigirLogin: true,
-  revisao: 1,
+  // FT-063 · manter o aviso essencial até a ativação verificada da FT-053.
+  exigirLogin: false,
+  revisao: 2,
   origem: 'https://lucrodebordo.jcem.pro',
   firebase: { projectId: '', apiKey: '', authDomain: '', appId: '' }
 }

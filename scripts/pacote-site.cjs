@@ -14,7 +14,7 @@ const command=(cmd,...args)=>execFileSync(cmd,args,{encoding:'utf8',timeout:1200
 const revision=command('git','rev-parse','HEAD')
 const api=route=>JSON.parse(command('gh','api','repos/LucroDeBordo/core/'+route))
 const mode=process.argv[2]
-assert.ok(['local','build','upload'].includes(mode))
+assert.ok(['local','build','preflight','confirm'].includes(mode))
 const root=path.resolve('.ia.rules/cache')
 fs.mkdirSync(root,{recursive:true})
 assert.equal(fs.realpathSync(root),root)
@@ -27,7 +27,7 @@ if(mode!=='local'){
   assert.equal(inspectCommitForRelease(revision)?.version,version)
 }
 runReleaseHook('prepare',{version})
-if(mode!=='upload'){
+if(mode==='local'||mode==='build'){
   if(mode==='build')fs.mkdirSync(dir)
   const {asset,sha256,files,revision:docCommit}=documentationAsset(process.cwd(),version,revision)
   assert.equal(docCommit,revision)
@@ -46,15 +46,16 @@ if(mode!=='upload'){
   const manifest=JSON.parse(fs.readFileSync(json,'utf8'))
   assert.equal(manifest.revision,revision)
   assert.equal(manifest.tag,tag)
-  runReleaseHook('verify',{dir,manifest,version})
-  const existing=api('releases?per_page=100')
-  if(!existing.some(r=>r.tag_name===tag)){
-    assert.equal(existing.find(r=>!r.draft&&!r.prerelease)?.tag_name??null,previous)
-    assert.equal(api('git/matching-refs/tags/'+tag).some(r=>r.ref==='refs/tags/'+tag),false)
-    assert.equal(api('git/ref/heads/dev').object.sha,revision)
-    command('gh','release','create',tag,'-R','LucroDeBordo/core','--target',revision,'--latest',
-      '--title','Lucro de Bordo '+version,'--notes-file',path.join(dir,'release-note.txt'),
-      ...Object.keys(manifest.assets).map(f=>path.join(dir,f)),json)
+  for(const [name,digest] of Object.entries(manifest.assets))assert.equal(hash(path.join(dir,name)),digest)
+  if(mode==='preflight'){
+    const existing=api('releases?per_page=100')
+    if(!existing.some(r=>r.tag_name===tag)){
+      assert.equal(existing.find(r=>!r.draft&&!r.prerelease)?.tag_name??null,previous)
+      assert.equal(api('git/matching-refs/tags/'+tag).some(r=>r.ref==='refs/tags/'+tag),false)
+      assert.equal(api('git/ref/heads/dev').object.sha,revision)
+      console.log('criar')
+    }
+    return
   }
   const release=api('releases/tags/'+tag)
   const latest=api('releases/latest').tag_name
