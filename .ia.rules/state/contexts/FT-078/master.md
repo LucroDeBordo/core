@@ -13,3 +13,4 @@ Revisão de FT-078 pelo [adendo sobre rubricas individuais](../../requests/FT-07
 FT-078 concluída. Adendo 02 prevalece sobre hipóteses agregadas, inclusive nas sugestões e na edição.
 FT-078 reaberta pelo [adendo sobre troca conjunta](../../requests/FT-078/adendo-03.md) SHA-256 7D5C31D56FC24A1C411F69D20AC5F0E888863DB8873B173F73146A72034789DF. Ajustar FT-079 em curso antes de validar. Exceção única de óleo do motor e filtro de óleo no mesmo ciclo.
 FT-078 concluída conforme adendo 03. A referência histórica inclui revisões e inspeções e continua incompatível com a troca conjunta isolada.
+Revisão FT-078 pelo [adendo de cobertura de alinhamento](../../requests/FT-078/adendo-04.md) SHA-256 FE20C578C581FCCFC9E31503EC5D83A39668BB36AFD7A774D3EA47CC945A842A. Conferir cobertura na troca parcial, total ou no rodízio, sem presumir inclusão ou cobrança.
