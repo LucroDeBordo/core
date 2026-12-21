@@ -1,0 +1,1 @@
+Entendeu também que todas as informações coletadas, detalhes e designer, foram em torno de viabilidade de negócio, e fornecer: custo/km, valor mínimo para amarelo km, valor mínimo para verde km, valor mínimo de recebimento por hora, valor mínimo de lucro por hora? Se sim, então contextualize, consolide, e garanta que o RCF entenda onde cada uma das regras existentes se encaixa.
