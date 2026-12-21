@@ -1,0 +1,9 @@
+# Criação única, todas as jornadas
+
+Mantenedor no chat em 21/12/2026. Base 62d2700, sem recusa. Fontes e SHA-256
+- [adendo-01.md](../../requests/FT-072/adendo-01.md) F127E9DE13642267068085FE2825EB3CFAAF8C4F9D8D4CC062EBD50B2F6E515E
+- [request.md](../../requests/FT-072/request.md) B7533C1314AE1D124402385F54EC38785D2276ABE7DBA8129984E93E53EF3BCC
+
+1. FT-072 · _RCF/jornadas.md e _RCF/premissas.md. Conciliar preenchimento único com preservação de dados anteriores, amostra, calendário, incidências fiscais, origem e exatidão.
+2. FT-073 · Reorganizar a prévia, navegação e identificação exclusiva. Testar digitação em centavos, sugestões, escala, edições e todos os resultados em um clique. Avaliar bibliotecas e leiaute.
+3. FT-074 · Integrar ao motor, editores e arquivo vigentes. Conferir unidades, vínculos, arredondamento, fontes, estados, persistência e regressões. Verificar no Chrome e na suíte do repositório.

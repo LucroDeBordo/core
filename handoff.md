@@ -47,3 +47,6 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-068** — Formatação nos editores. Aplicar aos campos e verificar o arquivo e o cálculo.
 - **FT-070** — Revisão e custos na prévia. Exercitar ajuda, etapas e custos na prévia.
 - **FT-071** — Revisão e custos no planejador. Integrar e validar a nova criação.
+- **FT-072** — Premissas compartilhadas. Normatizar preenchimento único e sugestões.
+- **FT-073** — Criação única na prévia. Conferir as interações e o conjunto calculado.
+- **FT-074** — Cálculo de todas as jornadas. Aplicar a prévia e validar resultados.
