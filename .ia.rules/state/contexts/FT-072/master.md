@@ -7,3 +7,5 @@ Mantenedor no chat em 21/12/2026. Base 62d2700, sem recusa. Fontes e SHA-256
 1. FT-072 · _RCF/jornadas.md e _RCF/premissas.md. Conciliar preenchimento único com preservação de dados anteriores, amostra, calendário, incidências fiscais, origem e exatidão.
 2. FT-073 · Reorganizar a prévia, navegação e identificação exclusiva. Testar digitação em centavos, sugestões, escala, edições e todos os resultados em um clique. Avaliar bibliotecas e leiaute.
 3. FT-074 · Integrar ao motor, editores e arquivo vigentes. Conferir unidades, vínculos, arredondamento, fontes, estados, persistência e regressões. Verificar no Chrome e na suíte do repositório.
+
+FT-072 concluída. Inclusões em jornadas e premissas sem remoção de contratos. Pirassununga/SP, 2026 é o contexto de origem. Referências da Sefaz e do licenciamento já disponíveis. Faixa informativa delimitada pela fonte. A ativação do cálculo é única no encerramento da criação.
