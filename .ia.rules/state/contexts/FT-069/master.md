@@ -11,3 +11,4 @@ Mantenedor no chat em 21/12/2026, durante a prévia da FT-067. Base 75d0ae1, sem
 Adendo do mantenedor em 21/12/2026 sobre a base de cálculo [adendo-03.md](../../requests/FT-069/adendo-03.md) SHA-256 2E56E92155E6F470B82A87D9E00FDED54049DDE96A1FAC0BFBF88FFA1F729D7F
 
 FT-069 concluída. Vínculos às quatro fontes conferidos, itens anteriores preservados. A reserva é opcional para evitar duplicação e o retorno mantém o domínio existente.
+Adendo do mantenedor em 21/12/2026 [adendo-04.md](../../requests/FT-069/adendo-04.md) SHA-256 926395B5C1D2A6551D0B494D958A13611594A8CA8EA1D0DB4F58E42CFD9CFA60. Reabrir a FT-069 antes da prévia da busca. O catálogo público da Parallelum confirmou marca 21 e modelo 530 na referência 339. O histórico 327 exige assinatura. Usar 5% se indisponível e permitir informar a referência anterior.
