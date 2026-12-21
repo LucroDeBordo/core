@@ -626,3 +626,23 @@ footer.wrap .about-link {display:inline-flex}
 }
 .hint [role=tooltip][popover]:not(:popover-open) { display:none }
 .hint [role=tooltip]:popover-open { display:block }
+/* FT-076 · Composição mensal independente das guias de cadastro. */
+.gestao-custos { display:grid; gap:1.25rem; min-width:0 }
+.composicao .soma { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem; align-items:baseline }
+.composicao .soma strong { font-size:1.35rem; color:var(--main) }
+.composicao :is(small,p) { color:var(--sub); line-height:1.4; font-size:.85rem }
+.composicao>p { margin:.4rem 0 1rem }
+.rubrica { display:grid; grid-template-columns:.55rem minmax(0,1fr) auto auto; gap:.65rem; align-items:center; border-top:1px solid var(--line); padding:.75rem 0 }
+.rubrica i { width:.55rem; height:.55rem; border-radius:50% }
+.rubrica small { display:block; margin-top:.14rem }
+.composicao strong { font-variant-numeric:tabular-nums }
+.composicao,.rubrica>div { min-width:0;overflow-wrap:anywhere }
+.composicao>small { display:block; padding-top:.85rem; border-top:1px solid var(--line) }
+@media(max-width:68rem){.custos .gestao-custos {grid-column:1/-1}}
+@media(max-width:34rem){
+  .custos .composicao { padding:1rem }
+  .rubrica { grid-template-columns:.5rem minmax(0,1fr) auto; gap:.25rem .6rem }
+  .rubrica i { align-self:start;margin-top:.4rem }
+  .rubrica strong { grid-column:2; color:var(--main) }
+  .rubrica button { grid-column:3; grid-row:1/3 }
+}

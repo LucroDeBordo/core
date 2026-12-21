@@ -7,3 +7,5 @@ Mantenedor no chat de 21/12/2026. [Fonte](../../requests/FT-075/request.md) SHA-
 3. FT-077 · Aplicar no planejador e integrar à mesma projeção. Verificar arquivos, retornos, exclusão, financiamento, edição, somas, testes e distribuição. Manter sem alteração os valores calculados.
 
 FT-075 concluída. A composição integral é independente do filtro e dos direitos de exclusão. A soma é conciliada no valor final de apresentação. Projeção financeira e persistência permanecem canônicas.
+
+FT-076 verificada. Quatro larguras, quatro motorizações, edição direta, obrigatoriedade e centavos. Reutilizar os valores do motor na lista, no detalhamento do orçamento e do relatório. Subtrair o total de fixos na linha de uso por km.

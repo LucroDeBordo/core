@@ -589,6 +589,7 @@ function guardarDeslocamento(g){
   g.retorno=lerRetorno(g.retorno,g.incluirVolta,false);
 }
 function temPrestacao(g){
+  if(!g.form&&atual()?.excludedGroups?.fixed)return false;
   const linhas=g.form?g.extras:dados().fixedExpensesByScenario[cenario().id]||[];
   return regrasCarro.prestacao(linhas);
 }
