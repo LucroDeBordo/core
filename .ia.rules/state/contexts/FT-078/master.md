@@ -7,3 +7,4 @@ Mantenedor no chat de 21/12/2026. [Fonte](../../requests/FT-078/request.md) SHA-
 3. FT-080 · Mesmos editores, categorias, grupos, referências e persistência no produto. Conferir obrigações, reserva e retorno, totais e publicação.
 
 FT-078 concluída. Reutilizar categorias contratuais e de uso, editor livre para despesas sem categoria própria e sugestão com acesso ao registro existente.
+Reabertura FT-078 pelo [adendo de manutenção](../../requests/FT-078/adendo-01.md) SHA-256 21BA13357BA50DA3BF0D873C8FD5186225D5B3F6273E6254BCE5D6D9A44E0DDC. Rastrear a amostra, distinguir histórico e base própria e validar alternativas sem sobreposição em FT-079 e FT-080.
