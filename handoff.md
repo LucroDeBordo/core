@@ -39,6 +39,5 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-053** — Login Google e conferência de cenários. Validar as projeções públicas e ativar login na entrega com Firebase configurado.
 - **FT-056** — Identidade do produto. Atualizar origem, metadados, site e documentação.
 - **FT-059** — Aplicação da Dobra. Validar a Dobra em verde-petróleo e menta nos dois temas.
-- **FT-060** — Contrato de criação guiada. Consolidar as condições de criação e preservar o legado.
 - **FT-061** — Protótipo de criação guiada. Percorrer e validar as etapas antes do produto.
 - **FT-062** — Criação guiada no planejador. Integrar a interface validada, persistir e comprovar os cálculos.

@@ -4,6 +4,8 @@
 
 ## 1. Escopo, precedência e integridade
 
+A [criação guiada](_RCF/premissas.md#criação-guiada) especifica as etapas, inferências e condições de conclusão de um novo cálculo e a edição posterior (FT-060).
+
 A [marca, a identidade visual e a decisão sobre acesso](_RCF/identidade.md) regem a evolução dos temas e os limites da identificação federada. A [revisão de integração](_RCF/evolucao.md) exige aceite essencial e torna a identificação configurável, desativada por padrão. O cálculo permanece local.
 
 Integram este contrato os módulos de [interface e resultados](_RCF/interface-resultados.md), [painéis por domínio](_RCF/paineis-de-configuracao.md) e [custos e arquivo do cálculo](_RCF/custos-e-arquivo-do-calculo.md). Eles especificam a apresentação, a organização dos editores e o intercâmbio, preservando as definições financeiras e os critérios verificáveis das seções seguintes.
