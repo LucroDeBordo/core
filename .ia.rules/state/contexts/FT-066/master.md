@@ -5,3 +5,5 @@
 1. FT-066 · Consolidar no módulo _RCF/evolucao.md a exibição pt-BR e separar a edição do contrato de cálculo.
 2. FT-067 · Ensaiar digitação, colagem, substituição, exclusão e valores automáticos na prévia local. Conferir as quatro motorizações e a escala.
 3. FT-068 · Integrar aos componentes nativos e regenerar a projeção. Conferir cálculo, reabertura e edição posterior no Chrome, testes, tipos, lint e build.
+
+FT-066 concluída. O item 15 complementa a edição pt-BR do RCF e o item 3, sem trocar o contrato do motor. Inclusão verificada por diff e vínculo à fonte.
