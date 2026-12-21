@@ -1,0 +1,1 @@
+Detalhe, que eu esqueci de mencionar. Entre as etapas do Wizard o usuário também deve informar que dias da semana irá trabalhar (mas os dias padrões) já deve estar marcados, não exigido alteração/impostação manual, exceto se ele desejar. Mas deve existir no Wizard.

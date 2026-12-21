@@ -34,6 +34,8 @@ Em todas as linhas é possível obter B por K × repasse/km ou por volume × rep
 
 ## Criação guiada
 
+[Adendo de calendário](../.ia.rules/state/requests/FT-060/adendo-01.md) · Em toda origem, inclusive mês completo sem comparação, as premissas DEVEM exibir a escala de [jornadas](jornadas.md) com segunda a sexta já marcadas na ausência de escolha. Avançar aceita o padrão sem digitação ou confirmação adicional. Preservar ajustes, alternativa mensal e edição posterior. Associar os totais mensais informados à escala escolhida sem multiplicá-los novamente.
+
 [FT-060](../.ia.rules/state/requests/FT-060/request.md) · §§4–8. Esta revisão rege o novo cálculo no estudo e no produto. Prevalece sobre iniciar sem custos, tornar consumo facultativo e restringir a fonte operacional a etanol. Preserva a referência do §5 apenas no seu veículo e ciclo, as comparações do §6 e a leitura das versões anteriores.
 
 1. **Premissas.** Manter todas as origens, hipóteses, revisão, jornada, metas e projeções acima e em [jornadas](jornadas.md). Só avançar com competência, origem e totais válidos. Mostrar pendências junto ao campo. Voltar preserva o rascunho. Cancelar ou falhar conserva o cálculo anterior. Só a confirmação final substitui o documento.
