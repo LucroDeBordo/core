@@ -52,3 +52,17 @@
 #destinos { overflow-wrap:anywhere; font-size:.93rem }
 #editor .campo[hidden] { display:none }
 @media(max-width:370px){.passos-guia { gap:.3rem;font-size:.77rem } .passos-guia b { width:1.2rem; height:1.2rem } }
+.ficha { overflow-wrap:anywhere; container-type:inline-size }
+.ficha h3,.ficha + h3 { font-size:1.05rem; margin:1.3rem 0 .45rem }
+.ficha .origem,.ficha small,.ficha p { color:var(--sub); font-size:.89rem; margin:.35rem 0 }
+.ficha .campo { margin:0 0 .6rem }
+.ficha .wage-edit { font-size:.8rem }
+.ficha .medicao { margin-block:1rem; padding:.8rem 1rem; border-color:var(--line) }
+.ficha .medicao small { color:var(--main); font-weight:600 }
+.linha-guia { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; overflow-wrap:anywhere }
+.linha-guia span { flex:1; min-width:6em }
+#retornoFipe:not(:empty) { margin:.6rem 0; font-size:.9rem }
+#retornoFipe select { max-width:100% }
+@container (min-width:20rem) {
+ .ficha .par-fonte { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start }
+}

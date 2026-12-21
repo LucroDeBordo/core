@@ -39,28 +39,10 @@ function preverPacto(){
     (el("alcance")?"Oferta em "+duracao(grade.hours[jornada()])+" h/d · ":"Oferta mensal estimada · ")+reais(estimado)+
     (mode==="percent"?" sobre "+moeda(base):" fixa")+(total>=100?" · As deduções atingem ou superam 100% do repasse. Mínimos indisponíveis.":"");
 }
-/** Usa somente os custos do exemplo. Nenhuma receita ou fluxo fictício é copiado. */
-function custosDeExemplo(){
-  const x=amostra(true).inputs,k=cenario().id;
-  dados().fixedExpensesByScenario[k]=x.fixedExpensesByScenario[k];
-  dados().usageExpensesByScenario[k]=x.usageExpensesByScenario[k].map(r=>({...r,byDistance:true}));
-}
-function configurarNovo(grupo){
-  grupo.insertAdjacentHTML("beforebegin",liga("usarExemplo","Usar custos do exemplo",false,
-    "R$ 1.010/mês de fixos e R$ 0,30 por km de manutenção. Preenche o etanol a R$ 4/L e 6,8 km/L. Confira e ajuste.")+
-    liga("novoDizimo","Incluir dízimo de 10%",true,"Sobre o repasse líquido da plataforma antes das despesas, mesmo no prejuízo.")+camposPacto());
-  let anterior;
-  el("usarExemplo").onchange=()=>{
-    const campos=[el("novoPreco"),el("novoConsumo")],incluir=el("incluirEtanol");
-    const marcar=el("usarExemplo").checked;
-    if(marcar)anterior=[...campos.map(e=>e.value),incluir.checked];
-    const combustivel=amostra(true).inputs.fuel.ethanol;
-    const valores=[combustivel.price,combustivel.efficiency];
-    campos.forEach((e,i)=>{if(marcar||e.value===valores[i])e.value=marcar?valores[i]:anterior[i]});
-    incluir.checked=marcar||anterior[2];
-    incluir.onchange();
-  };
-  grupo.closest("form").addEventListener("input",preverPacto);
+function configurarNovo(area){
+  area.insertAdjacentHTML("beforeend",liga("novoDizimo","Incluir dízimo de 10%",true,"Sobre o repasse líquido da plataforma antes das despesas, mesmo no prejuízo.")+camposPacto()+
+    liga("usarExemplo","Partir do exemplo",false,"Sugere o Yaris, etanol e despesas fictícias. Revise os valores e complete o que faltar."));
+  area.closest("form").addEventListener("input",preverPacto);
   preverPacto();
 }
 function daJornada(row){return Motor.porDistancia(row,atual()?.totalDistanceKm??"")}

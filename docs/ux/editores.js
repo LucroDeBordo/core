@@ -93,7 +93,7 @@ function painel(titulo,sub,corpo,aplicar,prever,botao="Aplicar",voltar=false) {
   if(!aplicar) return;
   form.oninput=e=>{
     e.target.removeAttribute("aria-invalid");
-    el("mudanca").hidden=false;
+    el("mudanca").hidden=!!form.querySelector(".ficha");
     const area=editor.querySelector('.campos');
     if(e.target.getBoundingClientRect().bottom>area.getBoundingClientRect().bottom-8) e.target.scrollIntoView({block:'center'});
     el("estado").textContent="Edição em curso";
@@ -203,7 +203,8 @@ function painelVazio() {
 }
 
 /** Mantém os dados numéricos por unidade e só confirma a edição após validar a prévia. */
-function editarItem(r) {
+function editarItem(r,rascunho,aba=grupo) {
+  const grupo=rascunho?.grupo??aba;
   const variavel=grupo==="variaveis";
   const base=r||{id:Motor.newPlannerId(),name:"",enabled:true,archived:false};
   const item=origemItem(base);
@@ -262,8 +263,8 @@ function editarItem(r) {
     }
     if(variavel)preverDistancia();
     const item=ler(false);
-    const m=item&&Motor.exibir(Motor.mensal(daJornada(item),perfil(),doc.competence));
-    const fator=item?.byDistance?"Tarifa × "+atual()?.totalDistanceKm+" km":variavel?"Tarifa × quantidade":({day:"30 dias",week:"30 ÷ 7 semanas",fortnight:"2 quinzenas",month:"1 mês",bim:"÷ 2 meses",tri:"÷ 3 meses",sem:"÷ 6 meses",year:"÷ 12 meses"})[el("periodo").value];
+    const m=item&&Motor.exibir(Motor.mensal(rascunho?Motor.porDistancia(item,rascunho.km):daJornada(item),perfil(),rascunho?.mes??doc.competence));
+    const fator=item?.byDistance?"Tarifa × "+(rascunho?.km??atual()?.totalDistanceKm)+" km":variavel?"Tarifa × quantidade":({day:"30 dias",week:"30 ÷ 7 semanas",fortnight:"2 quinzenas",month:"1 mês",bim:"÷ 2 meses",tri:"÷ 3 meses",sem:"÷ 6 meses",year:"÷ 12 meses"})[el("periodo").value];
     el("previa").textContent=m?`${fator} · ${reais(m)}/mês${item.enabled?"":" (inativo)"}`:"Preencha os valores para ver o equivalente mensal.";
   }
   painel(r?"Editar custo":"Adicionar custo",grupos[grupo][1]+" · Todas as jornadas do perfil "+cenario().name,
@@ -271,8 +272,9 @@ function editarItem(r) {
     campos+avancado(percentual+liga("ativo","Incluir no cálculo",base.enabled,"Desative para guardar sem somar.")),()=>{
       const item=ler(true);
       if(!item) return;
-      const m=Motor.mensal(daJornada(item),perfil(),doc.competence);
+      const m=Motor.mensal(rascunho?Motor.porDistancia(item,rascunho.km):daJornada(item),perfil(),rascunho?.mes??doc.competence);
       if(m.status!=="ready") throw Error(m.reason);
+      if(rascunho)return rascunho.salvar(item);
       const arr=dados()[colecao(grupo)][cenario().id]??=[];
       const primeiro=!arr.some(r=>!r.archived);
       arr[r?arr.indexOf(r):arr.length]=item;
@@ -322,18 +324,16 @@ function aplicarContexto(modificar) {
   ids.forEach((id,i)=>dados().projectionsByContext[id]=novos[i]);
 }
 /** Diferencia a hipótese de amostra do orçamento sem valores informados. */
-function editarDados(novo=false) {
+function editarDados(novo=false,guia) {
   const x=novo?inicial():atual()||inicial();
   const padrao=novo?new Date().toLocaleDateString("sv-SE").slice(0,7):doc.competence;
   const campos=campo("mes","Mês de referência",padrao,"Competência de todo o arquivo. Metas precisam de referência salarial válida para esse ano.","month")+
     campo("receita","Repasse mensal (R$)",x.revenue,"Valor previsto para o motorista após retenções da plataforma, antes dos seus custos. Não é a tarifa do passageiro.")+
     campo("km","Distância no mês (km)",x.totalDistanceKm,"Some embarque, viagem e deslocamentos vazios. O consumo em litros usa essa distância dividida pela eficiência.")+
     campo("fonte","Como estimou o repasse?",x.assumption,"Descreva a origem da estimativa. Exemplo: média dos últimos três extratos.","text")+
-    (novo?campo("novoPreco","Preço do etanol (R$/L)","","Informe o preço local por litro. Use a mesma referência do rendimento.")+campo("novoConsumo","Rendimento do etanol (km/L)","","Informe a média do veículo para calcular os litros."):"")+
     avancado(liga("ambas","Usar em todas as metas",novo,"Copia repasse, distância e justificativa desta jornada, preservando as demais configurações.")+
-    liga("incluirEtanol","Incluir combustível",!!x.sources?.ethanol?.enabled,"O custo estimado é distância ÷ consumo × preço."));
+    (novo?'<input type="hidden" id="incluirEtanol">':liga("incluirEtanol","Incluir combustível",!!x.sources?.ethanol?.enabled,"O custo estimado é distância ÷ consumo × preço.")));
   painel(novo?"Novo cálculo":"Jornada e receita",novo?cenario().name+" · 6 h/d · 100% · 1S":resumoContexto(),
-    (novo?'<p class="nota">Comece sem despesas ou use os custos do exemplo. Ao criar, o rascunho atual será substituído. Salve o JSON se quiser mantê-lo.</p>':"")+
     campos,()=>{
       const pacto=novo?pactoInformado():undefined;
       const competencia=el("mes").value;
@@ -341,33 +341,18 @@ function editarDados(novo=false) {
       const revenue=decimal("receita"),totalDistanceKm=decimal("km"),assumption=el("fonte").value.trim();
       if(!assumption) erro("fonte","Descreva como estimou o repasse.");
       if(novo) {
-        const preco=decimal("novoPreco",el("incluirEtanol").checked,true), consumo=decimal("novoConsumo",el("incluirEtanol").checked,true);
-        doc=Motor.newCalculationDocument();
-        dados().grid=Motor.defaults();
-        if(referencia?.month===competencia) dados().grid.salary=referencia;
-        carregarGrade();
-        el("horas").selectedIndex=Number(el("jornadaNova")?.value??1); el("objetivo").selectedIndex=1;
-        dados().fuel.ethanol.price=preco; dados().fuel.ethanol.efficiency=consumo;
-        dados().dashboardScenarioId=cenario().id;
-        if(el("usarExemplo").checked)custosDeExemplo();
-        dados().offer.contextId=contexto();
-        origem="Rascunho";
+        return iniciarGuia(guia,{competencia,revenue,totalDistanceKm,assumption,pacto});
       }
       doc.competence=competencia;
       aplicarContexto(r=>{
         Object.assign(r,{revenue,totalDistanceKm,assumption});
         delete r.week;
-        if(novo){
-          r.titheEnabled=el("novoDizimo").checked;
-          definirPacto(r,pacto);
-          if(el("usarExemplo").checked)r.excludedGroups={returns:true};
-        }
         r.sources??={};
         r.sources.ethanol={counted:"0",...r.sources.ethanol,enabled:el("incluirEtanol").checked};
       });
       editor.querySelector("form").aplicarLote?.(); editor.close(); mudou();
       if(novo) location.hash="resumo";
-    },()=>el("previa").textContent=novo?"Depois de criar, adicione custos e configure os opcionais.":"A competência é comum a todo o arquivo.",novo?"Criar cálculo":"Aplicar",!novo);
+    },()=>el("previa").textContent=novo?"Confira as premissas antes de seguir.":"A competência é comum a todo o arquivo.",novo?"Veículo":"Aplicar",!novo);
 }
 /** A fonte de etanol é única no contrato v16. */
 function editarVeiculo() {

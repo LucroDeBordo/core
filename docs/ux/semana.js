@@ -68,7 +68,7 @@ function anexarSemana(estado,id,mes,externo=false){
       return;
     }
     const mesAtual=externo?el("mes").value:mes;
-    const t=contarEscolha(mesAtual);
+    const t=contarEscolha(mesAtual,externo&&estado.novo?Motor.defaults().hours[Number(el("jornadaNova").value)].value:undefined);
     estado.week=lerSemana(mesAtual);
     entrada.value=t?String(t.c.efetivos):"";
   };
@@ -77,7 +77,7 @@ function anexarSemana(estado,id,mes,externo=false){
   if(estado.week&&!externo)estado.valores.dias=entrada.value;
   form.addEventListener("input",sincronizar,true);
   form.addEventListener("submit",e=>{
-    if(!estado.week||entrada.value||(externo&&el("destinos").hidden))return;
+    if(!estado.week||entrada.value||(externo&&!estado.novo&&el("destinos").hidden))return;
     e.preventDefault();e.stopImmediatePropagation();
     el("previa").textContent=el("contagemSemana").textContent;
     editor.querySelector(estado.week.days.length?"#folgasSemana":"[data-dia]").focus();

@@ -24,7 +24,7 @@ function editarHistorico(estado,voltar,conferir,mes){
     Motor.compararTurnos({registros:linhas,dias:estado.valores.dias,duracoes:[4],extrapolar:false});
     conferir({historico:true});
   }
-  painel("Histórico por jornada","Compare períodos de trabalho parecidos.",passos(2)+
+  painel("Histórico por jornada","Compare períodos de trabalho parecidos.",(estado.novo?etapasCarro(1):passos(2))+
     `<button id="origens" type="button" class="trocar">${icone("ArrowLeft")}Outras fontes</button>
     <p class="orientacao">Agrupe dias com a mesma duração. Inclua espera e km vazios. Use o repasse depois das taxas da plataforma. Conte cada dia uma vez.</p>
     ${linhas.map(linha).join("")}
@@ -60,23 +60,24 @@ function prepararComparacao(novo,estado,r,origem,voltar){
   const pedir=(id,nome,dica)=>`<div class="campo">${rotulo(id,nome,dica)}<input id="${id}" inputmode="decimal" maxlength="18" aria-describedby="tip-${id}"></div>`;
   const principal=novo?escolha("jornadaNova","Jornada principal",String(indice),opcoes,"Escolha onde aplicar os dados principais."):"";
   const horasFaltam=!historico&&(!v.horas||r.unitario);
+  const diasDestino=v.dias?"":pedir("diasAlvo","Dias previstos no mês","Mesma quantidade de dias em cada jornada comparada.");
   const comparar=`<div id="destinos">
     ${horasFaltam?pedir("exposicao",medido?(estado.base==="dia"?"Horas conectadas no dia":"Horas conectadas no período"):"Horas conectadas no mês","Some o tempo de trabalho com espera correspondente aos km e repasses informados."):""}
-    ${v.dias?"":pedir("diasAlvo","Dias previstos no mês","Mesma quantidade de dias em cada jornada comparada.")}
+    ${novo?"":diasDestino}
     ${historico?liga("extrapolar","Estimar também horários sem registros",false,"Usa a média por hora de todos os grupos apenas quando faltar histórico da mesma duração."):""}
     <p>O ritmo pode mudar com trânsito, espera e demanda. Confira os custos por uso e o calendário de cada jornada.</p>
     <div id="linhasProjecao"></div></div>`;
   const area=editor.querySelector(".campos");
-  area.insertAdjacentHTML("afterbegin",passos(3)+`<button type="button" class="trocar" id="retomarEntrada">${icone("ArrowLeft")}Ajustar dados</button>`);
+  area.insertAdjacentHTML("afterbegin",(novo?etapasCarro(1):passos(3))+`<button type="button" class="trocar" id="retomarEntrada">${icone("ArrowLeft")}Ajustar dados</button>`);
   el("retomarEntrada").onclick=voltar;
-  campos.insertAdjacentHTML("afterend",principal+`<div class="orientacao" id="baseResumo"></div>
+  campos.insertAdjacentHTML("afterend",principal+(novo?diasDestino:"")+`<div class="orientacao" id="baseResumo"></div>
     ${historico?"":liga("compararTurnos","Projetar outras jornadas",false,"Simule o mesmo repasse e os mesmos km por hora conectada. Escolha quais estimativas aplicar.")}
     ${comparar}<div id="divergencia" hidden>${liga("manterTotais","Usar os totais sem ajuste",false,"Confirmo que os totais representam a jornada principal apesar da diferença de horas.")}</div>`);
   for(const k of ["receita","km","fonte"]){
     el(k).readOnly=true;
     el(k).closest(".campo").hidden=true;
   }
-  const destinoSemanal={novo};
+  const destinoSemanal=estado.destinoSemanal??={novo};
   if(el("diasAlvo"))anexarSemana(destinoSemanal,"diasAlvo",el("mes").value,true);
   if(estado.week){
     el("mes").value=estado.week.month;
@@ -107,7 +108,8 @@ function prepararComparacao(novo,estado,r,origem,voltar){
       km:baseMensal?r.kmMes:r.km,repasse:baseMensal?r.repasseMes:r.repasse
     }];
     const comparar=ativo();
-    const semana=estado.week||(comparar?destinoSemanal.week:undefined);
+    const semana=estado.week||(novo||comparar?destinoSemanal.week:undefined);
+    if(novo&&el("diasAlvo")&&!dias)throw Error("Escolha dias de trabalho ou informe o total mensal.");
     const original={totalDistanceKm:r.kmMes,revenue:r.repasseMes};
     let saidas=[];
     if(comparar){
