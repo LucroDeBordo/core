@@ -65,4 +65,4 @@ FT-071|nome=Revisão e custos no planejador|criado_em=2026-12-21T13:39:51-03:00|
 FT-073|nome=Criação única na prévia|criado_em=2026-12-21T14:30:39-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Conferir as interações e o conjunto calculado.|detalhe=.ia.rules/state/fronts/FT-073.ia
 FT-074|nome=Cálculo de todas as jornadas|criado_em=2026-12-21T14:30:40-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Aplicar a prévia e validar resultados.|detalhe=.ia.rules/state/fronts/FT-074.ia
 FT-076|nome=Custos na prévia|criado_em=2026-12-21T15:39:36-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Validar total e acesso aos editores.|detalhe=.ia.rules/state/fronts/FT-076.ia
-FT-077|nome=Custos no planejador|criado_em=2026-12-21T15:39:37-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Integrar e verificar a composição da projeção.|detalhe=.ia.rules/state/fronts/FT-077.ia
+FT-077|nome=Custos no planejador|criado_em=2026-12-21T15:39:37-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Integrar e verificar a composição da projeção.|detalhe=.ia.rules/state/fronts/FT-077.ia

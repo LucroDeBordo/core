@@ -41,7 +41,7 @@ function ScenarioExpenses({ report, scenario, expenses, usageExpenses, competenc
   const fixed = monthlyFixedExpenseSubtotal(fixedRows, scenario.calendarId, limits);
   const usage = monthlyUsageExpenseSubtotal(usageRows, scenario.id, competence, limits);
   const draft = (contextReturn && contextId && projections[0][contextId]) || emptyMonthlyProjection;
-  const {fixo:includedFixed,variavel:includedUsage,combustivel:ethanol}=incluirVeiculo(
+  const {fixo:includedFixed,variavel:includedUsage,combustivel:ethanol,parcelasVeiculo}=incluirVeiculo(
     operating.veiculo,competence,draft,scenario.calendarId,budgetGroupAmount(draft,'fixed',fixed),budgetGroupAmount(draft,'usage',usage),
     monthlySourceCost('ethanol',scenario.id,draft,operating),fixedRows);
   const includedReturn = contextReturn && { ...contextReturn, monthly: budgetGroupAmount(draft, 'returns', contextReturn.monthly) };
@@ -69,7 +69,7 @@ function ScenarioExpenses({ report, scenario, expenses, usageExpenses, competenc
       excludedGroups={draft.excludedGroups} guided={!!operating.veiculo}
       linked={operating.veiculo || draft.sources?.ethanol?.enabled || draft.sources?.maintenance?.enabled ? linked : undefined}
       contextReturn={includedReturn} onEdit={openEditor}>
-      {includedReturn && <BudgetExpenseBreakdown scenario={scenario} competence={competence}
+      {includedReturn && <BudgetExpenseBreakdown parcelasVeiculo={parcelasVeiculo} scenario={scenario} competence={competence}
         fixedRows={draft.excludedGroups?.fixed ? [] : fixedRows} usageRows={draft.excludedGroups?.usage ? [] : usageRows} />}
       {contextId && includedReturn && <MonthlyProjection contextId={contextId} competence={competence}
         state={projections} fixed={includedFixed} usage={allUsage} returns={includedReturn.monthly} monthlyLostDays={monthlyLostDays}

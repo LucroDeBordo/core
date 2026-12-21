@@ -4,7 +4,7 @@ import {newCalculationDocument,readCalculationFile,writeCalculationFile} from '.
 import {defaults} from './catalogo'
 import {regrasCarro,hipoteseAnual,reservaMensal,carroValido,configurarCarro,previaEnergia,type Veiculo} from './veiculo'
 import {emptyMonthlyProjection,projectMonth,projectedKilometerCosts} from '../components/monthly-projection'
-import {cenarios,contextos,projetar,precificar} from '../components/plan-snapshot'
+import {cenarios,contextos,projetar,precificar,exibir} from '../components/plan-snapshot'
 
 const mes='2026-12'
 const carro:Veiculo={tipo:'combustao',modelo:'Teste',mes,fipe:'60000',fonte:'gasolina',preco:'6',rendimento:'12',
@@ -101,6 +101,23 @@ describe('Condições da criação guiada',()=>{
     expect(projetar(doc,perfil,id)).toMatchObject({lucro:'3.334,00'})
     delete doc.inputs.veiculo
     expect(projetar(doc,perfil,id)).toMatchObject({lucro:'4.140,00'})
+  })
+  it('abre as parcelas de cada grupo sem lançar isenção nem repetir depreciação com financiamento',()=>{
+    const {doc,id,perfil}=preparar()
+    const cfg=doc.inputs.projectionsByContext[id]
+    doc.inputs.veiculo={...carro,reserva:'sim',origemDep:'padrao',depreciacao:'5'}
+    doc.inputs.fixedExpensesByScenario[cenarios[perfil].id]=[
+      {id:'parcela',name:'Financiamento',amount:'200',period:'month',enabled:true,archived:false}]
+    function compor(fixed:boolean){
+      doc.inputs.projectionsByContext[id]={...cfg,excludedGroups:{...cfg.excludedGroups,fixed}}
+      const d=projetar(doc,perfil,id)
+      if(d.status!=='ready')throw Error(d.reason)
+      return {fixos:exibir(d.fixo),uso:d.parcelas[2],
+        itens:Object.fromEntries(d.parcelasVeiculo.map(r=>[r.id,exibir(r.monthly)]))}
+    }
+    const itens={pneus:'60,00',oleo:'36,00',manutencao:'120,00',licenca:'10,00',seguro:'180,00'}
+    expect(compor(false)).toEqual({fixos:'390,00',uso:'216,00',itens})
+    expect(compor(true)).toEqual({fixos:'440,00',uso:'216,00',itens:{...itens,depreciacao:'250,00'}})
   })
   it('considera uma única reserva mensal e mantém a ausência dos arquivos legados',()=>{
     const {doc,id,perfil}=preparar()

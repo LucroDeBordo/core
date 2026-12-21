@@ -291,14 +291,6 @@ function descricao(r) {
   return `${/^\d+(,\d{1,2})?$/.test(item.amount)?moeda(item.amount):"R$ "+esc(item.amount)} · ${periodos[item.period]}`;
 }
 /** Composição da projeção. A seleção e os filtros de cadastro são independentes. */
-function itensDoVeiculo(c,x){
-  const itens={};
-  for(const id of [...Object.keys(regrasCarro.fixos),...regrasCarro.aplicaveis(c.tipo).map(([k])=>k)]){
-    if(c[id+"Periodo"]!=="na")itens[id]=Motor.exibir(Motor.custoEssencial(c,id,x.totalDistanceKm,cenario().calendarId));
-  }
-  if(c.reserva==="sim"&&(x.excludedGroups?.fixed||!regrasCarro.prestacao(linhas("fixos"))))itens.depreciacao=Motor.exibir(Motor.reservaMensal(c));
-  return itens;
-}
 function composicao(d){
   const x=atual(),c=dados().veiculo;
   if(d.status!=="ready"||!x)return '<section class="card composicao"><h2>Composição pendente</h2><p>'+esc(d.reason||"Confira as premissas desta jornada.")+'</p>'+acao("config","Revisar dados","Settings2","text")+'</section>';
@@ -308,7 +300,7 @@ function composicao(d){
     itens.push({i,valor,html:`<div class="rubrica" data-parcela="${i}"><i style="background:var(--c${i})"></i>
       <div><b>${esc(nome)}</b><small>${base}</small></div><strong>${reais(valor)}</strong>${editar}</div>`});
   }
-  const p=parcelas(d),valores=c?itensDoVeiculo(c,x):{};
+  const p=parcelas(d);
   const formatar=(v,min=0)=>{
     if(!/^\d+(,\d+)?$/.test(v))return esc(v);
     const [inteiro,decimais=""]=v.split(",");
@@ -328,16 +320,15 @@ function composicao(d){
   }
   if(c){
     for(const [id,nome] of Object.entries(regrasCarro.fixos)){
-      const periodo=c[id+"Periodo"];
-      if(periodo==="na"){avisos.push(esc(nome)+" · "+esc(c[id+"Motivo"]));continue}
-      const fonte=id==="ipva"&&c.ipvaSP?(c.ipvaSP==="venal"?" · Base venal":" · Estimativa FIPE"):id==="licenca"&&c.licencaSP?" · SP":"";
-      incluir(1,nome,moeda(c[id])+" · "+periodos[periodo]+fonte,valores[id],"essenciais",id);
+      if(c[id+"Periodo"]==="na")avisos.push(esc(nome)+" · "+esc(c[id+"Motivo"]));
     }
-    if(valores.depreciacao!=null)incluir(1,"Depreciação",esc(c.depreciacao)+"% da FIPE ao ano",valores.depreciacao,"essenciais","depreciacao");
-    else if(!x.excludedGroups?.fixed&&regrasCarro.prestacao(linhas("fixos")))avisos.push("Depreciação suspensa pelo financiamento");
-    for(const [id,nome] of regrasCarro.aplicaveis(c.tipo)){
-      const base="R$ "+formatar(c[id],2)+(c[id+"Base"]==="ciclo"?" a cada "+formatar(c[id+"Km"])+" km":"/km");
-      incluir(2,nome,base+" · "+km,valores[id],"essenciais",id);
+    if(!x.excludedGroups?.fixed&&regrasCarro.prestacao(linhas("fixos")))avisos.push("Depreciação suspensa pelo financiamento");
+    for(const {id,name,basis,grupo,monthly} of d.parcelasVeiculo){
+      let base=esc(basis);
+      if(grupo==="uso"){
+        base="R$ "+formatar(c[id],2)+(c[id+"Base"]==="ciclo"?" a cada "+formatar(c[id+"Km"])+" km":"/km")+" · "+km;
+      }else if(id!=="depreciacao")base="R$ "+formatar(c[id],2)+" · "+base;
+      incluir(grupo==="uso"?2:1,name,base,Motor.exibir(monthly),"essenciais",id);
     }
   }
   for(const aba of Object.keys(grupos)){
@@ -353,7 +344,7 @@ function composicao(d){
     for(const [key,extra] of Object.entries(extras)){
       if(extra.enabled)incluir(4,Motor.extraordinaryLabels[key],esc(extra.basis)+" · Descontada a cobertura",Motor.exibir(Motor.extraordinaryItemCost(key,extra)),"budget");
     }
-    if(numero(x.extraordinary)>0)incluir(4,"Outras despesas","Avulsa do mês",moeda(x.extraordinary).replace(/^R\$\s*/,""),"opcoes","extra");
+    if(numero(x.extraordinary)>0)incluir(4,"Outras despesas","Avulsa do mês",d.extraAvulsa,"opcoes","extra");
   }
   for(const [i,base,editorId,campo] of [
     [3,"10% do repasse","opcoes","dizimo"],[5,"Adicionais do mês","opcoes","encargo"],

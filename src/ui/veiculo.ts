@@ -172,16 +172,35 @@ export function custoEssencial(c:Veiculo,id:string,km:string,calendarId:string){
   const montante=valor(c[id])
   return vezes(valor(km),c[id+'Base']==='ciclo'?dividir(montante,valor(c[id+'Km'])):montante)
 }
+export type ParcelaVeiculo={id:string,name:string,basis:string,monthly:Metric,grupo:'fixo'|'uso'}
+
 /** Exclusões do orçamento atuam só nas linhas opcionais. Fontes legadas permanecem no caminho anterior. */
 export function incluirVeiculo(c:Veiculo|undefined,mes:string|null,d:MonthlyProjectionDraft,calendarId:string,
   fixo:Metric,variavel:Metric,combustivel:Metric,linhas:readonly FixedExpenseDraft[]){
-  if(!c)return {fixo,variavel,combustivel}
+  const parcelasVeiculo:ParcelaVeiculo[]=[]
+  if(!c)return {fixo,variavel,combustivel,parcelasVeiculo}
   if(!carroValido(c,mes)||d.sources?.ethanol?.enabled){
     const erro={status:'unavailable',reason:'Confira o veículo, a competência e as fontes de energia.'} as const
-    return {fixo:erro,variavel:erro,combustivel:erro}
+    return {fixo:erro,variavel:erro,combustivel:erro,parcelasVeiculo}
   }
-  if(c.reserva==='sim'&&(d.excludedGroups?.fixed||!regrasCarro.prestacao(linhas)))fixo=somar(fixo,reservaMensal(c))
-  for(const id of Object.keys(regrasCarro.fixos))fixo=somar(fixo,custoEssencial(c,id,d.totalDistanceKm,calendarId))
-  for(const [id] of regrasCarro.aplicaveis(c.tipo))variavel=somar(variavel,custoEssencial(c,id,d.totalDistanceKm,calendarId))
-  return {fixo,variavel,combustivel:vezes(tarifa(c),valor(d.totalDistanceKm))}
+  // A rubrica exibida guarda a mesma parcela racional que integra o subtotal.
+  function incluir(grupo:ParcelaVeiculo['grupo'],id:string,name:string,basis:string,monthly:Metric){
+    parcelasVeiculo.push({id,name,basis,monthly,grupo})
+    if(grupo==='fixo')fixo=somar(fixo,monthly)
+    else variavel=somar(variavel,monthly)
+  }
+  if(c.reserva==='sim'&&(d.excludedGroups?.fixed||!regrasCarro.prestacao(linhas)))
+    incluir('fixo','depreciacao','Depreciação',c.depreciacao+'% da FIPE ao ano',reservaMensal(c))
+  for(const [id,name] of Object.entries(regrasCarro.fixos)){
+    const periodo=c[id+'Periodo']
+    if(periodo==='na')continue
+    const referencia=id==='ipva'&&c.ipvaSP?(c.ipvaSP==='venal'?' · Base venal':' · Estimativa FIPE'):
+      id==='licenca'&&c.licencaSP?' · SP':''
+    incluir('fixo',id,name,(periodo==='year'?'Anual':'Mensal')+referencia,custoEssencial(c,id,d.totalDistanceKm,calendarId))
+  }
+  for(const [id,name] of regrasCarro.aplicaveis(c.tipo)){
+    const base=c[id+'Base']==='ciclo'?'A cada '+c[id+'Km']+' km':'Por km rodado'
+    incluir('uso',id,name,base,custoEssencial(c,id,d.totalDistanceKm,calendarId))
+  }
+  return {fixo,variavel,combustivel:vezes(tarifa(c),valor(d.totalDistanceKm)),parcelasVeiculo}
 }

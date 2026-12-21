@@ -5,7 +5,6 @@ import * as P from '../ui/pacto'
 import {Fragment} from 'react'
 import {BudgetExpenseBreakdown} from '../components/BudgetExpenseBreakdown'
 import {ProjectionPeriods} from '../components/ProjectionPeriods'
-import {monthlyFixedExpenseSubtotal} from '../components/fixed-expenses'
 import Decimal from 'decimal.js'
 import { INITIAL_WORK_SCHEDULES, INITIAL_TIME_PARAMETERS, INITIAL_FINANCIAL_OBJECTIVES, type Grid } from './catalogo'
 import type { CalculationDocument } from '../calculation-file'
@@ -63,7 +62,7 @@ export function RideReport({active,allocation,compact=false,details=false}:{acti
   const draft=active.inputs.projectionsByContext[id]
   const fixed=draft.excludedGroups?.fixed?[]:active.inputs.fixedExpensesByScenario[profile.id]??[]
   const usage=draft.excludedGroups?.usage?[]:active.inputs.usageExpensesByScenario[profile.id]??[]
-  const subtotal=monthlyFixedExpenseSubtotal(fixed.filter(r=>!r.archived),profile.calendarId,{maxDigits:256,maxInputLength:128})
+  const subtotal=current.snapshot.fixo
   const {value}=current.snapshot.projection
   const registered=current.cost.minus(exact(value.extraordinary)).minus(exact(value.fixedTaxes))
   const perKm=(v:Decimal)=>distance?display(v.div(distance),3):'—'
@@ -93,7 +92,8 @@ export function RideReport({active,allocation,compact=false,details=false}:{acti
     {plan&&<p>• Seleção com R$ {display(current.extra)} adicionais de compromissos e provisões fixados na simulação. IR descoberto R$ {display(new D(plan.exposure))}. Demais contextos sem esse ajuste.</p>}
     </div>
     {details&&<div className="analysis-grid">
-      <div><BudgetExpenseBreakdown scenario={profile} competence={active.competence} fixedRows={fixed} usageRows={usage.map(r=>P.porDistancia(r,draft.totalDistanceKm))}/>
+      <div><BudgetExpenseBreakdown scenario={profile} competence={active.competence} parcelasVeiculo={current.snapshot.parcelasVeiculo}
+        fixedRows={draft.excludedGroups?.fixed?[]:fixed} usageRows={draft.excludedGroups?.usage?[]:usage.map(r=>P.porDistancia(r,draft.totalDistanceKm))}/>
         <p>Fixos, uso, retorno e fontes vinculadas · R$ {display(registered)}. Custo operacional · R$ {display(current.cost)}.</p>
         <p>R$/km · uso com retorno {subtotal.status==='ready'?perKm(registered.minus(exact(subtotal.value))):'—'} · total {perKm(exact(value.plannedTotalCost))} · repasse {perKm(exact(value.revenue))} · lucro {perKm(exact(value.netProfit))}.</p>
       </div>

@@ -10,6 +10,7 @@ import { monthlySourceCost } from '../components/monthly-source-costs'
 import { budgetGroupAmount, projectMonth, projectedKilometerCosts } from '../components/monthly-projection'
 import { planningArithmetic, type Metric } from '../domain/planning-arithmetic'
 import { monthlyDraftReturnExpense } from '../components/return-projection'
+import { monthlyExtraordinaryCost } from './extraordinary-costs'
 import { previewScheduledFlow } from './scheduled-flow'
 import { formatAmount } from '../components/format-amount'
 import type { CalculationDocument } from '../calculation-file'
@@ -84,7 +85,7 @@ export function projetar(doc: CalculationDocument, perfil: number, id: string,lo
   const extrasUso = budgetGroupAmount(d,'usage',P.subtotal(lote,JSON.stringify([c.id,d.totalDistanceKm]),()=>
     monthlyUsageExpenseSubtotal(uso.map(r=>P.porDistancia(r,d.totalDistanceKm)),c.id,mes,limites)))
   const fontes = {ethanol:dados.fuel.ethanol, maintenance:dados.maintenance}
-  const {fixo,variavel,combustivel}=incluirVeiculo(dados.veiculo,mes,d,c.calendarId,extrasFixos,extrasUso,monthlySourceCost('ethanol',c.id,d,fontes),fixos)
+  const {fixo,variavel,combustivel,parcelasVeiculo}=incluirVeiculo(dados.veiculo,mes,d,c.calendarId,extrasFixos,extrasUso,monthlySourceCost('ethanol',c.id,d,fontes),fixos)
   const reserva = monthlySourceCost('maintenance',c.id,d,fontes)
   const retorno = dados.offer.returnsByContext[id]
   const volta = budgetGroupAmount(d,'returns',retorno ? monthlyDraftReturnExpense(retorno,limites)
@@ -99,6 +100,7 @@ export function projetar(doc: CalculationDocument, perfil: number, id: string,lo
   const {grid}=dados as typeof dados & {grid?:{kmFora?:string}}
   const referencias=precificar(km,fixo,resultado,tempo?.month.hours,grid?.kmFora)
   return {status:'ready', projection:resultado, ...referencias, lucro:formatAmount(v.netProfit,2), receita:formatAmount(v.revenue,2),
+    parcelasVeiculo,fixo,extraAvulsa:d.excludedGroups?.extraordinary?null:exibir(monthlyExtraordinaryCost(d.extraordinary,undefined)),
     total:formatAmount(v.plannedTotalCost,2), meta:exibir(resultado.goal), saldo:exibir(resultado.gap),
     sinal:resultado.gap.status==='ready'?Math.sign(Number(resultado.gap.value.numerator)):null,
     margem:v.margin.status==='ready' ? formatAmount({numerator:String(BigInt(v.margin.value.numerator)*100n),

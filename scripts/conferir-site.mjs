@@ -161,6 +161,22 @@ try {
     await click('a:visible[href="#'+route+'"]')
     await page.waitForSelector('#painel.'+route)
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route)
+    if(route==='custos'){
+      const resumo=await page.innerText('.composicao')
+      for(const nome of ['Financiamento','Seguro','Licenciamento','Pneus','Óleo','Dízimo','Oferta','Etanol'])assert.ok(resumo.includes(nome),nome)
+      assert.match(resumo,/Depreciação suspensa/)
+      assert.equal(await page.locator('.rubrica [data-campo=depreciacao]').count(),0)
+      const centavos=v=>Number(v.replace(/\D/g,''))
+      const valores=await page.locator('.rubrica strong').allInnerTexts()
+      const soma=valores.reduce((n,v)=>n+centavos(v),0)
+      assert.equal(soma,386176)
+      assert.equal(centavos(await page.innerText('.soma strong')),soma)
+      assert.equal(centavos(await page.innerText('.ring strong')),soma)
+      await click('.rubrica [data-campo=seguro]')
+      await page.waitForSelector('#seguro:focus')
+      assert.equal(await page.inputValue('#seguro'),'265,00')
+      await click('#editor .cap [data-act=fechar]')
+    }
   }
   assert.equal(await page.locator('#painel :is(input,textarea,select)').count(),0)
   assert.ok(await page.locator('header .brand use[href="#Dobra"]').count())

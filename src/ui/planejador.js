@@ -680,13 +680,84 @@ function descricao(r) {
   if(r.percentage?.enabled) return `${esc(r.percentage.rate)}% de R$ ${esc(r.percentage.baseAmount)} · ${periodos[r.period]}`;
   return `${/^\d+(,\d{1,2})?$/.test(item.amount)?moeda(item.amount):"R$ "+esc(item.amount)} · ${periodos[item.period]}`;
 }
+/** Composição da projeção. A seleção e os filtros de cadastro são independentes. */
+function composicao(d){
+  const x=atual(),c=dados().veiculo;
+  if(d.status!=="ready"||!x)return '<section class="card composicao"><h2>Composição pendente</h2><p>'+esc(d.reason||"Confira as premissas desta jornada.")+'</p>'+acao("config","Revisar dados","Settings2","text")+'</section>';
+  const itens=[],avisos=[];
+  function incluir(i,nome,base,valor,acaoItem,campo="",extra=""){
+    const editar=acao(acaoItem,"","Pencil","square",'aria-label="Editar '+esc(nome)+'" data-campo="'+campo+'" '+extra);
+    itens.push({i,valor,html:`<div class="rubrica" data-parcela="${i}"><i style="background:var(--c${i})"></i>
+      <div><b>${esc(nome)}</b><small>${base}</small></div><strong>${reais(valor)}</strong>${editar}</div>`});
+  }
+  const p=parcelas(d);
+  const formatar=(v,min=0)=>{
+    if(!/^\d+(,\d+)?$/.test(v))return esc(v);
+    const [inteiro,decimais=""]=v.split(",");
+    const casas=decimais.padEnd(min,"0");
+    return BigInt(inteiro).toLocaleString("pt-BR")+(casas?","+casas:"");
+  };
+  const km=formatar(x.totalDistanceKm)+" km";
+  if(p[0].incluida){
+    const nome=!c?"Etanol":c.tipo==="eletrico"?"Eletricidade":c.tipo==="plugin"?"Combustível e eletricidade":regrasCarro.fontes[c.fonte];
+    const base=[];
+    if(c&&c.tipo!=="eletrico"){
+      const unidade=regrasCarro.unidades[c.fonte]||"L";
+      base.push("R$ "+formatar(c.preco,2)+"/"+unidade+" · "+formatar(c.rendimento)+" km/"+unidade);
+    }
+    if(c&&(c.tipo==="plugin"||c.tipo==="eletrico"))base.push("R$ "+formatar(c.tarifaKwh,2)+"/kWh · "+formatar(c.autonomia)+" km/kWh"+(c.parcela?" · "+formatar(c.parcela)+"% em eletricidade":""));
+    incluir(0,nome,km+" · "+(c?base.join(" · "):"Consumo após abatimentos"),p[0].valor,"veiculo",c?.tipo==="eletrico"?"tarifaKwh":"preco");
+  }
+  if(c){
+    for(const [id,nome] of Object.entries(regrasCarro.fixos)){
+      if(c[id+"Periodo"]==="na")avisos.push(esc(nome)+" · "+esc(c[id+"Motivo"]));
+    }
+    if(!x.excludedGroups?.fixed&&regrasCarro.prestacao(linhas("fixos")))avisos.push("Depreciação suspensa pelo financiamento");
+    for(const {id,name,basis,grupo,monthly} of d.parcelasVeiculo){
+      let base=esc(basis);
+      if(grupo==="uso"){
+        base="R$ "+formatar(c[id],2)+(c[id+"Base"]==="ciclo"?" a cada "+formatar(c[id+"Km"])+" km":"/km")+" · "+km;
+      }else if(id!=="depreciacao")base="R$ "+formatar(c[id],2)+" · "+base;
+      incluir(grupo==="uso"?2:1,name,base,Motor.exibir(monthly),"essenciais",id);
+    }
+  }
+  for(const aba of Object.keys(grupos)){
+    if(x.excludedGroups?.[chave(aba)])continue;
+    for(const item of daAba(aba)){
+      if(item.archived||!item.enabled)continue;
+      const valor=Motor.exibir(Motor.mensal(daJornada(item),perfil(),doc.competence));
+      incluir(item.unit?2:1,origemItem(item).name||"Sem nome",descricao(item),valor,"editarParcela","",'data-aba="'+aba+'" data-id="'+esc(item.id)+'"');
+    }
+  }
+  if(p[4].incluida){
+    const extras=x.extraordinaryByMonth?.[doc.competence]||{};
+    for(const [key,extra] of Object.entries(extras)){
+      if(extra.enabled)incluir(4,Motor.extraordinaryLabels[key],esc(extra.basis)+" · Descontada a cobertura",Motor.exibir(Motor.extraordinaryItemCost(key,extra)),"budget");
+    }
+    if(numero(x.extraordinary)>0)incluir(4,"Outras despesas","Avulsa do mês",d.extraAvulsa,"opcoes","extra");
+  }
+  for(const [i,base,editorId,campo] of [
+    [3,"10% do repasse","opcoes","dizimo"],[5,"Adicionais do mês","opcoes","encargo"],
+    [6,esc(x.taxPercent)+"% do repasse","opcoes","aliquota"],[7,"Provisão após abatimentos","opcoes","manut"],
+    [8,"Reposicionamento sem passageiro","retorno","volta"],[9,x.pledge?.mode==="amount"?"Valor mensal":"Sobre o repasse","opcoes","pactoAtivo"]
+  ])if(p[i].incluida&&(i!==5||numero(x.fixedTaxes)>0))incluir(i,i===3?"Dízimo":p[i].nome,base,p[i].valor,editorId,campo);
+  const centavos=v=>BigInt(v.replaceAll(".","").replace(",",""));
+  const diferenca=centavos(d.total)-itens.reduce((s,r)=>s+centavos(r.valor),0n);
+  const nota=(diferenca<0n?-diferenca:diferenca)>BigInt(Math.floor(itens.length/2))?
+    '<p role="alert" class="nota">A composição diverge do total. Confira as parcelas antes de usar o resultado.</p>':diferenca?`<p class="nota">Arredondamento das linhas · ${diferenca>0n?"+":"−"}${moeda(Number(diferenca>0n?diferenca:-diferenca)/100)}. O total usa os valores antes de arredondar.</p>`:"";
+  return `<section class="card composicao"><div class="soma"><h2>Composição do total</h2><strong>${reais(d.total)}</strong></div>
+    <p>${pendente?"Prévia · ":""}${esc(resumoContexto())} · Valores mensais</p>
+    ${itens.sort((a,b)=>a.i-b.i).map(item=>item.html).join("")||"<p>Nenhuma cobrança incluída.</p>"}${nota}
+    ${avisos.length?'<p class="nota">Fora do total · '+avisos.join(" · ")+'</p>':""}
+    <small>Edite cada valor na origem. Itens obrigatórios permanecem no cálculo enquanto aplicáveis.</small></section>`;
+}
 /** Lista rubricas do perfil, mantendo disponíveis as pausadas e arquivadas. */
 function listaCustos(d) {
   const rows=daAba(grupo);
   const ativas=rows.filter(r=>r.enabled&&!r.archived);
   const excluida=atual()?.excludedGroups?.[chave(grupo)];
   const visiveis=rows.filter(r=>!ocultar||ativas.includes(r));
-  return `<section class="card ledger"><div class="row"><h2>${dados().veiculo?"Custos opcionais":"Meus custos"}</h2>${acao("adicionar","Adicionar","Plus","primary")}</div>
+  return `<div class="gestao-custos">${composicao(d)}<section class="card ledger"><div class="row"><h2>${dados().veiculo?"Custos opcionais":"Meus custos"}</h2>${acao("adicionar","Adicionar","Plus","primary")}</div>
     <div class="grupos">${Object.entries(grupos).map(([k,[i,n]])=>acao(k,n,i,"tab",`aria-pressed="${k===grupo}"`)).join("")}</div>
     <div class="row filtro"><small>${ativas.length} ativos · ${cenario().name}</small>
     ${acao("filtrar",ocultar?"Mostrar todos":"Só ativos","ListFilter","text",`aria-pressed="${ocultar}"`)}</div>
@@ -699,7 +770,7 @@ function listaCustos(d) {
         ${acao("editar","","Pencil","square",`data-id="${esc(r.id)}" aria-label="Editar ${esc(origemItem(r).name)}"`)}
         ${acao("remover","","Trash2","square",`data-id="${esc(r.id)}" aria-label="Remover ${esc(origemItem(r).name)}"`)}`}</div></div>`).join("")||'<p class="empty">Nenhum item visível. Adicione um custo ou reveja o filtro.</p>'}
     ${avancado(`<p>Os fixos e recorrentes compartilham o grupo de despesas fixas no arquivo. Desligar o item mantém o cadastro. O filtro só muda esta lista.</p>${acao("opcoes","Grupos do cálculo","Settings2","text")}`)}
-    </section><aside>${d.status==="ready"?custos(d).replace('href="#custos"','href="#resumo"').replace(">Editar ",">Resumo "):painelVazio()}${veiculo()}</aside>`;
+    </section></div><aside>${d.status==="ready"?custos(d).replace('href="#custos"','href="#resumo"').replace(">Editar ",">Resumo "):painelVazio()}${veiculo()}</aside>`;
 }
 /** Atalhos também disponíveis em uma projeção ainda vazia. */
 function painelVazio() {
@@ -1102,6 +1173,17 @@ document.addEventListener("click",evento=>{
     return;
   }
   if(["finance","budget","offer","flow","fuel","maintenance","files"].includes(a))return ferramentas(a);
+  if(a==="editarParcela"){
+    const aba=b.dataset.aba,item=daAba(aba).find(r=>r.id===b.dataset.id);
+    if(item)return editarItem(item,undefined,aba);
+    return;
+  }
+  if(b.dataset.campo)queueMicrotask(()=>{
+    const campo=el(b.dataset.campo);
+    if(!editor.open||!campo||!editor.contains(campo))return;
+    for(let p=campo.parentElement;p&&p!==editor;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true;
+    campo.focus({preventScroll:true});campo.scrollIntoView({block:"center"});
+  });
   if(a==="converter")return converterValor(b.dataset.field);
   switch(a){
     case "semana":return planejarSemana();
@@ -2085,6 +2167,7 @@ function guardarDeslocamento(g){
   g.retorno=lerRetorno(g.retorno,g.incluirVolta,false);
 }
 function temPrestacao(g){
+  if(!g.form&&atual()?.excludedGroups?.fixed)return false;
   const linhas=g.form?g.extras:dados().fixedExpensesByScenario[cenario().id]||[];
   return regrasCarro.prestacao(linhas);
 }
