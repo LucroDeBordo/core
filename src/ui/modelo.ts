@@ -31,3 +31,4 @@ export { extraordinaryItemCost } from '../components/extraordinary-costs'
 
 export {previaPacto, porDistancia, valido as pactoValido} from './pacto'
 export {contarSemana,escalarSemana,ordemSemana,diasPadrao} from './semana'
+export { comuns, servicos, erroIndividual, normalizarCusto, correspondeAoModelo } from './despesas'

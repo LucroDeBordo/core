@@ -344,3 +344,7 @@ A lista abre antes das guias de cadastro e mantém as mesmas cores do gráfico. 
 ## Despesas sugeridas e troca conjunta · FT-079
 
 Chrome em 320, 390, 768 e 1366 px, quatro motorizações. Conferidos preço em branco, inclusão e revisão da prestação, suspensão da depreciação e retorno à escolha anterior, desistência de estacionamento, bloqueio de reserva genérica, pneu com alinhamento e filtro de óleo avulso, aviso de cobertura e edição dos pneus. O protótipo conserva o nome do serviço em memória e simula o arquivo anterior na reabertura. Persistência do nome e relatório dependem do motor tipado. Passaram as 34 verificações, inclusive os valores da amostra antiga em arquivo de teste independente.
+
+## Despesas individualizadas no motor · FT-080
+
+Passaram 936 testes do produto e 34 da prévia. Chrome em 320, 390, 768 e 1366 px com conferência de reabertura, custo por distância adicional, nome do serviço no relatório e resumo em A4. Auditoria de 57 telas em 390 px nos dois temas. A compilação local foi verificada em 390, 768 e 1366 px com a busca real da Parallelum no primeiro fluxo. A demonstração inicial sem a rubrica genérica de R$ 486 mostra R$ 2.328 de lucro hipotético. O teste de arquivo anterior conserva R$ 1.842. Nenhum desses valores constitui recomendação de preço.

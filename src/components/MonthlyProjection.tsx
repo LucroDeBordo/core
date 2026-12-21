@@ -130,6 +130,7 @@ export function MonthlyProjection({ contextId, competence, fixed, usage, returns
       {(['ethanol', 'maintenance'] as const).map(key => {
         if(vehicle&&key==='ethanol')return <p key={key}>Energia e custos essenciais de {vehicle} incluídos. Ajuste em Veículo. As exclusões de fixos e variáveis valem somente para os itens opcionais.</p>;
         const source = draft.sources?.[key];
+        if(vehicle&&key==='maintenance'&&!source?.enabled)return <p key={key}>Cadastre cada manutenção adicional em Despesas variáveis. A provisão histórica inclui serviços já contemplados no veículo.</p>;
         const metric = sourceCosts[key];
         return <fieldset key={key}>
           <legend>{sourceNames[key]}</legend>

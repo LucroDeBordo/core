@@ -1,4 +1,5 @@
 /** MPL-2.0 · FT-060/062 · _RCF/premissas.md · Criação guiada */
+import {erroIndividual,erroOpcionais} from './despesas'
 import {planningArithmetic,type Metric} from '../domain/planning-arithmetic'
 import {NUMERIC_RULES} from '../domain/validation'
 import {parseSimulationInput,maxSimulationTextLength} from '../components/simulation-input'
@@ -17,7 +18,7 @@ const vezes=(a:Metric,b:Metric)=>arithmetic('multiply',a,b)
 const dividir=(a:Metric,b:Metric)=>arithmetic('divide',a,b)
 const somar=(a:Metric,b:Metric)=>arithmetic('add',a,b)
 const zero=valor('0')
-const desgaste={pneus:'Pneus',oleo:'Óleo e filtros do motor',manutencao:'Demais manutenções'}
+const desgaste={pneus:'Pneus',oleo:'Óleo do motor e filtro de óleo',manutencao:'Serviço de manutenção'}
 
 /** Mesmos domínios do painel mensal. Sem teto de preço, taxa fiscal ou consumo presumido. */
 export const regrasCarro={
@@ -95,6 +96,11 @@ export function configurarCarro(c:Veiculo,mes:string):Veiculo|null{
       if(!regrasCarro.parcial(c.parcela))return null
       v.parcela=c.parcela
     }
+  }
+  // Arquivos anteriores mantêm o montante original até a identificação pelo usuário.
+  if(c.manutencaoNome!==undefined){
+    if(!texto(c.manutencaoNome)||erroIndividual(c.manutencaoNome,c.tipo))return null
+    v.manutencaoNome=c.manutencaoNome.trim()
   }
   for(const [id] of aplicaveis(c.tipo)){
     const base=c[id+'Base']
@@ -176,12 +182,17 @@ export type ParcelaVeiculo={id:string,name:string,basis:string,monthly:Metric,gr
 
 /** Exclusões do orçamento atuam só nas linhas opcionais. Fontes legadas permanecem no caminho anterior. */
 export function incluirVeiculo(c:Veiculo|undefined,mes:string|null,d:MonthlyProjectionDraft,calendarId:string,
-  fixo:Metric,variavel:Metric,combustivel:Metric,linhas:readonly FixedExpenseDraft[]){
+  fixo:Metric,variavel:Metric,combustivel:Metric,linhas:readonly FixedExpenseDraft[],uso:readonly {name:string,enabled:boolean}[]=[]){
   const parcelasVeiculo:ParcelaVeiculo[]=[]
   if(!c)return {fixo,variavel,combustivel,parcelasVeiculo}
   if(!carroValido(c,mes)||d.sources?.ethanol?.enabled){
     const erro={status:'unavailable',reason:'Confira o veículo, a competência e as fontes de energia.'} as const
     return {fixo:erro,variavel:erro,combustivel:erro,parcelasVeiculo}
+  }
+  const motivo=erroOpcionais(c,[...d.excludedGroups?.fixed?[]:linhas,...d.excludedGroups?.usage?[]:uso])
+  if(motivo){
+    const erro={status:'unavailable',reason:motivo} as const
+    return {fixo:erro,variavel:erro,combustivel,parcelasVeiculo}
   }
   // A rubrica exibida guarda a mesma parcela racional que integra o subtotal.
   function incluir(grupo:ParcelaVeiculo['grupo'],id:string,name:string,basis:string,monthly:Metric){
@@ -200,7 +211,9 @@ export function incluirVeiculo(c:Veiculo|undefined,mes:string|null,d:MonthlyProj
   }
   for(const [id,name] of regrasCarro.aplicaveis(c.tipo)){
     const base=c[id+'Base']==='ciclo'?'A cada '+c[id+'Km']+' km':'Por km rodado'
-    incluir('uso',id,name,base,custoEssencial(c,id,d.totalDistanceKm,calendarId))
+    const rotulo=id==='manutencao'?c.manutencaoNome||'Reserva de manutenção · detalhar':
+      c[id+'Perfil']?name+' · revisar referência agrupada':name
+    incluir('uso',id,rotulo,base,custoEssencial(c,id,d.totalDistanceKm,calendarId))
   }
   return {fixo,variavel,combustivel:vezes(tarifa(c),valor(d.totalDistanceKm)),parcelasVeiculo}
 }

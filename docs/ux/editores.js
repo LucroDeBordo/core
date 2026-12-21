@@ -281,10 +281,10 @@ function ajustarGrupo(g,primeiro) {
   }
 }
 /** Mostra a cobrança original e a incidência estimada por mês. */
-function descricao(r) {
+function descricao(r,km) {
   const item=origemItem(r);
   if(r.unit) {
-    const v=daJornada(r).valuesByUnit[r.unit];
+    const v=(km===undefined?daJornada(r):Motor.porDistancia(r,km)).valuesByUnit[r.unit];
     return `${esc(v?.quantity)}${r.byDistance?" km da jornada":""} × R$ ${esc(v?.rate)} / ${Motor.usageUnitNames[r.unit]}`;
   }
   if(r.percentage?.enabled) return `${esc(r.percentage.rate)}% de R$ ${esc(r.percentage.baseAmount)} · ${periodos[r.period]}`;
@@ -294,7 +294,7 @@ function descricao(r) {
 function composicao(d){
   const x=atual(),c=dados().veiculo;
   if(d.status!=="ready"||!x)return '<section class="card composicao"><h2>Composição pendente</h2><p>'+esc(d.reason||"Confira as premissas desta jornada.")+'</p>'+acao("config","Revisar dados","Settings2","text")+'</section>';
-  const itens=[],avisos=[];
+  const itens=[],avisos=[],revisar=[];
   function incluir(i,nome,base,valor,acaoItem,campo="",extra=""){
     const editar=acao(acaoItem,"","Pencil","square",'aria-label="Editar '+esc(nome)+'" data-campo="'+campo+'" '+extra);
     itens.push({i,valor,html:`<div class="rubrica" data-parcela="${i}"><i style="background:var(--c${i})"></i>
@@ -328,7 +328,7 @@ function composicao(d){
       if(grupo==="uso"){
         base="R$ "+formatar(c[id],2)+(c[id+"Base"]==="ciclo"?" a cada "+formatar(c[id+"Km"])+" km":"/km")+" · "+km;
       }else if(id!=="depreciacao")base="R$ "+formatar(c[id],2)+" · "+base;
-      incluir(grupo==="uso"?2:1,id==="manutencao"?nomesPrototipo.get(c)||name:id==="oleo"?"Óleo do motor e filtro de óleo":name,base,Motor.exibir(monthly),"essenciais",id);
+      incluir(grupo==="uso"?2:1,name,base,Motor.exibir(monthly),"essenciais",id);
     }
   }
   for(const aba of Object.keys(grupos)){
@@ -336,7 +336,9 @@ function composicao(d){
     for(const item of daAba(aba)){
       if(item.archived||!item.enabled)continue;
       const valor=Motor.exibir(Motor.mensal(daJornada(item),perfil(),doc.competence));
-      incluir(item.unit?2:1,origemItem(item).name||"Sem nome",descricao(item),valor,"editarParcela","",'data-aba="'+aba+'" data-id="'+esc(item.id)+'"');
+      const nome=origemItem(item).name;
+      if(normalizarCusto(nome)==="reserva de manutencao")revisar.push("Reserva de manutenção anterior sem detalhamento. Revise os serviços e valores.");
+      incluir(item.unit?2:1,nome||"Sem nome",descricao(item),valor,"editarParcela","",'data-aba="'+aba+'" data-id="'+esc(item.id)+'"');
     }
   }
   if(p[4].incluida){
@@ -359,42 +361,15 @@ function composicao(d){
     <p>${pendente?"Prévia · ":""}${esc(resumoContexto())} · Valores mensais</p>
     ${itens.sort((a,b)=>a.i-b.i).map(item=>item.html).join("")||"<p>Nenhuma cobrança incluída.</p>"}${nota}
     ${avisos.length?'<p class="nota">Fora do total · '+avisos.join(" · ")+'</p>':""}
+    ${revisar.length?'<p class="nota">'+revisar.join(" · ")+'</p>':""}
     <small>Edite cada valor na origem. Itens obrigatórios permanecem no cálculo enquanto aplicáveis.</small></section>`;
 }
 /** Lista rubricas do perfil, mantendo disponíveis as pausadas e arquivadas. */
-const nomesPrototipo=new WeakMap();
-const servicos=["Pastilhas de freio","Alinhamento","Balanceamento","Filtro de cabine","Filtro de ar do motor","Bateria auxiliar","Fluido de freio"];
-const comuns=[
-  ["financing","Financiamento","fixos","Use a prestação do contrato. Enquanto ela entrar no cálculo, a reserva de depreciação ficará suspensa."],
-  ["aluguel","Aluguel do veículo","fixos","Confira o período do contrato e desconte serviços já cobertos."],
-  ["incremental-phone","Telefonia de trabalho","recorrentes","Use apenas o adicional do plano para trabalhar.",null,"Plano de dados"],
-  ["rotapro-subscription","Assinatura de aplicativo","recorrentes","Confira o valor e a periodicidade da assinatura."],
-  ["recurring-cleaning","Lavagem recorrente","recorrentes","Use o preço do plano. Conte à parte só as lavagens extras.",null,"Lavagem"],
-  ["trip-cleaning","Lavagem avulsa","variaveis","Conte apenas lavagens fora do plano.","event"],
-  ["parking","Estacionamento","variaveis","Use o preço e as horas de estacionamento pagas por você.","hour"],
-  ["pedagio","Pedágio","variaveis","Considere apenas passagens sem reembolso.","passage"],
-  ...servicos.map((nome,i)=>["servico"+i,nome,"variaveis",nome==="Alinhamento"?"Inclua somente o valor cobrado à parte, sem repetir o que já foi pago nos pneus.":"Use o preço deste serviço dividido pelos km entre trocas. Para uma cobrança avulsa, escolha Evento.","km"])
-].map(([id,name,grupo,hint,unit,alias])=>({id,name,grupo,hint,alias,modelo:{name,
-  ...(!["aluguel","pedagio"].includes(id)&&!id.startsWith("servico")?{category:id}:{}),
-  ...(unit?{unit,...(unit==="km"?{byDistance:true}:{})}:{})}}));
-const normalizarCusto=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
-function erroIndividual(nome,tipo){
-  const n=normalizarCusto(nome);
-  if(!n||/^(?:(?:demais|outras?|reserva(?: de| para)?) )?(?:manutencoes|manutencao|despesas?|custos?|servicos?|reparos?)(?: em geral| geral| do veiculo| preventiva| corretiva)?$|^(?:outros?|diversos?|reserva)$/.test(n))
-    return "Identifique um único serviço, como alinhamento. Cadastre cada despesa separadamente.";
-  if(/^(?:troca (?:de |do )?)?(?:oleo(?: do motor)? (?:e |\+ )?filtro(?: de oleo)?|filtro (?:de |do )?oleo|oleo(?: (?:do |de )?motor| lubrificante)?)$/.test(n))
-    return tipo==="eletrico"?"Óleo do motor e filtro não se aplicam a este veículo.":tipo?"Use o campo Óleo do motor e filtro de óleo para a troca conjunta.":n.includes("oleo")&&n.includes(" e filtro")?"":"Lance a troca como Óleo do motor e filtro de óleo.";
-  const partes=n.split(/\s+e\s+|[+,;&/]/).filter(t=>/\b(?:oleo|filtros?|pneus?|alinhamento|balanceamento|pastilhas?|discos?|bateria|velas?|fluidos?|correias?|freios?|seguro|ipva|licenciamento|gasolina|combustivel)\b/.test(t));
-  if(partes.length>1)return "Separe as despesas. Informe um item e adicione os demais individualmente.";
-  if(tipo&&(/\bpneus?\b/.test(n)&&!/(?:rodizio|reparo|conserto|montagem|calibragem)/.test(n)||/^(?:(?:troca|compra) (?:de |do )?)?oleo(?: (?:do |de )?motor| lubrificante)?$/.test(n)))
-    return "Use o campo Pneus para esta despesa.";
-  if(tipo==="eletrico"&&/filtro (?:de |do )?(?:oleo|ar do motor)/.test(n))return "Confira a aplicação deste filtro ao veículo elétrico.";
-  return "";
-}
+const {servicos,comuns,normalizarCusto,erroIndividual}=Motor;
 const todosOpcionais=()=>[...linhas("fixos"),...linhas("variaveis")];
 function localizarComum(rows,s){
   return rows.find(r=>r.category===s.id)||rows.find(r=>!r.category&&
-    ((s.id==="pedagio"&&r.referenceId)||[s.name,s.alias].filter(Boolean).some(n=>normalizarCusto(origemItem(r).name)===normalizarCusto(n))));
+    ((s.id==="pedagio"&&r.unit==="passage"&&r.referenceId)||Motor.correspondeAoModelo(origemItem(r),s.id)));
 }
 function sugestoesCustos(g){
   const rows=g?g.extras:todosOpcionais(),c=g?g.car:dados().veiculo;
@@ -459,6 +434,9 @@ function editarItem(r,rascunho,aba=grupo,sugestao) {
     if(validar){
       const c=rascunho?.car||dados().veiculo;
       const aviso=erroIndividual(name,c?.tipo);
+      const rows=rascunho?rascunho.extras:todosOpcionais();
+      if(rows.some(outro=>outro!==r&&normalizarCusto(origemItem(outro).name)===normalizarCusto(name)))
+        erro("nome","Esse nome já existe. Edite o item cadastrado ou identifique a despesa distinta.");
       if(aviso)erro("nome",aviso);
       if(c?.manutencaoNome&&normalizarCusto(c.manutencaoNome)===normalizarCusto(name))
         erro("nome","Este serviço já faz parte dos custos do veículo.");
@@ -637,26 +615,26 @@ function opcoes() {
     avancado(controles,"Grupos incluídos")+
     avancado((dados().veiculo?'<p>O custo de energia é obrigatório. Edite o veículo para ajustá-lo.</p>':liga("etanol","Incluir combustível",x.sources?.ethanol?.enabled,"Usa distância e preço do etanol.")+
       campo("contado","Combustível já coberto (R$)",x.sources?.ethanol?.counted||"0","Parcela já computada em outro item, descontada uma única vez."))+
-      liga("manut","Provisão histórica",x.sources?.maintenance?.enabled,"Habilite só com hipótese adotada. Evite somar com uma reserva manual.")+
+      (dados().veiculo&&!x.sources?.maintenance?.enabled?'<p>Inclua cada serviço de manutenção em Custos. O histórico inclui itens já previstos no veículo.</p>':liga("manut","Provisão histórica",x.sources?.maintenance?.enabled,"Habilite só com hipótese adotada. Evite somar com uma reserva manual.")+
       campo("coberto","Manutenção já coberta (R$)",x.sources?.maintenance?.counted||"0","Reduz a provisão pelo valor já lançado.")+
-      campo("motivo","Motivo da adoção",dados().maintenance.reason,"Ao ativar, justifique a hipótese de manutenção compartilhada pelo veículo.","text",true)),
+      campo("motivo","Motivo da adoção",dados().maintenance.reason,"Ao ativar, justifique a hipótese de manutenção compartilhada pelo veículo.","text",true))),
     ()=>{
       const pacto=pactoInformado();
       const taxPercent=decimal("aliquota",el("tributo").checked);
       if(numero(taxPercent)>100) erro("aliquota","O percentual máximo é 100.");
       const extraordinary=decimal("extra",el("extraordinary").checked);
       const fixedTaxes=decimal("encargo",el("fixedTaxes").checked);
-      const etanol=dados().veiculo?"0":decimal("contado",el("etanol").checked), manut=decimal("coberto",el("manut").checked);
-      const motivo=el("motivo").value.trim();
-      if(el("manut").checked&&!motivo) erro("motivo","Descreva a origem da provisão.");
+      const etanol=dados().veiculo?"0":decimal("contado",el("etanol").checked), manut=el("manut")?decimal("coberto",el("manut").checked):"0";
+      const motivo=el("motivo")?.value.trim();
+      if(el("manut")?.checked&&!motivo) erro("motivo","Descreva a origem da provisão.");
       aplicarContexto(r=>{
         definirPacto(r,pacto);
         Object.assign(r,{titheEnabled:el("dizimo").checked,taxPercent,taxMode:el("tributo").checked?"on":"off",extraordinary,fixedTaxes});
         r.excludedGroups=Object.fromEntries(Object.keys(nomesGrupos).map(k=>[k,!el(k).checked]));
         r.sources={ethanol:{enabled:!!el("etanol")?.checked,counted:etanol},
-          maintenance:{...r.sources?.maintenance,enabled:el("manut").checked,counted:manut}};
+          ...(el("manut")?{maintenance:{...r.sources?.maintenance,enabled:el("manut").checked,counted:manut}}:r.sources?.maintenance?{maintenance:r.sources.maintenance}:{})};
       });
-      if(el("manut").checked) Object.assign(dados().maintenance,{adopted:true,reason:motivo});
+      if(el("manut")?.checked) Object.assign(dados().maintenance,{adopted:true,reason:motivo});
       editor.close(); mudou();
     },()=>{
       preverPacto();
@@ -857,7 +835,7 @@ document.addEventListener("click",evento=>{
     case "premissas":case "dados":return abrirPremissas(false);
     case "essenciais":{
       const p={competencia:doc.competence,totalDistanceKm:atual()?.totalDistanceKm||""};
-      const car={...dados().veiculo,manutencaoNome:nomesPrototipo.get(dados().veiculo)};
+      const car={...dados().veiculo};
       if(car.mes!==p.competencia)return reverCarro();
       return editarEssenciais({p,car,extras:[],energia:Motor.previaEnergia(car,p.totalDistanceKm)||"Distância pendente"});
     }

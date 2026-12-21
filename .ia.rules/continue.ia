@@ -67,4 +67,4 @@ FT-074|nome=Cálculo de todas as jornadas|criado_em=2026-12-21T14:30:40-03:00|ti
 FT-076|nome=Custos na prévia|criado_em=2026-12-21T15:39:36-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Validar total e acesso aos editores.|detalhe=.ia.rules/state/fronts/FT-076.ia
 FT-077|nome=Custos no planejador|criado_em=2026-12-21T15:39:37-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Integrar e verificar a composição da projeção.|detalhe=.ia.rules/state/fronts/FT-077.ia
 FT-079|nome=Sugestões na prévia|criado_em=2026-12-21T15:51:44-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Validar orientação na inclusão de custos.|detalhe=.ia.rules/state/fronts/FT-079.ia
-FT-080|nome=Sugestões no planejador|criado_em=2026-12-21T15:51:45-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Integrar o catálogo e validar sugestões.|detalhe=.ia.rules/state/fronts/FT-080.ia
+FT-080|nome=Sugestões no planejador|criado_em=2026-12-21T15:51:45-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Integrar o catálogo e validar sugestões.|detalhe=.ia.rules/state/fronts/FT-080.ia

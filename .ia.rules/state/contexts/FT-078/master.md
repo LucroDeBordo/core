@@ -17,3 +17,5 @@ Revisão FT-078 pelo [adendo de cobertura de alinhamento](../../requests/FT-078/
 FT-078 concluída com a regra de incidência pelo preço adicional efetivo.
 
 FT-079 verificada em Chrome nos quatro fluxos e 34 testes. Ver docs/ux/validacao.md. FT-080 deve persistir o nome e expor a mesma parcela no relatório.
+
+FT-080 verificada. Normas e adendos 01–04 em _RCF/premissas.md, sugestão por categoria em src/ui/despesas.ts e parcelas no motor tipado. Conferências em docs/ux/validacao.md. Preservar os arquivos anteriores sem somar ou dividir a reserva automaticamente.

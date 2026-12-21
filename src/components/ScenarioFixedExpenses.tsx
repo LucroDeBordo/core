@@ -1,3 +1,4 @@
+import { correspondeAoModelo } from '../ui/despesas';
 /** MPL-2.0 · FT-014 · RCF §§7, 8 e 10. */
 import type { FixedExpensesByScenario } from '../calculation-inputs';
 import { newPlannerId } from '../calculation-file';
@@ -72,13 +73,13 @@ export function ScenarioFixedExpenses({ scenario, monthly, competence, guided, s
     </details>}
     <details className="contract-expenses">
       <summary>Incluir despesas de contratos e serviços recorrentes</summary>
-      <p>Escolha as despesas que você paga neste cenário. Em cada lançamento, informe o valor e o período que constam na sua cobrança.</p>
+      <p>Escolha as despesas que você paga neste cenário. Em cada lançamento, informe o valor e o período que constam na sua cobrança. Se aluga o veículo, cadastre o aluguel como despesa fixa e confira as coberturas do contrato.</p>
       <ul>{contractExpenses.filter(item=>!guided||item.category!=='insurance').map(item => {
-        const existing = rows.find(row => row.category === item.category);
+        const existing = rows.find(row => correspondeAoModelo(row,item.category));
         return <li key={item.category}>
           <button type="button" data-contract-category={item.category} disabled={Boolean(existing)} onClick={() => {
             const id = newPlannerId();
-            update(previous => previous.some(row => row.category === item.category) ? previous : [...previous, {
+            update(previous => previous.some(row => correspondeAoModelo(row,item.category)) ? previous : [...previous, {
               id, category: item.category, name: item.name, amount: '', period: 'month', enabled: true, archived: false,
             }]);
           }}>Incluir {item.name.toLocaleLowerCase('pt-BR')}</button>

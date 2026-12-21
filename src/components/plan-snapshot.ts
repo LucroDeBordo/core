@@ -85,7 +85,7 @@ export function projetar(doc: CalculationDocument, perfil: number, id: string,lo
   const extrasUso = budgetGroupAmount(d,'usage',P.subtotal(lote,JSON.stringify([c.id,d.totalDistanceKm]),()=>
     monthlyUsageExpenseSubtotal(uso.map(r=>P.porDistancia(r,d.totalDistanceKm)),c.id,mes,limites)))
   const fontes = {ethanol:dados.fuel.ethanol, maintenance:dados.maintenance}
-  const {fixo,variavel,combustivel,parcelasVeiculo}=incluirVeiculo(dados.veiculo,mes,d,c.calendarId,extrasFixos,extrasUso,monthlySourceCost('ethanol',c.id,d,fontes),fixos)
+  const {fixo,variavel,combustivel,parcelasVeiculo}=incluirVeiculo(dados.veiculo,mes,d,c.calendarId,extrasFixos,extrasUso,monthlySourceCost('ethanol',c.id,d,fontes),fixos,uso)
   const reserva = monthlySourceCost('maintenance',c.id,d,fontes)
   const retorno = dados.offer.returnsByContext[id]
   const volta = budgetGroupAmount(d,'returns',retorno ? monthlyDraftReturnExpense(retorno,limites)

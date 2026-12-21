@@ -63,6 +63,21 @@ describe('Referências de viabilidade · FT-074',()=>{
   })
 })
 describe('Condições da criação guiada',()=>{
+  it('preserva o custo antigo e exige identificação individual em revisões',()=>{
+    const {doc,id,perfil}=preparar()
+    const parcelas=()=>{
+      const d=projetar(doc,perfil,id)
+      if(d.status!=='ready')throw Error(d.reason)
+      return d.parcelasVeiculo.map(r=>[r.name,exibir(r.monthly)])
+    }
+    expect(parcelas()).toContainEqual(['Reserva de manutenção · detalhar','120,00'])
+    doc.inputs.veiculo={...carro,manutencaoNome:'Pastilhas de freio'}
+    expect(parcelas()).toContainEqual(['Pastilhas de freio','120,00'])
+    expect(parcelas()).toContainEqual(['Óleo do motor e filtro de óleo','36,00'])
+    expect(parcelas()).toContainEqual(['Pneus','60,00'])
+    for(const nome of ['','Manutenção','Reserva de manutenção','Pneus','Pneus + alinhamento','Óleo e filtro','Filtro de óleo','Alinhamento e balanceamento'])
+      expect(carroValido({...carro,manutencaoNome:nome},mes),nome).toBe(false)
+  })
   it.each(['preco','rendimento','fipe','pneus','pneusKm','oleo','manutencao','seguro','licenca'])('bloqueia %s ausente, inválido ou zerado',id=>{
     for(const valor of ['',undefined,null,0,'0','0,00','-1','NaN','1e5','1.2',{},false]){
       expect(carroValido({...carro,[id]:valor},mes)).toBe(false)

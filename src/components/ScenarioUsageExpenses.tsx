@@ -1,3 +1,4 @@
+import { correspondeAoModelo } from '../ui/despesas';
 import * as P from '../ui/pacto'
 /** MPL-2.0 · FT-014 · RCF §§8 e 10. */
 import { SalaryEntry } from './FinancialPlan';
@@ -56,13 +57,13 @@ export function ScenarioUsageExpenses({ distance, scenario, competence, monthly,
         }}>Incluir pedágio de Pirassununga</button> : <p>Selecione uma competência a partir de julho de 2026 para usar esta referência.</p>}
     </details>
     <details className="contract-expenses"><summary>Incluir estacionamento, lavagem e outros custos de uso</summary>
-      <p>Selecione as despesas a seu cargo. Confira a taxa e informe a quantidade esperada no mês.</p>
+      <p>Cadastre um serviço por linha. Óleo do motor e filtro de óleo compartilham a troca. Alinhamento só entra quando cobrado à parte dos pneus. Confira o preço e a quantidade mensal.</p>
       <ul>{usagePresets.map(item => {
-        const existing = rows.find(row => row.category === item.category);
+        const existing = rows.find(row => correspondeAoModelo(row,item.category));
         return <li key={item.category}><button type="button" disabled={Boolean(existing)} data-usage-category={item.category}
           onClick={() => {
             const id = newPlannerId();
-            update(previous => previous.some(row => row.category === item.category) ? previous : [...previous, {
+            update(previous => previous.some(row => correspondeAoModelo(row,item.category)) ? previous : [...previous, {
               id, name: item.name, category: item.category, enabled: true, archived: false, unit: item.unit,
               valuesByUnit: { [item.unit]: { rate: item.rate, quantity: '' } },
             }]);

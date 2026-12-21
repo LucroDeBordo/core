@@ -726,10 +726,11 @@ function editarEssenciais(g){
     (legado?'<p role="alert">Valor anterior sem detalhamento. Confira o preço de cada serviço antes de salvar. Inclua os demais em Custos.</p>':"")+
     campo("manutencaoNome","Qual serviço?",c.manutencaoNome,"Informe só este serviço. Adicione os demais separadamente em Mais serviços de manutenção.","text")+
     '<p id="cobertura" class="nota" hidden>Alinhamento só entra pelo valor cobrado à parte. Se já estiver nos pneus, escolha outro serviço.</p><div class="servicos">'+servicos.filter(n=>!erroIndividual(n,c.tipo)).slice(0,4).map(n=>'<button type="button" class="text" data-servico="'+esc(n)+'">'+esc(n)+'</button>').join("")+'</div>';
-  const adicionais=g.extras.map((r,i)=>'<div class="linha-guia"><span>'+esc(origemItem(r).name)+'<small>'+descricao(r)+'</small></span>'+
+  const adicionais=g.extras.map((r,i)=>'<div class="linha-guia"><span>'+esc(origemItem(r).name)+'<small>'+descricao(r,g.p.totalDistanceKm)+'</small></span>'+
     acao("reverExtra","Editar","Pencil","text",'data-rever="'+i+'"')+
     acao("tirarExtra","Remover","Trash2","text",'data-tirar="'+i+'"')+'</div>').join("");
-  const desgaste=uso.map(([id,n])=>'<fieldset class="medicao"><legend>'+(id==="manutencao"?"Serviço de manutenção":id==="oleo"?"Óleo do motor e filtro de óleo":n)+'</legend>'+
+  const desgaste=uso.map(([id,n])=>'<fieldset class="medicao"><legend>'+n+'</legend>'+
+    (c[id+"Perfil"]?'<p class="nota">Esta estimativa antiga inclui outros serviços. Substitua pelo preço efetivamente pago por este item.</p>':"")+
     (id==="manutencao"?servico:id==="oleo"?"<p>Some o óleo e o filtro de óleo da mesma troca. Outros filtros entram separadamente.</p>":"<p>Confira a nota da troca total, parcial ou do rodízio. Se o alinhamento já estiver incluído, não o lance de novo.</p>")+'<div class="par-fonte">'+
     escolha(id+"Base","Cálculo",c[id+"Base"],{km:"Por km",ciclo:"Por troca"},"Informe a tarifa direta ou o custo e a duração de um ciclo.")+
     campo(id,"Valor (R$)",c[id],"Por km ou por troca completa, conforme a opção ao lado.")+"</div>"+
@@ -795,12 +796,13 @@ function editarEssenciais(g){
       el("previa").textContent=faltam?"Itens a conferir · "+faltam:"Custos essenciais definidos";
     },g.form?"Calcular":"Salvar alterações");
   configurarReservas(g);
+  for(const [id] of uso)el(id).addEventListener("input",()=>delete c[id+"Perfil"]);
   ligarTributos(g);
   navegarGuia(g,3);
   voltarGuia(()=>{guardarCampos(c);guardarDeslocamento(g);editarCarro(g)});
   for(const botao of editor.querySelectorAll("[data-sugestao]"))botao.onclick=()=>{
     const id=botao.dataset.sugestao;
-      el("licencaPeriodo").value="year";mostrarValor(el(id),licenca.amount);c.licencaSP="sim";
+    el("licencaPeriodo").value="year";mostrarValor(el(id),licenca.amount);c.licencaSP="sim";
     el(id).dispatchEvent(new Event("input",{bubbles:true}));el(id).focus();
   };
   for(const b of editor.querySelectorAll("[data-servico]"))b.onclick=()=>{
@@ -815,7 +817,7 @@ function editarEssenciais(g){
   const abrir=(grupo,i,s)=>{
     guardarCampos(c);guardarDeslocamento(g);
     const form=editor.querySelector("form");
-    editarItem(g.extras[i],{grupo,car:c,km:g.p.totalDistanceKm,mes:g.p.competencia,salvar:r=>{
+    editarItem(g.extras[i],{grupo,car:c,extras:g.extras,km:g.p.totalDistanceKm,mes:g.p.competencia,salvar:r=>{
       g.extras[i]=r;voltarAosCustos();
     }},grupo,s);
     voltarGuia(()=>retomarGuia(form));
@@ -846,7 +848,7 @@ function resumoVeiculo(c){
   return esc([c.modelo,regrasCarro.tipos[c.tipo],"FIPE "+moeda(c.fipe),...fontes].join(" · "));
 }
 function reverCarro(){
-  const car={...dados().veiculo,manutencaoNome:nomesPrototipo.get(dados().veiculo)};
+  const car={...dados().veiculo};
   if(car.mes!==doc.competence){delete car.fipe;delete car.consulta;limparHistorico(car)}
   editarCarro({car,extras:[],p:{competencia:doc.competence,totalDistanceKm:atual()?.totalDistanceKm||""}});
 }
@@ -858,7 +860,6 @@ function concluirGuia(g){
     delete ficha.depreciacao;delete ficha.origemDep;delete ficha.fipeAnterior;
   }
   const veiculo=Motor.configurarCarro(ficha,competencia);
-  if(veiculo)nomesPrototipo.set(veiculo,ficha.manutencaoNome);
   if(!veiculo)throw Error("Revise os dados e a competência do veículo.");
   if(!g.form){
     dados().veiculo=veiculo;

@@ -43,7 +43,7 @@ function ScenarioExpenses({ report, scenario, expenses, usageExpenses, competenc
   const draft = (contextReturn && contextId && projections[0][contextId]) || emptyMonthlyProjection;
   const {fixo:includedFixed,variavel:includedUsage,combustivel:ethanol,parcelasVeiculo}=incluirVeiculo(
     operating.veiculo,competence,draft,scenario.calendarId,budgetGroupAmount(draft,'fixed',fixed),budgetGroupAmount(draft,'usage',usage),
-    monthlySourceCost('ethanol',scenario.id,draft,operating),fixedRows);
+    monthlySourceCost('ethanol',scenario.id,draft,operating),fixedRows,usageRows);
   const includedReturn = contextReturn && { ...contextReturn, monthly: budgetGroupAmount(draft, 'returns', contextReturn.monthly) };
   const maintenance = monthlySourceCost('maintenance', scenario.id, draft, operating);
   const { arithmetic } = planningArithmetic(limits);

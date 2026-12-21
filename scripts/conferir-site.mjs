@@ -125,7 +125,7 @@ try {
   // A mesma base de regressão, com R$ 1.010 fixos e R$ 0,30/km discriminados.
   await page.fill('#fipe','50000')
   await go()
-  for(const [id,value] of Object.entries({pneus:'0,05',oleo:'0,03',manutencao:'0,22',seguro:'265'}))await page.fill('#'+id,value)
+  for(const [id,value] of Object.entries({pneus:'0,05',oleo:'0,03',manutencaoNome:'Pastilhas de freio',manutencao:'0,22',seguro:'265'}))await page.fill('#'+id,value)
   await page.selectOption('#ipvaPeriodo','na')
   await page.fill('#ipvaMotivo','Isenção no exemplo de teste')
   await page.selectOption('#licencaPeriodo','year')
@@ -163,7 +163,7 @@ try {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route)
     if(route==='custos'){
       const resumo=await page.innerText('.composicao')
-      for(const nome of ['Financiamento','Seguro','Licenciamento','Pneus','Óleo','Dízimo','Oferta','Etanol'])assert.ok(resumo.includes(nome),nome)
+      for(const nome of ['Financiamento','Seguro','Licenciamento','Pneus','Óleo do motor e filtro de óleo','Pastilhas de freio','Dízimo','Oferta','Etanol'])assert.ok(resumo.includes(nome),nome)
       assert.match(resumo,/Depreciação suspensa/)
       assert.equal(await page.locator('.rubrica [data-campo=depreciacao]').count(),0)
       const centavos=v=>Number(v.replace(/\D/g,''))
