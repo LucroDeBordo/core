@@ -334,3 +334,4 @@ Conferidos valor venal, aproximação pela FIPE, troca de incidência e edição
 ### Semáforo · FT-073
 
 O trio abre o resumo e acompanha a seleção. No Chrome, 320 e 390 px mostram os três valores sem rolagem lateral. Na simulação com 20% de km fora do cartão mudam os dois pisos, mantendo o custo por km rodado. Rejeição de 100%, sinalização de base não confirmada e ocultação dos valores ao editar foram exercitadas nas quatro larguras. O estado temporário da prévia será substituído pelo parâmetro opcional da grade no produto.
+FT-073 · As cinco referências aparecem juntas a 320 px. Conferidos pisos horários para 48 e 138 horas de conexão, estabilidade na troca da fração de km da oferta e igualdade de tela e relatório após reabertura.

@@ -123,3 +123,11 @@
 #folha .sinais { break-inside:avoid }
 #folha .trio { margin:.4rem 0 }
 #folha .trio b { font-size:1rem }
+.sinais .por-hora { display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.8rem 0 .35rem;font-size:.83rem;overflow-wrap:anywhere }
+.sinais .por-hora b { display:block;font-size:1.12rem;font-variant-numeric:tabular-nums }
+#folha .sinais small { display:block }
+@media print {
+  #folha .sinais { font-size:8pt }
+  #folha .sinais :is(.por-hora,.trio) { margin:1mm 0;font-size:8pt }
+  #folha .sinais :is(.por-hora,.trio) :is(span,b) { font-size:8pt;padding:0 }
+}
