@@ -2,9 +2,9 @@
 import {describe,expect,it} from 'vitest'
 import {newCalculationDocument,readCalculationFile,writeCalculationFile} from './arquivo'
 import {defaults} from './catalogo'
-import {hipoteseAnual,reservaMensal,carroValido,configurarCarro,previaEnergia,type Veiculo} from './veiculo'
-import {emptyMonthlyProjection} from '../components/monthly-projection'
-import {cenarios,contextos,projetar} from '../components/plan-snapshot'
+import {regrasCarro,hipoteseAnual,reservaMensal,carroValido,configurarCarro,previaEnergia,type Veiculo} from './veiculo'
+import {emptyMonthlyProjection,projectMonth,projectedKilometerCosts} from '../components/monthly-projection'
+import {cenarios,contextos,projetar,precificar} from '../components/plan-snapshot'
 
 const mes='2026-12'
 const carro:Veiculo={tipo:'combustao',modelo:'Teste',mes,fipe:'60000',fonte:'gasolina',preco:'6',rendimento:'12',
@@ -19,6 +19,49 @@ function preparar(){
     extraordinary:'0',fixedTaxes:'0',taxMode:'off',excludedGroups:{fixed:true,usage:true,returns:true}}
   return {doc,id,perfil}
 }
+describe('Referências de viabilidade · FT-074',()=>{
+  const valor=(n:number)=>({status:'ready' as const,value:{numerator:String(n),denominator:'1'}})
+  function calcular(fora?:string,meta=450,km='1000',horas=100,imposto='0'){
+    const {doc,id}=preparar()
+    const d={...doc.inputs.projectionsByContext[id],revenue:'1000',totalDistanceKm:km,taxMode:'on' as const,taxPercent:imposto}
+    const p=projectMonth(id,mes,d,valor(500),valor(400),valor(0))
+    if(p.status!=='ready')throw Error(p.reason)
+    const custos=projectedKilometerCosts(mes,d,valor(500),valor(400),valor(0),p)
+    return precificar(custos,valor(500),{...p,goal:valor(meta)},valor(horas),fora)
+  }
+  it('aplica os cinco pisos e conserva a fronteira exata entre 1,87 e 1,88',()=>{
+    const r=calcular('20')
+    expect(r).toMatchObject({adicional:'500,00',precos:{fixos:'0,50',equilibrio:'1,00',meta:'1,50',
+      semaforo:{custo:'0,90',amarelo:'1,25',verde:'1,88'}},
+      hora:{equilibrio:'10,00',receber:'15,00',lucro:'4,50',projetado:'0,00'}})
+    expect(187*800*9).toBeLessThan(1350*1000)
+    expect(188*800*9).toBeGreaterThanOrEqual(1350*1000)
+    expect(calcular().precos?.semaforo).toMatchObject({fora:undefined,verde:'1,50'})
+    expect(calcular('0').precos?.semaforo).toMatchObject({fora:'0',verde:'1,50'})
+    expect(calcular('20',450,'1000',0).hora).toBeNull()
+    expect(calcular('20',450,'0').precos).toBeNull()
+    expect(calcular('100').precos?.semaforo).toBeNull()
+    expect(calcular('0',1,'1000000').precos?.semaforo).toMatchObject({iguais:true,verde:null})
+    expect(calcular('0',450,'1000',100,'90')).toMatchObject({inviavel:true,adicional:null,hora:{receber:null}})
+  })
+  it('preserva base fiscal, rejeita adulteração e só aceita cobertura da oferta válida',()=>{
+    const {doc}=preparar()
+    const c=configurarCarro({...carro,ipvaPeriodo:'year',ipvaSP:'venal',venal:'70658',ipva:'2826,32'},mes)!
+    expect(carroValido(c,mes)).toBe(true)
+    expect(regrasCarro.custosSP.calcular('7500,125')).toBe('300,01')
+    expect(carroValido({...c,venal:'70659'},mes)).toBe(false)
+    expect(carroValido({...c,ipvaSP:'fipe'},mes)).toBe(false)
+    expect(configurarCarro(c,'2027-01')).toBeNull()
+    const grid={...defaults(),kmFora:'20'}
+    const meta={calculationId:doc.calculationId,competence:mes,exportedAt:new Date().toISOString()}
+    const salvo=writeCalculationFile({...doc.inputs,grid,veiculo:c},meta)
+    if(salvo.status!=='ready')throw Error(salvo.reason)
+    expect(readCalculationFile(salvo.text)).toMatchObject({status:'preview',inputs:{veiculo:c,grid}})
+    for(const kmFora of ['100','-1','',null,10,'NaN','0.4']){
+      expect(readCalculationFile(JSON.stringify({...JSON.parse(salvo.text),grid:{...grid,kmFora}})).status).toBe('unavailable')
+    }
+  })
+})
 describe('Condições da criação guiada',()=>{
   it.each(['preco','rendimento','fipe','pneus','pneusKm','oleo','manutencao','seguro','licenca'])('bloqueia %s ausente, inválido ou zerado',id=>{
     for(const valor of ['',undefined,null,0,'0','0,00','-1','NaN','1e5','1.2',{},false]){

@@ -650,13 +650,7 @@ function validarReservas(g){
   }
 }
 /** FT-073 · O valor fiscal anual tem precedência sobre a referência mensal. */
-const custosSP={
-  taxa:"4",ano:"2026",
-  fonte:"https://www.bibliotecajuridica.sp.gov.br/ipva-2026-veja-datas-de-pagamento-e-como-obter-desconto/",
-  seguro:"https://www.vivaxcorretora.com/quanto-custa-seguro-motorista-aplicativo",
-  faixa:["2800","8000"],
-  calcular:base=>regrasCarro.positivo(base)?(numero(base)*0.04).toFixed(2).replace(".",","):""
-};
+const custosSP=regrasCarro.custosSP;
 function prepararTributos(g){
   const c=g.car,licenca=regrasCarro.licenciamento;
   const vigente=g.p.competencia.startsWith(custosSP.ano+"-");
@@ -858,6 +852,8 @@ function concluirGuia(g){
     doc.competence=competencia;
     const x=dados();
     x.grid=Motor.defaults();
+    const fora=fracaoFora();
+    if(fora)x.grid.kmFora=fora;
     if(referencia?.month===competencia)x.grid.salary=referencia;
     carregarGrade();
     el("horas").selectedIndex=Number(el("jornadaNova").value);
@@ -894,7 +890,6 @@ function concluirGuia(g){
     if(arquivo.status!=="ready")throw Error(arquivo.reason);
     const gradeCalculada=Motor.cenarios.map((_,p)=>matriz(doc,p));
     for(const calculo of gradeCalculada.flat(2))if(calculo.status!=="ready")throw Error(calculo.reason);
-    foraEstudo=fracaoFora();
     usarResultados(gradeCalculada);
   }catch(e){
     doc=anterior;carregarGrade();

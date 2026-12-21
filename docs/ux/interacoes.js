@@ -85,7 +85,7 @@ function usarResultados(gradeCompleta){
 function semaforo(d,papel=false){
   const r=d.precos?.semaforo,h=d.hora;
   if(pendente&&!papel)return '<div class="sinais">Recalcule antes de configurar o semáforo.</div>';
-  const base=r?.fora?`Pisos por km da oferta · ${esc(r.fora)}% dos km fora do cartão`:"Por km total · confirme a distância antes de transferir";
+  const base=r?.iguais?"Faixas indistinguíveis em centavos. Revise a meta.":d.inviavel?"Deduções consomem o repasse. Reveja os percentuais.":r?.fora?`Custo por km rodado · pisos por km da oferta · ${esc(r.fora)}% dos km fora do cartão`:"Por km total · confirme a distância antes de transferir";
   const conteudo=!r?"Faixas indisponíveis. Confira distância, meta, deduções e precisão das faixas.":
     `<div class="trio"><span>Custo/km<b>${reais(r.custo)}</b></span><span>Amarelo/km<b>${reais(r.amarelo)}</b></span><span>Verde/km<b>${reais(r.verde)}</b></span></div>
       <small>${base}</small>`;
@@ -181,10 +181,8 @@ function veiculo() {
 function diferenca(d){
   if(d.status!=="ready"||d.sinal==null)return "Dados pendentes";
   if(d.sinal>=0)return "Meta atingida";
-  const v=d.projection.value,g=v.remainingRevenueFactor;
-  if(BigInt(g.numerator)<=0n)return "Aumentar o repasse não resolve";
-  const x=d.projection.gap.value;
-  return "+"+moeda(Math.ceil(-100*Number(x.numerator)*Number(g.denominator)/(Number(x.denominator)*Number(g.numerator)))/100);
+  if(d.inviavel)return "Aumentar o repasse não resolve";
+  return d.adicional?"+"+reais(d.adicional):"Dados pendentes";
 }
 function diagnostico(d){
   const alvo=objetivo(),ajuste=diferenca(d);

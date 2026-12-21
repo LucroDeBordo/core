@@ -8,7 +8,7 @@ import * as v from 'valibot'
 import {defaults,hIds,gIds,type Grid} from './catalogo'
 import {INITIAL_SCENARIOS,INITIAL_EVALUATION_CONTEXTS} from '../domain/initial-scenarios'
 export * from '../calculation-file'
-import {carroValido} from './veiculo'
+import {carroValido,regrasCarro} from './veiculo'
 const comVeiculo='planejador-veiculo-1'
 const kind='planejador-cenarios-1'
 const fail=()=>({status:'unavailable',reason:'Confira versão, jornadas, metas e vínculos do documento. O cálculo atual foi preservado.'} as const)
@@ -17,7 +17,8 @@ const axis=(ids:string[],hours:boolean)=>v.pipe(v.array(v.strictObject({
     v.check(x=>Number(x.toFixed(2))===x&&(!hours||x!==3)))
 })),v.minLength(1),v.maxLength(ids.length),v.check(rows=>new Set(rows.map(x=>x.id)).size===rows.length&&new Set(rows.map(x=>x.value)).size===rows.length))
 const decimal=v.pipe(v.string(),v.regex(/^\d{1,8}(,\d{1,2})?$/),v.check(x=>Number(x.replace(',','.'))>0))
-const schema=v.strictObject({hours:axis(hIds,true),goals:axis(gIds,false),
+const schema=v.strictObject({kmFora:v.optional(v.pipe(v.string(),v.check(regrasCarro.kmForaValido))),
+  hours:axis(hIds,true),goals:axis(gIds,false),
   cycle:v.union([v.strictObject({km:v.literal(''),minutes:v.literal('')}),v.strictObject({km:decimal,minutes:decimal})]),
   salary:v.union([v.strictObject({month:v.literal('2026'),amount:v.literal('1621.00'),checked:v.literal('')}),
     v.strictObject({month:v.pipe(v.string(),v.regex(/^\d{4}-(0[1-9]|1[0-2])$/)),amount:v.pipe(v.string(),v.regex(/^[1-9]\d{0,7}(\.\d{1,2})?$/)),checked:v.pipe(v.string(),v.isoTimestamp())})])})

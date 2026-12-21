@@ -22,3 +22,8 @@ FT-073 verificada, quatro fluxos completos e 33 testes aprovados com as cinco re
 Reabertura pela [comparação e ajustes no relatório](../../requests/FT-072/adendo-07.md) SHA-256 E4526214FB7FFD5A734307285EDA8EA43AD6617E70F66B24F2F483B5E6F49ACD. Validar diagnóstico econômico e apresentação impressa de cenários antes do produto.
 FT-072 consolidada em cenarios, item 5. Requisitos condicionais de ajuste com viabilidade comercial explicitamente separada e relatório sem edição.
 FT-073 verificada. Quatro sínteses de uma página em A4 e matriz de ajustes para a meta. Transferir o repasse condicional para o motor exato em FT-074.
+
+FT-074 implementada e verificada. Cálculo por todas as jornadas, perfis e metas em um clique, cinco referências, média de km de oferta ajustável, sugestão fiscal rastreável e análise da meta com adicional condicional. Cálculo local e aceite essencial mantidos. Validações em 21/12/2026
+- npm run check, npm run lint, npm test com 934 testes em 136 arquivos, npm run agent:verify, npm run build e node scripts/verify-dist.mjs com seis recursos. O Vite alerta para o tamanho do pacote principal.
+- node docs/ux/criacao.mjs nos quatro tipos e larguras e 33 testes do estudo. Confirmados os cinco valores no relatório, edição do valor venal, reabertura, troca de incidência, cálculos sem cobertura presumida e precisão do centavo.
+- node scripts/conferir-site.mjs --parallelum no build, em 390, 768 e 1366 px. Consulta real por catálogo e código, retorno manual preservado, R$ 288,82, R$ 938,24, R$ 1.587,65 e R$ 2.237,06 nas quatro jornadas. Sínteses de uma página A4. A equivalência comercial continua dependente de demanda comprovada.

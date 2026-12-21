@@ -73,3 +73,85 @@
 #retornoFipe > * { min-width:0; max-width:100% }
 #reservaResumo, #voltaResumo { display:block; margin-block:.55rem; line-height:1.45; color:var(--main); overflow-wrap:anywhere }
 #reservaGrupo, #retornoGrupo { margin-bottom:1rem }
+/* FT-073 · uma via de identificação de cada vez. */
+#editor .via-veiculo {
+  border:1px solid var(--line); border-radius:1.1rem; margin:.2rem 0 1rem;
+  padding:clamp(.58rem,3cqi,1rem); background:color-mix(in srgb,var(--mint) 28%,var(--paper));
+}
+#editor .via-veiculo h3 { display:flex; align-items:center; gap:.55rem; margin:0 0 .85rem; color:var(--main) }
+#editor .via-veiculo .vias { display:grid; grid-template-columns:1fr 1.6fr 1.1fr; gap:.14rem; border-radius:.85rem; padding:.23rem; background:var(--bg) }
+#editor .vias button { color:var(--sub); background:none; border:0; border-radius:.7rem; padding:.36rem .16rem; font-size:.85rem; line-height:1.15; overflow-wrap:normal; min-height:2.8rem; font-weight:630 }
+#editor .vias button[aria-selected=true] { background:var(--main); color:var(--on-main); box-shadow:0 2px 5px var(--depth) }
+#editor .via-veiculo [role=tabpanel] { margin-top:.65rem }
+#editor .via-veiculo [hidden], #editor form:has([data-etapa]) #mudanca, #editor .advanced[hidden] { display:none }
+#editor .via-veiculo .campo { margin:0 }
+#editor .via-veiculo .secondary { width:100%; justify-content:center }
+#editor #origemFipe:not([hidden]) { padding:.6rem .15rem 0; line-height:1.45; color:var(--main); font-weight:600 }
+#editor #retornoFipe:empty { display:none }
+#editor form:has([data-etapa]) .passos-guia { justify-content:space-between; align-items:center; gap:.18rem; margin:0 0 .65rem }
+#editor .passos-guia li:not(:last-child) { flex:auto }
+#editor .passos-guia li:not(:last-child)::after { content:""; flex:auto; height:1px; background:var(--line) }
+#editor .passos-guia button:not(:disabled) { text-decoration:none }
+#editor .passos-guia button:not(:disabled):hover { text-decoration:underline }
+#editor .ritmo-turno { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.3rem; font-variant-numeric:tabular-nums; border-bottom:1px solid var(--line); padding:.75rem .45rem }
+#editor .ritmo-turno span { color:var(--sub); font-size:.85rem }
+#editor .ritmo-turno[aria-current] { color:var(--main); background:var(--mint); border-radius:.6rem }
+#editor .custo-nota { line-height:1.45; font-size:.86rem }
+#editor input.monetario { font-variant-numeric:tabular-nums; text-align:right; padding-right:.9rem; font-weight:620 }
+#editor form:has([data-etapa]) .campo { margin-bottom:.45rem }
+#editor .via-veiculo .wage-edit { min-height:2.25rem; margin:0 }
+@container (max-width:18rem) { #editor .vias button { font-size:.77rem } }
+.matrix .precos { grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(max(6.3rem,18%),100%),1fr));gap:.55rem .4rem;line-height:1.35 }
+.matrix .precos span { color:var(--sub);font-size:.78rem;overflow-wrap:anywhere }
+.matrix .precos b { color:var(--ink);font-size:.94rem;display:block;font-variant-numeric:tabular-nums }
+.matrix .precos .diagnostico { grid-column:1/-1;font-weight:600;color:var(--ink) }
+.matrix .precos .good { color:var(--main) }
+.matrix .precos .bad { color:var(--warn) }
+@media(max-width:440px){
+  .matrix .precos { grid-template-columns:1fr 1fr }
+  .matrix .precos span:nth-child(4) { grid-column:1/-1 }
+}
+.hero .sinais { padding:1.25rem clamp(.85rem,3vw,2rem) .45rem; border-bottom:1px solid var(--glass) }
+.sinais .trio { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:.8rem 0 .55rem }
+.sinais .trio span { display:block;font-size:clamp(.75rem,2.8vw,.9rem);overflow-wrap:anywhere;border-top:3px solid currentColor;padding-top:.45rem }
+.hero .trio span:nth-child(2) { color:#ffe289 }
+.hero .trio span:nth-child(3) { color:#82f4bd }
+.sinais .trio b { display:block;margin-top:.24rem; font-size:clamp(.95rem,3.9vw,1.48rem);font-variant-numeric:tabular-nums }
+.hero .sinais :is(small,p) { display:block;color:var(--hero-light);font-size:.84rem;line-height:1.45 }
+.hero .sinais .text,.hero .sinais summary { min-height:2.6rem;color:var(--hero-icon);font-size:.87rem }
+.hero .sinais details { border-color:var(--glass) }
+#folha .sinais { break-inside:avoid }
+#folha .trio { margin:.4rem 0 }
+#folha .trio b { font-size:1rem }
+.sinais .por-hora { display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.8rem 0 .35rem;font-size:.83rem;overflow-wrap:anywhere }
+.sinais .por-hora b { display:block;font-size:1.12rem;font-variant-numeric:tabular-nums }
+#folha .sinais small { display:block }
+@media print {
+  #folha .sinais { font-size:8pt }
+  #folha .sinais :is(.por-hora,.trio) { margin:1mm 0;font-size:8pt }
+  #folha .sinais :is(.por-hora,.trio) :is(span,b) { font-size:8pt;padding:0 }
+}
+#folha .ajustes :is(td,th) { white-space:normal;overflow-wrap:anywhere }
+#folha .ajustes table { width:100%;table-layout:fixed }
+#folha .ajustes tr { break-inside:avoid }
+#folha .deficit { border-left:3px solid var(--warn);padding-inline:.6rem }
+@media print, screen and (min-width:56rem) {
+  #folha .sinais { display:grid;grid-template-columns:3fr 2fr;gap:.1rem 1rem;align-items:start }
+  #folha .sinais>b { grid-column:1/-1 }
+  #folha .sinais .por-hora { grid-area:2/2;border-top:3px solid currentColor;padding-top:.45rem }
+  #folha .sinais small:last-child { grid-column:1/-1 }
+}
+@media print {
+  #folha .sinais .por-hora { padding-top:0 }
+  #folha .sinais .trio b { margin:0 }
+  #folha .sinais { gap:0 2mm;line-height:1.12 }
+  #folha .ajustes h3 { break-after:avoid }
+  #folha .sheet-grid { margin:1.5mm 0 }
+  #folha .sheet-grid>table :is(th,td) { padding:.61mm 0 }
+  #folha .result { margin:1mm 0;padding:.75mm 1mm }
+  #folha .ride-guide .comparison { margin-top:1.5mm }
+  #folha>p { line-height:1.18;margin:.75mm 0 }
+  #folha .note { padding-top:1mm }
+  #folha .ride-guide .comparison :is(th,td) { padding:.55mm 0 }
+  #folha .levels p { margin:.7mm 0 }
+}

@@ -21,7 +21,7 @@ export const defaults=()=>({
   goals:[15,100,200].map((value,i)=>({id:gIds[i],value})),
   cycle:{km:'',minutes:''}, salary:{amount:'1621.00',month:'2026',checked:''}
 })
-export type Grid=ReturnType<typeof defaults>
+export type Grid=ReturnType<typeof defaults>&{kmFora?:string}
 export const label=(pct:number)=>String(pct).replace('.',',')+'% · '+new Decimal(pct).div(100).toString().replace('.',',')+'S'
 export const INITIAL_WORK_SCHEDULES:WorkSchedule[]=[]
 export const INITIAL_FINANCIAL_OBJECTIVES:FinancialObjective[]=[]

@@ -7,7 +7,7 @@ import {formatAmount} from '../components/format-amount'
 import type {FixedExpenseDraft} from '../components/fixed-expense-row'
 import {monthlyFixedExpenseSubtotal} from '../components/fixed-expenses'
 import {INITIAL_VEHICLES,INITIAL_PROFILE_REFERENCES,MAINTENANCE_RATE_REFERENCES,type InitialProfileId} from '../domain/defaults'
-import {licensingReference} from '../components/fixed-expense-references'
+import {ipvaReference,licensingReference} from '../components/fixed-expense-references'
 
 export type Veiculo=Record<string,string>
 export const limites={maxInputLength:maxSimulationTextLength,maxDigits:256}
@@ -22,12 +22,24 @@ const desgaste={pneus:'Pneus',oleo:'Óleo e filtros do motor',manutencao:'Demais
 /** Mesmos domínios do painel mensal. Sem teto de preço, taxa fiscal ou consumo presumido. */
 export const regrasCarro={
   depreciacaoPadrao:'5',
+  kmForaValido:(v:string)=>typeof v==='string'&&v.length<=maxSimulationTextLength&&
+    /^\d+(,\d{1,6})?$/.test(v)&&Number(v.replace(',','.'))<100,
   taxaAnual:(v:string)=>typeof v==='string'&&v.length<=maxSimulationTextLength&&/^\d+(,\d{1,6})?$/.test(v)&&Number(v.replace(',','.'))<=100,
   prestacao:(linhas:readonly (FixedExpenseDraft & {archived?:boolean})[])=>linhas.some(r=>r.enabled&&!r.archived&&
     (r.category==='financing'||r.name.trim().toLowerCase()==='financiamento')),
   referencia:INITIAL_VEHICLES[0].name,
   perfis:INITIAL_PROFILE_REFERENCES,
   licenciamento:licensingReference,
+  custosSP:{
+    ano:ipvaReference.year,taxa:ipvaReference.rate,fonte:ipvaReference.rateSource,
+    seguro:'https://www.vivaxcorretora.com/quanto-custa-seguro-motorista-aplicativo',
+    faixa:['2800','8000'],
+    calcular(base:string):string{
+      if(!regrasCarro.positivo(base))return ''
+      const ipva=dividir(vezes(valor(base),valor(ipvaReference.rate)),valor('100'))
+      return ipva.status==='ready'?formatAmount(ipva.value,2).replaceAll('.',''):''
+    },
+  },
   categoriasAtendidas:['fuel','insurance','ipva','licensing','oil-service','tires-alignment'],
   referenciaKm:(id:string,perfil:InitialProfileId)=>{
     if(!INITIAL_PROFILE_REFERENCES.some(p=>p.id===perfil))return undefined
@@ -101,6 +113,13 @@ export function configurarCarro(c:Veiculo,mes:string):Veiculo|null{
     if(!['month','year','na'].includes(periodo)||!(periodo==='na'?texto(c[key]):positivo(c[key])))return null
     v[id+'Periodo']=periodo
     v[key]=c[key]
+  }
+  if(c.ipvaSP){
+    const origem=c.ipvaSP
+    if(!['venal','fipe'].includes(origem)||!mes.startsWith(ipvaReference.year+'-')||
+      v.ipvaPeriodo!=='year'||v.ipva!==regrasCarro.custosSP.calcular(origem==='venal'?c.venal:v.fipe))return null
+    v.ipvaSP=origem
+    if(origem==='venal')v.venal=c.venal
   }
   if(c.licencaSP==='sim'&&mes.startsWith(licensingReference.year+'-')&&v.licencaPeriodo==='year'&&
     v.licenca===licensingReference.amount)v.licencaSP='sim'
