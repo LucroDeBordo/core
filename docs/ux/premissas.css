@@ -131,3 +131,22 @@
   #folha .sinais :is(.por-hora,.trio) { margin:1mm 0;font-size:8pt }
   #folha .sinais :is(.por-hora,.trio) :is(span,b) { font-size:8pt;padding:0 }
 }
+#folha .ajustes :is(td,th) { white-space:normal;overflow-wrap:anywhere }
+#folha .ajustes table { width:100%;table-layout:fixed }
+#folha .ajustes tr { break-inside:avoid }
+#folha .deficit { border-left:3px solid var(--warn);padding-inline:.6rem }
+@media print, screen and (min-width:56rem) {
+  #folha .sinais { display:grid;grid-template-columns:3fr 2fr;gap:.1rem 1rem;align-items:start }
+  #folha .sinais>b { grid-column:1/-1 }
+  #folha .sinais .por-hora { grid-area:2/2;border-top:3px solid currentColor;padding-top:.45rem }
+  #folha .sinais small:last-child { grid-column:1/-1 }
+}
+@media print {
+  #folha .sinais .por-hora { padding-top:0 }
+  #folha .sinais .trio b { margin:0 }
+  #folha .sinais { gap:0 2mm;line-height:1.12 }
+  #folha .ajustes h3 { break-after:avoid }
+  #folha .sheet-grid { margin:2mm 0 }
+  #folha .ride-guide .comparison :is(th,td) { padding:.55mm 0 }
+  #folha .levels p { margin:.7mm 0 }
+}

@@ -21,3 +21,4 @@ FT-072 concluída após consolidação. Abertura do RCF, escopo do §9 e matriz 
 FT-073 verificada, quatro fluxos completos e 33 testes aprovados com as cinco referências. A incidência de distância não afeta os valores por hora. Retomar integração FT-074.
 Reabertura pela [comparação e ajustes no relatório](../../requests/FT-072/adendo-07.md) SHA-256 E4526214FB7FFD5A734307285EDA8EA43AD6617E70F66B24F2F483B5E6F49ACD. Validar diagnóstico econômico e apresentação impressa de cenários antes do produto.
 FT-072 consolidada em cenarios, item 5. Requisitos condicionais de ajuste com viabilidade comercial explicitamente separada e relatório sem edição.
+FT-073 verificada. Quatro sínteses de uma página em A4 e matriz de ajustes para a meta. Transferir o repasse condicional para o motor exato em FT-074.

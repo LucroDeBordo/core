@@ -2,7 +2,7 @@
 "use strict";
 const el = id => document.getElementById(id);
 const icone = Motor.icone;
-const destinos = {resumo:"Viabilidade do negócio", jornadas:"Comparar jornadas", custos:"Custos do mês", relatorio:"Relatório mensal"};
+const destinos = {resumo:"Viabilidade do negócio", jornadas:"Comparar jornadas", custos:"Custos do mês", relatorio:"Relatório de viabilidade"};
 const destino = () => Object.hasOwn(destinos,location.hash.slice(1)) ? location.hash.slice(1) : "resumo";
 let grade=Motor.defaults();
 grade.cycle={km:"10",minutes:"30"};
@@ -82,36 +82,17 @@ function usarResultados(gradeCompleta){
   pendente=false;
 }
 /** Mantém os números essenciais à vista, reservando a ajuda para a definição. */
-let foraEstudo="";
-function faixaOferta(d){
-  const k=numero(atual().totalDistanceKm), v=d.projection.value;
-  const num=x=>Number(x.numerator)/Number(x.denominator);
-  const op=num(v.operatingCost),g=num(v.remainingRevenueFactor);
-  const divisor=k*(1-numero(foraEstudo)/100);
-  if(!(k>0&&g>0&&divisor>0)||d.meta==null)return null;
-  const piso=m=>Math.ceil((op+num(v.pledgeFixed)+m)*100/(g*divisor))/100;
-  const a=piso(0),b=piso(num(d.projection.goal.value));
-  return {custo:moeda(op/k),amarelo:moeda(a),verde:moeda(b),valido:a<b,fora:foraEstudo};
-}
-function referenciasHora(d){
-  const w=atual()?.week,h=w?Motor.contarSemana(w).efetivos*grade.hours[jornada()].value:0;
-  const v=d.projection.value,num=x=>Number(x.numerator)/Number(x.denominator);
-  const g=num(v.remainingRevenueFactor),base=num(v.operatingCost)+num(v.pledgeFixed);
-  if(!(h>0&&g>0)||d.meta==null)return null;
-  const m=num(d.projection.goal.value),up=x=>moeda(Math.ceil(x*100/h)/100);
-  return {receber:up((base+m)/g),lucro:up(m),equilibrio:up(base/g),projetado:moeda(num(v.netProfit)/h)};
-}
 function semaforo(d,papel=false){
-  const r=faixaOferta(d),h=referenciasHora(d);
+  const r=d.precos?.semaforo,h=d.hora;
   if(pendente&&!papel)return '<div class="sinais">Recalcule antes de configurar o semáforo.</div>';
   const base=r?.fora?`Pisos por km da oferta · ${esc(r.fora)}% dos km fora do cartão`:"Por km total · confirme a distância antes de transferir";
-  const conteudo=!r?.valido?"Faixas indisponíveis. Confira distância, meta, deduções e precisão das faixas.":
-    `<div class="trio"><span>Custo/km<b>${r.custo}</b></span><span>Amarelo/km<b>${r.amarelo}</b></span><span>Verde/km<b>${r.verde}</b></span></div>
+  const conteudo=!r?"Faixas indisponíveis. Confira distância, meta, deduções e precisão das faixas.":
+    `<div class="trio"><span>Custo/km<b>${reais(r.custo)}</b></span><span>Amarelo/km<b>${reais(r.amarelo)}</b></span><span>Verde/km<b>${reais(r.verde)}</b></span></div>
       <small>${base}</small>`;
   return `<div class="sinais"><b>Referências para o semáforo</b>${conteudo}
-    <div class="por-hora"><span>Receber no mínimo/h<b>${h?.receber??"Pendente"}</b></span><span>Lucro mínimo/h<b>${h?.lucro??"Pendente"}</b></span></div>
+    <div class="por-hora"><span>Receber no mínimo/h<b>${reais(h?.receber)}</b></span><span>Lucro mínimo/h<b>${reais(h?.lucro)}</b></span></div>
     <small>Por hora conectada · meta ${Motor.label(grade.goals[objetivo()].value)}</small>
-    <small>Equilíbrio ${h?.equilibrio??"pendente"}/h · Lucro projetado ${h?.projetado??"pendente"}/h</small>
+    <small>Equilíbrio ${reais(h?.equilibrio)}/h · Lucro projetado ${reais(h?.projetado)}/h</small>
     ${papel?"":acao("baseCartao","Ajustar km da oferta","Pencil","text")}
     ${papel?"":'<details><summary>Como usar os valores</summary><p>Custo operacional por km rodado, incluindo fixos e uso. Confira a composição no veículo ativo. O amarelo começa no equilíbrio e o verde na meta. Os dois pisos já consideram as deduções.</p><p>Se o aplicativo contar só embarque e viagem, ajuste os km fora da oferta. O mínimo a receber cobre custos e lucro da meta. A hora conectada inclui espera e reposicionamento e pode diferir do tempo anunciado. Compare também nota, região e demanda. As médias orientam a configuração manual e não garantem o resultado de cada corrida.</p></details>'}</div>`;
 }
@@ -139,18 +120,16 @@ function destaque(d) {
 }
 
 
-function precos(d,j){
+function precos(d){
   if(d.status!=="ready")return "";
-  const k=Number(dados().projectionsByContext[contexto(j)].totalDistanceKm.replace(",","."));
-  if(!(k>0))return '<span class="precos">Sem distância para rateio</span>';
-  const v=d.projection.value,num=x=>Number(x.numerator)/Number(x.denominator);
-  const g=num(v.remainingRevenueFactor),a=num(v.operatingCost)+num(v.pledgeFixed);
-  const piso=x=>g>0?moeda(Math.ceil(x*100/(g*k))/100):"Inviável";
-  const rotulo=num(v.netProfit)<0?"Prejuízo":d.sinal==null?"Meta pendente":d.sinal<0?"Cobre custos · abaixo da meta":"Meta atingida";
-  return `<span class="precos"><span class="diagnostico ${num(v.netProfit)<0?"bad":d.sinal>=0?"good":""}">${k.toLocaleString("pt-BR")} km · ${rotulo}</span>
-    <span>Fixos/km<b>${moeda(numero(d.parcelas[1])/k)}</b></span><span>Custo/km<b>${moeda(num(v.plannedTotalCost)/k)}</b></span>
-    <span>Repasse/km<b>${moeda(num(v.revenue)/k)}</b></span><span>Equilíbrio/km<b>${piso(a)}</b></span>
-    <span>Meta/km<b>${d.meta==null?"Pendente":piso(a+num(d.projection.goal.value))}</b></span></span>`;
+  const p=d.precos;
+  if(!p)return '<span class="precos">Sem distância válida para rateio</span>';
+  const rotulo=p.prejuizo?"Prejuízo":d.sinal==null?"Meta pendente":d.sinal<0?"Cobre custos · abaixo da meta":"Meta atingida";
+  const piso=x=>x==="Inviável"?x:reais(x);
+  return `<span class="precos"><span class="diagnostico ${p.prejuizo?"bad":d.sinal!=null&&d.sinal>=0?"good":""}">${p.km} km · ${rotulo}</span>
+    <span>Fixos/km<b>${reais(p.fixos)}</b></span><span>Total/km<b>${reais(p.custo)}</b></span>
+    <span>Repasse/km<b>${reais(p.repasse)}</b></span><span>Equilíbrio/km<b>${piso(p.equilibrio)}</b></span>
+    <span>Meta/km<b>${piso(p.meta)}</b></span></span>`;
 }
 /** Compara cada objetivo com sua própria projeção, inclusive se faltar um dos pares. */
 function comparacao(lista, resumo) {
@@ -162,7 +141,7 @@ function comparacao(lista, resumo) {
     ${lista.map((par,j)=>`<button class="matrix" data-choice="${j}" aria-pressed="${j===jornada()}">
       <b>${icone(j===jornada()?"CircleCheck":"Clock3")}${duracao(grade.hours[j])} h/dia${origemDaJornada(j)}</b>
       <strong><small>Lucro líquido</small>${reais(par[objetivo()].lucro)}</strong>
-      ${precos(par[objetivo()],j)}
+      ${precos(par[objetivo()])}
       ${resumo?"":resumoDeducoes(par[objetivo()],j)}<span class="goal-list">${par.map((r,i)=>`<span class="${r.saldo==null?"":r.sinal>=0?"good":"bad"}"><small>${Motor.label(grade.goals[i].value)}</small>${r.status==="ready"?situacao(r.saldo,r.sinal):"Sem dados"}</span>`).join("")}</span>
     </button>`).join("")}
     ${resumo?"":"<p>Selecione uma jornada para explorar os custos. Com os mesmos dados, os perfis dão o mesmo resultado. Altere as premissas de um perfil para testar outra hipótese.</p>"}</section>`;
@@ -199,20 +178,45 @@ function veiculo() {
   return `<section class="card vehicle"><div class="row"><h2>${icone("CarFront")}Veículo e consumo</h2>
     ${acao("veiculo","Editar","Pencil","text")}</div><p>${c?resumoVeiculo(c):`Etanol · ${esc(e.price||"—")} R$/L · ${esc(e.efficiency||"—")} km/L`}</p>${c?acao("essenciais","Revisar custos essenciais","ShieldCheck","text"):""}</section>`;
 }
+function diferenca(d){
+  if(d.status!=="ready"||d.sinal==null)return "Dados pendentes";
+  if(d.sinal>=0)return "Meta atingida";
+  const v=d.projection.value,g=v.remainingRevenueFactor;
+  if(BigInt(g.numerator)<=0n)return "Aumentar o repasse não resolve";
+  const x=d.projection.gap.value;
+  return "+"+moeda(Math.ceil(-100*Number(x.numerator)*Number(g.denominator)/(Number(x.denominator)*Number(g.numerator)))/100);
+}
+function diagnostico(d){
+  const alvo=objetivo(),ajuste=diferenca(d);
+  const alternativas=grade.hours.filter((_,i)=>resultados[i][alvo].sinal!=null&&resultados[i][alvo].sinal>=0);
+  const opcoes=alternativas.length?"Alcançam a meta neste perfil sob as premissas · "+alternativas.map(h=>duracao(h)+" h/d").join(", "):
+    "Nenhuma jornada calculada neste perfil demonstra atingir a meta.";
+  const resumo=d.sinal<0?`<p class="deficit"><b>${ajuste.startsWith("+")?"Repasse mensal necessário além do previsto · ":""}${ajuste}</b>. ${opcoes} Confirme preço e demanda antes de mudar a jornada.</p>`:"";
+  if(!analitico)return resumo;
+  return resumo+`<section class="ajustes"><h3>Ajustes para a meta de ${reais(d.meta)}</h3>
+    <p>O adicional mensal cobre a falta de lucro após deduções, mantendo horas, km e custos operacionais. A venda nesse preço e o volume de corridas dependem da demanda. Se o ritmo mudar, recalcule.</p>
+    <table><thead><tr><th>Perfil e jornada</th><th>Lucro projetado</th><th>Repasse adicional</th></tr></thead><tbody>
+    ${porPerfil.map((lista,p)=>lista.map((par,j)=>{
+      const r=par[alvo];
+      return `<tr><th scope="row">${esc(Motor.cenarios[p].name)} · ${duracao(grade.hours[j])} h/d</th><td>${reais(r.lucro)}</td><td>${diferenca(r)}</td></tr>`;
+    }).join("")).join("")}</tbody></table></section>`;
+}
 /** Composição impressa a partir do resultado confirmado, sem campos interativos. */
 function relatorio(d) {
   const x=atual(),e=dados().fuel.ethanol;
   const linhas=parcelas(d);
   const extras=x.excludedGroups?.extraordinary?{}:x.extraordinaryByMonth?.[doc.competence]||{};
   return `<div class="letterhead">${icone("Dobra")}Lucro de Bordo <small>${origem} · ${mes()}</small></div>
-    <h2>Orçamento mensal</h2><p>${resumoContexto()} · S = ${moeda(grade.salary.amount)} (${grade.salary.month})</p>
+    <h2>Viabilidade do negócio</h2><p>${resumoContexto()} · S = ${moeda(grade.salary.amount)} (${grade.salary.month})</p>
     <div class="result">Lucro líquido projetado <strong>${reais(d.lucro)}</strong></div>
     <p>${d.margem==null?"Margem indefinida":'Margem de '+d.margem+'%'} sobre o repasse projetado ao motorista. ${analitico?"Meta · "+reais(d.meta)+" · "+situacao(d.saldo,d.sinal):""}</p>
+    ${semaforo(d,true)}
     <div class="sheet-grid"><table><caption>Composição do resultado</caption><thead><tr><th>Item</th><th>Valor mensal</th></tr></thead>
       <tbody><tr><th scope="row">Repasse projetado</th><td>${reais(d.receita)}</td></tr>
       ${linhas.filter(r=>r.incluida).map(r=>`<tr><th scope="row">${r.nome}</th><td>${reais(r.valor)}</td></tr>`).join("")}
       <tr><th scope="row">Total de deduções</th><td>${reais(d.total)}</td></tr></tbody></table>
-    <div>${semaforo(d,true)}<div id="limites-corrida"></div></div></div>
+    <div id="limites-corrida"></div></div>
+    ${diagnostico(d)}
     <h3>Premissas da simulação</h3>${x.week?"<p>"+textoSemana(x.week,grade.hours[jornada()].value)+" · Projeção baseada em "+x.week.basis.count+" dias.</p>":""}<p>${esc(x.assumption)} · ${esc(x.totalDistanceKm||"—")} km no mês.</p>
     ${dados().veiculo?"<p>"+resumoVeiculo(dados().veiculo)+"</p>":x.sources?.ethanol?.enabled?`<p>Etanol a ${esc(e.price)} R$/L · Consumo de ${esc(e.efficiency)} km/L.</p>`:""}
     ${Object.entries(extras).filter(([,a])=>a.enabled).map(([key,a])=>`<p>${Motor.extraordinaryLabels[key]} · ${esc(a.basis)} · R$ ${esc(a.amount)} previstos, R$ ${esc(a.covered)} cobertos · adicional ${reais(Motor.exibir(Motor.extraordinaryItemCost(key,a)))}.</p>`).join("")}
