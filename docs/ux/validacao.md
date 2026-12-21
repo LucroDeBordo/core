@@ -330,3 +330,7 @@ O Chrome percorreu as quatro motorizações em 320, 390, 768 e 1366 px, com tema
 O preenchimento do veículo usa uma via por vez. A [orientação de abas do W3C](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) fundamenta as setas e o foco. Avaliados [IMask](https://imask.js.org/guide.html) e [AutoNumeric](https://docs.autonumeric.org/) para números. O editor nativo já controla precisão e vírgula explícita. Estender a entrada em centavos preserva colagem, correção e a mesma leitura no arquivo, sem manter um segundo analisador. A busca usa o catálogo Parallelum já adotado.
 
 Conferidos valor venal, aproximação pela FIPE, troca de incidência e edição manual. Referências de [IPVA](https://www.bibliotecajuridica.sp.gov.br/ipva-2026-veja-datas-de-pagamento-e-como-obter-desconto/) e [licenciamento](https://www.bibliotecajuridica.sp.gov.br/licenciamento-2026-ja-esta-disponivel-em-sp-pagamento-antecipado-evita-pendencias/) restritas à hipótese paulista de 2026. A [faixa de seguro](https://www.vivaxcorretora.com/quanto-custa-seguro-motorista-aplicativo) orienta a pesquisa de cotação e não preenche um prêmio fictício.
+
+### Semáforo · FT-073
+
+O trio abre o resumo e acompanha a seleção. No Chrome, 320 e 390 px mostram os três valores sem rolagem lateral. Na simulação com 20% de km fora do cartão mudam os dois pisos, mantendo o custo por km rodado. Rejeição de 100%, sinalização de base não confirmada e ocultação dos valores ao editar foram exercitadas nas quatro larguras. O estado temporário da prévia será substituído pelo parâmetro opcional da grade no produto.

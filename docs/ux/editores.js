@@ -427,6 +427,21 @@ function configuracoes() {
   el("movimento").onchange=e=>document.body.classList.toggle("quiet",e.target.checked);
 }
 /** Somente campos expressamente agrupados podem ser copiados para as demais metas. */
+function campoOferta(base=""){
+  return campo("kmFora","Km fora da oferta (%)",base,"Do total rodado, qual percentual o aplicativo deixa de fora? Exemplo: 20 km de retorno em 100 km totais representam 20%. Informe zero somente se o app contar todos os km.","decimal",true);
+}
+function fracaoFora(){
+  const v=decimal("kmFora",false);
+  if(v&&numero(v)>=100)erro("kmFora","Os km da oferta precisam ser maiores que zero. Use de 0 a menos de 100%.");
+  return v;
+}
+function editarOfertaKm(){
+  painel("Distância no semáforo","Mesma proporção para todas as jornadas e perfis.",
+    campoOferta(foraEstudo)+"<p>Considere apenas os km já incluídos no total rodado. Deixe em branco para ver os pisos por km total. O ajuste muda os limites da oferta e preserva o orçamento.</p>",()=>{
+      foraEstudo=fracaoFora();
+      editor.close();mudou();
+    });
+}
 function aplicarContexto(modificar,todas=el("ambas")?.checked) {
   const ids=[contexto()];
   if(todas) grade.goals.forEach((_,i)=>{if(i!==objetivo()) ids.push(contexto(jornada(),i))});
@@ -699,6 +714,7 @@ document.addEventListener("click",evento=>{
   if(a==="converter")return converterValor(b.dataset.field);
   switch(a){
     case "semana":return planejarSemana();
+    case "baseCartao":return editarOfertaKm();
     case "cenarios":return gerenciar();
     case "tentar":return consultarSalario();
     case "config":return configuracoes();

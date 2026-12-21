@@ -82,9 +82,32 @@ function usarResultados(gradeCompleta){
   pendente=false;
 }
 /** Mantém os números essenciais à vista, reservando a ajuda para a definição. */
+let foraEstudo="";
+function faixaOferta(d){
+  const k=numero(atual().totalDistanceKm), v=d.projection.value;
+  const num=x=>Number(x.numerator)/Number(x.denominator);
+  const op=num(v.operatingCost),g=num(v.remainingRevenueFactor);
+  const divisor=k*(1-numero(foraEstudo)/100);
+  if(!(k>0&&g>0&&divisor>0)||d.meta==null)return null;
+  const piso=m=>Math.ceil((op+num(v.pledgeFixed)+m)*100/(g*divisor))/100;
+  const a=piso(0),b=piso(num(d.projection.goal.value));
+  return {custo:moeda(op/k),amarelo:moeda(a),verde:moeda(b),valido:a<b,fora:foraEstudo};
+}
+function semaforo(d,papel=false){
+  const r=faixaOferta(d);
+  if(pendente&&!papel)return '<div class="sinais">Recalcule antes de configurar o semáforo.</div>';
+  const base=r?.fora?`Por km da oferta · ${esc(r.fora)}% dos km fora do cartão`:"Por km total · confirme a distância antes de transferir";
+  const conteudo=!r?.valido?"Faixas indisponíveis. Confira distância, meta, deduções e precisão das faixas.":
+    `<div class="trio"><span>Custo/km<b>${r.custo}</b></span><span>Amarelo/km<b>${r.amarelo}</b></span><span>Verde/km<b>${r.verde}</b></span></div>
+      <small>${base}</small>`;
+  return `<div class="sinais"><b>Referências para o semáforo</b>${conteudo}
+    ${papel?"":acao("baseCartao","Ajustar km da oferta","Pencil","text")}
+    ${papel?"":'<details><summary>Como usar os valores</summary><p>Custo operacional por km rodado, incluindo fixos e uso. Confira a composição no veículo ativo. O amarelo começa no equilíbrio e o verde na meta. Os dois pisos já consideram as deduções.</p><p>Se o aplicativo contar só embarque e viagem, ajuste os km fora da oferta. Compare também tempo, nota, região e demanda. As médias orientam a configuração manual e não garantem o resultado de cada corrida.</p></details>'}</div>`;
+}
 function destaque(d) {
   const saldo = d.sinal;
   return `<section class="hero">
+    ${semaforo(d)}
     <div class="scene">
       <div class="concept">${pendente ? "Prévia · Lucro líquido" : "Lucro líquido projetado"}
         <span class="hint">
@@ -178,7 +201,7 @@ function relatorio(d) {
       <tbody><tr><th scope="row">Repasse projetado</th><td>${reais(d.receita)}</td></tr>
       ${linhas.filter(r=>r.incluida).map(r=>`<tr><th scope="row">${r.nome}</th><td>${reais(r.valor)}</td></tr>`).join("")}
       <tr><th scope="row">Total de deduções</th><td>${reais(d.total)}</td></tr></tbody></table>
-    <div id="limites-corrida"></div></div>
+    ${semaforo(d,true)}<div id="limites-corrida"></div></div>
     <h3>Premissas da simulação</h3>${x.week?"<p>"+textoSemana(x.week,grade.hours[jornada()].value)+" · Projeção baseada em "+x.week.basis.count+" dias.</p>":""}<p>${esc(x.assumption)} · ${esc(x.totalDistanceKm||"—")} km no mês.</p>
     ${dados().veiculo?"<p>"+resumoVeiculo(dados().veiculo)+"</p>":x.sources?.ethanol?.enabled?`<p>Etanol a ${esc(e.price)} R$/L · Consumo de ${esc(e.efficiency)} km/L.</p>`:""}
     ${Object.entries(extras).filter(([,a])=>a.enabled).map(([key,a])=>`<p>${Motor.extraordinaryLabels[key]} · ${esc(a.basis)} · R$ ${esc(a.amount)} previstos, R$ ${esc(a.covered)} cobertos · adicional ${reais(Motor.exibir(Motor.extraordinaryItemCost(key,a)))}.</p>`).join("")}

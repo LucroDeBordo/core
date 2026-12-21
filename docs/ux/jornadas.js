@@ -72,7 +72,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
   el("retomarEntrada").onclick=voltar;
   campos.insertAdjacentHTML("afterend",principal+(novo?diasDestino:"")+`<div class="orientacao" id="baseResumo"></div>
     ${novo||historico?"":liga("compararTurnos","Projetar outras jornadas",false,"Simule o mesmo repasse e os mesmos km por hora conectada. Escolha quais estimativas aplicar.")}
-    ${comparar}<div id="divergencia" hidden>${liga("manterTotais","Usar os totais sem ajuste",false,"Confirmo que os totais representam a jornada principal apesar da diferença de horas.")}</div>`);
+    ${comparar}${novo?avancado(campoOferta(),"Km da oferta · semáforo"):""}<div id="divergencia" hidden>${liga("manterTotais","Usar os totais sem ajuste",false,"Confirmo que os totais representam a jornada principal apesar da diferença de horas.")}</div>`);
   for(const k of ["receita","km","fonte"]){
     el(k).readOnly=true;
     el(k).closest(".campo").hidden=true;
@@ -92,6 +92,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
   const alvo=()=>novo?Number(el("jornadaNova").value):indice;
   const ativo=()=>novo||historico||el("compararTurnos").checked;
   const atualiza=()=>{
+    if(novo)fracaoFora();
     const j=alvo(),h=duracao(horas[j]);
     const [ano,mes]=el("mes").value.split("-").map(Number);
     const limite=new Date(ano,mes,0).getDate();

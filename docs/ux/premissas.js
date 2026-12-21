@@ -894,6 +894,7 @@ function concluirGuia(g){
     if(arquivo.status!=="ready")throw Error(arquivo.reason);
     const gradeCalculada=Motor.cenarios.map((_,p)=>matriz(doc,p));
     for(const calculo of gradeCalculada.flat(2))if(calculo.status!=="ready")throw Error(calculo.reason);
+    foraEstudo=fracaoFora();
     usarResultados(gradeCalculada);
   }catch(e){
     doc=anterior;carregarGrade();

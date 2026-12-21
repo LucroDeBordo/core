@@ -111,3 +111,15 @@
   .matrix .precos { grid-template-columns:1fr 1fr }
   .matrix .precos span:nth-child(4) { grid-column:1/-1 }
 }
+.hero .sinais { padding:1.25rem clamp(.85rem,3vw,2rem) .45rem; border-bottom:1px solid var(--glass) }
+.sinais .trio { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:.8rem 0 .55rem }
+.sinais .trio span { display:block;font-size:clamp(.75rem,2.8vw,.9rem);overflow-wrap:anywhere;border-top:3px solid currentColor;padding-top:.45rem }
+.hero .trio span:nth-child(2) { color:#ffe289 }
+.hero .trio span:nth-child(3) { color:#82f4bd }
+.sinais .trio b { display:block;margin-top:.24rem; font-size:clamp(.95rem,3.9vw,1.48rem);font-variant-numeric:tabular-nums }
+.hero .sinais :is(small,p) { display:block;color:var(--hero-light);font-size:.84rem;line-height:1.45 }
+.hero .sinais .text,.hero .sinais summary { min-height:2.6rem;color:var(--hero-icon);font-size:.87rem }
+.hero .sinais details { border-color:var(--glass) }
+#folha .sinais { break-inside:avoid }
+#folha .trio { margin:.4rem 0 }
+#folha .trio b { font-size:1rem }
