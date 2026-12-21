@@ -12,3 +12,4 @@ FT-078 complementada e concluída. O valor da amostra não é o valor histórico
 Revisão de FT-078 pelo [adendo sobre rubricas individuais](../../requests/FT-078/adendo-02.md) SHA-256 BF279BEE44FB196A9A638A31DFD65E3481021BEFE87766BB9B0A5F666F1B0C6A. Prevalece sobre hipótese agregada. Separar desembolsos em toda criação e revisão, preservar legados sem rateio inventado.
 FT-078 concluída. Adendo 02 prevalece sobre hipóteses agregadas, inclusive nas sugestões e na edição.
 FT-078 reaberta pelo [adendo sobre troca conjunta](../../requests/FT-078/adendo-03.md) SHA-256 7D5C31D56FC24A1C411F69D20AC5F0E888863DB8873B173F73146A72034789DF. Ajustar FT-079 em curso antes de validar. Exceção única de óleo do motor e filtro de óleo no mesmo ciclo.
+FT-078 concluída conforme adendo 03. A referência histórica inclui revisões e inspeções e continua incompatível com a troca conjunta isolada.
