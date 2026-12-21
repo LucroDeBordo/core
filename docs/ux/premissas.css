@@ -73,3 +73,41 @@
 #retornoFipe > * { min-width:0; max-width:100% }
 #reservaResumo, #voltaResumo { display:block; margin-block:.55rem; line-height:1.45; color:var(--main); overflow-wrap:anywhere }
 #reservaGrupo, #retornoGrupo { margin-bottom:1rem }
+/* FT-073 · uma via de identificação de cada vez. */
+#editor .via-veiculo {
+  border:1px solid var(--line); border-radius:1.1rem; margin:.2rem 0 1rem;
+  padding:clamp(.58rem,3cqi,1rem); background:color-mix(in srgb,var(--mint) 28%,var(--paper));
+}
+#editor .via-veiculo h3 { display:flex; align-items:center; gap:.55rem; margin:0 0 .85rem; color:var(--main) }
+#editor .via-veiculo .vias { display:grid; grid-template-columns:1fr 1.6fr 1.1fr; gap:.14rem; border-radius:.85rem; padding:.23rem; background:var(--bg) }
+#editor .vias button { color:var(--sub); background:none; border:0; border-radius:.7rem; padding:.36rem .16rem; font-size:.85rem; line-height:1.15; overflow-wrap:normal; min-height:2.8rem; font-weight:630 }
+#editor .vias button[aria-selected=true] { background:var(--main); color:var(--on-main); box-shadow:0 2px 5px var(--depth) }
+#editor .via-veiculo [role=tabpanel] { margin-top:.65rem }
+#editor .via-veiculo [hidden], #editor form:has([data-etapa]) #mudanca, #editor .advanced[hidden] { display:none }
+#editor .via-veiculo .campo { margin:0 }
+#editor .via-veiculo .secondary { width:100%; justify-content:center }
+#editor #origemFipe:not([hidden]) { padding:.6rem .15rem 0; line-height:1.45; color:var(--main); font-weight:600 }
+#editor #retornoFipe:empty { display:none }
+#editor form:has([data-etapa]) .passos-guia { justify-content:space-between; align-items:center; gap:.18rem; margin:0 0 .65rem }
+#editor .passos-guia li:not(:last-child) { flex:auto }
+#editor .passos-guia li:not(:last-child)::after { content:""; flex:auto; height:1px; background:var(--line) }
+#editor .passos-guia button:not(:disabled) { text-decoration:none }
+#editor .passos-guia button:not(:disabled):hover { text-decoration:underline }
+#editor .ritmo-turno { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.3rem; font-variant-numeric:tabular-nums; border-bottom:1px solid var(--line); padding:.75rem .45rem }
+#editor .ritmo-turno span { color:var(--sub); font-size:.85rem }
+#editor .ritmo-turno[aria-current] { color:var(--main); background:var(--mint); border-radius:.6rem }
+#editor .custo-nota { line-height:1.45; font-size:.86rem }
+#editor input.monetario { font-variant-numeric:tabular-nums; text-align:right; padding-right:.9rem; font-weight:620 }
+#editor form:has([data-etapa]) .campo { margin-bottom:.45rem }
+#editor .via-veiculo .wage-edit { min-height:2.25rem; margin:0 }
+@container (max-width:18rem) { #editor .vias button { font-size:.77rem } }
+.matrix .precos { grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(max(6.3rem,18%),100%),1fr));gap:.55rem .4rem;line-height:1.35 }
+.matrix .precos span { color:var(--sub);font-size:.78rem;overflow-wrap:anywhere }
+.matrix .precos b { color:var(--ink);font-size:.94rem;display:block;font-variant-numeric:tabular-nums }
+.matrix .precos .diagnostico { grid-column:1/-1;font-weight:600;color:var(--ink) }
+.matrix .precos .good { color:var(--main) }
+.matrix .precos .bad { color:var(--warn) }
+@media(max-width:440px){
+  .matrix .precos { grid-template-columns:1fr 1fr }
+  .matrix .precos span:nth-child(4) { grid-column:1/-1 }
+}

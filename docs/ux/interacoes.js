@@ -2,7 +2,7 @@
 "use strict";
 const el = id => document.getElementById(id);
 const icone = Motor.icone;
-const destinos = {resumo:"Resumo do mês", jornadas:"Comparar jornadas", custos:"Custos do mês", relatorio:"Relatório mensal"};
+const destinos = {resumo:"Viabilidade do negócio", jornadas:"Comparar jornadas", custos:"Custos do mês", relatorio:"Relatório mensal"};
 const destino = () => Object.hasOwn(destinos,location.hash.slice(1)) ? location.hash.slice(1) : "resumo";
 let grade=Motor.defaults();
 grade.cycle={km:"10",minutes:"30"};
@@ -71,11 +71,16 @@ function situacao(saldo,sinal=numero(saldo)) {
   return (sinal>0?"Sobra ":"Falta ")+reais(saldo.replace("-",""));
 }
 /** Uma versão da seleção alimenta o cartão, as metas e o papel. */
-function matriz(fonte=doc) {
+function matriz(fonte=doc,p=perfil()) {
   const lote=new Map();
-  return grade.hours.map((_,j)=>grade.goals.map((_,o)=>Motor.projetar(fonte,perfil(),contexto(j,o),lote)));
+  return grade.hours.map((_,j)=>grade.goals.map((_,o)=>Motor.projetar(fonte,p,contexto(j,o,p),lote)));
 }
-let resultados,perfilCalculado;
+let resultados,porPerfil;
+function usarResultados(gradeCompleta){
+  porPerfil=gradeCompleta;
+  resultados=porPerfil[perfil()];
+  pendente=false;
+}
 /** Mantém os números essenciais à vista, reservando a ajuda para a definição. */
 function destaque(d) {
   const saldo = d.sinal;
@@ -100,18 +105,33 @@ function destaque(d) {
 }
 
 
+function precos(d,j){
+  if(d.status!=="ready")return "";
+  const k=Number(dados().projectionsByContext[contexto(j)].totalDistanceKm.replace(",","."));
+  if(!(k>0))return '<span class="precos">Sem distância para rateio</span>';
+  const v=d.projection.value,num=x=>Number(x.numerator)/Number(x.denominator);
+  const g=num(v.remainingRevenueFactor),a=num(v.operatingCost)+num(v.pledgeFixed);
+  const piso=x=>g>0?moeda(Math.ceil(x*100/(g*k))/100):"Inviável";
+  const rotulo=num(v.netProfit)<0?"Prejuízo":d.sinal==null?"Meta pendente":d.sinal<0?"Cobre custos · abaixo da meta":"Meta atingida";
+  return `<span class="precos"><span class="diagnostico ${num(v.netProfit)<0?"bad":d.sinal>=0?"good":""}">${k.toLocaleString("pt-BR")} km · ${rotulo}</span>
+    <span>Fixos/km<b>${moeda(numero(d.parcelas[1])/k)}</b></span><span>Custo/km<b>${moeda(num(v.plannedTotalCost)/k)}</b></span>
+    <span>Repasse/km<b>${moeda(num(v.revenue)/k)}</b></span><span>Equilíbrio/km<b>${piso(a)}</b></span>
+    <span>Meta/km<b>${d.meta==null?"Pendente":piso(a+num(d.projection.goal.value))}</b></span></span>`;
+}
 /** Compara cada objetivo com sua própria projeção, inclusive se faltar um dos pares. */
 function comparacao(lista, resumo) {
   return `<section class="card comparison">
     <div class="row"><h2>${resumo?"Comparar jornadas":"Lucro líquido por jornada"}</h2>
     ${resumo?'<a href="#jornadas">Ver detalhes '+icone("ArrowRight")+'</a>':acao("cenarios","Gerenciar","SlidersHorizontal","text")}</div>
-    <p>O valor em destaque é o lucro do mês. Veja abaixo quanto falta ou sobra para cada meta.</p>
+    <p>Lucro líquido mensal e repasse necessário por km total, incluindo trechos vazios. O custo inclui os fixos e as deduções sobre o repasse previsto. Nos pisos, as deduções são recalculadas sobre o valor necessário.</p>
+    <p>Compare os pisos com o que recebe do aplicativo após as retenções. Se o preço mudar a demanda, ajuste as horas e os km. A projeção não garante vendas.</p>
     ${lista.map((par,j)=>`<button class="matrix" data-choice="${j}" aria-pressed="${j===jornada()}">
       <b>${icone(j===jornada()?"CircleCheck":"Clock3")}${duracao(grade.hours[j])} h/dia${origemDaJornada(j)}</b>
       <strong><small>Lucro líquido</small>${reais(par[objetivo()].lucro)}</strong>
+      ${precos(par[objetivo()],j)}
       ${resumo?"":resumoDeducoes(par[objetivo()],j)}<span class="goal-list">${par.map((r,i)=>`<span class="${r.saldo==null?"":r.sinal>=0?"good":"bad"}"><small>${Motor.label(grade.goals[i].value)}</small>${r.status==="ready"?situacao(r.saldo,r.sinal):"Sem dados"}</span>`).join("")}</span>
     </button>`).join("")}
-    ${resumo?"":"<p>Toque na jornada para selecioná-la. Em Premissas, use os dados de um dia para comparar horários. Confira os custos por uso do perfil.</p>"}</section>`;
+    ${resumo?"":"<p>Selecione uma jornada para explorar os custos. Com os mesmos dados, os perfis dão o mesmo resultado. Altere as premissas de um perfil para testar outra hipótese.</p>"}</section>`;
 }
 /** Identifica as rubricas incluídas, sem confundir zero com exclusão. */
 function parcelas(d) {
@@ -173,7 +193,6 @@ function falta(d) {
 }
 /** Integra os destinos sem perder o perfil ao navegar. */
 function mostrar() {
-  if(!pendente)perfilCalculado=perfil();
   const rota=destino(), painel=el("painel"), lista=pendente?matriz():resultados;
   const par=lista[jornada()],d=par[objetivo()], ok=d.status==="ready";
   document.querySelector("h1").textContent=destinos[rota];

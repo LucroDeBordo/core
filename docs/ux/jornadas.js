@@ -58,20 +58,20 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     dados().projectionsByContext[contexto(j,meta)]?.revenue || dados().projectionsByContext[contexto(j,meta)]?.totalDistanceKm);
   const opcoes=Object.fromEntries(horas.map((h,j)=>[j,duracao(h)+" h/dia"]));
   const pedir=(id,nome,dica)=>`<div class="campo">${rotulo(id,nome,dica)}<input id="${id}" inputmode="decimal" maxlength="18" aria-describedby="tip-${id}"></div>`;
-  const principal=novo?escolha("jornadaNova","Jornada principal",String(indice),opcoes,"Escolha onde aplicar os dados principais."):"";
+  const principal=novo?escolha("jornadaNova","Jornada de referência",String(indice),opcoes,"Todas serão calculadas. Sem horas registradas, esta duração representa o ritmo dos dados informados."):"";
   const horasFaltam=!historico&&(!v.horas||r.unitario);
   const diasDestino=v.dias?"":pedir("diasAlvo","Dias previstos no mês","Mesma quantidade de dias em cada jornada comparada.");
   const comparar=`<div id="destinos">
-    ${horasFaltam?pedir("exposicao",medido?(estado.base==="dia"?"Horas conectadas no dia":"Horas conectadas no período"):"Horas conectadas no mês","Some o tempo de trabalho com espera correspondente aos km e repasses informados."):""}
+    ${!novo&&horasFaltam?pedir("exposicao",medido?(estado.base==="dia"?"Horas conectadas no dia":"Horas conectadas no período"):"Horas conectadas no mês","Some o tempo de trabalho com espera correspondente aos km e repasses informados."):""}
     ${novo?"":diasDestino}
-    ${historico?liga("extrapolar","Estimar também horários sem registros",false,"Usa a média por hora de todos os grupos apenas quando faltar histórico da mesma duração."):""}
-    <p>O ritmo pode mudar com trânsito, espera e demanda. Confira os custos por uso e o calendário de cada jornada.</p>
+    ${historico&&!novo?liga("extrapolar","Estimar também horários sem registros",false,"Usa a média por hora de todos os grupos apenas quando faltar histórico da mesma duração."):""}
+    ${novo?'<h3>Produção estimada por jornada</h3><small id="ritmoBase"></small>':"<p>O ritmo pode mudar com trânsito, espera e demanda. Confira os custos por uso e o calendário de cada jornada.</p>"}
     <div id="linhasProjecao"></div></div>`;
   const area=editor.querySelector(".campos");
   area.insertAdjacentHTML("afterbegin",(novo?etapasCarro(1):passos(3))+`<button type="button" class="trocar" id="retomarEntrada">${icone("ArrowLeft")}Ajustar dados</button>`);
   el("retomarEntrada").onclick=voltar;
   campos.insertAdjacentHTML("afterend",principal+(novo?diasDestino:"")+`<div class="orientacao" id="baseResumo"></div>
-    ${historico?"":liga("compararTurnos","Projetar outras jornadas",false,"Simule o mesmo repasse e os mesmos km por hora conectada. Escolha quais estimativas aplicar.")}
+    ${novo||historico?"":liga("compararTurnos","Projetar outras jornadas",false,"Simule o mesmo repasse e os mesmos km por hora conectada. Escolha quais estimativas aplicar.")}
     ${comparar}<div id="divergencia" hidden>${liga("manterTotais","Usar os totais sem ajuste",false,"Confirmo que os totais representam a jornada principal apesar da diferença de horas.")}</div>`);
   for(const k of ["receita","km","fonte"]){
     el(k).readOnly=true;
@@ -84,12 +84,13 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     el("mes").readOnly=true;
     el("mes").closest(".campo").insertAdjacentHTML("afterend",'<small>Para mudar de mês ou escala, use Ajustar dados.</small>');
   }
-  el("ambas").checked=false;
+  el("ambas").checked=novo;
+  if(novo)el("ambas").closest("details").hidden=true;
   const caixa=el("ambas").closest(".toggle");
   caixa.querySelector("small").textContent=novo?"Copia os dados e as deduções iniciais para todas as metas de cada jornada selecionada.":"Também substitui os valores das demais metas só na jornada principal. Nas outras jornadas, vale a meta selecionada.";
   const selecionados=new Set();
   const alvo=()=>novo?Number(el("jornadaNova").value):indice;
-  const ativo=()=>historico||el("compararTurnos").checked;
+  const ativo=()=>novo||historico||el("compararTurnos").checked;
   const atualiza=()=>{
     const j=alvo(),h=duracao(horas[j]);
     const [ano,mes]=el("mes").value.split("-").map(Number);
@@ -102,7 +103,9 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     if(!ano||!mes||!Number.isFinite(limite))throw Error("Selecione o mês de referência.");
     if(numero(v.dias||"0")>limite || (r.horasMes && numero(r.horasMes)>limite*24))
       throw Error("Os dias ou horas ultrapassam o mês escolhido. Ajuste os dados ou o mês.");
-    const totalH=v.horas||(ativo()?el("exposicao")&&lerValor(el("exposicao")):undefined);
+    const inferida=novo&&!historico&&!v.horas;
+    const escala=estado.base==="dia"?1:estado.base==="periodo"?numero(v.observados):Number(dias);
+    const totalH=inferida?String(escala*Number(horas[j].value)).replace(".",","):v.horas||(ativo()?el("exposicao")&&lerValor(el("exposicao")):undefined);
     const grupo=historico?estado.registros:[{
       horas:totalH, dias:estado.base==="dia"?"1":undefined,
       km:baseMensal?r.kmMes:r.km,repasse:baseMensal?r.repasseMes:r.repasse
@@ -118,13 +121,22 @@ function prepararComparacao(novo,estado,r,origem,voltar){
       if(!historico && numero(totalH.replace(".",","))>24*(baseMensal?limite:(v.observados?numero(v.observados):(estado.base==="dia"?1:Infinity))))
         throw Error("O tempo conectado ultrapassa a duração da base.");
       saidas=Motor.compararTurnos({registros:grupo,dias,limite,duracoes:horas.map(h=>h.value),
-        extrapolar:!historico||el("extrapolar").checked});
+        extrapolar:novo||!historico||el("extrapolar").checked});
     }
     const obs=medido&&totalH?Number(totalH.replace(",","."))/numero(v.observados||"1"):0;
     const difere=obs>0 && Math.abs(obs-numero(h))>0.000001;
-    const ajustar=comparar&&(difere||!!destinoSemanal.week);
+    const ajustar=comparar&&(difere||!inferida&&(!!destinoSemanal.week||novo&&!medido));
     const principal=historico||ajustar?saidas[j]:original;
-    if(comparar){
+    const baseTexto=historico?"Histórico por duração. Nos horários sem registro, usamos a média por hora.":inferida?
+      "Ritmo estimado com "+h+" h/dia na jornada de referência.":"Ritmo medido em "+totalH+" h de trabalho.";
+    if(novo){
+      if(saidas.length!==horas.length||saidas.some(t=>!t))throw Error("Revise o ritmo da amostra.");
+      el("ritmoBase").textContent=baseTexto+" O trânsito e a demanda podem mudar.";
+      el("linhasProjecao").innerHTML=horas.map((hora,i)=>{
+        const t=i===j?principal:saidas[i];
+        return '<div class="ritmo-turno" '+(i===j?'aria-current="true"':'')+'><b>'+duracao(hora)+' h/d</b><span>'+numero(t.totalDistanceKm).toLocaleString("pt-BR",{maximumFractionDigits:2})+' km</span><strong>'+moeda(t.revenue)+'</strong></div>';
+      }).join("");
+    }else if(comparar){
       el("linhasProjecao").innerHTML=horas.map((hora,i)=>{
         if(i===j)return "";
         const t=saidas[i],nome=duracao(hora)+" h/d";
@@ -140,7 +152,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     el("divergencia").hidden=!difere||comparar;
     const aviso=ajustar?"Jornada principal estimada pelo ritmo por hora da amostra.":difere?
       `A amostra corresponde a ${obs.toLocaleString("pt-BR")} h/d. A jornada principal usa os totais originais, sem ajuste de horas.`:"";
-    const memoria=historico?"Histórico agrupado · "+principal.memoria:ajustar?origem+" · "+principal.memoria:origem;
+    const memoria=(novo?baseTexto+" · ":"")+(historico?"Histórico agrupado · "+principal.memoria:ajustar?origem+" · "+principal.memoria:origem);
     el("baseResumo").innerHTML=`<strong>${h} h/d · ${moeda(principal.revenue)} · ${principal.totalDistanceKm} km</strong>
       ${semana?"<p>"+textoSemana(semana,horas[j].value)+"</p>":""}
       <p>${historico?principal.metodo:estado.hipotese?"Hipótese sem histórico":"Repasse mensal antes dos custos"}${marcado(j)?" · Substitui esta jornada e meta":""}</p>
@@ -152,11 +164,11 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     el("fonte").value=memoria+(aviso?" · "+aviso:"");
     if(difere&&!comparar&&!el("manterTotais").checked)
       throw Error("Duração diferente. Projete por hora ou confirme os totais originais.");
-    const lote=comparar?[...selecionados].filter(i=>i!==j&&saidas[i]):[];
-    el("previa").textContent=lote.length?`Aplicar em ${lote.length+1} jornadas · confira as despesas`:"Aplicar só em "+h+" h/d · revise os custos depois";
+    const lote=comparar?(novo?[...horas.keys()]:[...selecionados]).filter(i=>i!==j&&saidas[i]):[];
+    el("previa").textContent=novo?horas.length+" jornadas · "+catalogo.goals.length+" metas · Mesma base nos três perfis":lote.length?`Aplicar em ${lote.length+1} jornadas · confira as despesas`:"Aplicar só em "+h+" h/d · revise os custos depois";
     return ()=>{
-      for(const o of (el("ambas").checked?[...grade.goals.keys()]:[meta]))definirSemana(dados().projectionsByContext[contexto(j,o)],semana);
-      const metas=novo&&el("ambas").checked?[...grade.goals.keys()]:[meta];
+      for(const o of (novo||el("ambas").checked?[...grade.goals.keys()]:[meta]))definirSemana(dados().projectionsByContext[contexto(j,o)],semana);
+      const metas=novo?[...grade.goals.keys()]:[meta];
       for(const i of lote)for(const o of metas){
         const id=contexto(i,o),t=saidas[i];
         const destino=dados().projectionsByContext[id]??inicial();
@@ -167,7 +179,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
           destino.excludedGroups={fixed:!!atual().excludedGroups?.fixed,usage:!!atual().excludedGroups?.usage,returns:true};
         }
         Object.assign(destino,{revenue:t.revenue,totalDistanceKm:t.totalDistanceKm,
-          assumption:(estado.hipotese?"Hipótese sem histórico":"Estimativa")+" · "+t.memoria+" · "+el("mes").value});
+          assumption:(novo?baseTexto+" · ":"")+(estado.hipotese?"Hipótese sem histórico":"Estimativa")+" · "+t.memoria+" · "+el("mes").value});
         definirSemana(destino,semana);
         dados().projectionsByContext[id]=destino;
       }
@@ -181,7 +193,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
   }
   const aplicar=form.onsubmit;
   form.oninput=e=>{
-    el("mudanca").hidden=false;
+    el("mudanca").hidden=novo;
     if(e.target.hasAttribute("data-turno")){
       const i=Number(e.target.dataset.turno);
       if(e.target.checked)selecionados.add(i);else selecionados.delete(i);

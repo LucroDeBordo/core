@@ -75,6 +75,7 @@ function mostrarValor(input,texto,cursor){
     if(dinheiro||texto.includes(","))tela+=","+fracao.padEnd(dinheiro?2:0,"0");
   }
   // A pontuação visual não consome o limite de caracteres da entrada.
+  if(dinheiro){input.placeholder="0,00";input.classList.add("monetario")}
   input.removeAttribute("maxlength");
   edicoesNumericas.set(input,{texto,tela,limite,dinheiro,valido});
   if(input.value!==tela)input.value=tela;
@@ -97,6 +98,36 @@ function trechoNumerico(texto,dinheiro){
   if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))return t.replaceAll(".","");
   return /^\d*\.\d*$/.test(t)?t.replace(".",","):t;
 }
+/** Moeda digitada pelo fim desloca os centavos. Colagem, substituição no meio
+ * e fracionários explícitos conservam o texto decimal sem conversão binária. */
+function digitarCentavos(campo,e,estado){
+  const {selecao,tela,texto,dinheiro,limite}=estado;
+  if(!dinheiro||!selecao)return false;
+  const [a,b]=selecao;
+  const substituir=a===0&&b===tela.length;
+  if(!substituir&&(a!==b||b!==tela.length||!estado.valido||estado.fracao||texto.split(",")[1]?.length>2))return false;
+  const apagar=e.inputType==="deleteContentBackward";
+  if(!apagar&&(e.inputType!=="insertText"||!/^[0-9,.]$/.test(e.data)))return false;
+  if(apagar&&substituir)return false;
+  const anterior=substituir?"":estado.digitos??tela.replace(/\D/g,"").replace(/^0+(?=\d)/,"");
+  if(e.data===","||e.data==="."){
+    const inteiro=(substituir?"":estado.digitos??texto.split(",")[0])||"0";
+    mostrarValor(campo,inteiro+",",inteiro.length+1);
+    edicoesNumericas.get(campo).fracao=true;
+    return true;
+  }
+  const digitos=(apagar?anterior.slice(0,-1):anterior+e.data).replace(/^0+(?=\d)/,"");
+  const bruto=digitos.padStart(3,"0");
+  const valor=digitos?bruto.slice(0,-2)+","+bruto.slice(-2):"";
+  if(limite>=0&&valor.length>limite){
+    campo.value=tela;
+    campo.setSelectionRange(a,b);
+    return true;
+  }
+  mostrarValor(campo,valor,valor.length);
+  edicoesNumericas.get(campo).digitos=digitos;
+  return true;
+}
 editor.addEventListener("beforeinput",e=>{
   const campo=e.target,estado=edicoesNumericas.get(campo);
   if(!estado||e.isComposing||estado.tela!==campo.value)return;
@@ -105,6 +136,7 @@ editor.addEventListener("beforeinput",e=>{
 editor.addEventListener("input",e=>{
   const campo=e.target,estado=edicoesNumericas.get(campo);
   if(!estado||e.isComposing||!e.inputType&&estado.tela===campo.value)return;
+  if(digitarCentavos(campo,e,estado))return;
   const {tela,texto,limite,dinheiro,valido,selecao}=estado;
   let valor=trechoNumerico(campo.value,dinheiro),cursor=valor.length;
   if(selecao&&valido&&!e.inputType?.startsWith("history")){
@@ -132,6 +164,7 @@ editor.addEventListener("input",e=>{
     return;
   }
   mostrarValor(campo,valor,cursor);
+  if(estado.fracao&&valor.includes(","))edicoesNumericas.get(campo).fracao=true;
 },true);
 
 /** Usa vírgula decimal no arquivo, com unidade no nome acessível do campo. */
@@ -173,7 +206,7 @@ function painel(titulo,sub,corpo,aplicar,prever,botao="Aplicar",voltar=false) {
   if(!aplicar) return;
   form.oninput=e=>{
     e.target.removeAttribute("aria-invalid");
-    el("mudanca").hidden=!!form.querySelector(".ficha");
+    el("mudanca").hidden=!!form.querySelector(".ficha,[data-etapa]");
     const area=editor.querySelector('.campos');
     if(e.target.getBoundingClientRect().bottom>area.getBoundingClientRect().bottom-8) e.target.scrollIntoView({block:'center'});
     el("estado").textContent="Edição em curso";
@@ -394,9 +427,9 @@ function configuracoes() {
   el("movimento").onchange=e=>document.body.classList.toggle("quiet",e.target.checked);
 }
 /** Somente campos expressamente agrupados podem ser copiados para as demais metas. */
-function aplicarContexto(modificar) {
+function aplicarContexto(modificar,todas=el("ambas")?.checked) {
   const ids=[contexto()];
-  if(el("ambas")?.checked) grade.goals.forEach((_,i)=>{if(i!==objetivo()) ids.push(contexto(jornada(),i))});
+  if(todas) grade.goals.forEach((_,i)=>{if(i!==objetivo()) ids.push(contexto(jornada(),i))});
   const novos=ids.map(id=>{
     const r=structuredClone(dados().projectionsByContext[id]||inicial());
     modificar(r);
@@ -408,7 +441,7 @@ function aplicarContexto(modificar) {
 function editarDados(novo=false,guia) {
   const x=novo?inicial():atual()||inicial();
   const padrao=novo?new Date().toLocaleDateString("sv-SE").slice(0,7):doc.competence;
-  const campos=campo("mes","Mês de referência",padrao,"Competência de todo o arquivo. Metas precisam de referência salarial válida para esse ano.","month")+
+  const campos=campo("mes","Mês de referência",padrao,"Base para ratear custos, contar dias e definir o salário de referência. Você pode simular uma rotina futura.","month")+
     campo("receita","Repasse mensal (R$)",x.revenue,"Valor previsto para o motorista após retenções da plataforma, antes dos seus custos. Não é a tarifa do passageiro.")+
     campo("km","Distância no mês (km)",x.totalDistanceKm,"Some embarque, viagem e deslocamentos vazios. O consumo em litros usa essa distância dividida pela eficiência.")+
     campo("fonte","Como estimou o repasse?",x.assumption,"Descreva a origem da estimativa. Exemplo: média dos últimos três extratos.","text")+
@@ -580,10 +613,10 @@ el("arquivo").onchange=async e=>{
 /** Processa o cenário em etapas. Ceder o controle entre etapas permite cancelar.
  * O percentual avança exclusivamente ao concluir uma etapa, sem estimar tempo. */
 async function calcular() {
-  const novas=[],lote=new Map(),inicio=performance.now();
+  const novas=Motor.cenarios.map(()=>[]),lote=new Map(),inicio=performance.now();
   const etapas=["Validar o arquivo",...grade.hours.map(h=>"Projetar "+duracao(h)+" h/dia"),"Conferir o resultado"];
   operacao.innerHTML=`<div class="running"><span class="stamp">${icone("Calculator")}</span>
-    <h2 id="opTitle">Calculando seu mês</h2><p>${resumoContexto()}</p>
+    <h2 id="opTitle">Comparando jornadas</h2><p>${resumoContexto()}</p>
     <div class="row"><b id="etapa" role="status"></b><strong id="porcento">0%</strong></div>
     <progress value="0" max="${etapas.length}" aria-label="Etapas concluídas"></progress>
     <ol>${etapas.map(t=>`<li>${icone("Check")}${t}</li>`).join("")}</ol>
@@ -604,16 +637,16 @@ async function calcular() {
       if(n===0) {
         const validado=serializar();
         if(validado.status!=="ready") throw Error(validado.reason);
-      } else if(n<etapas.length-1) novas.push(grade.goals.map((_,o)=>Motor.projetar(doc,perfil(),contexto(n-1,o),lote)));
+      } else if(n<etapas.length-1) novas.forEach((lista,p)=>lista.push(grade.goals.map((_,o)=>Motor.projetar(doc,p,contexto(n-1,o,p),lote))));
       else {
-        const d=novas[jornada()][objetivo()];
+        const d=novas[perfil()][jornada()][objetivo()];
         if(d.status!=="ready") throw Error(d.reason);
       }
       itens[n].className="done";
       barra.value=n+1;
       el("porcento").textContent=Math.round((n+1)*100/etapas.length)+"%";
     }
-    resultados=novas; pendente=false; mostrar();
+    usarResultados(novas); mostrar();
     operacao.close();
     avisar("Cálculo atualizado. Relatório disponível.");
   } catch(erro) {
@@ -712,7 +745,7 @@ function selecionar() {
   dados().dashboardScenarioId=cenario().id;
   dados().offer.contextId=contexto();
   el("aviso").hidden=true;
-  if(!pendente&&perfilCalculado!==perfil()) resultados=matriz();
+  if(!pendente) resultados=porPerfil[perfil()];
   mostrar();
 }
 el("perfil").onchange=el("horas").onchange=el("objetivo").onchange=selecionar;
@@ -794,7 +827,7 @@ document.addEventListener("focusin",e=>{
 function iniciarPlanejador(){
   doc=amostra();
   Motor.iniciarManutencao(doc);
-  resultados=matriz();
+  usarResultados(Motor.cenarios.map((_,p)=>matriz(doc,p)));
   mostrar();
   consultarSalario();
 }
