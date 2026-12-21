@@ -2,7 +2,7 @@
 import {describe,expect,it} from 'vitest'
 import {newCalculationDocument,readCalculationFile,writeCalculationFile} from './arquivo'
 import {defaults} from './catalogo'
-import {carroValido,configurarCarro,previaEnergia,type Veiculo} from './veiculo'
+import {hipoteseAnual,reservaMensal,carroValido,configurarCarro,previaEnergia,type Veiculo} from './veiculo'
 import {emptyMonthlyProjection} from '../components/monthly-projection'
 import {cenarios,contextos,projetar} from '../components/plan-snapshot'
 
@@ -58,6 +58,30 @@ describe('Condições da criação guiada',()=>{
     expect(projetar(doc,perfil,id)).toMatchObject({lucro:'3.334,00'})
     delete doc.inputs.veiculo
     expect(projetar(doc,perfil,id)).toMatchObject({lucro:'4.140,00'})
+  })
+  it('considera uma única reserva mensal e mantém a ausência dos arquivos legados',()=>{
+    const {doc,id,perfil}=preparar()
+    const proposta={...carro,reserva:'sim',origemDep:'padrao',depreciacao:'5'}
+    expect(hipoteseAnual(carro)).toBe('5')
+    expect(reservaMensal(proposta)).toMatchObject({status:'ready',value:{numerator:'250',denominator:'1'}})
+    doc.inputs.veiculo=proposta
+    expect(projetar(doc,perfil,id)).toMatchObject({lucro:'2.884,00'})
+    const cfg=doc.inputs.projectionsByContext[id]
+    doc.inputs.projectionsByContext[id]={...cfg,excludedGroups:{...cfg.excludedGroups,fixed:false}}
+    doc.inputs.fixedExpensesByScenario[cenarios[perfil].id]=[{id:'parcela',name:'Prestação',category:'financing',amount:'100',period:'month',enabled:true,archived:false}]
+    expect(projetar(doc,perfil,id)).toMatchObject({lucro:'3.034,00'})
+  })
+  it('usa a perda histórica exata mesmo com dízima e não transforma valorização em crédito',()=>{
+    const c={...carro,reserva:'sim',origemDep:'historico',fipeAnterior:'70000',depreciacao:'14,285714'}
+    expect(hipoteseAnual(c)).toBe(c.depreciacao)
+    expect(carroValido(c,mes)).toBe(true)
+    expect(reservaMensal(c)).toMatchObject({status:'ready',value:{numerator:'5000',denominator:'7'}})
+    expect(hipoteseAnual({...c,fipeAnterior:'50000'})).toBe('0')
+    expect(carroValido({...c,fipeAnterior:'0'},mes)).toBe(false)
+    expect(carroValido({...c,depreciacao:'14,29'},mes)).toBe(false)
+    for(const taxa of ['','-1','100,01','NaN','0.1','1,0000001']){
+      expect(carroValido({...c,origemDep:'manual',depreciacao:taxa},mes)).toBe(false)
+    }
   })
   it('faz ida e volta sem perda e rejeita substituição, ausência e duplicação de fontes',()=>{
     const {doc,id}=preparar()

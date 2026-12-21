@@ -66,3 +66,10 @@
 @container (min-width:20rem) {
  .ficha .par-fonte { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start }
 }
+.passos-guia button { display:flex; align-items:center; gap:.28rem; padding:.18rem 0; border:0; background:none; font:inherit; color:inherit; min-height:2.6rem }
+.passos-guia button:not(:disabled) { color:var(--main); cursor:pointer; text-decoration:underline; text-underline-offset:.25rem }
+.passos-guia button:disabled { opacity:1 }
+#retornoFipe { display:grid; gap:.55rem; margin-block:.6rem; min-width:0; overflow-wrap:anywhere }
+#retornoFipe > * { min-width:0; max-width:100% }
+#reservaResumo, #voltaResumo { display:block; margin-block:.55rem; line-height:1.45; color:var(--main); overflow-wrap:anywhere }
+#reservaGrupo, #retornoGrupo { margin-bottom:1rem }

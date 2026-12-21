@@ -4,6 +4,7 @@ import {NUMERIC_RULES} from '../domain/validation'
 import {parseSimulationInput,maxSimulationTextLength} from '../components/simulation-input'
 import type {MonthlyProjectionDraft} from '../components/monthly-projection'
 import {formatAmount} from '../components/format-amount'
+import type {FixedExpenseDraft} from '../components/fixed-expense-row'
 import {monthlyFixedExpenseSubtotal} from '../components/fixed-expenses'
 import {INITIAL_VEHICLES,INITIAL_PROFILE_REFERENCES,MAINTENANCE_RATE_REFERENCES,type InitialProfileId} from '../domain/defaults'
 import {licensingReference} from '../components/fixed-expense-references'
@@ -20,6 +21,10 @@ const desgaste={pneus:'Pneus',oleo:'Óleo e filtros do motor',manutencao:'Demais
 
 /** Mesmos domínios do painel mensal. Sem teto de preço, taxa fiscal ou consumo presumido. */
 export const regrasCarro={
+  depreciacaoPadrao:'5',
+  taxaAnual:(v:string)=>typeof v==='string'&&v.length<=maxSimulationTextLength&&/^\d+(,\d{1,6})?$/.test(v)&&Number(v.replace(',','.'))<=100,
+  prestacao:(linhas:readonly (FixedExpenseDraft & {archived?:boolean})[])=>linhas.some(r=>r.enabled&&!r.archived&&
+    (r.category==='financing'||r.name.trim().toLowerCase()==='financiamento')),
   referencia:INITIAL_VEHICLES[0].name,
   perfis:INITIAL_PROFILE_REFERENCES,
   licenciamento:licensingReference,
@@ -44,6 +49,21 @@ export function configurarCarro(c:Veiculo,mes:string):Veiculo|null{
   const {tipos,fontes,positivo,aplicaveis,fixos}=regrasCarro
   if(!texto(c.tipo)||!Object.hasOwn(tipos,c.tipo)||!texto(c.modelo)||!positivo(c.fipe)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes))return null
   const v:Veiculo={mes,tipo:c.tipo,modelo:c.modelo,fipe:c.fipe}
+  // Ausência do bloco preserva os arquivos anteriores à FT-071.
+  if(c.reserva!==undefined){
+    if(!['sim','nao'].includes(c.reserva))return null
+    v.reserva=c.reserva
+    if(c.origemDep!==undefined||c.reserva==='sim'){
+      if(!['historico','manual','padrao'].includes(c.origemDep)||!regrasCarro.taxaAnual(c.depreciacao))return null
+      if(c.fipeAnterior){
+        if(!positivo(c.fipeAnterior)||c.origemDep==='padrao')return null
+        v.fipeAnterior=c.fipeAnterior
+      }else if(c.origemDep==='historico')return null
+      if(c.origemDep!=='manual'&&c.depreciacao!==hipoteseAnual(c))return null
+      v.origemDep=c.origemDep
+      v.depreciacao=c.depreciacao
+    }
+  }
   if(c.consulta){
     if(!texto(c.consulta)||!texto(c.codigo)||!/^\d{6}-\d$/.test(c.codigo)||!c.consulta.startsWith('Parallelum · '+c.codigo+' · '))return null
     v.consulta=c.consulta
@@ -91,6 +111,25 @@ export function carroValido(raw:unknown,mes:string|null):raw is Veiculo{
   const c=raw as Veiculo,v=configurarCarro(c,mes)
   return !!v&&Object.keys(v).length===Object.keys(c).length&&Object.entries(v).every(([k,x])=>Object.hasOwn(c,k)&&x===c[k])
 }
+/** FT-071 · O histórico é calculado como razão exata. As seis casas só identificam a sugestão visível. */
+function perda(c:Veiculo):Metric{
+  const anterior=valor(c.fipeAnterior)
+  const queda=arithmetic('subtract',anterior,valor(c.fipe))
+  if(queda.status==='ready'&&queda.value.numerator.startsWith('-'))return zero
+  return dividir(queda,anterior)
+}
+export function hipoteseAnual(c:Veiculo){
+  if(c.origemDep==='manual')return c.depreciacao
+  if(!c.fipeAnterior)return regrasCarro.depreciacaoPadrao
+  if(!regrasCarro.positivo(c.fipeAnterior))return ''
+  const taxa=vezes(perda(c),valor('100'))
+  return taxa.status==='ready'?formatAmount(taxa.value,6).replace(/,?0+$/,''):''
+}
+export function reservaMensal(c:Veiculo):Metric{
+  if(c.reserva!=='sim')return zero
+  const taxa=c.origemDep==='historico'?perda(c):dividir(valor(c.depreciacao),valor('100'))
+  return dividir(vezes(valor(c.fipe),taxa),valor('12'))
+}
 function tarifa(c:Veiculo):Metric{
   const combustivel=()=>dividir(valor(c.preco),valor(c.rendimento))
   const recarga=()=>dividir(valor(c.tarifaKwh),valor(c.autonomia))
@@ -116,12 +155,13 @@ export function custoEssencial(c:Veiculo,id:string,km:string,calendarId:string){
 }
 /** Exclusões do orçamento atuam só nas linhas opcionais. Fontes legadas permanecem no caminho anterior. */
 export function incluirVeiculo(c:Veiculo|undefined,mes:string|null,d:MonthlyProjectionDraft,calendarId:string,
-  fixo:Metric,variavel:Metric,combustivel:Metric){
+  fixo:Metric,variavel:Metric,combustivel:Metric,linhas:readonly FixedExpenseDraft[]){
   if(!c)return {fixo,variavel,combustivel}
   if(!carroValido(c,mes)||d.sources?.ethanol?.enabled){
     const erro={status:'unavailable',reason:'Confira o veículo, a competência e as fontes de energia.'} as const
     return {fixo:erro,variavel:erro,combustivel:erro}
   }
+  if(c.reserva==='sim'&&(d.excludedGroups?.fixed||!regrasCarro.prestacao(linhas)))fixo=somar(fixo,reservaMensal(c))
   for(const id of Object.keys(regrasCarro.fixos))fixo=somar(fixo,custoEssencial(c,id,d.totalDistanceKm,calendarId))
   for(const [id] of regrasCarro.aplicaveis(c.tipo))variavel=somar(variavel,custoEssencial(c,id,d.totalDistanceKm,calendarId))
   return {fixo,variavel,combustivel:vezes(tarifa(c),valor(d.totalDistanceKm))}

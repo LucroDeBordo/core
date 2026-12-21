@@ -314,3 +314,11 @@ A [implantação de f208b4f](https://github.com/LucroDeBordo/core/actions/runs/5
 O comando `node scripts/conferir-site.mjs --publicado --parallelum` passou no Chrome. Em 390, 768 e 1366 px o aviso resistiu a Escape, sem chamadas prévias ao BCB ou à Parallelum. A escala inicial marcou cinco dias por semana. Em dezembro de 2026 os 23 dias previstos com três folgas resultaram em 20 dias trabalhados. As quatro saídas da base acima coincidiram. A reabertura do JSON e o A4 de uma página passaram nas três larguras.
 
 Em 390 px a consulta voluntária do código 001004-9, ano 1998 a gasolina, retornou o Fiat Palio EX 1.0 mpi 2p por R$ 7.434,00 na tabela 339 de novembro de 2026. O campo permaneceu vazio até a confirmação. A alteração posterior para R$ 7.500,00 foi identificada como manual.
+
+## Campos, guias e despesas do veículo · FT-067 a FT-071
+
+Em 21/12/2026 a prévia foi exercitada no Chrome em 320, 390, 768 e 1366 px. A leitura do campo de repasse confirmou 1.234.567,89 durante a digitação e seis casas na colagem. As dicas abertas com o teclado ficaram no plano superior e dentro da janela. A tecla Escape dispensou a dica e manteve o editor. As abas visitadas preservaram valores e bloquearam a conclusão enquanto a FIPE estava vazia.
+
+Com 1.200 km e repasse de R$ 4.600,00, o teste de combustão aplicou a taxa manual de 6% sobre R$ 7.508,00 e dez retornos de dois km a R$ 1,20/km. As deduções adicionais de R$ 37,54 e R$ 24,00 levaram o lucro de R$ 3.134,00 a R$ 3.072,46. O híbrido usou R$ 24/h durante dez retornos de cinco minutos. O híbrido com recarga aplicou os 5% sugeridos. O elétrico preservou o resultado sem os dois opcionais. A revisão no painel avançado e a reabertura do JSON passaram nos quatro fluxos.
+
+A API pública da Parallelum entregou a mesma cotação de novembro de 2026 pela marca 21, modelo 530 e pelo código 001004-9, variante 1998-1. A referência de novembro de 2025 exigiu assinatura. A base anterior pode ser informada pelo motorista, com redução limitada a zero em caso de valorização.

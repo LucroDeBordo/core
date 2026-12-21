@@ -148,11 +148,29 @@ async function fluxo(width,dark,tipo){
     await fill({n:'10',dist:'2',minutos:'5',porKm:'1,20'})
     await click('[data-etapa="1"]')
     await click('[data-etapa="2"]')
+    const precoAnterior=await p.inputValue('#fipe')
+    await fill({fipe:''})
+    await click('[data-etapa="3"]')
+    await go()
+    assert.match(await p.innerText('#previa'),/Revise Veículo/)
+    await click('[data-etapa="2"]')
+    await fill({fipe:precoAnterior})
     await click('[data-etapa="1"]')
     await click('[data-etapa="3"]')
     assert.equal(await p.inputValue('#depreciacao'),'6')
     assert.equal(await p.inputValue('#porKm'),'1,20')
-    await click('#volta');await click('#incluirDep')
+    assert.match(await p.innerText('#voltaResumo'),/24,00/)
+    if(tipo==='eletrico'){await click('#volta');await click('#incluirDep')}
+    if(tipo==='plugin'){
+      await click('#volta');await click('#reservaGrupo summary')
+      assert.equal(await p.inputValue('#fipeAnterior'),'')
+      await click('#reporDep')
+      assert.equal(await p.inputValue('#depreciacao'),'5')
+    }
+    if(tipo==='hibrido'){
+      await select('base','time');await fill({porHora:'24'})
+      assert.match(await p.innerText('#voltaResumo'),/20,00/)
+    }
     await select('pneusBase','ciclo')
     await fill({pneus:'2000',pneusKm:'40000',manutencao:'0,10'})
     if(tipo!=='eletrico')await fill({oleo:'0,03'})
@@ -178,7 +196,7 @@ async function fluxo(width,dark,tipo){
       await p.waitForSelector('#pendencia',{state:'hidden',timeout:15000})
     }
     await calcular()
-    const lucro=({eletrico:'3.530,00',plugin:'3.278,00'})[tipo]||'3.134,00'
+    const lucro=({eletrico:'3.530,00',plugin:'3.069,67',hibrido:'2.864,00',combustao:'3.072,46'})[tipo]
     assert.ok((await p.innerText('.profit')).includes(lucro),await p.innerText('.profit'))
     await click('header [data-act=config]');await click('#editor [data-act=budget]')
     assert.ok((await p.innerText('#oficina .projection-results')).includes(lucro))
@@ -200,6 +218,8 @@ async function fluxo(width,dark,tipo){
     await click('#confirmar');await calcular()
     await click('[data-act=essenciais]')
     assert.equal(await p.inputValue('#pneus'),'2.400,00')
+    assert.equal(await p.isChecked('#incluirDep'),tipo!=='eletrico')
+    assert.equal(await p.inputValue('#depreciacao'),tipo==='plugin'?'5':'6')
     await p.keyboard.press('Escape')
     await click('a:visible[href="#relatorio"]')
     await p.waitForSelector('#folha .ride-guide')

@@ -23,7 +23,11 @@ O navegador separa os dados de cada endereço. Antes da troca, exporte cada cál
 
 A [implantação temporária](_RCF/evolucao.md#login-da-implantação-pública) funciona sem login. O aviso essencial continua obrigatório. O orçamento é calculado no navegador. Quem usa o mesmo perfil do navegador pode acessar os cálculos salvos. A consulta ao Banco Central usa cache por até 30 dias na mesma competência.
 
-Em **Novo → Veículo → Consultar FIPE pelo código**, digite o código FIPE e selecione **Consultar na Parallelum**. Escolha ano e combustível e confira modelo, mês e preço antes de usar. A [API pública da Parallelum](https://deividfortuna.github.io/fipe/v2/) recebe o código, a variante e a referência mensal. Você pode digitar o valor a qualquer momento. Se a tabela não estiver disponível, o app mantém a entrada manual.
+Em **Novo → Veículo → Pesquisar veículo na FIPE**, filtre a marca e o modelo, escolha ano e combustível e confirme a sugestão. Também é possível consultar pelo código FIPE ou digitar o valor. A [API pública da Parallelum](https://deividfortuna.github.io/fipe/v2/) recebe os identificadores selecionados e a referência mensal. Os textos dos filtros ficam no navegador.
+
+Em **Custos**, confira a depreciação. A sugestão editável de 5% ao ano vale quando falta histórico. Para usar a perda observada, informe a FIPE da mesma versão de doze meses antes em **Calcular pela FIPE anterior**. A valorização não gera crédito. Com prestação integral de financiamento, mantenha a reserva desativada. Em **Reposicionamento**, inclua apenas o gasto adicional do retorno vazio por km ou por hora e desconte o que já foi coberto.
+
+Use os nomes das etapas já visitadas para voltar a elas. Ao digitar 1234 em reais, o campo mostra 1.234,00. Também pode colar R$ 1.234,56 e usar vírgula para informar frações de centavo.
 
 ### Configurar o Firebase para o Lucro de Bordo
 

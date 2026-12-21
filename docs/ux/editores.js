@@ -66,7 +66,7 @@ function lerValor(input){
 function mostrarValor(input,texto,cursor){
   const estado=edicoesNumericas.get(input);
   const limite=estado?.limite??input.maxLength;
-  const dinheiro=input.labels[0]?.textContent.includes("R$");
+  const dinheiro=estado?.dinheiro??input.labels[0]?.textContent.includes("R$");
   const valido=/^\d+(,\d*)?$/.test(texto);
   let tela=texto;
   if(valido){
@@ -507,7 +507,7 @@ function camposRetorno(r){
 function lerRetorno(r,on,validar=true){
   const basis=el("base").value;
   const ler=(id,ativo)=>validar?decimal(id,ativo):lerValor(el(id));
-  return {...r,basis,monthlyEquivalentReturns:ler("n",on),distanceKm:ler("dist",on),
+  return {...Motor.emptyReturnDraft,...r,basis,monthlyEquivalentReturns:ler("n",on),distanceKm:ler("dist",on),
     durationMinutes:ler("minutos",on),variableCostPerKm:ler("porKm",on&&basis==="distance"),
     timeRatePerHour:ler("porHora",on&&basis==="time"),alreadyCountedCost:ler("abatido",false)};
 }

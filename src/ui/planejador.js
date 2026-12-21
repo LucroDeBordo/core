@@ -268,7 +268,7 @@ function gerenciar(){
       const list=rows(k);
       el(k).querySelector("button").disabled=list.length>=12;
       list.forEach((row,i)=>{
-        const n=Number(row.querySelector("input").value.replace(",","."));
+        const n=Number(lerValor(row.querySelector("input")).replace(",","."));
         const remove=row.querySelector("button");
         remove.disabled=list.length===1;
         remove.setAttribute("aria-label","Remover opção "+(i+1)+" · "+titulos[k]);
@@ -391,6 +391,84 @@ function rotulo(id,nome,ajuda) {
     <span class="hint"><button type="button" class="square" data-help="${id}" aria-label="Ajuda sobre ${nome}" aria-describedby="tip-${id}">${icone("CircleHelp")}</button>
     <span role="tooltip" id="tip-${id}">${esc(ajuda)}</span></span></div>`;
 }
+/** FT-067 · Só a apresentação recebe pontos de milhar e zeros de preenchimento.
+ * O texto decimal original segue para o motor, inclusive quando inválido. */
+const edicoesNumericas=new WeakMap();
+function lerValor(input){
+  const estado=edicoesNumericas.get(input);
+  return estado?.tela===input.value?estado.texto.replace(/^(\d+),$/,"$1"):input.value.trim();
+}
+function mostrarValor(input,texto,cursor){
+  const estado=edicoesNumericas.get(input);
+  const limite=estado?.limite??input.maxLength;
+  const dinheiro=estado?.dinheiro??input.labels[0]?.textContent.includes("R$");
+  const valido=/^\d+(,\d*)?$/.test(texto);
+  let tela=texto;
+  if(valido){
+    const [inteiro,fracao=""]=texto.split(",");
+    tela=inteiro.replace(/\B(?=(\d{3})+$)/g,".");
+    if(dinheiro||texto.includes(","))tela+=","+fracao.padEnd(dinheiro?2:0,"0");
+  }
+  // A pontuação visual não consome o limite de caracteres da entrada.
+  input.removeAttribute("maxlength");
+  edicoesNumericas.set(input,{texto,tela,limite,dinheiro,valido});
+  if(input.value!==tela)input.value=tela;
+  if(cursor!==undefined){
+    let pos=0;
+    while(pos<tela.length&&cursor>0){
+      if(!valido||tela[pos]!==".")cursor--;
+      pos++;
+    }
+    input.setSelectionRange(pos,pos);
+  }
+}
+function prepararValores(form){
+  for(const input of form.querySelectorAll('input[inputmode="decimal"]'))if(!edicoesNumericas.has(input))mostrarValor(input,input.value.trim());
+}
+/** Aceita colagem brasileira e o ponto decimal de teclado. Não reinterpreta grupos incompletos. */
+function trechoNumerico(texto,dinheiro){
+  let t=texto.trim();
+  if(dinheiro)t=t.replace(/^R\$\s*/,"");
+  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))return t.replaceAll(".","");
+  return /^\d*\.\d*$/.test(t)?t.replace(".",","):t;
+}
+editor.addEventListener("beforeinput",e=>{
+  const campo=e.target,estado=edicoesNumericas.get(campo);
+  if(!estado||e.isComposing||estado.tela!==campo.value)return;
+  estado.selecao=[campo.selectionStart,campo.selectionEnd];
+},true);
+editor.addEventListener("input",e=>{
+  const campo=e.target,estado=edicoesNumericas.get(campo);
+  if(!estado||e.isComposing||!e.inputType&&estado.tela===campo.value)return;
+  const {tela,texto,limite,dinheiro,valido,selecao}=estado;
+  let valor=trechoNumerico(campo.value,dinheiro),cursor=valor.length;
+  if(selecao&&valido&&!e.inputType?.startsWith("history")){
+    const [a,b]=selecao;
+    const logico=i=>tela.slice(0,i).replaceAll(".","").length;
+    let inicio=logico(a),fim=logico(b);
+    const apagar=e.inputType?.startsWith("delete");
+    if(apagar&&a===b){
+      inicio=logico(campo.selectionStart);
+      fim=logico(tela.length-(campo.value.length-campo.selectionStart));
+      if(inicio===fim){
+        if(e.inputType.endsWith("Backward"))inicio=Math.max(0,inicio-1);
+        else fim++;
+      }
+    }
+    // Um toque na fração permite editar também os centavos sugeridos.
+    const base=inicio>texto.length?tela.replaceAll(".","").slice(0,inicio):texto;
+    const inserir=apagar?"":trechoNumerico(campo.value.slice(a,campo.selectionStart),dinheiro);
+    valor=base.slice(0,inicio)+inserir+base.slice(fim);
+    cursor=inicio+inserir.length;
+  }
+  if(valor.length>limite&&limite>=0){
+    mostrarValor(campo,texto);
+    if(selecao)campo.setSelectionRange(...selecao);
+    return;
+  }
+  mostrarValor(campo,valor,cursor);
+},true);
+
 /** Usa vírgula decimal no arquivo, com unidade no nome acessível do campo. */
 function campo(id,nome,valor,ajuda,tipo="decimal",opcional=false) {
   const attrs=tipo==="decimal"?'type="text" inputmode="decimal" maxlength="128"':`type="${tipo}" maxlength="32768"`;
@@ -415,6 +493,7 @@ function avancado(conteudo,nome="Opções avançadas") {
 function painel(titulo,sub,corpo,aplicar,prever,botao="Aplicar",voltar=false) {
   el('aviso').hidden=true;
   if(!pendente) el('estado').textContent=resultados[jornada()][objetivo()].status==='ready'?'Cálculo atualizado':'Dados pendentes';
+  recolherDica();
   editor.innerHTML=`<form novalidate><div class="cap"><div class="row"><h2 id="edTitle">${titulo}</h2>${fechar()}</div>
     <p>${esc(sub)}</p><div id="mudanca" role="status" hidden>Resultados desatualizados para esta edição. Aplique e recalcule.</div></div>
     <div class="campos">${corpo}</div>
@@ -422,6 +501,7 @@ function painel(titulo,sub,corpo,aplicar,prever,botao="Aplicar",voltar=false) {
       ${acao(voltar?"config":"fechar",voltar?"Voltar":"Cancelar",voltar?"ArrowLeft":"X")}
       <button class="primary">${icone("Check")}${botao}</button></div></div>`:""}</form>`;
   const form=editor.querySelector("form");
+  prepararValores(form);
   if(!editor.open) editor.showModal();
   editor.scrollTop=0;
   editor.querySelector(".square").focus({preventScroll:true});
@@ -446,6 +526,7 @@ function painel(titulo,sub,corpo,aplicar,prever,botao="Aplicar",voltar=false) {
   prever?.();
 }
 editor.addEventListener("close",()=>{
+  recolherDica();
   if(editor.open) return;
   el("estado").textContent=pendente?"Desatualizado":resultados[jornada()][objetivo()].status==="ready"?"Cálculo atualizado":"Dados pendentes";
 });
@@ -460,7 +541,7 @@ function erro(id,texto) {
 }
 /** Valida a escrita antes de construir o rascunho, sem converter vazio em zero. */
 function decimal(id,obrigatorio=true,positivo=false,casas=6) {
-  const v=el(id).value.trim().replace(".",",");
+  const v=lerValor(el(id));
   if(!v&&!obrigatorio) return "";
   if(!/^\d+(,\d+)?$/.test(v)||(v.split(",")[1]||"").length>casas || (positivo&&numero(v)===0))
     erro(id,`${el(id).labels[0].innerText} · Use um valor ${positivo?"positivo":"não negativo"} com até ${casas} casas decimais.`);
@@ -550,7 +631,7 @@ function editarItem(r,rascunho,aba=grupo) {
     escolha("unidade","Unidade de cobrança",unidade,Motor.usageUnitNames,"Escolha a unidade da tarifa. O custo mensal é a tarifa multiplicada pelo uso mensal.")+
     campo("tarifa","Tarifa por unidade (R$)",valores[unidade]?.rate,"Preço de uma unidade. Para desgaste de R$ 0,12 por km, digite 0,12.")+
     liga("porKm","Usar os km de cada jornada",base.byDistance,"A tarifa acompanha a distância total projetada. Substitui a quantidade manual em todo o perfil.")+
-    campo("quantidade","Quantidade no mês",valores[unidade]?.quantity,"Uso mensal neste perfil. Exemplo: 1.200 km devem ser digitados como 1200. A quantidade é independente da distância da jornada."):
+    campo("quantidade","Quantidade no mês",valores[unidade]?.quantity,"Uso mensal neste perfil. Exemplo: digite 1200 para ver 1.200 km. A quantidade é independente da distância da jornada."):
     escolha("periodo","Periodicidade",item.period||"month",periodos,"Escolha o intervalo real da cobrança. O padrão é mensal. O equivalente mensal será calculado para você.")+
     campo("valor","Valor por período (R$)",item.amount,"Digite o valor de uma cobrança, sem multiplicar. R$ 80 a cada 15 dias representam R$ 160 por mês.");
   const percentual=variavel?"":liga("percentual","Calcular por percentual",pc.enabled,"Substitui o valor direto por base × taxa no período.")+
@@ -559,7 +640,7 @@ function editarItem(r,rascunho,aba=grupo) {
     ${campo("taxa","Taxa por período (%)",pc.rate,"Digite 4 para aplicar 4% sobre a base.")}</div>`;
   /** A leitura da prévia não grava, nem move o foco em campos incompletos. */
   function ler(validar) {
-    const valor=id=>validar?decimal(id):el(id).value.trim().replace(".",",");
+    const valor=id=>validar?decimal(id):lerValor(el(id));
     const name=el("nome").value.trim();
     if(validar&&!name) erro("nome","Dê um nome ao custo.");
     const linha={...base,name,enabled:el("ativo").checked};
@@ -587,10 +668,10 @@ function editarItem(r,rascunho,aba=grupo) {
   /** Mostra a fórmula no mesmo intervalo em que a pessoa paga. */
   function previa() {
     if(variavel&&el("unidade").value!==unidade) {
-      valores[unidade]={rate:el("tarifa").value,quantity:el("quantidade").value};
+      valores[unidade]={rate:lerValor(el("tarifa")),quantity:lerValor(el("quantidade"))};
       unidade=el("unidade").value;
-      el("tarifa").value=valores[unidade]?.rate||"";
-      el("quantidade").value=valores[unidade]?.quantity||"";
+      mostrarValor(el("tarifa"),valores[unidade]?.rate||"");
+      mostrarValor(el("quantidade"),valores[unidade]?.quantity||"");
     }
     if(!variavel){
       el("basePc").hidden=!el("percentual").checked;
@@ -699,7 +780,7 @@ function editarVeiculo() {
       dados().fuel.ethanol={price,efficiency,usableLitres};
       editor.close(); mudou();
     },()=>{
-      const custo=Number(el("preco").value.replace(",","."))/Number(el("consumo").value.replace(",","."));
+      const custo=Number(lerValor(el("preco")).replace(",","."))/Number(lerValor(el("consumo")).replace(",","."));
       el("previa").textContent=Number.isFinite(custo)&&custo>0?moeda(custo)+"/km · "+moeda(custo*numero(atual()?.totalDistanceKm||"0"))+" antes de abatimentos":"Informe preço e consumo positivos.";
     },"Aplicar",true);
 }
@@ -749,27 +830,37 @@ function opcoes() {
     },"Aplicar",true);
 }
 /** Separa o custo do trecho vazio de parcelas anteriormente apropriadas. */
-function retorno() {
-  const r=dados().offer.returnsByContext[contexto()]||Motor.emptyReturnDraft;
-  painel("Retorno sem passageiro",resumoContexto(),
-    liga("volta","Incluir retorno",!!atual()&&!atual().excludedGroups?.returns,"Considere apenas o trecho adicional sem passageiro.")+
-    escolha("base","Base de cobrança",r.basis,{distance:"Por km",time:"Por hora"},"Escolha uma só base para evitar duplicação.")+
+function camposRetorno(r){
+  return escolha("base","Base de cobrança",r.basis,{distance:"Por km",time:"Por hora"},"Escolha uma só base para evitar duplicação.")+
     campo("n","Retornos no mês",r.monthlyEquivalentReturns,"Quantidade estimada de trechos equivalentes no mês.")+
     campo("dist","Distância por retorno (km)",r.distanceKm,"Informe só o deslocamento vazio.")+
     campo("minutos","Duração por retorno (min)",r.durationMinutes,"Usada ao cobrar por hora. Não inclua o tempo da corrida.")+
     campo("porKm","Tarifa (R$/km)",r.variableCostPerKm,"Custo adicional por quilômetro de retorno.")+
     campo("porHora","Tarifa (R$/h)",r.timeRatePerHour,"Multiplicada pelos minutos divididos por 60.")+
-    avancado(campo("abatido","Já coberto por retorno (R$)",r.alreadyCountedCost,"Opcional. Desconta o valor já calculado em outro grupo.","decimal",true)),()=>{
-      const on=el("volta").checked, basis=el("base").value;
-      const obj={...r,basis,monthlyEquivalentReturns:decimal("n",on),distanceKm:decimal("dist",on),
-        durationMinutes:decimal("minutos",on),variableCostPerKm:decimal("porKm",on&&basis==="distance"),
-        timeRatePerHour:decimal("porHora",on&&basis==="time"),alreadyCountedCost:decimal("abatido",false)};
+    avancado(campo("abatido","Já coberto por retorno (R$)",r.alreadyCountedCost,"Opcional. Desconta o valor já calculado em outro grupo.","decimal",true));
+}
+function lerRetorno(r,on,validar=true){
+  const basis=el("base").value;
+  const ler=(id,ativo)=>validar?decimal(id,ativo):lerValor(el(id));
+  return {...Motor.emptyReturnDraft,...r,basis,monthlyEquivalentReturns:ler("n",on),distanceKm:ler("dist",on),
+    durationMinutes:ler("minutos",on),variableCostPerKm:ler("porKm",on&&basis==="distance"),
+    timeRatePerHour:ler("porHora",on&&basis==="time"),alreadyCountedCost:ler("abatido",false)};
+}
+function baseRetorno(){
+  el("porKm").disabled=el("base").value!=="distance";
+  el("porHora").disabled=!el("porKm").disabled;
+}
+function retorno() {
+  const r=dados().offer.returnsByContext[contexto()]||Motor.emptyReturnDraft;
+  painel("Retorno sem passageiro",resumoContexto(),
+    liga("volta","Incluir retorno",!!atual()&&!atual().excludedGroups?.returns,"Considere apenas o trecho adicional sem passageiro.")+
+    camposRetorno(r),()=>{
+      const on=el("volta").checked,obj=lerRetorno(r,on);
       dados().offer.returnsByContext[contexto()]=obj;
       aplicarContexto(x=>{x.excludedGroups={...x.excludedGroups,returns:!on}});
       editor.close(); mudou();
     },()=>{
-      el("porKm").disabled=el("base").value!=="distance";
-      el("porHora").disabled=!el("porKm").disabled;
+      baseRetorno();
       el("previa").textContent="Apenas para esta jornada e objetivo.";
     },"Aplicar",true);
 }
@@ -887,6 +978,7 @@ document.addEventListener("click",evento=>{
   if(b.matches(".close")||b.dataset.act==="fechar") return b.closest("dialog").close();
   if(b.dataset.open==="ajuda"){b.parentElement.classList.add("dismissed");return el("ajuda").showModal()}
   if(b.dataset.help){
+    dispensar();
     b.parentElement.classList.add("dismissed");
     el("guia").innerHTML=`<div class="row"><h2 id="dicaTitle">${esc(el(b.dataset.help).labels[0].textContent)}</h2>${fechar()}</div><p>${esc(el("tip-"+b.dataset.help).textContent)}</p>`;
     return el("guia").showModal();
@@ -973,6 +1065,7 @@ window.onhashchange=()=>{
 
 /** Evita manter dicas abertas ao sair pelo teclado. */
 function dispensar() {
+  recolherDica();
   document.querySelectorAll(".hint").forEach(h=>h.classList.add("dismissed"));
 }
 for(const d of [el("ajuda"),el("guia")]) d.onclose=dispensar;
@@ -983,10 +1076,48 @@ document.addEventListener("keydown",e=>{
   if(editor.open&&!el("guia").open&&dica?.getClientRects().length) e.preventDefault();
   dispensar();
 });
-for(const evento of ["pointerenter","focusin"]) {
-  document.addEventListener(evento,e=>{
-    if(e.target.matches?.(".hint, .hint button")) e.target.closest(".hint").classList.remove("dismissed");
-  },true);
+/** Dicas no plano superior do navegador, fora do recorte do painel rolável. */
+let dicaAtiva;
+function recolherDica(){
+  if(!dicaAtiva)return;
+  const {dica}=dicaAtiva;
+  if(dica.matches(":popover-open"))dica.hidePopover();
+  dicaAtiva=null;
+}
+function posicionarDica(){
+  if(!dicaAtiva)return;
+  const {alvo,dica}=dicaAtiva;
+  if(!alvo.isConnected||!alvo.matches(":hover,:focus-within")||alvo.classList.contains("dismissed"))return recolherDica();
+  const a=alvo.getBoundingClientRect(),m=10;
+  const area=alvo.closest(".campos")?.getBoundingClientRect();
+  if(area&&(a.bottom<area.top||a.top>area.bottom))return recolherDica();
+  const janela=window.visualViewport;
+  const w=janela?.width??innerWidth,h=janela?.height??innerHeight;
+  const x=janela?.offsetLeft??0,y=janela?.offsetTop??0;
+  dica.style.maxWidth=(w-2*m)+"px";
+  dica.style.maxHeight=(h-2*m)+"px";
+  const caixa=dica.getBoundingClientRect();
+  const abaixo=a.bottom+m,acima=a.top-m-caixa.height;
+  const top=abaixo+caixa.height<=y+h-m?abaixo:acima;
+  dica.style.left=Math.max(x+m,Math.min(a.left+(a.width-caixa.width)/2,x+w-m-caixa.width))+"px";
+  dica.style.top=Math.max(y+m,Math.min(top,y+h-m-caixa.height))+"px";
+}
+function abrirDica(e){
+  const alvo=e.target.closest?.(".hint");
+  if(!alvo||alvo===dicaAtiva?.alvo)return;
+  recolherDica();
+  alvo.classList.remove("dismissed");
+  const dica=alvo.querySelector('[role="tooltip"]');
+  if(!dica)return;
+  if(dica.showPopover){dica.popover="manual";dica.showPopover()}
+  dicaAtiva={alvo,dica};
+  posicionarDica();
+}
+for(const evento of ["pointerover","focusin"])document.addEventListener(evento,abrirDica,true);
+for(const evento of ["pointerout","focusout"])document.addEventListener(evento,()=>{if(dicaAtiva)requestAnimationFrame(posicionarDica)},true);
+for(const node of [window,window.visualViewport].filter(Boolean)){
+  node.addEventListener("resize",posicionarDica);
+  node.addEventListener("scroll",posicionarDica,true);
 }
 document.addEventListener("focusin",e=>{
   if(!e.target.closest("main")) return;
@@ -1061,7 +1192,7 @@ function editarHistorico(estado,voltar,conferir,mes){
       <input required inputmode="decimal" maxlength="18" id="g-${i}-${k}" value="${esc(r[k])}"></label>`).join("")}</div>
     ${linhas.length>1?acao("retirar","Remover grupo "+(i+1),"Trash2","text",`data-grupo="${i}"`):""}</fieldset>`;
   function ler(){
-    linhas.forEach((r,i)=>campos.forEach(([k])=>r[k]=el("g-"+i+"-"+k).value.trim()));
+    linhas.forEach((r,i)=>campos.forEach(([k])=>r[k]=lerValor(el("g-"+i+"-"+k))));
     estado.valores.dias=el("diasPlano").value.trim();
   }
   function conferirDados(){
@@ -1147,7 +1278,7 @@ function prepararComparacao(novo,estado,r,origem,voltar){
     if(!ano||!mes||!Number.isFinite(limite))throw Error("Selecione o mês de referência.");
     if(numero(v.dias||"0")>limite || (r.horasMes && numero(r.horasMes)>limite*24))
       throw Error("Os dias ou horas ultrapassam o mês escolhido. Ajuste os dados ou o mês.");
-    const totalH=v.horas||(ativo()?el("exposicao")?.value.trim():undefined);
+    const totalH=v.horas||(ativo()?el("exposicao")&&lerValor(el("exposicao")):undefined);
     const grupo=historico?estado.registros:[{
       horas:totalH, dias:estado.base==="dia"?"1":undefined,
       km:baseMensal?r.kmMes:r.km,repasse:baseMensal?r.repasseMes:r.repasse
@@ -1192,8 +1323,8 @@ function prepararComparacao(novo,estado,r,origem,voltar){
       ${aviso?`<p class="nota">${aviso}</p>`:""}
       ${v.rendimento?"<p>O consumo estima os km. Confira o combustível no orçamento.</p>":""}
       <details><summary>Como chegamos ao valor</summary>${esc(memoria)}</details>`;
-    el("receita").value=principal.revenue;
-    el("km").value=principal.totalDistanceKm;
+    mostrarValor(el("receita"),principal.revenue);
+    mostrarValor(el("km"),principal.totalDistanceKm);
     el("fonte").value=memoria+(aviso?" · "+aviso:"");
     if(difere&&!comparar&&!el("manterTotais").checked)
       throw Error("Duração diferente. Projete por hora ou confirme os totais originais.");
@@ -1305,6 +1436,11 @@ function abrirPremissas(novo) {
       acao("origem",`<span>${nome}<small>${desc}</small></span>${icone("ChevronRight")}`,icon,"atalho",`data-origem="${id}"`)).join("");
     painel(novo?"Novo cálculo":"Premissas","Quais dados você tem em mãos?",(novo?etapasCarro(1):passos(1))+liga("explicar","Quero ajuda com os termos",ajuda,"Você escolhe a fonte. O Lucro de Bordo pede só o que falta.")+
       `<div class="fontes">${atualizavel?acao("reusar",`<span>Partir do mês atual<small>${duracao(grade.hours[jornada()])} h/d · ${esc(atual().totalDistanceKm)} km · ${moeda(atual().revenue)}</small></span>${icone("ChevronRight")}`,"Repeat2","atalho"):""}${itens}</div>`+(novo?"":acao("direto","Revisar valores atuais","Pencil")));
+    if(novo&&guia.form)for(const b of editor.querySelectorAll("[data-etapa]")){
+      const para=Number(b.dataset.etapa);
+      b.disabled=para===1||para>guia.alcance;
+      b.onclick=()=>{retomarGuia(guia.form);guia.form.querySelector('[data-etapa="'+para+'"]').click()};
+    }
     for(const botao of editor.querySelectorAll("[data-origem]"))botao.onclick=()=>{
       ajuda=el("explicar").checked;
       const id=botao.dataset.origem;
@@ -1377,6 +1513,17 @@ function abrirPremissas(novo) {
         if(chave)erro("p-"+chave,campos[chave][0]+" · "+(calculo.erros[chave]||"Preencha para projetar o mês."));
         if(calculo.pronto)revisao(calculo);
       },prever,"Revisar");
+    if(novo&&guia.alcance>1){
+      const form=editor.querySelector("form");
+      for(const b of form.querySelectorAll("[data-etapa]")){
+        const destino=Number(b.dataset.etapa);
+        b.disabled=destino===1||destino>guia.alcance;
+        b.onclick=()=>{
+          form.requestSubmit();
+          if(!form.isConnected)editor.querySelector('[data-etapa="'+destino+'"]')?.click();
+        };
+      }
+    }
     if(Object.values(estado.valores).some(Boolean))el("mudanca").hidden=false;
     if(el("p-dias")){anexarSemana(estado,"p-dias",mesDoPlano(novo));prever()}
     el("outraFonte").onclick=escolher;
@@ -1399,7 +1546,7 @@ function abrirPremissas(novo) {
       {lote:unitario?"Médias × corridas previstas":"Totais × corridas previstas ÷ observadas",dia:"Dia × dias previstos",periodo:"Totais × dias previstos ÷ dias trabalhados",mes:"Sem extrapolação"}[estado.base]].join(" · ");
   }
   function prever(){
-    for(const input of editor.querySelectorAll('input[name^="p-"]'))estado.valores[input.name.slice(2)]=input.value.trim();
+    for(const input of editor.querySelectorAll('input[name^="p-"]'))estado.valores[input.name.slice(2)]=lerValor(input);
     const r=Motor.estimar(estado);
     const dados=[
       ["Distância",r.km,"km"],["Repasse",r.repasse,"R$"],["Consumo",r.litros,"L"],
@@ -1449,7 +1596,11 @@ function abrirPremissas(novo) {
       });
     }
     if(!r&&atual()?.week)area.insertAdjacentHTML("afterbegin",'<p class="nota">Editar os totais diretamente desvincula a escala semanal. Para conservar o vínculo, use Semana de trabalho em Jornadas.</p>');
-    if(novo)configurarNovo(area);
+    if(novo){
+      configurarNovo(area);
+      if(!area.querySelector("[data-etapa]"))area.insertAdjacentHTML("afterbegin",etapasCarro(1));
+      prepararValores(area);navegarGuia(guia,1);
+    }
   }
   escolher();
 }
@@ -1458,7 +1609,47 @@ const regrasCarro=Motor.regrasCarro;
 /** FT-061 · O formulário de premissas fica intacto até a confirmação. */
 function etapasCarro(n){
   return '<ol class="passos-guia" aria-label="Novo cálculo">'+["Premissas","Veículo","Custos"].map((t,i)=>
-    '<li '+(n===i+1?'aria-current="step"':'')+'><b>'+(i+1)+'</b>'+t+'</li>').join("")+'</ol>';
+    '<li '+(n===i+1?'aria-current="step"':'')+'><button type="button" data-etapa="'+(i+1)+'" disabled><b>'+(i+1)+'</b>'+t+'</button></li>').join("")+'</ol>';
+}
+function navegarGuia(g,n){
+  if(n!==1&&!g.form)return;
+  g.alcance=Math.max(n,g.alcance||1);
+  const form=editor.querySelector("form");
+  const preparar=()=>{
+    for(const b of form.querySelectorAll("[data-etapa]")){
+      const para=Number(b.dataset.etapa);
+      b.disabled=para===n||para>g.alcance;
+      b.onclick=()=>{
+        if(n===1){
+          g.destino=para;
+          form.requestSubmit();
+          if(form.isConnected){
+            g.premissasPendentes=true;
+            editarCarro(g);
+            if(para===3)editor.querySelector('[data-etapa="3"]').click();
+          }
+          delete g.destino;
+        }else if(para===3){
+          form.requestSubmit();
+          if(form.isConnected){
+            guardarCampos(g.car);
+            g.veiculoPendente=true;
+            g.energia="Revise os dados do veículo";
+            editarEssenciais(g);
+          }
+        }
+        else{
+          guardarCampos(g.car);
+          if(n===3)guardarDeslocamento(g);
+          if(para===1)retomarGuia(g.form);
+          else editarCarro(g);
+        }
+      };
+    }
+  };
+  if(n===1)g.preparar=preparar;
+  preparar();
+  g.preparar?.();
 }
 function voltarGuia(fn){
   const b=editor.querySelector(".base .secondary");
@@ -1467,15 +1658,18 @@ function voltarGuia(fn){
   b.onclick=fn;
 }
 function retomarGuia(form){
+  recolherDica();
   editor.replaceChildren(form);
-  form.querySelector(".base .primary").focus();
+  const alvo=form.querySelector('[aria-invalid="true"]')||form.querySelector(".base .primary");
+  alvo?.focus();
 }
 function iniciarGuia(g,p){
   if(g.p&&g.p.competencia!==p.competencia){
-    delete g.car.fipe;delete g.car.consulta;
+    delete g.car.fipe;delete g.car.consulta;limparHistorico(g.car);
   }
   g.form=editor.querySelector("form");
   g.p=p;
+  g.premissasPendentes=false;
   const exemplo=el("usarExemplo").checked;
   if(g.exemplo!==exemplo){
     if(exemplo){
@@ -1486,14 +1680,16 @@ function iniciarGuia(g,p){
         preco:x.fuel.ethanol.price,rendimento:x.fuel.ethanol.efficiency,seguro:seguro.amount,seguroPeriodo:"month",
         manutencao:x.usageExpensesByScenario[id][0].valuesByUnit.km.rate};
       g.extras=outros;
+      g.extras[0].category="financing";
     }else if(g.anterior)Object.assign(g,g.anterior);
     g.exemplo=exemplo;
   }
   editarCarro(g);
+  if(g.destino===3)editor.querySelector('[data-etapa="3"]').click();
 }
 function guardarCampos(c){
   for(const input of editor.querySelectorAll(".ficha input[name],.ficha select[name]")){
-    c[input.name]=input.inputMode==="decimal"?input.value.trim().replace(".",","):input.value.trim();
+    c[input.name]=input.inputMode==="decimal"?lerValor(input):input.value.trim();
   }
 }
 function validarPositivo(id){
@@ -1513,11 +1709,12 @@ function editarCarro(g){
   painel("Seu veículo",g.p.competencia+" · Dados comuns aos perfis",
     (g.form?etapasCarro(2):"")+(c.exemplo?'<p class="nota">Exemplo fictício · Confira os dados antes de usar.</p>':"")+'<div class="ficha">'+
     escolha("tipo","Propulsão",c.tipo,{"":"Escolha o tipo",...tipos},"Define quais despesas se aplicam.")+
+    '<button type="button" id="pesquisarFipe" class="secondary">'+icone("CarFront")+'Pesquisar veículo na FIPE</button><div role="status" id="retornoFipe"></div>'+
     campo("modelo","Marca, modelo e ano",c.modelo,"Identifique também a versão do veículo.","text")+
     campo("fipe","Valor FIPE (R$)",c.fipe,"Use a referência do mês do cálculo. Este valor não define o IPVA.")+
     '<div id="origemFipe" class="origem"></div>'+
     avancado(campo("codigo","Código FIPE",c.codigo,"Exemplo de formato 001004-9. A consulta envia só código e variante à Parallelum.","text",true)+
-    '<button type="button" class="secondary" id="buscarFipe">Consultar na Parallelum</button><div role="status" id="retornoFipe"></div>',"Consultar FIPE pelo código")+
+    '<button type="button" class="secondary" id="buscarFipe">Consultar na Parallelum</button>',"Consultar FIPE pelo código")+
     (c.tipo?'<h3>'+(eletrico?"Eletricidade":"Combustível")+'</h3>'+
     (eletrico?"":escolha("fonte","Combustível usado",c.fonte,{"":"Escolha o combustível",...fontes},"Para mistura, use o rendimento medido.")+
     (g.medida&&un==="L"?'<button type="button" id="medido" class="text">Usar medição da mesma fonte e ciclo</button>':"")+
@@ -1535,6 +1732,7 @@ function editarCarro(g){
       if(duplo&&!regrasCarro.parcial(validarPositivo("parcela")))erro("parcela","Use uma parcela entre 0 e 100% para dividir os km.");
       if(eletrico||duplo){validarPositivo("tarifaKwh");validarPositivo("autonomia")}
       atualizar();
+      g.veiculoPendente=false;
       g.energia=el("previa").textContent;
       editarEssenciais(g);
     },atualizar,"Custos");
@@ -1542,18 +1740,19 @@ function editarCarro(g){
     const entrada={...c};guardarCampos(entrada);
     el("previa").textContent=Motor.previaEnergia(entrada,g.p.totalDistanceKm)||"Preço ÷ rendimento = custo por km";
   }
+  navegarGuia(g,2);
   if(g.form)voltarGuia(()=>{guardarCampos(c);retomarGuia(g.form)});
   el("tipo").onchange=()=>{
     guardarCampos(c);
     if(c.tipo!==anterior){
-      delete c.medicao;
+      delete c.medicao;limparHistorico(c);
       if(c.consulta){delete c.consulta;delete c.fipe}
     }
     editarCarro(g);
     el("tipo").focus();
   };
   if(el("fonte"))el("fonte").onchange=()=>{
-    if(c.fonte&&el("fonte").value!==c.fonte){el("preco").value=el("rendimento").value="";delete c.medicao}
+    if(c.fonte&&el("fonte").value!==c.fonte){mostrarValor(el("preco"),"");mostrarValor(el("rendimento"),"");delete c.medicao}
     travar();el("fonte").focus();
   };
   const origens=()=>{
@@ -1563,31 +1762,31 @@ function editarCarro(g){
   origens();
   if(el("medido"))el("medido").onclick=()=>{
     if(!el("fonte").value)return el("fonte").focus();
-    if(g.medida.preco)el("preco").value=g.medida.preco;
-    el("rendimento").value=g.medida.rendimento;
+    if(g.medida.preco)mostrarValor(el("preco"),g.medida.preco);
+    mostrarValor(el("rendimento"),g.medida.rendimento);
     c.medicao="Rendimento"+(g.medida.preco?" e preço":"")+" das premissas · uso confirmado";
     origens();atualizar();
   };
   editor.querySelector("form").addEventListener("input",e=>{
-    if(["modelo","fipe","codigo"].includes(e.target.id))delete c.consulta;
+    if(["modelo","fipe","codigo"].includes(e.target.id)){delete c.consulta;limparHistorico(c)}
     if(["rendimento","preco"].includes(e.target.id))delete c.medicao;
     origens();
   });
   ligarFipe(g,origens);
 }
-/** Consulta opcional. Uma resposta só oferece uma escolha dentro do formulário original. */
+/** Catálogo e código usam a mesma referência e a mesma confirmação. */
 function ligarFipe(g,origens){
   const box=el("retornoFipe"),form=box.closest("form");
   let pedido;
   const invalidar=()=>{pedido?.abort();box.replaceChildren()};
   const mes=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(new Date(g.p.competencia+"-01T12:00:00"));
   form.addEventListener("input",e=>{if(["codigo","modelo","fipe"].includes(e.target.id))invalidar()});
-  editor.addEventListener("close",invalidar,{once:true});
-  form.addEventListener("submit",invalidar);
-  el("buscarFipe").onclick=async()=>{
+  el("buscarFipe").onclick=()=>buscar(false);
+  el("pesquisarFipe").onclick=()=>buscar(true);
+  async function buscar(catalogo){
     invalidar();
     const codigo=el("codigo").value.trim();
-    if(!/^\d{6}-\d$/.test(codigo)){box.textContent="Use o formato 001004-9.";return}
+    if(!catalogo&&!/^\d{6}-\d$/.test(codigo)){box.textContent="Use o formato 001004-9.";return}
     pedido=new AbortController();
     const {signal}=pedido;
     const atual=()=>box.isConnected&&!signal.aborted&&editor.open;
@@ -1604,42 +1803,148 @@ function ligarFipe(g,origens){
       const referencias=tabelas.filter(t=>t?.month===mes.replace(" de ","/")&&/^\d+$/.test(t.code));
       if(referencias.length!==1)throw Error();
       const referencia=referencias[0].code;
-      const variantes=final=>get("cars/"+codigo+"/years"+final+"?reference="+referencia);
-      const anos=await variantes("");
-      if(!atual())return;
-      if(!Array.isArray(anos)||!anos.length)throw Error();
-      const select=document.createElement("select");
-      select.setAttribute("aria-label","Ano e combustível FIPE");
-      select.add(new Option("Escolha ano e combustível",""));
-      for(const a of anos)if(typeof a?.name==="string"&&/^\d{4,5}-\d+$/.test(a.code))select.add(new Option(a.name,a.code));
-      if(select.length<2)throw Error();
-      box.replaceChildren(select);
-      select.onchange=async()=>{
-        if(!select.value)return;
-        const variante=select.value;
-        box.textContent="Buscando valor…";
+      const carregar=path=>get("cars/"+path+"?reference="+referencia);
+      let versao=0;
+      box.replaceChildren();
+      async function lista(path,titulo,proxima,ano=false){
+        const id=++versao;
+        const grupo=document.createElement("div");
+        box.append(grupo);
+        grupo.textContent="Buscando "+titulo+"…";
         try{
-          const d=await variantes("/"+variante);
-          if(!atual())return;
-          if(typeof d.price!=="string"||!/^R\$\s*\d{1,3}(?:\.\d{3})*,\d{2}$/.test(d.price)||
-            ![d.brand,d.model,d.fuel].every(x=>typeof x==="string"&&x.trim()))throw Error();
-          const valor=d.price.replace(/^R\$\s*/,"").replaceAll(".","");
-          if(d.vehicleType!==1||d.codeFipe!==codigo||d.referenceMonth!==mes||String(d.modelYear)!==variante.split("-")[0]||
-            !regrasCarro.positivo(valor)||!d.brand||!d.model||!d.fuel)throw Error();
-          const modelo=[d.brand,d.model,d.modelYear].join(" ");
-          const usar=document.createElement("button");
-          usar.type="button";usar.className="secondary";
-          usar.textContent="Usar "+d.price;
-          usar.onclick=()=>{
-            el("modelo").value=modelo;el("fipe").value=valor;
-            g.car.consulta="Parallelum · "+codigo+" · "+d.fuel+" · "+mes+" · tabela "+referencia+" · "+new Date().toISOString().slice(0,10);
-            origens();invalidar();el("fipe").focus();
+          const itens=await carregar(path);
+          if(!atual()||id!==versao)return;
+          const opcoes=itens.filter(i=>typeof i?.name==="string"&&(ano?/^\d{4,5}-\d+$/:/^\d+$/).test(i.code));
+          if(!opcoes.length)throw Error();
+          const select=document.createElement("select");
+          select.setAttribute("aria-label",titulo+" FIPE");
+          const montar=filtro=>{
+            select.replaceChildren(new Option("Escolha "+titulo,""));
+            for(const o of opcoes)if(o.name.toLowerCase().includes(filtro))select.add(new Option(o.name,o.code));
+            if(!select.options[1])select.options[0].textContent="Nenhuma opção encontrada";
           };
-          box.replaceChildren(modelo+" · "+d.fuel+" · "+mes+" ",usar);
-        }catch{falha()}
-      };
+          const limpar=()=>{versao++;while(grupo.nextElementSibling)grupo.nextElementSibling.remove()};
+          grupo.className="campo";
+          grupo.replaceChildren(titulo);
+          if(!ano){
+            const filtro=document.createElement("input");
+            filtro.placeholder="Filtrar "+titulo;
+            filtro.setAttribute("aria-label",filtro.placeholder);
+            filtro.oninput=()=>{limpar();montar(filtro.value.trim().toLowerCase())};
+            grupo.append(filtro);
+          }
+          montar("");
+          grupo.append(select);
+          select.onchange=()=>{limpar();if(select.value)proxima(select.value)};
+        }catch{if(id===versao)falha()}
+      }
+      function anos(base){
+        lista(base+"/years","ano e combustível",async variante=>{
+          const id=++versao;
+          const resultado=document.createElement("div");
+          resultado.textContent="Buscando valor…";
+          box.append(resultado);
+          try{
+            const d=await carregar(base+"/years/"+variante);
+            if(!atual()||id!==versao)return;
+            if(typeof d.price!=="string"||!/^R\$\s*\d{1,3}(?:\.\d{3})*,\d{2}$/.test(d.price)||
+              ![d.brand,d.model,d.fuel].every(x=>typeof x==="string"&&x.trim()))throw Error();
+            const valor=d.price.replace(/^R\$\s*/,"").replaceAll(".","");
+            if(d.vehicleType!==1||!catalogo&&d.codeFipe!==codigo||!/^\d{6}-\d$/.test(d.codeFipe)||
+              d.referenceMonth!==mes||String(d.modelYear)!==variante.split("-")[0]||!regrasCarro.positivo(valor))throw Error();
+            const modelo=[d.brand,d.model,d.modelYear].join(" ");
+            const usar=document.createElement("button");
+            usar.type="button";usar.className="secondary";
+            usar.textContent="Usar "+d.price;
+            usar.onclick=()=>{
+              if(!atual()||id!==versao)return;
+              limparHistorico(g.car);
+              el("codigo").value=d.codeFipe;
+              el("modelo").value=modelo;mostrarValor(el("fipe"),valor);
+              g.car.consulta="Parallelum · "+d.codeFipe+" · "+d.fuel+" · "+mes+" · tabela "+referencia+" · "+new Date().toISOString().slice(0,10);
+              origens();invalidar();el("fipe").focus();
+            };
+            resultado.replaceChildren(modelo+" · "+d.fuel+" · "+mes+" ",usar);
+          }catch{if(id===versao)falha()}
+        },true);
+      }
+      if(catalogo)await lista("brands","marca",marca=>{
+        const modelos="brands/"+marca+"/models";
+        lista(modelos,"modelo",modelo=>anos(modelos+"/"+modelo));
+      });
+      else anos(codigo);
     }catch{falha()}
-  };
+  }
+}
+function limparHistorico(c){
+  delete c.fipeAnterior;
+  if(c.origemDep==="historico")delete c.origemDep;
+}
+function guardarDeslocamento(g){
+  if(!el("volta"))return;
+  g.incluirVolta=el("volta").checked;
+  g.retorno=lerRetorno(g.retorno,g.incluirVolta,false);
+}
+function temPrestacao(g){
+  const linhas=g.form?g.extras:dados().fixedExpensesByScenario[cenario().id]||[];
+  return regrasCarro.prestacao(linhas);
+}
+function opcoesVeiculo(g){
+  const c=g.car;
+  const incluir=!temPrestacao(g)&&(c.reserva?c.reserva==="sim":!!g.form);
+  return '<h3>Depreciação</h3>'+liga("incluirDep","Reservar a perda de valor",incluir,
+    temPrestacao(g)?"Reserva suspensa. O financiamento já está incluído.":"Estimativa mensal sobre a FIPE. Desative se a prestação integral já faz parte do orçamento.")+
+    '<div id="reservaGrupo">'+campo("depreciacao","Depreciação anual (%)",Motor.hipoteseAnual(c),
+    "Informe de 0 a 100%. Sem histórico, sugerimos 5% ao ano. Não é uma previsão da FIPE.")+
+    '<small id="reservaResumo"></small>'+avancado(campo("fipeAnterior","FIPE há 12 meses (R$)",c.fipeAnterior,
+    "Use o mesmo modelo, ano e combustível. A API gratuita não garante acesso ao histórico. Se houve valorização, a perda será zero.","decimal",true)+
+    '<button type="button" class="text" id="reporDep">Usar taxa sugerida</button>',"Calcular pela FIPE anterior")+'</div>'+
+    (g.form?'<h3>Reposicionamento</h3>'+liga("volta","Incluir custo de retorno vazio",!!g.incluirVolta,
+      "Apenas custos adicionais. Desconte o que já estiver nos km e despesas do mês.")+
+      '<div id="retornoGrupo">'+camposRetorno(g.retorno||Motor.emptyReturnDraft)+'<small id="voltaResumo"></small></div>':"");
+}
+function configurarReservas(g){
+  const c=g.car;
+  function atualizar(alvo){
+    c.reserva=el("incluirDep").checked?"sim":"nao";
+    el("reservaGrupo").hidden=c.reserva!=="sim";
+    if(alvo==="depreciacao")c.origemDep="manual";
+    if(alvo==="fipeAnterior"||alvo==="reporDep")delete c.origemDep;
+    c.fipeAnterior=lerValor(el("fipeAnterior"));
+    if(c.origemDep!=="manual"){
+      c.origemDep=c.fipeAnterior?"historico":"padrao";
+      mostrarValor(el("depreciacao"),Motor.hipoteseAnual(c));
+    }
+    c.depreciacao=lerValor(el("depreciacao"));
+    const origem={manual:"Taxa informada",historico:"Variação em 12 meses",padrao:"Hipótese de 5% ao ano"}[c.origemDep];
+    const montante=regrasCarro.positivo(c.fipe)?Motor.exibir(Motor.reservaMensal(c)):null;
+    el("reservaResumo").textContent=regrasCarro.taxaAnual(c.depreciacao)&&montante?
+      origem+" · "+moeda(c.fipe)+" × "+c.depreciacao+"% ÷ 12 = "+reais(montante)+"/mês":"Confira a taxa e a FIPE anterior.";
+    if(el("volta")){
+      guardarDeslocamento(g);
+      el("retornoGrupo").hidden=!g.incluirVolta;
+      baseRetorno();
+      const total=Motor.exibir(Motor.previaRetorno(g.retorno));
+      el("voltaResumo").textContent=total?"Adicional de "+reais(total)+"/mês":"Informe o trecho e a tarifa para estimar o custo adicional.";
+    }
+  }
+  el("incluirDep").disabled=temPrestacao(g);
+  el("reporDep").onclick=()=>atualizar("reporDep");
+  editor.querySelector("form").addEventListener("input",e=>atualizar(e.target.id));
+  atualizar();
+}
+function validarReservas(g){
+  if(g.car.reserva==="sim"){
+    if(g.car.origemDep==="historico"){
+      if(!regrasCarro.positivo(g.car.fipeAnterior))erro("fipeAnterior","Confira a FIPE anterior.");
+    }
+    if(!regrasCarro.taxaAnual(decimal("depreciacao")))erro("depreciacao","Use de 0 a 100% ao ano.");
+  }
+  if(g.incluirVolta){
+    g.retorno=lerRetorno(g.retorno,true);
+    const total=Motor.previaRetorno(g.retorno);
+    if(total.status!=="ready")erro("n",total.reason);
+  }
 }
 function editarEssenciais(g){
   const c=g.car, fixos=Object.entries(regrasCarro.fixos),uso=regrasCarro.aplicaveis(c.tipo);
@@ -1664,16 +1969,18 @@ function editarEssenciais(g){
       acao("sugerir","Usar SP · "+licenca.year+" · R$ "+licenca.amount+"/ano","Calculator","text",'data-sugestao="licenca"')+
       '<a target="_blank" rel="noreferrer" href="'+licenca.source+'">Fonte do valor em SP</a><br>':"")+
     '<small id="'+id+'Resumo"></small></fieldset>').join("");
-  const cabecalho=g.form?etapasCarro(3):"";
+  const pendencia=g.premissasPendentes?"Premissas":g.veiculoPendente?"Veículo":"";
+  const cabecalho=g.form?etapasCarro(3)+(pendencia?'<p class="nota" role="alert">Revise '+pendencia+' antes de concluir. As estimativas estão pendentes.</p>':""):"";
   painel("Custos do veículo",c.modelo+" · "+g.p.totalDistanceKm+" km no mês",
     cabecalho+'<div class="ficha"><div class="orientacao"><b>Energia · '+esc(g.energia)+'</b><p>Calculada pelo preço e rendimento. Volte para ajustar.</p></div>'+
     '<h3>Desgaste e manutenção</h3><p>Inclua cada gasto uma vez. Considere filtros, revisões e câmbio quando aplicáveis.</p>'+
-    desgaste+'<h3>Fixos e recorrentes</h3>'+contas+'</div>'+
+    desgaste+'<h3>Fixos e recorrentes</h3>'+contas+'</div>'+opcoesVeiculo(g)+
     (g.form?'<h3>Outras despesas do perfil</h3>'+adicionais+'<div class="acoes-fonte">'+
       Object.entries(grupos).map(([k,[i,n]])=>acao("incluirExtra",n,i,"secondary",'data-extra="'+k+'"')).join("")+
       '</div><p class="nota">Ao criar, você substitui o rascunho atual. Os cálculos salvos ficam preservados.</p>':""),
     ()=>{
       guardarCampos(c);
+      if(pendencia)throw Error("Revise "+pendencia+" antes de concluir.");
       for(const [id] of uso){
         validarPositivo(id);
         if(c[id+"Base"]==="ciclo")validarPositivo(id+"Km");
@@ -1684,6 +1991,7 @@ function editarEssenciais(g){
           if(!c[id+"Motivo"])erro(id+"Motivo","Justifique a não incidência de "+n+".");
         }else validarPositivo(id);
       }
+      validarReservas(g);
       concluirGuia(g);
     },()=>{
       const ficha={...c};guardarCampos(ficha);
@@ -1694,7 +2002,7 @@ function editarEssenciais(g){
         entrada.closest(".campo").hidden=na;
         if(motivo)motivo.closest(".campo").hidden=!na;
         if(km)km.closest(".campo").hidden=!ciclo;
-        const valor=entrada.value.trim().replace(".",","),divisor=ciclo?km.value.trim().replace(".",","):periodo==="year"?"12":"1";
+        const valor=lerValor(entrada),divisor=ciclo?lerValor(km):periodo==="year"?"12":"1";
         const ok=na?motivo.value.trim():periodo!==""&&regrasCarro.positivo(valor)&&regrasCarro.positivo(divisor);
         if(!ok)faltam++;
         const formula=ciclo?"Valor ÷ intervalo × km":km?"Tarifa × km":periodo==="year"?"Anual ÷ 12":"Mensal";
@@ -1705,13 +2013,15 @@ function editarEssenciais(g){
       }
       el("previa").textContent=faltam?"Itens a conferir · "+faltam:"Custos essenciais definidos";
     },g.form?"Criar cálculo":"Salvar alterações");
-  voltarGuia(()=>{guardarCampos(c);editarCarro(g)});
+  configurarReservas(g);
+  navegarGuia(g,3);
+  voltarGuia(()=>{guardarCampos(c);guardarDeslocamento(g);editarCarro(g)});
   for(const botao of editor.querySelectorAll("[data-sugestao]"))botao.onclick=()=>{
     const id=botao.dataset.sugestao;
     if(id==="licenca"){
-      el("licencaPeriodo").value="year";el(id).value=licenca.amount;c.licencaSP="sim";
+      el("licencaPeriodo").value="year";mostrarValor(el(id),licenca.amount);c.licencaSP="sim";
     }else{
-      el(id+"Base").value="km";el(id).value=regrasCarro.referenciaKm(id,perfil);c[id+"Perfil"]=perfil;
+      el(id+"Base").value="km";mostrarValor(el(id),regrasCarro.referenciaKm(id,perfil));c[id+"Perfil"]=perfil;
     }
     el(id).dispatchEvent(new Event("input",{bubbles:true}));el(id).focus();
   };
@@ -1738,16 +2048,25 @@ function resumoVeiculo(c){
   const fontes=[];
   if(c.tipo!=="eletrico")fontes.push(regrasCarro.fontes[c.fonte]+" · "+c.preco+" R$/"+u+" · "+c.rendimento+" km/"+u);
   if(c.tipo==="plugin"||c.tipo==="eletrico")fontes.push("Eletricidade · "+c.tarifaKwh+" R$/kWh · "+c.autonomia+" km/kWh"+(c.parcela?" · "+c.parcela+"% dos km":""));
+  if(c.reserva==="sim"){
+    const suspensa=!atual()?.excludedGroups?.fixed&&regrasCarro.prestacao(dados().fixedExpensesByScenario[cenario().id]||[]);
+    fontes.push(suspensa?"Reserva suspensa por financiamento":"Depreciação "+c.depreciacao+"% a.a. · "+reais(Motor.exibir(Motor.reservaMensal(c)))+"/mês");
+  }
   return esc([c.modelo,regrasCarro.tipos[c.tipo],"FIPE "+moeda(c.fipe),...fontes].join(" · "));
 }
 function reverCarro(){
   const car={...dados().veiculo};
-  if(car.mes!==doc.competence){delete car.fipe;delete car.consulta}
+  if(car.mes!==doc.competence){delete car.fipe;delete car.consulta;limparHistorico(car)}
   editarCarro({car,extras:[],p:{competencia:doc.competence,totalDistanceKm:atual()?.totalDistanceKm||""}});
 }
 function concluirGuia(g){
   const {competencia,revenue,totalDistanceKm,assumption,pacto}=g.p;
-  const veiculo=Motor.configurarCarro(g.car,competencia);
+  const ficha={...g.car};
+  if(ficha.origemDep==="manual"&&!regrasCarro.positivo(ficha.fipeAnterior))delete ficha.fipeAnterior;
+  if(ficha.reserva==="nao"&&!regrasCarro.taxaAnual(ficha.depreciacao)){
+    delete ficha.depreciacao;delete ficha.origemDep;delete ficha.fipeAnterior;
+  }
+  const veiculo=Motor.configurarCarro(ficha,competencia);
   if(!veiculo)throw Error("Revise os dados e a competência do veículo.");
   if(!g.form){
     dados().veiculo=veiculo;
@@ -1775,7 +2094,11 @@ function concluirGuia(g){
       d.excludedGroups={fixed:!fixos.length,usage:!uso.length,returns:true};
       definirPacto(d,pacto);
     });
-    g.form.aplicarLote();
+    g.form.aplicarLote?.();
+    if(g.incluirVolta)for(const [id,d] of Object.entries(x.projectionsByContext)){
+      d.excludedGroups={...d.excludedGroups,returns:false};
+      x.offer.returnsByContext[id]={...g.retorno};
+    }
     const arquivo=serializar();
     if(arquivo.status!=="ready")throw Error(arquivo.reason);
     for(const chave of Object.keys(x.projectionsByContext)){
@@ -1821,8 +2144,8 @@ function preverPacto(){
     el(id).closest(".campo").hidden=fora;
   }
   if(!ativo)return;
-  const value=el(mode==="amount"?"valorPacto":"taxaPacto").value.trim().replace(".",",");
-  const base=(el("receita")?.value??atual()?.revenue)?.replace(".",",");
+  const value=lerValor(el(mode==="amount"?"valorPacto":"taxaPacto"));
+  const base=el("receita")?lerValor(el("receita")):atual()?.revenue;
   const taxa=mode==="percent"?numero(value):0;
   const total=taxa+((el("novoDizimo")||el("dizimo")).checked?10:0)+(el("tributo")?.checked?numero(el("aliquota").value):0);
   const previa=el("pactoPrevia"),estimado=Motor.previaPacto(base,{mode,value});
@@ -1834,6 +2157,7 @@ function preverPacto(){
 function configurarNovo(area){
   area.insertAdjacentHTML("beforeend",liga("novoDizimo","Incluir dízimo de 10%",true,"Sobre o repasse líquido da plataforma antes das despesas, mesmo no prejuízo.")+camposPacto()+
     liga("usarExemplo","Partir do exemplo",false,"Sugere o Yaris, etanol e despesas fictícias. Revise os valores e complete o que faltar."));
+  prepararValores(area);
   area.closest("form").addEventListener("input",preverPacto);
   preverPacto();
 }
@@ -1878,7 +2202,7 @@ function compararContribuicoes(){
     const alcance=el("alcance").value;
     const destinos=alvos.filter(({j,o})=>alcance==="perfil"||o===meta&&(alcance==="meta"||j===indice));
     const ativo=el("pactoAtivo").checked,mode=el("tipoPacto").value;
-    const value=el(mode==="amount"?"valorPacto":"taxaPacto").value.trim().replace(".",",");
+    const value=lerValor(el(mode==="amount"?"valorPacto":"taxaPacto"));
     const p=ativo?{mode,value}:undefined;
     const botao=el("editor").querySelector(".base .primary");
     const dizimo=el("dizimo").checked;

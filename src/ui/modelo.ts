@@ -22,7 +22,10 @@ export function mensal(item: FixedExpenseDraft | UsageExpenseDraft, perfil: numb
 }
 
 export { estimar } from './premissas'
-export { regrasCarro, configurarCarro, previaEnergia, custoEssencial } from './veiculo'
+import {monthlyDraftReturnExpense} from '../components/return-projection'
+import type {ReturnDraft} from '../components/return-drafts'
+export const previaRetorno=(d:ReturnDraft)=>monthlyDraftReturnExpense(d,limites)
+export { regrasCarro, hipoteseAnual, reservaMensal, configurarCarro, previaEnergia, custoEssencial } from './veiculo'
 export { compararTurnos } from './jornadas'
 export { extraordinaryItemCost } from '../components/extraordinary-costs'
 
