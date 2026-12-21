@@ -1,0 +1,1 @@
+A tela que mostra os custos está ocultando custos que estão somando no resultado. Provavelmente, eu deduzo, são custos que não podem ser removidos, entretanto, eles devem poder ser visualizados e, dependendo da regra/definição poder ser editados/alterados. O usuário não pode ter um total de custo x, mas não visualizar os custos que semam este x.
