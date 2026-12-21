@@ -1,0 +1,1 @@
+No Wizard na tela de custos e despesas adicionais/opcionais o Wizard deve orientar o cliente para aquelas comuns, vou dar exemplo: financiamento que é bem comum, mas existem outros que são bem comum, e o Wizard e demais telas devem sugerir ao usuário.

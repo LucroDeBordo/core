@@ -51,3 +51,6 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-074** — Cálculo de todas as jornadas. Aplicar a prévia e validar resultados.
 - **FT-076** — Custos na prévia. Validar total e acesso aos editores.
 - **FT-077** — Custos no planejador. Integrar e verificar a composição da projeção.
+- **FT-078** — Despesas comuns. Especificar sugestões sem lançamento automático.
+- **FT-079** — Sugestões na prévia. Validar orientação na inclusão de custos.
+- **FT-080** — Sugestões no planejador. Integrar o catálogo e validar sugestões.
