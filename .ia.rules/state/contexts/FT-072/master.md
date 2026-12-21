@@ -20,3 +20,4 @@ Reabertura da consolidação pela [criticidade](../../requests/FT-072/adendo-05.
 FT-072 concluída após consolidação. Abertura do RCF, escopo do §9 e matriz em interface-resultados vinculam as cinco referências, os 11 módulos, F01–F18, U01 e A01–A05. Recebimento e lucro por hora usam o alvo selecionado e a jornada conectada. Equilíbrio identificado à parte.
 FT-073 verificada, quatro fluxos completos e 33 testes aprovados com as cinco referências. A incidência de distância não afeta os valores por hora. Retomar integração FT-074.
 Reabertura pela [comparação e ajustes no relatório](../../requests/FT-072/adendo-07.md) SHA-256 E4526214FB7FFD5A734307285EDA8EA43AD6617E70F66B24F2F483B5E6F49ACD. Validar diagnóstico econômico e apresentação impressa de cenários antes do produto.
+FT-072 consolidada em cenarios, item 5. Requisitos condicionais de ajuste com viabilidade comercial explicitamente separada e relatório sem edição.
