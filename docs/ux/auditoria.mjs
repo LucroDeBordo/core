@@ -115,7 +115,10 @@ async function executar(width,escuro){
     assert.match(await p.innerText('.profit'),/2\.328/)
     await act('premissas')
     for(const fonte of ['dia','periodo','lote','viagens','horas','combustivel','mes','inicio','historico']){
-      await click('[data-origem='+fonte+']');await tela('Origem '+fonte)
+      const total=['dia','mes'].includes(fonte)
+      await click('[data-origem='+(total?'periodo':fonte)+']')
+      if(total)await p.selectOption('#base',fonte)
+      await tela('Origem '+fonte)
       if(fonte==='inicio')await act('simular','#editor')
       if(fonte==='historico'){
         await act('adicionarGrupo');await act('retirar')
@@ -148,7 +151,7 @@ async function executar(width,escuro){
     }
     await act('cenarios');await act('add-hours','#editor')
     await p.locator('#hours input').last().fill('7,5');await aplicar()
-    await act('premissas');await click('[data-origem="dia"]')
+    await act('premissas');await click('[data-origem=periodo]');await p.selectOption('#base','dia')
     await click('#usarSemana')
     for(const [k,v] of Object.entries({km:'120',repasse:'240',dias:'20'}))await p.fill('#p-'+k,v)
     await click('#usarSemana');await p.fill('#mesSemana','2026-12')
@@ -182,7 +185,7 @@ async function executar(width,escuro){
     await ir('relatorio');await tela('Pendente');assert.ok(!await p.isVisible('#folha'))
     await ir('resumo');await click('#pendencia button');await ver('progress');await tela('Progresso')
     await click('#operacao [data-act=fechar]');await ver('#pendencia')
-    await act('novo');await click('[data-origem=dia]')
+    await act('novo');await click('[data-origem=periodo]');await p.selectOption('#base','dia')
     await click('[data-help="p-km"]');await ver('#guia');await fechar()
     assert.deepEqual(await p.locator('[data-dia]').evaluateAll(xs=>xs.map(x=>Number(x.dataset.dia))),[7,1,2,3,4,5,6])
     assert.deepEqual(await p.locator('[data-dia]:checked').evaluateAll(xs=>xs.map(x=>Number(x.dataset.dia))),[1,2,3,4,5])

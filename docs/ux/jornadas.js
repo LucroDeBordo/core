@@ -30,7 +30,7 @@ function editarHistorico(estado,voltar,conferir,mes){
     ${linhas.map(linha).join("")}
     ${acao("adicionarGrupo","Adicionar outro grupo","Plus","secondary")}
     <label class="campo dias-plano">Dias previstos no mês<input id="diasPlano" inputmode="numeric" maxlength="2" value="${esc(estado.valores.dias)}"></label>`,
-    conferirDados,()=>{ler();el("previa").textContent="Use os totais de cada grupo, sem dividir por dia."},"Revisar");
+    conferirDados,()=>{ler();el("previa").textContent="Use os totais de cada grupo, sem dividir por dia."},"Avançar para revisão");
   anexarSemana(estado,"diasPlano",mes);
   el("origens").onclick=voltar;
   editor.querySelector('[data-act="adicionarGrupo"]').onclick=()=>{

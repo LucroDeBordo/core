@@ -55,3 +55,5 @@ Retomada após autorização de código nas FTs 082 e 084. Validar ferramenta Ru
 ### Autorização de 26/12/2026 após 513ce3f
 
 [Resposta literal do mantenedor](../../requests/FT-081/adendo-01.md), SHA-256 fa73f2dcb1c4592ac7e99a161f308aabc70df7e315e936c3ec59a873f0cb580c. Supre a espera descrita acima exclusivamente para o protótipo (082) e o código do CORE (084). Validar no Chrome a demonstração isolada com dados fictícios. Validar o núcleo com tipos, build de biblioteca, testes nativos, WASM e comparação do JS minificado. O site respondeu HTTP 200 e o workflow 50877935144 confirma 690f7f4. O CDN não resolveu nesta máquina.
+
+FT-082 · [Prévia interativa](../../../../docs/ux/index.html) e [resultado](../../../../docs/ux/validacao.md). Pedido de retomada de 26/12 após mudança física do CORE. A outra raiz não recebe alterações. Aguarda aprovação da prévia e da documentação. Permanecem pendentes a implementação de UI no destino e a homologação. O trabalho de FT-084 prossegue independentemente.

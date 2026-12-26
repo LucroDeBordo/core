@@ -348,3 +348,16 @@ Chrome em 320, 390, 768 e 1366 px, quatro motorizações. Conferidos preço em b
 ## Despesas individualizadas no motor · FT-080
 
 Passaram 936 testes do produto e 34 da prévia. Chrome em 320, 390, 768 e 1366 px com conferência de reabertura, custo por distância adicional, nome do serviço no relatório e resumo em A4. Auditoria de 57 telas em 390 px nos dois temas. A compilação local foi verificada em 390, 768 e 1366 px com a busca real da Parallelum no primeiro fluxo. A demonstração inicial sem a rubrica genérica de R$ 486 mostra R$ 2.328 de lucro hipotético. O teste de arquivo anterior conserva R$ 1.842. Nenhum desses valores constitui recomendação de preço.
+
+## Prévia para aprovação · FT-082 · 26/12/2026
+
+A versão deste commit da pasta docs/ux é uma demonstração. A UI de produção continua vinculada à implementação anterior. O gerador preserva premissas.js como fonte do estudo até a aprovação. O motor da demonstração admite uma escolha explícita de serviço já incluído ou ausente. Arquivos com essa extensão não se destinam ao produto anterior.
+
+| Fluxo | Alteração e prova local em Chrome |
+| --- | --- |
+| Período | Sete acessos. Um acesso para dia, semana, mês ou outro período. Validados escala, dias observados e aplicação dos totais do mês. Os botões identificam o destino de avanço. |
+| FIPE | Lista nativa pesquisável no próprio campo, chave por código, resposta tardia descartada e alternativa manual. Simulação de modelos homônimos, marca trocada, vazio e falha de rede. A 320 px o rótulo Marca quebrava no meio. Após mover o rótulo para cima do campo, a nova captura mostrou a palavra inteira. |
+| Manutenção | Pastilhas, alinhamento e balanceamento simultâneos, remoção individual, cobertura sem preço, recálculo e reabertura. O serviço coberto fica fora das parcelas. Não há rateio arbitrário. |
+| Regressão | 34 testes de domínio da prévia. criacao.mjs com elétrico a 320, híbrido plug-in a 390, híbrido a 768 e combustão a 1366 px. auditoria.mjs nos dois temas e quatro larguras, 57 telas e 309 controles até 768 px, 56 telas e 301 controles a 1366 px. Uma página no teste de impressão de resumo. |
+
+Aprovação visual e homologação de produção estão em aberto. A matriz automatizada não comprova comportamento de leitor de tela, outros motores, aparelhos físicos, interação com usuários ou serviço FIPE real. Conferir a lista nativa nesses contextos antes da adoção.

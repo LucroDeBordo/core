@@ -31,13 +31,11 @@ function abrirPremissas(novo) {
     dias:["Dias previstos no mês","Em quantos dias repetirá esse ritmo? Esta escala não altera o calendário do orçamento."]
   };
   const caminhos={
-    dia:["Gauge","Tenho dados de um dia","Km e repasse do dia ou médias diárias.","dia","total","total"],
-    periodo:["CalendarDays","Tenho os totais de uma semana","Use a escala marcada ou informe outro período.","periodo","total","total"],
+    periodo:["CalendarDays","Tenho os totais de um período","Dia, semana, mês ou outro período. Também aceita média diária.","periodo","total","total"],
     lote:["CarFront","Fiz poucas corridas","Totais de um lote e volume mensal previsto.","lote","total","total"],
     viagens:["Route","Conheço as médias","Corridas por dia, km e repasse por corrida.","dia","media","media"],
     combustivel:["Fuel","Sei quanto gastei","Estime os km com dinheiro ou litros.","dia","gasto","total"],
     horas:["Clock3","Conheço meu ritmo por hora","Horas conectadas e médias por hora.","dia","ritmo","ritmo"],
-    mes:["Wallet","Tenho os totais do mês","Distância e repasse mensais.","mes","total","total"],
     historico:["ChartNoAxesCombined","Tenho vários registros","Agrupe seus dias por duração da jornada."],
     inicio:["MapPin","Ainda não rodei","Veja o que anotar ou simule uma hipótese.","dia","odometro","total"]
   };
@@ -136,7 +134,7 @@ function abrirPremissas(novo) {
         const chave=Object.keys(calculo.erros)[0]||calculo.faltam[0];
         if(chave)erro("p-"+chave,campos[chave][0]+" · "+(calculo.erros[chave]||"Preencha para comparar as jornadas."));
         if(calculo.pronto)revisao(calculo);
-      },prever,"Revisar");
+      },prever,"Avançar para revisão");
     if(porHora){
       el("p-horas").labels[0].textContent="Horas de referência por dia";
       el("p-horas").closest(".campo").insertAdjacentHTML("beforeend",'<small>Base inicial editável. Usamos suas tarifas em cada jornada.</small>');
@@ -352,7 +350,7 @@ function identificacaoVeiculo(c){
   const partes={
     manual:campo("modelo","Marca, modelo e ano",c.modelo,"Identifique também a versão do veículo.","text")+
       campo("fipe","Valor FIPE (R$)",c.fipe,"Use a referência do mês. Se tiver o valor, pode digitá-lo diretamente."),
-    pesquisa:'<p>Escolha marca, modelo, ano e combustível na tabela do mês.</p><button type="button" id="pesquisarFipe" class="secondary">Pesquisar na FIPE</button>',
+    pesquisa:'<div class="campo"><label for="marcaFipe">Marca</label><input id="marcaFipe" type="text" list="marcasFipe" autocomplete="off" placeholder="Digite ou escolha a marca" aria-describedby="estadoMarca"></div><datalist id="marcasFipe"></datalist><small id="estadoMarca" role="status"></small>',
     codigo:campo("codigo","Código FIPE",c.codigo,"Exemplo de código 001004-9.","text",true)+
       '<button type="button" class="secondary" id="buscarFipe">Consultar código</button>'
   };
@@ -432,7 +430,7 @@ function editarCarro(g){
       g.veiculoPendente=false;
       g.energia=el("previa").textContent;
       editarEssenciais(g);
-    },atualizar,"Custos");
+    },atualizar,"Avançar para custos");
   function atualizar(){
     const entrada={...c};guardarCampos(entrada);
     el("previa").textContent=Motor.previaEnergia(entrada,g.p.totalDistanceKm)||"Preço ÷ rendimento = custo por km";
@@ -478,25 +476,49 @@ function editarCarro(g){
 function ligarFipe(g,origens){
   const box=el("retornoFipe"),form=box.closest("form");
   let pedido;
-  const invalidar=()=>{pedido?.abort();box.replaceChildren()};
+  const marca=el("marcaFipe"),marcas=el("marcasFipe"),aviso=el("estadoMarca");
+  const invalidar=()=>{
+    pedido?.abort();pedido=undefined;box.replaceChildren();
+    marca.value="";marca.oninput=null;marcas.replaceChildren();aviso.textContent="";
+  };
   const mes=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(new Date(g.p.competencia+"-01T12:00:00"));
   form.addEventListener("input",e=>{if(["codigo","modelo","fipe"].includes(e.target.id))invalidar()});
   ligarVias(g,invalidar,origens);
   el("buscarFipe").onclick=()=>buscar(false);
-  el("pesquisarFipe").onclick=()=>buscar(true);
+  // A navegação entre abas não envia consultas. Preservar o texto digitado durante a carga.
+  marca.onfocus=marca.onclick=()=>{if(!pedido)buscar(true)};
   async function buscar(catalogo){
-    invalidar();
+    if(!catalogo)invalidar();
     const codigo=el("codigo").value.trim();
     if(!catalogo&&!/^\d{6}-\d$/.test(codigo)){box.textContent="Use o formato 001004-9.";return}
     pedido=new AbortController();
     const {signal}=pedido;
     const atual=()=>box.isConnected&&!signal.aborted&&editor.open;
     const get=async path=>{
-      const r=await fetch("https://fipe.parallelum.com.br/api/v2/"+path,{signal,credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"});
-      if(!r.ok)throw Error();
-      return r.json();
+      // Uma nova leitura é segura apenas em falhas temporárias da mesma consulta.
+      for(let tentativa=0;tentativa<2;tentativa++){
+        if(!atual())throw Error();
+        try{
+          const r=await fetch("https://fipe.parallelum.com.br/api/v2/"+path,{
+            signal:AbortSignal.any([signal,AbortSignal.timeout(8000)]),credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"});
+          if(r.ok)return await r.json();
+          if(r.status<500)break;
+        }catch{if(!atual())throw Error()}
+        if(!tentativa)await new Promise(resolve=>setTimeout(resolve,350));
+      }
+      throw Error();
     };
-    const falha=()=>{if(atual())box.textContent="Consulta indisponível para esse mês. Confira o código ou informe o valor."};
+    const falha=()=>{
+      if(!atual())return;
+      pedido.abort();pedido=undefined;
+      box.textContent="Consulta indisponível para esse mês. Tente novamente ou use Manual.";
+      if(catalogo){
+        marca.oninput=null;marcas.replaceChildren();aviso.textContent="";
+        const repetir=document.createElement("button");
+        repetir.type="button";repetir.textContent="Tentar novamente";
+        repetir.onclick=()=>marca.focus();box.append(repetir);
+      }
+    };
     box.textContent="Consultando… Você pode digitar o valor.";
     try{
       const tabelas=await get("references");
@@ -517,26 +539,57 @@ function ligarFipe(g,origens){
           if(!atual()||id!==versao)return;
           const opcoes=itens.filter(i=>typeof i?.name==="string"&&(ano?/^\d{4,5}-\d+$/:/^\d+$/).test(i.code));
           if(!opcoes.length)throw Error();
-          const select=document.createElement("select");
-          select.setAttribute("aria-label",titulo+" FIPE");
-          const montar=filtro=>{
-            select.replaceChildren(new Option("Escolha "+titulo,""));
-            for(const o of opcoes)if(o.name.toLowerCase().includes(filtro))select.add(new Option(o.name,o.code));
-            if(!select.options[1])select.options[0].textContent="Nenhuma opção encontrada";
-          };
           const limpar=()=>{versao++;while(grupo.nextElementSibling)grupo.nextElementSibling.remove()};
           grupo.className="campo";
-          grupo.replaceChildren(titulo);
-          if(!ano){
-            const filtro=document.createElement("input");
-            filtro.placeholder="Filtrar "+titulo;
-            filtro.setAttribute("aria-label",filtro.placeholder);
-            filtro.oninput=()=>{limpar();montar(filtro.value.trim().toLowerCase())};
-            grupo.append(filtro);
+          grupo.replaceChildren();
+          if(ano){
+            const select=document.createElement("select");
+            select.setAttribute("aria-label",titulo+" FIPE");
+            select.add(new Option("Escolha "+titulo,""));
+            for(const o of opcoes)select.add(new Option(o.name,o.code));
+            grupo.append("Ano e combustível",select);
+            select.onchange=()=>{limpar();if(select.value)proxima(select.value)};
+            return;
           }
-          montar("");
-          grupo.append(select);
-          select.onchange=()=>{limpar();if(select.value)proxima(select.value)};
+          const primeira=titulo==="marca";
+          const entrada=primeira?marca:document.createElement("input");
+          const lista=primeira?marcas:document.createElement("datalist");
+          const mensagem=primeira?aviso:document.createElement("small");
+          if(!primeira){
+            lista.id="modelosFipe";entrada.id="modeloFipe";
+            entrada.setAttribute("list",lista.id);entrada.autocomplete="off";
+            entrada.placeholder="Digite ou escolha o modelo";
+            const label=document.createElement("label");
+            label.htmlFor=entrada.id;label.textContent="Modelo";
+            mensagem.id="estadoModelo";mensagem.setAttribute("role","status");
+            entrada.setAttribute("aria-describedby",mensagem.id);
+            grupo.append(label,entrada,lista,mensagem);
+          }
+          // O datalist filtra no próprio campo. Texto livre não autoriza buscar outra chave.
+          const nomes=new Set(),repetidos=new Set(),codigos=new Map();
+          for(const {name} of opcoes){
+            const chave=normalizarCusto(name);
+            if(nomes.has(chave))repetidos.add(chave);
+            nomes.add(chave);
+          }
+          const fragmento=document.createDocumentFragment();
+          for(const {name,code} of opcoes){
+            const nome=repetidos.has(normalizarCusto(name))?name+" · "+code:name;
+            codigos.set(normalizarCusto(nome),code);
+            fragmento.append(new Option(nome,nome));
+          }
+          lista.replaceChildren(fragmento);
+          let anterior;
+          const chaves=[...codigos.keys()];
+          entrada.oninput=e=>{
+            if(!atual()||e?.isComposing)return;
+            const chave=normalizarCusto(entrada.value),codigo=codigos.get(chave);
+            mensagem.textContent=codigo?"":!chave?"Escolha na lista.":
+              chaves.some(nome=>nome.includes(chave))?"Selecione uma opção da lista.":"Nenhuma opção encontrada.";
+            if(codigo===anterior)return;
+            limpar();anterior=codigo;if(codigo)proxima(codigo);
+          };
+          entrada.oninput();
         }catch{if(id===versao)falha()}
       }
       function anos(base){
@@ -721,17 +774,20 @@ function editarEssenciais(g){
   const c=g.car, fixos=Object.entries(regrasCarro.fixos),uso=regrasCarro.aplicaveis(c.tipo);
   const licenca=regrasCarro.licenciamento;
   const legado=c.manutencao&&!c.manutencaoNome&&!g.form;
-  const servico='<p>Reserve para um serviço por vez. Use o preço da última troca ou um orçamento e o intervalo do manual ou do seu histórico.</p>'+
+  const servico=escolha("coberturaServico","Há outra despesa de manutenção?",c.coberturaServico||"cobrar",{
+      cobrar:"Sim, informar serviço",incluso:"Não, já incluída",nenhum:"Não há outro serviço"
+    },"Alinhamento e balanceamento podem estar incluídos nos pneus. Só registre cobranças adicionais.")+
+    '<div id="dadosServico"><p>Use a última troca ou um orçamento e o intervalo do manual ou do seu histórico.</p>'+
     (c.exemplo==="sim"||legado?'<p class="nota">A amostra antiga usava R$ 0,30/km para ilustrar o rateio. Esse valor não é uma cotação do veículo.</p>':"")+
     (legado?'<p role="alert">Valor anterior sem detalhamento. Confira o preço de cada serviço antes de salvar. Inclua os demais em Custos.</p>':"")+
-    campo("manutencaoNome","Qual serviço?",c.manutencaoNome,"Informe só este serviço. Adicione os demais separadamente em Mais serviços de manutenção.","text")+
-    '<p id="cobertura" class="nota" hidden>Alinhamento só entra pelo valor cobrado à parte. Se já estiver nos pneus, escolha outro serviço.</p><div class="servicos">'+servicos.filter(n=>!erroIndividual(n,c.tipo)).slice(0,4).map(n=>'<button type="button" class="text" data-servico="'+esc(n)+'">'+esc(n)+'</button>').join("")+'</div>';
+    campo("manutencaoNome","Serviço principal",c.manutencaoNome,"Informe uma despesa. Use Adicionar serviço para registrar as outras sem substituir esta.","text")+
+    '<p id="cobertura" class="nota" hidden>Inclua apenas o valor adicional. Se o serviço já estiver nos pneus, não o lance de novo.</p><div class="servicos">'+servicos.filter(n=>!erroIndividual(n,c.tipo)).slice(0,4).map(n=>'<button type="button" class="text" data-servico="'+esc(n)+'">'+esc(n)+'</button>').join("")+'</div>';
   const adicionais=g.extras.map((r,i)=>'<div class="linha-guia"><span>'+esc(origemItem(r).name)+'<small>'+descricao(r,g.p.totalDistanceKm)+'</small></span>'+
     acao("reverExtra","Editar","Pencil","text",'data-rever="'+i+'"')+
     acao("tirarExtra","Remover","Trash2","text",'data-tirar="'+i+'"')+'</div>').join("");
   const desgaste=uso.map(([id,n])=>'<fieldset class="medicao"><legend>'+n+'</legend>'+
     (c[id+"Perfil"]?'<p class="nota">Esta estimativa antiga inclui outros serviços. Substitua pelo preço efetivamente pago por este item.</p>':"")+
-    (id==="manutencao"?servico:id==="oleo"?"<p>Some o óleo e o filtro de óleo da mesma troca. Outros filtros entram separadamente.</p>":"<p>Confira a nota da troca total, parcial ou do rodízio. Se o alinhamento já estiver incluído, não o lance de novo.</p>")+'<div class="par-fonte">'+
+    (id==="manutencao"?servico:id==="oleo"?"<p>Some o óleo e o filtro de óleo da mesma troca. Outros filtros entram separadamente.</p>":"<p>Confira a nota da troca ou do rodízio. Para alinhamento e balanceamento, lance à parte só o que foi cobrado a mais por cada serviço.</p>")+'<div class="par-fonte">'+
     escolha(id+"Base","Cálculo",c[id+"Base"],{km:"Por km",ciclo:"Por troca"},"Informe a tarifa direta ou o custo e a duração de um ciclo.")+
     campo(id,"Valor (R$)",c[id],"Por km ou por troca completa, conforme a opção ao lado.")+"</div>"+
     campo(id+"Km","Intervalo (km)",c[id+"Km"],"Distância entre duas trocas ou revisões.")+'<small id="'+id+'Resumo"></small></fieldset>').join("");
@@ -748,7 +804,8 @@ function editarEssenciais(g){
   painel("Custos do veículo",c.modelo+" · "+g.p.totalDistanceKm+" km no mês",
     cabecalho+'<div class="ficha"><div class="orientacao"><b>Energia · '+esc(g.energia)+'</b><p>Calculada pelo preço e rendimento. Volte para ajustar.</p></div>'+
     '<h3>Desgaste e manutenção</h3><p>Cada valor cobre um único item. Considere apenas o que você paga.</p>'+
-    desgaste+'<h3>Fixos e recorrentes</h3>'+regime+contas+'</div>'+opcoesVeiculo(g)+
+    desgaste+(g.form?'<div class="servicos">'+acao("maisServico","Adicionar serviço","Plus","secondary","id=maisServico")+'</div>':"")+
+    '<h3>Fixos e recorrentes</h3>'+regime+contas+'</div>'+opcoesVeiculo(g)+
     (g.form?'<h3>Outras despesas do perfil</h3>'+sugestoesCustos(g)+adicionais+'<div class="acoes-fonte">'+
       Object.entries(grupos).map(([k,[i,n]])=>acao("incluirExtra",n,i,"secondary",'data-extra="'+k+'"')).join("")+
       '</div><p class="nota">Ao criar, você substitui o rascunho atual. Os cálculos salvos ficam preservados.</p>':""),
@@ -758,6 +815,7 @@ function editarEssenciais(g){
       if(pendencia)throw Error("Revise "+pendencia+" antes de concluir.");
       for(const [id] of uso){
         if(id==="manutencao"){
+          if(c.coberturaServico!=="cobrar")continue;
           const aviso=erroIndividual(c.manutencaoNome,c.tipo);
           if(aviso)erro("manutencaoNome",aviso);
           if((g.form?g.extras:todosOpcionais()).some(r=>!r.archived&&normalizarCusto(origemItem(r).name)===normalizarCusto(c.manutencaoNome)))
@@ -776,9 +834,12 @@ function editarEssenciais(g){
       concluirGuia(g);
     },()=>{
       const ficha={...c};guardarCampos(ficha);
-      el("cobertura").hidden=!normalizarCusto(ficha.manutencaoNome).includes("alinhamento");
+      const semServico=ficha.coberturaServico!=="cobrar";
+      el("dadosServico").hidden=semServico;
+      el("cobertura").hidden=!/alinhamento|balanceamento/.test(normalizarCusto(ficha.manutencaoNome));
       let faltam=0;
       for(const [id] of [...uso,...fixos]){
+        if(id==="manutencao"&&semServico)continue;
         const ciclo=el(id+"Base")?.value==="ciclo", periodo=el(id+"Periodo")?.value;
         const na=periodo==="na",entrada=el(id),motivo=el(id+"Motivo"),km=el(id+"Km");
         entrada.closest(".campo").hidden=na;
@@ -806,6 +867,9 @@ function editarEssenciais(g){
     el(id).dispatchEvent(new Event("input",{bubbles:true}));el(id).focus();
   };
   for(const b of editor.querySelectorAll("[data-servico]"))b.onclick=()=>{
+    if(el("manutencaoNome").value.trim()&&el("manutencao").value&&
+       normalizarCusto(el("manutencaoNome").value)!==normalizarCusto(b.dataset.servico)&&
+       !confirm("Substituir o serviço principal? Para manter os dois, cancele e use Adicionar serviço."))return;
     el("manutencaoNome").value=b.dataset.servico;
     el("manutencaoNome").dispatchEvent(new Event("input",{bubbles:true}));
     el("manutencao").focus();
@@ -817,10 +881,17 @@ function editarEssenciais(g){
   const abrir=(grupo,i,s)=>{
     guardarCampos(c);guardarDeslocamento(g);
     const form=editor.querySelector("form");
-    editarItem(g.extras[i],{grupo,car:c,extras:g.extras,km:g.p.totalDistanceKm,mes:g.p.competencia,salvar:r=>{
+    const car=c.coberturaServico==="cobrar"?c:{...c,manutencaoNome:""};
+    editarItem(g.extras[i],{grupo,car,extras:g.extras,km:g.p.totalDistanceKm,mes:g.p.competencia,salvar:r=>{
       g.extras[i]=r;voltarAosCustos();
     }},grupo,s);
     voltarGuia(()=>retomarGuia(form));
+  };
+  if(g.form)el("maisServico").onclick=()=>{
+    const lista=editor.querySelector(".comuns details");
+    lista.open=true;
+    lista.querySelector("button").focus();
+    lista.scrollIntoView({block:"center"});
   };
   for(const b of editor.querySelectorAll("[data-comum]"))b.onclick=()=>{
     const s=comuns.find(i=>i.id===b.dataset.comum),item=localizarComum(g.extras,s);

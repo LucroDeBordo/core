@@ -197,7 +197,7 @@ function painel(titulo,sub,corpo,aplicar,prever,botao="Aplicar",voltar=false) {
     <div class="campos">${corpo}</div>
     ${aplicar?`<div class="base"><div id="previa" aria-live="polite"></div><div class="actions">
       ${acao(voltar?"config":"fechar",voltar?"Voltar":"Cancelar",voltar?"ArrowLeft":"X")}
-      <button class="primary">${icone("Check")}${botao}</button></div></div>`:""}</form>`;
+      <button class="primary">${icone(botao.startsWith("Avançar")?"ChevronRight":"Check")}${botao}</button></div></div>`:""}</form>`;
   const form=editor.querySelector("form");
   prepararValores(form);
   if(!editor.open) editor.showModal();
@@ -583,7 +583,7 @@ function editarDados(novo=false,guia) {
         r.sources.ethanol={counted:"0",...r.sources.ethanol,enabled:!!el("incluirEtanol")?.checked};
       });
       editor.querySelector("form").aplicarLote?.(); editor.close(); mudou();
-    },()=>el("previa").textContent=novo?"Confira as premissas antes de seguir.":"A competência é comum a todo o arquivo.",novo?"Veículo":"Aplicar",!novo);
+    },()=>el("previa").textContent=novo?"Confira as premissas antes de seguir.":"A competência é comum a todo o arquivo.",novo?"Avançar para veículo":"Aplicar",!novo);
 }
 /** A fonte de etanol é única no contrato v16. */
 function editarVeiculo() {
