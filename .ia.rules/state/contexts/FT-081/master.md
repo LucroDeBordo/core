@@ -27,7 +27,7 @@ As FTs 001, 008 e 010 preservam as fontes e o histórico. 002 e 009 verificam ca
 Em todas as etapas valem AGENTS, RCF, fontes acima, proibição de regressão e escopo da raiz. Cada etapa entrega evidência à seguinte. Antes de código novo, validar a norma e obter autorização posterior conforme §§4–6. As tarefas 1 e 2 são normativas, as demais técnicas.
 
 1. FT-081 concluída · Comparar componentes e explicitar requisitos acessíveis do assistente em premissas, com casos de preservação. Aceite por confronto com #4 e FT-078.
-2. FT-083 em andamento · Delimitar contratos, targets, compatibilidade e transição na entrada do RCF e módulo próprio. Validar rotas, vínculos e exceções contra #5. Não remover normas antes da recepção.
+2. FT-083 concluída · Delimitar contratos, targets, compatibilidade e transição na entrada do RCF e módulo próprio. Validar rotas, vínculos e exceções contra #5. Não remover normas antes da recepção.
 3. FT-082 pendente · Após 081 e autorização, aplicar à prévia e ao planejador preservado. Validar modos, fluxos equivalentes, seleção, serviço individual e múltiplo, dados antigos, teclado, leitor, contraste, responsividade e relatórios. Handoff para o repositório consumidor.
 4. FT-084 pendente · Após 083 e autorização, extrair núcleo sem DOM, testar paridade de TS e Rust, produzir interfaces, matriz, manifesto e pacotes. Comparar casos válidos e inválidos, precisão, desempenho e conteúdo final.
 5. FT-085 pendente · Após 082 e 084, verificar integração com aplicação externa, HTTPS e transição sem indisponibilidade. Só publicar PATCH de 0.1.14 para 0.1.15 com todos os artefatos, testes, histórico e rollback comprovados. Confrontar bytes servidos e revisão implantada. Fechamento individual após aceite.
@@ -43,3 +43,11 @@ Governança 0.1.27 em 2a4ff6f, verificados 179 arquivos e 58 nós. [Comparação
 FT-082 aguarda nova autorização para a prévia existente. Registrar casos e aprovação humana da versão exata e da documentação antes da UI de produção, com homologação antes de publicar. A prévia não constitui essa aprovação.
 
 Base normativa de comparação 690f7f4, sem outra revisão aprovada informada. Leitores RCF.md, _RCF/premissas.md, mantenedores, CI e agentes. Restringir a leitura do novo contrato de distribuição à integração e manter o histórico fora da norma.
+
+### Aceite normativo da FT-083
+
+O [contrato de distribuição](../../../../_RCF/distribuicao.md) cobre os cinco grupos de #5. A revisão preservou todas as linhas anteriores. A entrada cresceu de 103.583 para 103.863 bytes UTF-8/LF. O módulo novo acrescentou 6.320 bytes só na rota de distribuição, estimados em 1.580 tokens a quatro bytes/token. A consulta da interface não exige essa segunda leitura. Sem medição de latência ou custo financeiro. Índice e links locais verificados, com controles de módulo órfão e destino ausente.
+
+A família de 32 bits foi identificada como x86 para a expressão AMD86, sem inventar outra plataforma. O quadro de alvos é requisito, não evidência de compilação. As operações puras ainda residem também em src/ui e src/components. Preservar contratos durante a extração. A aplicação ainda ocupa o Pages do CORE. A autorização prévia de publicação não supre a verificação de integração, as aprovações da interface ou a autoridade sobre a outra raiz.
+
+Retomada após autorização de código nas FTs 082 e 084. Validar ferramenta Rust e SDKs, protótipo, regressão e interoperabilidade antes de 085. Revisar estado da aprovação e do consumidor sem assumir conclusão por decurso de tempo. Nenhuma issue encerrada.
