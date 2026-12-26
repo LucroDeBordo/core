@@ -3,7 +3,6 @@
 
 Resumo operacional gerado de `.ia.rules/continue.ia`.
 
-- **FT-081** — Coerência da interface. Unificar períodos, seleção e incidências sem perda de dados.
 - **FT-082** — Fluxos e manutenção. Validar e integrar a seleção, etapas e serviços múltiplos.
 - **FT-083** — Fronteiras do CORE. Definir API, destinos, equivalência e transição dos produtos.
 - **FT-084** — Distribuição do CORE. Extrair a API e validar JS, WASM e bibliotecas nativas.
