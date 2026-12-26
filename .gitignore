@@ -30,6 +30,7 @@
 !/.ia.rules/resources/execution-role/
 !/.ia.rules/scenarios/application-update/
 !/.ia.rules/scenarios/content-publication/
+!/.ia.rules/scenarios/distributed/
 !/.ia.rules/scenarios/governance/
 !/.ia.rules/scenarios/release/
 !/.ia.rules/scenarios/visual/
@@ -172,6 +173,7 @@
 !/.ia.rules/resources/execution-role/worker.md
 !/.ia.rules/resources/external-tools.md
 !/.ia.rules/resources/long-running.md
+!/.ia.rules/resources/optimization.md
 !/.ia.rules/resources/scripts.md
 !/.ia.rules/resources/skills.md
 !/.ia.rules/resources/spoken-normalization.md
@@ -188,6 +190,7 @@
 !/.ia.rules/scenarios/content-publication/scenario.md
 !/.ia.rules/scenarios/content-publication/scripts/documentation-portal.js
 !/.ia.rules/scenarios/content-publication/scripts/documentation-portal.ts
+!/.ia.rules/scenarios/distributed/scenario.md
 !/.ia.rules/scenarios/governance/constructor-operation.md
 !/.ia.rules/scenarios/governance/issue-lifecycle.md
 !/.ia.rules/scenarios/governance/multiple-targets/scenario.md
@@ -218,8 +221,10 @@
 !/.ia.rules/scenarios/visual/precision.md
 !/.ia.rules/scenarios/web/institutional-site/scenario.md
 !/.ia.rules/scenarios/web/page-like/capabilities/browser.md
+!/.ia.rules/scenarios/web/page-like/capabilities/components.md
 !/.ia.rules/scenarios/web/page-like/capabilities/editorial.md
 !/.ia.rules/scenarios/web/page-like/capabilities/static-hosting.md
+!/.ia.rules/scenarios/web/page-like/capabilities/webapp.md
 !/.ia.rules/scenarios/web/page-like/scenario.md
 !/.ia.rules/skills/context-cost-audit/descriptor.json
 !/.ia.rules/skills/context-cost-audit/references/experiment-contract.md
