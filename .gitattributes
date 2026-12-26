@@ -11,3 +11,4 @@ RCF.md text eol=lf
 /eslint.config.mjs text eol=lf
 /scripts/check-runtime.mts text eol=lf
 /.ia.rules/state/requests/FT-021/ciclo.png binary
+/.ia.rules/state/requests/FT-081/issue-4.png binary !eol

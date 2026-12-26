@@ -3,6 +3,11 @@
 
 Resumo operacional gerado de `.ia.rules/continue.ia`.
 
+- **FT-081** — Coerência da interface. Unificar períodos, seleção e incidências sem perda de dados.
+- **FT-082** — Fluxos e manutenção. Validar e integrar a seleção, etapas e serviços múltiplos.
+- **FT-083** — Fronteiras do CORE. Definir API, destinos, equivalência e transição dos produtos.
+- **FT-084** — Distribuição do CORE. Extrair a API e validar JS, WASM e bibliotecas nativas.
+- **FT-085** — Integração e publicação. Verificar paridade com o consumidor, release e histórico do CDN.
 - **FT-001** — Inicialização documental. Validar o registro documental da solicitação.
 - **FT-010** — Conciliação normativa. Validar a conciliação do RCF e o vínculo com as fontes humanas.
 - **FT-002** — Toolchain. Completar as verificações da toolchain e da matriz de navegadores.

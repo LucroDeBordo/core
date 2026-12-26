@@ -1,0 +1,39 @@
+# Conciliação de 26/12/2026 · LucroDeBordo/core
+
+Pedido do mantenedor em 26/12/2026 para executar o [prompt integral](../../requests/FT-081/request.md) com localworker quando pertinente. SHA-256 b7bbf6675e12e09757b93bb4265e61e08bfe2acaf62a51e525d6d27f84438771. Base local e remota dev/main 690f7f4d87312ffac0ab19e425bc4a253ad4f721. Sem índice de recusas. Repositório consumidor da governança. O inbox aponta a Axiotrel/governance, portanto não aplicar rótulos nem comentários lá por demandas deste produto.
+
+## Inventário e precedência
+
+Cinco issues abertas, sem comentários. Identidade por ID do GitHub, inclusive após renomeação. A [campanha de dezembro](../ISSUES-20261213/master.md) preserva os 39 critérios e evidências de #1–3. Revalidar na integração sem recriar as frentes.
+
+| Origem e ID | Frentes e destino | Situação e aceite |
+| --- | --- | --- |
+| [#1](../../requests/ISSUES-20261213/issue-1.json) 6950375928 | 011/012, 002, 007 · aplicação, interface-resultados | ES2024 e módulos ESNext conforme §2. Repetir teclado, movimento, CPU, matriz mínima, equivalência de tabela, arquivo e A4 e neutralidade. |
+| [#2](../../requests/ISSUES-20261213/issue-2.json) 6988697715 | 013/014, 003, 006 · painéis na aplicação, contratos no CORE | Preservar fixos, uso, agregação e acesso à origem. Conferir isolamento, exclusões reversíveis e reimportação. |
+| [#3](../../requests/ISSUES-20261213/issue-3.json) 6988983306 | 015/016, 003–006 · custos-e-arquivo-do-calculo | CORE calcula e valida. UI cria, salva e importa. Repetir limites do retorno, incidências, recomendações com fonte, opcionais, novos registros, migração e rejeição sem perda. |
+| [#4](../../requests/FT-081/issue-4.json) 7222161238 | 081/082 · premissas e aplicação, parcelas no CORE | A [captura](../../requests/FT-081/issue-4.png) corresponde às entradas periodo e mes em src/ui/planejador.js. O seletor exige pesquisarFipe e filtro separado. A FT-080 individualizou rubricas, mas o veículo conserva um nome de serviço. |
+| [#5](../../requests/FT-081/issue-5.json) 7222387628 | 083/084/085 · distribuição e contrato do CORE | A divisão prevalece no destino e na publicação. Não muda fórmulas. Transferência para outro repositório depende de execução própria naquela raiz. |
+
+SHA-256 das fontes de #4, da captura e de #5, nessa ordem, em UTF-8/LF para JSON e bytes originais para PNG.
+
+- 99e31b470a4d761b17d036b1773ccec8844adc69f84448977ce69a252a38c404
+- beb48e51b405d6988c69c54a95b377b641d705fb234da62327bb9d388cdd5f2e
+- 4ec0e5920fcffa5447422fc93195f15a5516eb5271257f21b853b2acdd6e729c
+
+As FTs 001, 008 e 010 preservam as fontes e o histórico. 002 e 009 verificam cada produto. 003–006 retêm modelo, reservas, metas, projeções, simulador e dados, separando efeitos de navegador na UI. 007 e os estudos 017–041 seguem a aplicação. 042–049 separam regras de contribuições, jornadas e projeções das respectivas vistas. 050–059 preservam histórico publicado, identidade, consentimento, acesso e busca do site. A FT-053 não autoriza ligar login. 060–080 mantêm criação, FIPE, formatação, revisão, despesas e sugestões na UI, com validação, precisão, incidência e migração no CORE. Preservar estados e adendos, inclusive óleo e filtro juntos conforme FT-078. Nenhuma validação humana presumida.
+
+## Plano e subcontextos
+
+Em todas as etapas valem AGENTS, RCF, fontes acima, proibição de regressão e escopo da raiz. Cada etapa entrega evidência à seguinte. Antes de código novo, validar a norma e obter autorização posterior conforme §§4–6. As tarefas 1 e 2 são normativas, as demais técnicas.
+
+1. FT-081 em andamento · Comparar componentes e explicitar requisitos acessíveis do assistente em premissas, com casos de preservação. Aceite por confronto com #4 e FT-078.
+2. FT-083 pendente · Delimitar contratos, targets, compatibilidade e transição na entrada do RCF e módulo próprio. Validar rotas, vínculos e exceções contra #5. Não remover normas antes da recepção.
+3. FT-082 pendente · Após 081 e autorização, aplicar à prévia e ao planejador preservado. Validar modos, fluxos equivalentes, seleção, serviço individual e múltiplo, dados antigos, teclado, leitor, contraste, responsividade e relatórios. Handoff para o repositório consumidor.
+4. FT-084 pendente · Após 083 e autorização, extrair núcleo sem DOM, testar paridade de TS e Rust, produzir interfaces, matriz, manifesto e pacotes. Comparar casos válidos e inválidos, precisão, desempenho e conteúdo final.
+5. FT-085 pendente · Após 082 e 084, verificar integração com aplicação externa, HTTPS e transição sem indisponibilidade. Só publicar PATCH de 0.1.14 para 0.1.15 com todos os artefatos, testes, histórico e rollback comprovados. Confrontar bytes servidos e revisão implantada. Fechamento individual após aceite.
+
+## Base e impedimentos
+
+Em 26/12, Node 24.24.0, npm 10.9.4, agent:verify OK e app:verify OK, 936 testes em 136 arquivos. Vite 8.3.5, JS principal 726,60 kB (232,73 gzip), CSS 79,12 kB (17,56 gzip). Aviso de chunk acima de 500 kB. SHA-256 de dist/index.html 484b776eb11148c055393d206945ae121c29ec8120b08fbf3d5360b134db34da. O login está desativado. A última release é v0.1.14. Pages do CORE está configurado para lucrodebordo.jcem.pro, o consumidor estava vazio e sem Pages. Cargo e rustc ausentes no PATH. Preservar a implantação até confirmar destino, DNS e artefatos. A simulação oficial da atualização 0.1.25 → 0.1.27 passou.
+
+Base normativa de comparação 690f7f4, sem outra revisão aprovada informada. Leitores RCF.md, _RCF/premissas.md, mantenedores, CI e agentes. Restringir a leitura do novo contrato de distribuição à integração e manter o histórico fora da norma.
