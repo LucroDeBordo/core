@@ -1,0 +1,1 @@
+Autorizo o protótipo e o código do CORE

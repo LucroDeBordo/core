@@ -1,8 +1,8 @@
 # Lucro de Bordo — retomada da FT-001
 
-26/12/2026 · FTs 081 e 083 normatizadas. FTs 082 e 084 aguardam autorização posterior. FT-085 depende de ambas e do consumidor externo. Ver .ia.rules/state/contexts/FT-081/master.md.
-FT-082|nome=Fluxos e manutenção|criado_em=2026-12-26T20:29:01-03:00|tipo=implementacao_codigo|status=pendente|objetivo=Validar e integrar a seleção, etapas e serviços múltiplos.|detalhe=.ia.rules/state/fronts/FT-082.ia
-FT-084|nome=Distribuição do CORE|criado_em=2026-12-26T20:29:03-03:00|tipo=implementacao_codigo|status=pendente|objetivo=Extrair a API e validar JS, WASM e bibliotecas nativas.|detalhe=.ia.rules/state/fronts/FT-084.ia
+26/12/2026 · FTs 081 e 083 normatizadas. FTs 082 e 084 autorizadas para protótipo e CORE. FT-085 depende de ambas e do consumidor externo. Ver .ia.rules/state/contexts/FT-081/master.md.
+FT-082|nome=Fluxos e manutenção|criado_em=2026-12-26T20:29:01-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Validar e integrar a seleção, etapas e serviços múltiplos.|detalhe=.ia.rules/state/fronts/FT-082.ia
+FT-084|nome=Distribuição do CORE|criado_em=2026-12-26T20:29:03-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Extrair a API e validar JS, WASM e bibliotecas nativas.|detalhe=.ia.rules/state/fronts/FT-084.ia
 FT-085|nome=Integração e publicação|criado_em=2026-12-26T20:29:04-03:00|tipo=implementacao_codigo|status=pendente|objetivo=Verificar paridade com o consumidor, release e histórico do CDN.|detalhe=.ia.rules/state/fronts/FT-085.ia
 
 20/12/2026 · FT-052 concluída. FT-053 em andamento em dev. Conferidos os 20 resultados e o bloqueio do build. Publicação com login pendente dos quatro campos públicos, habilitação do Google e autorização do domínio pelo mantenedor no Firebase. A versão 0.1.14 pública segue livre. Ver README.md e docs/ux/validacao.md.
