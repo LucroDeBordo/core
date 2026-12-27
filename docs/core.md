@@ -142,25 +142,39 @@ O [workflow de paridade](../.github/workflows/paridade.yml) compara o hash obtid
 
 As 15 plataformas executaram os mesmos 21.710 casos de desenvolvimento. O [registro de hashes](./matriz-51d5086.json) identifica os bytes dos dois módulos web, do WASM e das 13 bibliotecas nativas. A confirmação da [execução 52083296194](https://github.com/LucroDeBordo/core/actions/runs/52083296194) inclui as quatro ABIs Android no emulador, DLL Windows ARM64 e dylibs para macOS Intel e ARM64. As provas locais acrescentaram as DLLs MSVC x86 e x64, a biblioteca Linux x64 no Ubuntu e as três bibliotecas Linux testadas via QEMU. Android usou Rust 1.100.1, os demais nativos registrados usaram Rust 1.101.0. Os hashes remotos identificam as bibliotecas temporárias testadas. A entrega ainda requer conservar os pacotes finais, conferir a suíte integral por caso e por arquivo e completar a superfície de API e a internacionalização. A marca de liberação permanece desativada.
 
-### Membros ausentes na superfície agrupada de 51d5086
+### Fluxo, parcelas, metas e indicadores
 
-A verificação de presença e tipo alcançou 200 dos 223 membros em 50 módulos. A tabela mostra as 23 lacunas observadas em `node scripts/test-core.mjs --integral`. Os membros já expostos ainda exigem equivalência nos limites numéricos, no tamanho efetivo de entrada e saída do envelope de 8 MiB, nas omissões e nos diagnósticos. A presença de uma função também não comprova que ela reproduz todo o domínio do TS.
+A [execução de 542724b](https://github.com/LucroDeBordo/core/actions/runs/52085326753) usou 23.922 casos por destino, incluindo [956 de fluxo e calendário](../testes/fluxos-a955a66.json.gz) e [1.256 de inclusão de veículo](../testes/parcelas-a955a66.json.gz). O Rust compartilha as rubricas de veículo entre a inclusão avulsa e a projeção.
+
+Na revisão `388a0ac`, a [matriz de desenvolvimento](./matriz-388a0ac.json) registra os hashes dos 15 destinos. A [execução remota](https://github.com/LucroDeBordo/core/actions/runs/52087087075) cobre as quatro ABIs Android no emulador de API 30 com tradução para ARM, macOS Intel e ARM64 e Windows ARM64. Os testes locais cobrem TS, WASM, Windows MSVC x86 e x64, Ubuntu x64 e três alvos Linux via QEMU. Todos passaram nos mesmos 26.072 casos. O Android usou Rust 1.100.1 e os demais nativos usaram Rust 1.101.0.
+
+Esta revisão acrescenta [698 casos de metas](../testes/metas-a955a66.json.gz), [1.380 de indicadores](../testes/taxas-a955a66.json.gz) e [72 de precedência dos diagnósticos](../testes/denominadores-a955a66.json.gz). As referências foram fixadas a partir de `a955a66`. Em 36 dos últimos 72 casos, um limite sobre o valor mensal ocultava o diagnóstico do denominador. A validação agora confere os dias e as horas antes de dividir o valor mensal. O teste verifica também a imutabilidade das respostas antes da serialização. As novas operações limitam a materialização de números a 4.096 dígitos. A equivalência para orçamentos maiores continua pendente.
+
+Na retomada, o verificador recusou uma cópia local da biblioteca Linux x86 com os últimos 16.804 bytes zerados a partir de 6 MiB. A causa não foi determinada. A cópia foi preservada fora do pacote. A nova ligação a partir do arquivo estático conferido reproduziu o SHA-256 original. Os três alvos QEMU repetiram a suíte e o verificador confirmou os 24 arquivos locais após os testes.
+
+### Contratos pendentes
+
+- [Pacto](../src/ui/pacto.ts) recebe uma função arbitrária em `subtotal` e uma operação aritmética em `aplicarPacto`. A prova precisa cobrir a ordem das chamadas, erros, reutilização por chave e preservação do estado.
+- [Políticas de oferta](../src/components/offer-context.ts), [regras de veículo](../src/ui/veiculo.ts), [aritmética](../src/domain/planning-arithmetic.ts) e [campos do cabeçalho](../src/domain/planner-file-header.ts) expõem funções em objetos. Verificar também a aplicação de atualizações e a validação dos esquemas.
+- [Limites](../src/core/limites.ts) e [gestão](../src/domain/management.ts) usam objetos Decimal, um construtor configurável e uma função de projeção por ciclo. A prova precisa abranger precisão, arredondamento, erros e métodos usados pelos consumidores.
+
+A representação dessas operações por dados na ABI com adaptadores de compatibilidade ainda depende de decisão. A assinatura histórica do TS permanece. O hospedeiro não pode executar regras do motor Rust. As provas desta rodada identificam artefatos de desenvolvimento. A liberação ainda depende da suíte integral com resultados individuais vinculados aos pacotes finais.
+
+### Membros ausentes na superfície agrupada de 388a0ac
+
+A verificação de presença e tipo alcançou 206 dos 223 membros em 50 módulos. A tabela mostra as 17 lacunas observadas em `node scripts/test-core.mjs --integral`. Os membros já expostos ainda exigem equivalência nos limites numéricos, no tamanho efetivo de entrada e saída do envelope de 8 MiB, nas omissões e nos diagnósticos. A presença de uma função também não comprova que ela reproduz todo o domínio do TS.
 
 | Módulo | Membros pendentes |
 | --- | --- |
 | `components_offer_context` | `offerPolicyFor` |
-| `components_offer_flow_draft` | `previewOfferFlow` |
-| `components_scheduled_flow` | `previewScheduledFlow`, `resolveScheduleForContext` |
 | `core_limites` | `decimalRelatorio`, `exact`, `read`, `thresholds` |
 | `core_modelo` | `regrasCarro` |
-| `domain_budget_financial_rates` | `calculateBudgetFinancialRates` |
 | `domain_management` | `combined`, `evaluate`, `irpf`, `money`, `numberOf` |
-| `domain_monthly_profit_goal` | `resolveMonthlyProfitGoal` |
 | `domain_planner_file_header` | `fileDateFields` |
 | `domain_planning_arithmetic` | `planningArithmetic` |
 | `ui_catalogo` | `offerPolicyFor` |
 | `ui_pacto` | `aplicarPacto`, `subtotal` |
-| `ui_veiculo` | `incluirVeiculo`, `regrasCarro` |
+| `ui_veiculo` | `regrasCarro` |
 
 ## Evidência de desenvolvimento · 26/12/2026
 
