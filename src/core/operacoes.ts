@@ -46,3 +46,4 @@ export function referenciasMensais(id: string) {
 }
 
 export * as modulos from './modulos'
+export { diagnostico } from './diagnostico'

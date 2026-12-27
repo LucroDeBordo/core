@@ -58,7 +58,7 @@ const arquivos=readdirSync(web,{recursive:true,withFileTypes:true}).filter(i=>i.
 const itens=[]
 for(const nome of arquivos){
   if(nome==='integridade.json')continue
-  assert.match(nome,/^(?:types\/.+\.d\.ts|lucrodebordo-core-es2024-web\.(?:mjs|d\.mts)|lucrodebordo-core-wasm32-web\.wasm|api\.json|LICENCAS\.md|\.vite\/license\.md)$/)
+  assert.match(nome,/^(?:types\/.+\.d\.ts|lucrodebordo-core-(?:wasm-)?es2024-web\.(?:mjs|d\.mts)|lucrodebordo-core-wasm32-web\.wasm|api\.json|LICENCAS\.md|\.vite\/license\.md)$/)
   const dados=readFileSync(join(web,nome))
   itens.push({nome,bytes:dados.length,sha256:sha(dados)})
 }

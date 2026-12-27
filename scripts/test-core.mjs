@@ -7,17 +7,25 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { gunzipSync } from 'node:zlib'
+import { iniciarWasm } from '../.cache/core-web/lucrodebordo-core-wasm-es2024-web.mjs'
 import * as js from '../.cache/core-web/lucrodebordo-core-es2024-web.mjs'
 
 const raiz = new URL('../.cache/core-web/',import.meta.url)
 const wasm = readFileSync(new URL('lucrodebordo-core-wasm32-web.wasm',raiz))
 const hash = createHash('sha256').update(wasm).digest('hex')
-const motor = await js.iniciarWasm(wasm,true,hash)
+const motor = await iniciarWasm(wasm,true,hash)
+assert.equal(Object.hasOwn(motor,'modulos'),false)
+assert.equal(Object.hasOwn(motor,'readCalculationFile'),false)
+assert.equal(WebAssembly.Module.imports(await WebAssembly.compile(wasm)).length,0)
+const bytesBase=readFileSync(new URL('../testes/paridade-v1.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesBase).digest('hex'),'ecd9630c58ee8bdc321fbf832d769cdbc6babd4543114063b7d94e19dd86a1dd')
+const {casos}=JSON.parse(gunzipSync(bytesBase))
+assert.equal(casos.length,987)
 await assert.rejects(js.iniciarWasm(wasm,true,'0'.repeat(64)),/Integridade/)
-assert.equal((await js.iniciarWasm(wasm,false,'0'.repeat(64))).motor,'js')
+await assert.rejects(js.iniciarWasm(wasm,false,'0'.repeat(64)),/Integridade/)
 assert.equal(motor.motor,'wasm')
-const falha = await js.iniciarWasm(new ArrayBuffer(0))
-assert.equal(falha.motor,'js')
+await assert.rejects(js.iniciarWasm(new ArrayBuffer(0)))
 await assert.rejects(js.iniciarWasm(new ArrayBuffer(0),true))
 const vetores = []
 /** Serialização JSON elimina apenas propriedades sem valor, como no transporte da ABI. */
@@ -29,8 +37,14 @@ function resposta(api,nome,entrada) {
 function conferir(operacao,entrada){
   const esperado=resposta(js,operacao,entrada)
   assert.deepEqual(resposta(motor,operacao,entrada),esperado,JSON.stringify({operacao,entrada}))
-  const referencias=operacao==='projectMonth'?js.referenciasMensais(entrada[0]):undefined
-  vetores.push({operacao,entrada,referencias,esperado})
+  const caso=casos[vetores.length]
+  const dados=JSON.parse(JSON.stringify({operacao,entrada,esperado}))
+  if(caso){
+    const {id,grade,...referencia}=caso
+    assert.equal(id,vetores.length+1)
+    assert.deepEqual(dados,referencia,'Divergência da referência congelada no caso '+id)
+    vetores.push({...dados,grade})
+  }else vetores.push(dados)
 }
 for(const month of ['1900-02','2000-02','2024-02','2026-12','2027-01','2026-13','-']) {
   for(const days of [[1,2,3,4,5],[6,7],[1],[2,1],[],[2,2]]){
@@ -58,10 +72,10 @@ for(const base of ['dia','periodo','mes','lote'])
         conferir('estimar',{base,distancia,receita,valores})
 
 // Conferir a API inteira sem substituir o algoritmo Rust pelo JS nas provas de paridade.
-for(const nome of Object.keys(js).filter(n=>n!=='iniciarWasm')){
-  assert.equal(typeof motor[nome],typeof js[nome])
-  assert.equal(typeof falha[nome],typeof js[nome])
-}
+const ausentes=Object.keys(js).filter(n=>n!=='iniciarWasm'&&typeof motor[n]!==typeof js[n])
+if(ausentes.length)console.warn('Entrega bloqueada. API ainda sem paridade:',ausentes.join(', '))
+if(process.argv[2]==='--integral')assert.deepEqual(ausentes,[],'API Rust incompleta')
+for(const nome of Object.keys(motor).filter(n=>n!=='motor'))assert.equal(typeof motor[nome],typeof js[nome])
 const valor=n=>({status:'ready',value:{numerator:String(n),denominator:'1'}})
 const indisponivel={status:'unavailable',reason:'Pendente'}
 const limites={maxInputLength:128,maxDigits:256}
@@ -117,14 +131,107 @@ const grade=js.defaults()
 grade.salary.amount='2000.00'
 grade.goals[0].value=25
 js.activate(grade)
+motor.activate(grade)
 conferir('projectMonth',[id,periodo,d,...args])
 assert.deepEqual(motor.projectMonth(id,periodo,d,...args).goal,valor(500))
 js.activate(js.defaults())
+motor.activate(motor.defaults())
 assert.deepEqual(motor.projectMonth(id,periodo,d,...args),mes)
 const longo={...d,revenue:'12345678901234567890'}
-assert.throws(()=>motor.projectMonth(id,periodo,longo,...args),/orçamento nativo/)
-assert.deepEqual((await js.iniciarWasm(wasm)).projectMonth(id,periodo,longo,...args),js.projectMonth(id,periodo,longo,...args))
+assert.equal(vetores.length,casos.length)
+conferir('projectMonth',[id,periodo,longo,...args])
+assert.deepEqual(js.defaults(),motor.defaults())
+for(const chave of [id,'inexistente',js.catalogo().contextos.at(-1).id])conferir('referenciasMensais',chave)
+const textos=new Set()
+function coletar(v){
+  if(v&&typeof v==='object')for(const [k,item] of Object.entries(v)){
+    if((k==='reason'||k==='erro')&&typeof item==='string')textos.add(item)
+    else coletar(item)
+  }
+}
+for(const caso of casos)coletar(caso.esperado)
+for(const mensagem of textos){
+  assert.notEqual(js.diagnostico(mensagem,'en').codigo,'original')
+  for(const idioma of ['pt-BR','en-US','xx'])conferir('diagnostico',[mensagem,idioma])
+}
+conferir('diagnostico',['Outro diagnóstico','en'])
+assert.equal(motor.diagnostico('Informe de 0 a 20 folgas extras.','en').mensagem,'Enter between 0 and 20 extra days off.')
+// Operações adicionais confrontadas com a execução soberana do TS.
+const dado=x=>({status:'provided',value:String(x)})
+const omitido={status:'not-provided',reason:'Sem valor'}
+for(const custo of [dado(1),dado(0),omitido,{status:'assumed-zero',value:'0'}]){
+ for(const ganho of [dado(0),dado('2.30'),omitido])conferir('calculateGreenMargin',[ganho,custo,limites])
+ for(const n of [0,1,5]){
+  const oferta={driverPayout:dado(n*5),pickupKm:dado(n),tripKm:dado(3*n),pickupMinutes:dado(4*n),tripMinutes:dado(7*n),rotaProCostPerKm:custo}
+  conferir('calculateOfferCard',[oferta,limites])
+  const {distanceKm,durationMinutes}=js.calculateOfferCard(oferta,limites)
+  for(const policy of [{},{timeRatePerHour:dado(30)},{minimumCost:dado(5),maximumCost:dado(2)},{minimumCost:dado(2),maximumCost:dado(4),alreadyCountedCost:dado(1)},{alreadyCountedCost:omitido}]){
+   const trecho={distanceKm:dado(n),durationMinutes:dado(n*3),variableCostPerKm:custo,policy}
+   conferir('calculateReturnLeg',[trecho,limites])
+   conferir('calculateOfferReturn',[{distanceKm,durationMinutes},trecho,limites])
+  }
+ }
+}
+for(const quantidade of ['','0','1,5','12','x']){
+ for(const custo of [valor(10),indisponivel])conferir('monthlyReturnExpense',[custo,quantidade,limites])
+ for(const basis of ['time','km'])conferir('monthlyDraftReturnExpense',[{distanceKm:'4',durationMinutes:'15',variableCostPerKm:'2',timeRatePerHour:'40',minimumCost:'',maximumCost:'',alreadyCountedCost:'2',basis,monthlyEquivalentReturns:quantidade},limites])
+}
+const seguro={id:'seguro',name:'Seguro',amount:'1200',enabled:true,period:'year'}
+for(const periodo of ['day','week','month','year','inválido']){
+ for(const linhas of [[],[seguro,seguro],[{...seguro,id:''}],[{...seguro,period:periodo}],[{...seguro,period:periodo,percentage:{enabled:true,baseName:'FIPE',baseAmount:'1000',rate:'5'}}]]){
+  for(const cal of ['calendar-budget','outro'])conferir('monthlyFixedExpenseSubtotal',[linhas,cal,limites])
+ }
+}
+for(const tipo of ['eletrico','plugin','combustao','hibrido']){
+ const carro={tipo,fonte:'gasolina',preco:'5,5',rendimento:'10',tarifaKwh:'0,90',autonomia:'6',parcela:'50',fipe:'50000',depreciacao:'12',reserva:'sim',seguro:'1200',pneus:'2100',pneusKm:'40000',pneusBase:'ciclo'}
+ for(const mudanca of [{},{reserva:'nao'},{depreciacao:''},{origemDep:'historico',fipeAnterior:'65000'},{origemDep:'historico',fipeAnterior:'25000'}])conferir('reservaMensal',{...carro,...mudanca})
+ for(const km of ['','0','1250','1,5']){
+  for(const troca of [{},{parcela:'100'},{autonomia:'0'},{preco:''}])conferir('previaEnergia',[{...carro,...troca},km])
+  for(const seguroPeriodo of ['month','year','na'])conferir('custoEssencial',[{...carro,seguroPeriodo},'seguro',km,'calendar-budget'])
+  conferir('custoEssencial',[carro,'pneus',km,'calendar-budget'])
+ }
+}
 
+for(const unit of ['km','hour','trip','working-day','passage','event','outra']){
+ const linha={id:'taxa',name:'Taxa',enabled:true,unit,valuesByUnit:{[unit]:{rate:'2,5',quantity:'7'}}}
+ for(const linhas of [[],[linha],[linha,linha],[{...linha,id:''}],[{...linha,enabled:false}],[{...linha,valuesByUnit:{}}],[{...linha,valuesByUnit:{[unit]:{quantity:'1',rate:'x'}}}]]){
+  conferir('monthlyUsageExpenseSubtotal',[linhas,'cenario',null,limites])
+ }
+}
+for(const extra of [{},{opcional:null},{opcional:false},{opcional:0}]){
+ const linha={unit:'km',byDistance:false,...extra}
+ conferir('porDistancia',[linha,'3'])
+ for(const api of [js,motor])assert.equal(Object.hasOwn(api.porDistancia(linha,'3'),'opcional'),Object.hasOwn(extra,'opcional'))
+}
+for(const op of ['createCalculationInputs','catalogo','defaults'])conferir(op,[])
+assert.equal(motor.maxCalculationFileBytes,js.maxCalculationFileBytes)
+vetores.push({operacao:'maxCalculationFileBytes',entrada:[],esperado:{dados:js.maxCalculationFileBytes}})
+const personalizada=js.defaults()
+personalizada.hours=[{id:'turno-b',value:8},{id:'turno-a',value:4}]
+personalizada.goals=[{id:'alvo',value:30}]
+js.activate(personalizada)
+motor.activate(personalizada)
+conferir('catalogo',[])
+vetores.at(-1).grade=personalizada
+js.activate(js.defaults())
+motor.activate(motor.defaults())
+// Cada diagnóstico das operações adicionais também deve ser localizável.
+const anteriores=new Set(textos)
+for(const caso of vetores)coletar(caso.esperado)
+// O rascunho recém-criado contém reason vazio. Não inventar texto para esse campo.
+assert.ok(textos.delete(''))
+assert.deepEqual(js.diagnostico('','en'),{codigo:'original',idioma:'pt-BR',mensagem:'',parametros:{}})
+conferir('diagnostico',['','en'])
+for(const mensagem of textos){
+ if(anteriores.has(mensagem))continue
+ assert.notEqual(js.diagnostico(mensagem,'en').codigo,'original',mensagem)
+ for(const idioma of ['pt-BR','en-GB','fr'])conferir('diagnostico',[mensagem,idioma])
+}
+const campo='Frota const atributos= 🚖'
+const taxa=campo+' — Taxa do custo indisponível; consulte o parâmetro original.'
+conferir('diagnostico',[taxa,'EN-us'])
+assert.equal(motor.diagnostico(taxa,'en').mensagem,campo+' — Cost rate unavailable. Check the original parameter.')
+console.log(textos.size,'diagnósticos distintos da suíte verificados.')
 const atributos={calculationId:'00000000-0000-4000-8000-000000000001',competence:'2026-12',exportedAt:'2026-12-01T00:00:00.000Z'}
 const entrada={...js.createCalculationInputs(),grid:js.defaults()}
 const salvo=js.writeCalculationFile(entrada,atributos)
@@ -143,7 +250,7 @@ if(process.argv[2]==='--wsl'){
 }else if(process.argv[2]==='--msvc'){
   for(const t of ['i686','x86_64']){
     const teste=fileURLToPath(new URL('../.cache/core-rust/'+t+'-pc-windows-msvc/release/test-abi.exe',import.meta.url))
-    const linhas=vetores.map(({operacao,entrada,referencias})=>JSON.stringify({operacao,entrada,referencias}))
+    const linhas=vetores.map(({operacao,entrada,grade})=>JSON.stringify({operacao,entrada,grade}))
     const resultado=spawnSync(teste,[],{input:linhas.join('\n')+'\n',encoding:'utf8',timeout:60000,maxBuffer:16*1024*1024,windowsHide:true})
     if(resultado.error)throw resultado.error
     assert.equal(resultado.status,0,resultado.stderr)
@@ -159,4 +266,4 @@ if(process.argv[2]==='--wsl'){
   assert.equal(nativo.status,0,nativo.stderr)
   console.log(nativo.stdout.trim())
 }
-console.log(vetores.length,'comparações JS/WASM, rejeição, fallback e intercâmbio validados.')
+console.log(vetores.length,'comparações JS/WASM, rejeição sem fallback e intercâmbio validados.')

@@ -28,3 +28,16 @@ if (indevidos.length) throw Error('Módulos de aplicação no CORE: ' + indevido
 if (/\b(?:fetch|localStorage|sessionStorage|XMLHttpRequest)\b/.test(js[0].code))
   throw Error('O artefato de cálculo incorporou rede ou armazenamento do navegador.')
 console.log(modulos.length, 'módulos,', js[0].exports.length, 'exportações.')
+
+// A ponte não compartilha o grafo do TS puro e nunca contém implementação de domínio.
+const ponte=fileURLToPath(new URL('../src/core/wasm.ts',import.meta.url))
+const [{output:integracao}]=await build({
+  root:raiz, configFile:false,publicDir:false,
+  build:{outDir:saida,emptyOutDir:false,target:'es2024',minify:true,
+    lib:{entry:ponte,formats:['es'],fileName:()=> 'lucrodebordo-core-wasm-es2024-web.mjs'},
+    rolldownOptions:{output:{postBanner:banner}}}
+})
+const adaptadores=integracao.filter(i=>i.type==='chunk')
+if(adaptadores.length!==1||adaptadores[0].imports.length||adaptadores[0].dynamicImports.length||
+   Object.keys(adaptadores[0].modules).some(id=>id.replaceAll('\\','/')!==ponte.replaceAll('\\','/')))
+  throw Error('A ponte WASM deve conter apenas o adaptador de transporte.')

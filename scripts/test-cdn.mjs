@@ -11,7 +11,7 @@ test('Histórico local recusa versão regravada, fontes adulteradas, HTML e acer
   const pasta=join(cache,'core-web')
   mkdirSync(join(pasta,'types/core'),{recursive:true})
   const montar=valor=>{
-    const itens=['api.json','LICENCAS.md','lucrodebordo-core-es2024-web.mjs','lucrodebordo-core-es2024-web.d.mts','lucrodebordo-core-wasm32-web.wasm','types/core/index.d.ts'].map(nome=>{
+    const itens=['lucrodebordo-core-wasm-es2024-web.mjs','lucrodebordo-core-wasm-es2024-web.d.mts','api.json','LICENCAS.md','lucrodebordo-core-es2024-web.mjs','lucrodebordo-core-es2024-web.d.mts','lucrodebordo-core-wasm32-web.wasm','types/core/index.d.ts'].map(nome=>{
       writeFileSync(join(pasta,nome),valor)
       return {nome,bytes:Buffer.byteLength(valor),sha256:createHash('sha256').update(valor).digest('hex')}
     })

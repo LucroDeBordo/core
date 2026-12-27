@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 const raiz=fileURLToPath(new URL('../',import.meta.url))
 const versao=/^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/
 const soma=b=>createHash('sha256').update(b).digest('hex')
-const web=['api.json','LICENCAS.md','lucrodebordo-core-es2024-web.mjs','lucrodebordo-core-es2024-web.d.mts','lucrodebordo-core-wasm32-web.wasm']
+const web=['lucrodebordo-core-wasm-es2024-web.mjs','lucrodebordo-core-wasm-es2024-web.d.mts','api.json','LICENCAS.md','lucrodebordo-core-es2024-web.mjs','lucrodebordo-core-es2024-web.d.mts','lucrodebordo-core-wasm32-web.wasm']
 function conferirCaminho(p){
   assert.equal(realpathSync.native(p),p)
   const st=lstatSync(p)

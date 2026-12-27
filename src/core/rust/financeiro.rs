@@ -4,6 +4,8 @@ use super::{BigInt, Json, Q, Resultado, inteiro, json, numero};
 
 const LIMITE: &str = "Fora do orçamento nativo.";
 type Calculo = Result<Q, Json>;
+#[path = "simulacao.rs"]
+mod simulacao;
 
 /// Conserva a distinção entre indisponibilidade e valor explicitamente zero.
 fn falha(m: &str) -> Json {
@@ -512,19 +514,19 @@ fn precos(a: &Json) -> Result<Json, Json> {
         "repasse":mostrar(metrica(&km["revenue"]).ok()),"equilibrio":texto(Some(&base)),"meta":texto(alvo.as_ref())});
     Ok(r)
 }
-/// Restringe esta rota ao domínio de precisão testado. A ponte JS retém o domínio completo.
+/// Restringe esta rota ao domínio de precisão testado. A entrada que exceder o limite deve retornar erro explícito.
 fn compativel(v: &Json) -> bool {
     match v {
         Json::Object(o) => o.iter().all(|(k, n)| {
             if k == "numerator" || k == "denominator" {
-                n.as_str().is_some_and(|s| s.len() <= 18)
+                n.as_str().is_some_and(|s| s.len() <= 128)
             } else {
                 compativel(n)
             }
         }),
         Json::Array(a) => a.iter().all(compativel),
         Json::String(s) => {
-            s.len() <= 18
+            s.len() <= 128
                 || !s
                     .bytes()
                     .all(|c| c.is_ascii_digit() || matches!(c, b'.' | b',' | b' '))
@@ -569,7 +571,7 @@ pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
             }
             Ok(row)
         }
-        _ => return Err("Operação desconhecida.".into()),
+        _ => return simulacao::avaliar(nome,a),
     }
     .unwrap_or_else(|e| e);
     if saida["reason"] == LIMITE {

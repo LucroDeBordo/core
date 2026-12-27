@@ -16,7 +16,9 @@ if (!banner.includes('MPL-2.0') || realpathSync.native(web) !== web)
 
 writeFileSync(entrada, banner+"export * from './types/core/index.js'\n")
 
-const consumidor = ts.createProgram([entrada],{
+const ponte=resolve(web,'lucrodebordo-core-wasm-es2024-web.d.mts')
+writeFileSync(ponte,banner+"export { iniciarWasm } from './types/core/wasm.js'\n")
+const consumidor = ts.createProgram([entrada,ponte],{
   noEmit:true, strict:true, types:[], module:ts.ModuleKind.ESNext, target:ts.ScriptTarget.ES2024,
   moduleResolution:ts.ModuleResolutionKind.Bundler, lib:['lib.es2024.d.ts','lib.dom.d.ts']
 })

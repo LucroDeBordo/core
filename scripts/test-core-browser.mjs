@@ -12,6 +12,7 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const origem = new URL('../.cache/core-web/', import.meta.url)
 const rotas = new Map([
   ['/core.mjs', ['text/javascript',readFileSync(new URL('lucrodebordo-core-es2024-web.mjs',origem))]],
+  ['/ponte.mjs', ['text/javascript',readFileSync(new URL('lucrodebordo-core-wasm-es2024-web.mjs',origem))]],
   ['/core.wasm', ['application/wasm',readFileSync(new URL('lucrodebordo-core-wasm32-web.wasm',origem))]]
 ])
 const servidor = createServer((req,res)=>{
@@ -40,7 +41,8 @@ try{
       const carregado=performance.now()
       const bytes=await (await fetch('/core.wasm')).arrayBuffer()
       const recebido=performance.now()
-      const motor=await js.iniciarWasm(bytes,true)
+      const {iniciarWasm}=await import('/ponte.mjs')
+      const motor=await iniciarWasm(bytes,true)
       const pronto=performance.now()
       const id=js.catalogo().contextos[0].id
       const m=n=>({status:'ready',value:{numerator:String(n),denominator:'1'}})
@@ -59,13 +61,13 @@ try{
       }
       const mediana=a=>Number(a.sort((a,b)=>a-b)[2].toFixed(2))
       return {motor:motor.motor,js:js.projectMonth(...args),wasm:motor.projectMonth(...args),
-        falha:(await js.iniciarWasm(bytes.slice(0,8))).motor,
+        falha:await iniciarWasm(bytes.slice(0,8)).then(()=>false,()=>true),
         medidas:{importar:carregado-inicio,transferir:recebido-carregado,iniciar:pronto-recebido,
           js100:mediana(amostras[0]),wasm100:mediana(amostras[1]),
           bytes:performance.getEntriesByType('resource').filter(x=>x.name.includes('/core.')).map(x=>x.transferSize)}}
     })
     assert.equal(dados.motor,'wasm')
-    assert.equal(dados.falha,'js')
+    assert.equal(dados.falha,true)
     assert.deepEqual(dados.js,dados.wasm)
     assert.deepEqual(erros,[])
     console.log(navegador.version(),cache,'ms',dados.medidas)

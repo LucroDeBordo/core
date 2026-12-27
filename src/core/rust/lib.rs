@@ -5,6 +5,7 @@ use num_rational::BigRational as Q;
 use serde_json::{Value as Json, json};
 use std::cell::RefCell;
 mod estimativa;
+mod grade;
 mod financeiro;
 pub use estimativa::estimar;
 
@@ -269,11 +270,19 @@ pub extern "C" fn ldb_executar() -> usize {
     BUFFER.with_borrow_mut(|buf| {
         let resposta = match serde_json::from_slice::<Json>(buf) {
             Ok(v) => match v["operacao"].as_str() {
+                Some("maxCalculationFileBytes") => Ok(json!(LIMITE)),
+                Some("catalogo") => grade::catalogo(v.get("grade")),
+                Some("createCalculationInputs") => Ok(grade::entradas()),
+                Some("defaults") => Ok(grade::padrao()),
+                Some("diagnostico") => grade::diagnostico(&v["entrada"]),
+                Some("referenciasMensais") => grade::referencias(&v["entrada"], v.get("grade")),
+                Some("projectMonth") => grade::referencias(&v["entrada"][0], v.get("grade"))
+                    .and_then(|r| financeiro::executar("projectMonth", &v["entrada"], &r)),
                 Some("estimar") => estimar(&v["entrada"]),
                 Some("contarSemana") => contar_semana(&v["entrada"]),
                 Some("escalarSemana") => escalar_semana(&v["entrada"]),
                 Some("compararTurnos") => comparar_turnos(&v["entrada"]),
-                Some(nome) => financeiro::executar(nome, &v["entrada"], &v["referencias"]),
+                Some(nome) => financeiro::executar(nome, &v["entrada"], &Json::Null),
                 _ => Err("Operação desconhecida.".into()),
             },
             Err(_) => Err("JSON inválido.".into()),

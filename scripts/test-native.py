@@ -17,6 +17,17 @@ lib.ldb_executar.restype = c.c_size_t
 lib.ldb_liberar.restype = None
 if lib.ldb_abi() != 1 or lib.ldb_entrada(8 * 1024 * 1024 + 1):
     raise ValueError("ABI ou limite inválido.")
+def equivalente(a, b):
+    """Compara também presença de campos e distingue booleanos de números."""
+    if type(a) is not type(b):
+        return type(a) in (int, float) and type(b) in (int, float) and a == b
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(equivalente(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(equivalente(x, y) for x, y in zip(a, b))
+    return a == b
+
+
 vetores = json.loads(sys.stdin.buffer.read())
 for vetor in vetores:
     esperado = vetor.pop("esperado")
@@ -30,7 +41,7 @@ for vetor in vetores:
         if not 0 < tamanho <= 8 * 1024 * 1024:
             raise ValueError("Tamanho de saída inválido.")
         saida = json.loads(c.string_at(lib.ldb_saida(), tamanho))
-        if saida != esperado:
+        if not equivalente(saida, esperado):
             raise ValueError((vetor, esperado, saida))
     finally:
         lib.ldb_liberar()

@@ -1,12 +1,16 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com> · github.com/LucroDeBordo/core · FT-084 · _RCF/distribuicao.md
  * Instancia o módulo entregue pelo consumidor, sem escolher origem de rede nem consultar dados do motorista.
  */
-import * as api from './operacoes'
+import type * as api from './operacoes'
 /** Operações puras com ABI Rust e argumentos na mesma ordem que a referência. */
 const nativas = [
   'projectMonth', 'projectedKilometerCosts', 'budgetGroupAmount', 'exibir',
   'previaPacto', 'porDistancia', 'precificar', 'calculateFinancialProjection',
-  'calculateOperatingCost', 'estimar', 'compararTurnos', 'contarSemana', 'escalarSemana'
+  'calculateOperatingCost', 'estimar', 'compararTurnos', 'contarSemana', 'escalarSemana',
+  'calculateGreenMargin', 'calculateOfferCard', 'calculateOfferReturn', 'calculateReturnLeg',
+  'monthlyReturnExpense', 'monthlyDraftReturnExpense', 'monthlyFixedExpenseSubtotal', 'monthlyUsageExpenseSubtotal',
+  'reservaMensal', 'previaEnergia', 'custoEssencial',
+  'catalogo', 'createCalculationInputs', 'defaults', 'referenciasMensais', 'diagnostico'
 ] as const satisfies readonly (keyof typeof api)[]
 type Operacao = typeof nativas[number]
 type Motor = Pick<typeof api, Operacao>
@@ -33,40 +37,36 @@ function conferir(exports: WebAssembly.Exports): Abi {
 
 /**
  * Recebe bytes já verificados ou módulo compilado da mesma distribuição.
- * Na indisponibilidade técnica, informa a causa e oferece a função JS equivalente.
- * O SHA-256 opcional exige os bytes originais e manifesto obtido por canal confiável.
- * A opção estrita impede que uma prova de paridade seja aprovada por fallback.
+ * Uma falha nunca ativa o cálculo TypeScript. O segundo argumento permanece por compatibilidade.
  */
-export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estrito = false, sha256?: string) {
-  let abi: Abi
-  try {
-    if (sha256 !== undefined) {
-      if (fonte instanceof WebAssembly.Module || !/^[a-f0-9]{64}$/i.test(sha256))
-        throw Error('Informe os bytes e o SHA-256 do módulo.')
-      // Cópia privada para que a verificação e a compilação observem os mesmos bytes.
-      const copia = new Uint8Array(fonte).slice().buffer
-      fonte = copia
-      const soma = new Uint8Array(await crypto.subtle.digest('SHA-256', copia))
-      const hex = Array.from(soma, b => b.toString(16).padStart(2, '0')).join('')
-      if (hex !== sha256.toLowerCase()) throw Error('Integridade WASM divergente.')
-    }
-    const modulo = fonte instanceof WebAssembly.Module ? fonte : await WebAssembly.compile(fonte)
-    abi = conferir((await WebAssembly.instantiate(modulo)).exports)
-  } catch (erro) {
-    if (estrito) throw erro
-    return { ...api, motor: 'js' as const, motivo: String(erro) }
+export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estrito = true, sha256?: string) {
+  void estrito
+  if (sha256 !== undefined) {
+    if (fonte instanceof WebAssembly.Module || !/^[a-f0-9]{64}$/i.test(sha256))
+      throw Error('Informe os bytes e o SHA-256 do módulo.')
+    const copia = new Uint8Array(fonte).slice().buffer
+    fonte = copia
+    const soma = new Uint8Array(await crypto.subtle.digest('SHA-256', copia))
+    const hex = Array.from(soma, b => b.toString(16).padStart(2, '0')).join('')
+    if (hex !== sha256.toLowerCase()) throw Error('Integridade WASM divergente.')
+  }
+  const modulo = fonte instanceof WebAssembly.Module ? fonte : await WebAssembly.compile(fonte)
+  if (WebAssembly.Module.imports(modulo).length) throw Error('O motor WASM exige importações externas.')
+  const abi = conferir((await WebAssembly.instantiate(modulo)).exports)
+  let grade: Parameters<typeof api.activate>[0] | undefined
+  /** Mantém apenas os dados brutos da instância, sem calcular referências ou valores. */
+  function activate(dados: Parameters<typeof api.activate>[0]) {
+    grade = structuredClone(dados)
   }
 
   const leitor = new TextDecoder('utf-8', { fatal: true })
   const escritor = new TextEncoder()
   /** A memória pode crescer na reserva e na execução. Obter cada vista após a chamada Rust. */
-  function operacao<K extends Operacao>(nome: K): Motor[K] {
-    return ((...args: Parameters<Motor[K]>) => {
-      // Um parâmetro opcional explicitamente undefined não pode virar null no JSON.
-      const entrada = args.length === 1 ? args[0] :
-        nome === 'precificar' && args.length === 5 && args[4] === undefined ? args.slice(0, 4) : args
-      const referencias = nome === 'projectMonth' ? api.referenciasMensais(String(args[0])) : undefined
-      const bytes = escritor.encode(JSON.stringify({ operacao: nome, entrada, referencias }))
+  function invocar(nome: Operacao | 'maxCalculationFileBytes', args: unknown[]) {
+      // Apenas parâmetros finais ausentes são omitidos no transporte.
+      while (args.length && args.at(-1) === undefined) args.pop()
+      const entrada = args.length === 1 ? args[0] : args
+      const bytes = escritor.encode(JSON.stringify({ operacao: nome, entrada, grade }))
       if (bytes.length > 8 * 1024 * 1024) throw Error('Entrada superior a 8 MiB.')
       let envelope
       try {
@@ -80,15 +80,14 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       } finally {
         abi.ldb_liberar()
       }
-      if (envelope?.erro === 'Fora do orçamento nativo.' && !estrito) {
-        const executar = api[nome] as (...params: Parameters<Motor[K]>) => unknown
-        return executar(...args)
-      }
       if (typeof envelope?.erro === 'string') throw Error(envelope.erro)
       if (!Object.hasOwn(envelope, 'dados')) throw Error('Resposta WASM inválida.')
       return envelope.dados
-    }) as Motor[K]
   }
+  function operacao<K extends Operacao>(nome: K): Motor[K] {
+    return ((...args: Parameters<Motor[K]>) => invocar(nome, args)) as Motor[K]
+  }
+  const maxCalculationFileBytes: number = invocar('maxCalculationFileBytes', [])
   const implementacoes = Object.fromEntries(nativas.map(nome => [nome, operacao(nome)])) as Motor
-  return { ...api, ...implementacoes, motor: 'wasm' as const }
+  return { activate, maxCalculationFileBytes, ...implementacoes, motor: 'wasm' as const }
 }

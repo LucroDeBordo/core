@@ -1,0 +1,266 @@
+{
+  "folgas": [
+    "Informe de 0 a {n} folgas extras.",
+    "Enter between 0 and {n} extra days off."
+  ],
+  "semana": [
+    "Marque pelo menos um dia da semana.",
+    "Select at least one day of the week."
+  ],
+  "mes": [
+    "Escolha o mês de trabalho.",
+    "Choose the work month."
+  ],
+  "jornada": [
+    "Revise a jornada de destino.",
+    "Check the target shift."
+  ],
+  "dias": [
+    "Informe dias previstos acima de zero.",
+    "Enter more than zero planned days."
+  ],
+  "medicao": [
+    "Inclua pelo menos uma medição.",
+    "Add at least one measurement."
+  ],
+  "dias_inteiros": [
+    "Informe dias inteiros até 31 no mês escolhido.",
+    "Enter whole days up to 31 for the selected month."
+  ],
+  "grupo_km": [
+    "Confira km no grupo {n}. Use números sem separador de milhar.",
+    "Check kilometers in group {n}. Enter numbers without thousands separators."
+  ],
+  "margem": [
+    "Margem indefinida para receita zero.",
+    "Margin is undefined for zero revenue."
+  ],
+  "orcamento": [
+    "Orçamento inválido: maxDigits não é inteiro positivo seguro.",
+    "Invalid budget. maxDigits must be a positive safe integer."
+  ],
+  "custo": [
+    "Componente de custo deve ser não negativo.",
+    "Cost components must be nonnegative."
+  ],
+  "entrada": [
+    "Entradas financeiras devem ser não negativas.",
+    "Financial inputs must be nonnegative."
+  ],
+  "pendente": [
+    "Pendente",
+    "Pending"
+  ],
+  "repasse": [
+    "Repasse mensal — Valor ainda não informado.",
+    "Monthly payout — No value provided yet."
+  ],
+  "repasse_decimal": [
+    "Repasse mensal — Use um número com vírgula decimal, sem separador de milhar.",
+    "Monthly payout — Use a decimal comma and no thousands separator."
+  ],
+  "estimativa": [
+    "Descreva como estimou o repasse mensal.",
+    "Describe how you estimated the monthly payout."
+  ],
+  "tributo": [
+    "Escolha se deseja simular imposto sobre o repasse.",
+    "Choose whether to simulate tax on the payout."
+  ],
+  "encargos": [
+    "Encargos fixos adicionais — Valor ainda não informado.",
+    "Additional fixed charges — No value provided yet."
+  ],
+  "aliquota": [
+    "Alíquota simulada — Valor acima do máximo permitido.",
+    "Simulated rate — Value exceeds the allowed maximum."
+  ],
+  "distancia": [
+    "Distância mensal total (km) — Valor abaixo do mínimo permitido.",
+    "Total monthly distance (km) — Value below the allowed minimum."
+  ],
+  "oferta": [
+    "Informe uma oferta positiva em reais ou até 100% do repasse.",
+    "Enter a positive offer in reais or up to 100% of the payout."
+  ],
+  "coberto": [
+    "Outras ocorrências não recorrentes — valor já coberto — Valor ainda não informado.",
+    "Other one-time expenses — Amount already covered — No value provided yet."
+  ],
+  "excesso": [
+    "Outras ocorrências não recorrentes — a parte já coberta supera o valor previsto.",
+    "Other one-time expenses — The amount covered exceeds the planned amount."
+  ],
+  "contexto": [
+    "Confira o cenário e a meta do contexto.",
+    "Check the scenario and the target for this context."
+  ],
+  "limite": [
+    "Fora do orçamento nativo.",
+    "Native calculation budget exceeded."
+  ],
+  "operacao": [
+    "Operação desconhecida.",
+    "Unknown operation."
+  ],
+  "json": [
+    "JSON inválido.",
+    "Invalid JSON."
+  ],
+  "salario": [
+    "O salário de referência deve ser positivo.",
+    "The reference salary must be positive."
+  ],
+  "competencia": [
+    "Verifique a referência salarial para o mês selecionado.",
+    "Check the salary reference for the selected month."
+  ],
+  "selecao": [
+    "Selecione o contexto e informe o mês de referência.",
+    "Select the context and enter the reference month."
+  ],
+  "grade": [
+    "Grade inválida.",
+    "Invalid schedule grid."
+  ],
+  "mensagem": [
+    "Mensagem inválida.",
+    "Invalid message."
+  ],
+  "ganho_minimo": [
+    "Limite bom de ganho por km — Valor abaixo do mínimo permitido.",
+    "Good earnings threshold per km — Value below the allowed minimum."
+  ],
+  "ganho_ausente": [
+    "Limite bom de ganho por km — Sem valor",
+    "Good earnings threshold per km — No value"
+  ],
+  "km_oferta": [
+    "O total de coleta e viagem (km) precisa ser positivo.",
+    "Total pickup and trip distance (km) must be positive."
+  ],
+  "min_oferta": [
+    "O total de coleta e viagem (min) precisa ser positivo.",
+    "Total pickup and trip time (min) must be positive."
+  ],
+  "repasse_minimo": [
+    "Repasse anunciado ao motorista — Valor abaixo do mínimo permitido.",
+    "Advertised driver payout — Value below the allowed minimum."
+  ],
+  "piso_retorno": [
+    "O piso do retorno ultrapassa o teto.",
+    "The minimum return cost exceeds the maximum."
+  ],
+  "tempo_retorno": [
+    "Para um retorno de zero minutos, confirme distância zero.",
+    "For a zero-minute return, confirm a distance of zero."
+  ],
+  "desconto_ausente": [
+    "Valor já contabilizado para este retorno — Sem valor",
+    "Amount already allocated to this return — No value"
+  ],
+  "veiculo_ausente": [
+    "Custo por km do veículo — Sem valor",
+    "Vehicle cost per km — No value"
+  ],
+  "app_ausente": [
+    "Custo por quilômetro do veículo no aplicativo de destino — Sem valor",
+    "Vehicle cost per kilometer in the destination app — No value"
+  ],
+  "retorno_ausente": [
+    "Custo variável do retorno (R$/km) — Sem valor",
+    "Variable return cost (R$/km) — No value"
+  ],
+  "retornos_quantidade": [
+    "Quantidade mensal de retornos equivalentes — Valor ainda não informado.",
+    "Monthly number of equivalent returns — No value provided yet."
+  ],
+  "retornos_numero": [
+    "Quantidade mensal de retornos equivalentes — Use um número com vírgula decimal, sem separador de milhar.",
+    "Monthly number of equivalent returns — Use a decimal comma and no thousands separator."
+  ],
+  "fixas_vazias": [
+    "Nenhuma despesa fixa cadastrada.",
+    "No fixed expenses registered."
+  ],
+  "calendario": [
+    "Calendário orçamentário indisponível.",
+    "Budget calendar unavailable."
+  ],
+  "fixas_repetidas": [
+    "Há duas despesas fixas com a mesma identificação.",
+    "Two fixed expenses have the same ID."
+  ],
+  "fixa_sem_id": [
+    "Há uma despesa fixa sem identificação.",
+    "A fixed expense has no ID."
+  ],
+  "periodo_fixo": [
+    "{campo} — Período não reconhecido: use dia de calendário, semana, mês ou ano.",
+    "{campo} — Unrecognized period. Use a calendar day, week, month or year."
+  ],
+  "valor_ausente": [
+    "Valor — Valor ainda não informado.",
+    "Value — No value provided yet."
+  ],
+  "variaveis_vazias": [
+    "Nenhuma despesa variável cadastrada.",
+    "No variable expenses registered."
+  ],
+  "variavel_taxa": [
+    "{campo} — Taxa do custo indisponível; consulte o parâmetro original.",
+    "{campo} — Cost rate unavailable. Check the original parameter."
+  ],
+  "variavel_sem_id": [
+    "Há uma despesa variável sem identificação.",
+    "A variable expense has no ID."
+  ],
+  "variavel_quantidade": [
+    "Quantidade de {campo} — Valor ainda não informado.",
+    "Quantity of {campo} — No value provided yet."
+  ],
+  "variavel_unidade": [
+    "{campo} — Confira a unidade de uso da taxa e da quantidade informadas.",
+    "{campo} — Check the units for the rate and quantity."
+  ],
+  "variavel_repetida": [
+    "Despesa variável repetida: {campo}.",
+    "Duplicate variable expense: {campo}."
+  ],
+  "integridade": [
+    "Integridade WASM divergente.",
+    "WASM integrity check failed."
+  ],
+  "importacoes": [
+    "O motor WASM exige importações externas.",
+    "The WASM engine requires external imports."
+  ],
+  "abi_incompleta": [
+    "Interface WASM incompleta.",
+    "Incomplete WASM interface."
+  ],
+  "abi_versao": [
+    "Versão WASM incompatível.",
+    "Incompatible WASM version."
+  ],
+  "entrada_grande": [
+    "Entrada superior a 8 MiB.",
+    "Input exceeds 8 MiB."
+  ],
+  "entrada_recusada": [
+    "Entrada WASM recusada.",
+    "WASM input rejected."
+  ],
+  "saida_invalida": [
+    "Saída WASM inválida.",
+    "Invalid WASM output."
+  ],
+  "envelope_invalido": [
+    "Resposta WASM inválida.",
+    "Invalid WASM response."
+  ],
+  "integridade_dados": [
+    "Informe os bytes e o SHA-256 do módulo.",
+    "Provide the module bytes and SHA-256 digest."
+  ]
+}
