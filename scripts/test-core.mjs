@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
@@ -432,7 +432,12 @@ assert.equal(lido.status,'preview')
 assert.deepEqual(JSON.parse(js.writeCalculationFile(lido.inputs,atributos).text),JSON.parse(salvo.text))
 assert.equal(js.readCalculationFile('{').status,'unavailable')
 assert.equal(js.readCalculationFile(' '.repeat(js.maxCalculationFileBytes+1)).status,'unavailable')
-if(process.argv[2]==='--wsl'){
+if(process.argv[2]==='--corpus'){
+  // A CI transporta os mesmos vetores já conferidos por TS e WASM, sem recalcular a referência.
+  const dados=JSON.stringify(vetores)
+  writeFileSync(new URL('../.cache/corpus.json',import.meta.url),dados,{flag:'wx'})
+  console.log(vetores.length,'casos da ABI, SHA-256',createHash('sha256').update(dados).digest('hex'))
+}else if(process.argv[2]==='--wsl'){
   const resultado=spawnSync('wsl.exe',['-d','Ubuntu','--exec','python3','-B','scripts/test-native.py','.cache/core-native/lucrodebordo-core-x64-linux.so'],
     {input:JSON.stringify(vetores),encoding:'utf8',timeout:90000,windowsHide:true})
   if(resultado.error)throw resultado.error
