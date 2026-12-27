@@ -5,6 +5,7 @@ use num_rational::BigRational as Q;
 use serde_json::{Value as Json, json};
 use std::cell::RefCell;
 mod estimativa;
+mod financeiro;
 pub use estimativa::estimar;
 
 type Resultado = Result<Json, String>;
@@ -272,6 +273,7 @@ pub extern "C" fn ldb_executar() -> usize {
                 Some("contarSemana") => contar_semana(&v["entrada"]),
                 Some("escalarSemana") => escalar_semana(&v["entrada"]),
                 Some("compararTurnos") => comparar_turnos(&v["entrada"]),
+                Some(nome) => financeiro::executar(nome, &v["entrada"], &v["referencias"]),
                 _ => Err("Operação desconhecida.".into()),
             },
             Err(_) => Err("JSON inválido.".into()),
