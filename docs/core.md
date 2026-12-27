@@ -110,9 +110,15 @@ node scripts/verify-core.mjs --executados --emulados
 
 O verificador conferiu 24 arquivos e inventariou 105 entradas web. O ESM puro mediu 274.836 bytes, o adaptador 10.438 e o WASM 865.452. No Chrome 159 em loopback, cinco lotes de 100 projeções após aquecimento deram medianas de 48,5 ms em JS e 29,6 ms em WASM. A primeira transferência do binário levou 149,3 ms e a inicialização 104,1 ms. Com cache, os dois recursos medidos registraram zero bytes transferidos e as medianas foram 57,7 e 25,2 ms. O maior custo inicial ainda exige avaliação em dispositivos e rede reais antes de mudar o consumidor.
 
-### Membros ausentes na superfície agrupada de a3f42df
+### Omissões e despesas em a808f84
 
-A verificação de presença e tipo alcançou 168 dos 223 membros em 50 módulos. A tabela mostra as 55 lacunas observadas em `node scripts/test-core.mjs --integral`. Os membros já expostos ainda exigem equivalência nos limites numéricos, no tamanho efetivo de entrada e saída do envelope de 8 MiB, nas omissões e nos diagnósticos. A presença de uma função também não comprova que ela reproduz todo o domínio do TS.
+A [referência adicional](../testes/omissoes-veiculo-a955a66.json.gz) foi extraída do ESM histórico de `a955a66` após verificar o SHA-256. Partindo de rascunhos aceitos e das suas configurações persistidas, retirou-se uma propriedade de cada vez ou o argumento de competência. A comparação eliminou entradas repetidas. Dos 9.566 casos distintos, 9.210 omitem uma propriedade e 356 omitem o segundo argumento. O histórico devolve uma configuração em 2.365 deles e `null` nos outros 7.201. A suíte também exige que a entrada continue intacta.
+
+Outros 618 casos exercitam identificação de serviços, despesas opcionais, categoria explícita, nomes históricos e ausência do tipo do veículo. As funções `erroIndividual` e `correspondeAoModelo` estão disponíveis em `ui_despesas` e `core_modelo`. Quatro novas mensagens sobre óleo e filtros acrescentam 12 verificações de idioma. A suíte passou de 3.449 para **13.645 comparações por destino exercitado**, com 92 diagnósticos distintos. A mesma matriz local passou nos dois alvos web, nos seis nativos descritos acima e na DLL GNU x64 adicional. O ESM puro mediu 275.534 bytes, o adaptador 10.542 e o WASM 869.130. A prova continua parcial.
+
+### Membros ausentes na superfície agrupada de a808f84
+
+A verificação de presença e tipo alcançou 172 dos 223 membros em 50 módulos. A tabela mostra as 51 lacunas observadas em `node scripts/test-core.mjs --integral`. Os membros já expostos ainda exigem equivalência nos limites numéricos, no tamanho efetivo de entrada e saída do envelope de 8 MiB, nas omissões e nos diagnósticos. A presença de uma função também não comprova que ela reproduz todo o domínio do TS.
 
 | Módulo | Membros pendentes |
 | --- | --- |
@@ -129,7 +135,7 @@ A verificação de presença e tipo alcançou 168 dos 223 membros em 50 módulos
 | `components_return_projection` | `previewOfferReturn` |
 | `components_scheduled_flow` | `previewScheduledFlow`, `resolveScheduleForContext` |
 | `core_limites` | `decimalRelatorio`, `exact`, `read`, `thresholds` |
-| `core_modelo` | `correspondeAoModelo`, `erroIndividual`, `extraordinaryItemCost`, `regrasCarro` |
+| `core_modelo` | `extraordinaryItemCost`, `regrasCarro` |
 | `domain_budget_financial_rates` | `calculateBudgetFinancialRates` |
 | `domain_management` | `combined`, `currentMonth`, `evaluate`, `interpretarMinimo`, `irpf`, `money`, `numberOf` |
 | `domain_monthly_profit_goal` | `resolveMonthlyProfitGoal` |
@@ -142,7 +148,6 @@ A verificação de presença e tipo alcançou 168 dos 223 membros em 50 módulos
 | `domain_projected_driver_revenue` | `projectDriverRevenue` |
 | `domain_scope_match` | `matchParameterScope` |
 | `ui_catalogo` | `offerPolicyFor` |
-| `ui_despesas` | `correspondeAoModelo`, `erroIndividual` |
 | `ui_pacto` | `aplicarPacto`, `restaurar`, `separar`, `subtotal` |
 | `ui_veiculo` | `incluirVeiculo`, `regrasCarro` |
 
