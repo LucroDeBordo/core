@@ -529,6 +529,16 @@ for(const [i,{operacao,entrada,esperado}] of politicas.entries()){
  vetores.push({operacao,entrada,esperado})
 }
 console.log(politicas.length,'casos de precisão, omissões e diagnóstico financeiro.')
+const limiteArquivo=readFileSync(new URL('../testes/tamanho-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(limiteArquivo).digest('hex'),'082a99af3d0e3228ff43d63e51fa04364f99bf2588313c1bfacdc9e72ef6f0fe')
+const extremos=JSON.parse(gunzipSync(limiteArquivo))
+assert.equal(extremos.length,4)
+for(const {base,bytes,esperado} of extremos){
+ const entrada=base+' '.repeat(bytes-Buffer.byteLength(base))
+ for(const api of [js,motor])assert.deepEqual(observar(api,resposta(api,'readCalculationFile',entrada)),esperado)
+ vetores.push({operacao:'readCalculationFile',entrada,esperado,agora:Date.UTC(2026,11,26)})
+}
+console.log('Arquivo de 8 MiB e rejeição do primeiro byte excedente verificados.')
 const bytesDados=readFileSync(new URL('../testes/dados-a955a66.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(bytesDados).digest('hex'),'c170ec3000af9aa6b2109c1416456d0b5cf3051b714d5bb6f26661ee0235c8f1')
 const explicitos=JSON.parse(gunzipSync(bytesDados))
@@ -552,6 +562,15 @@ for(const [i,{grupo,operacao,entrada,esperado}] of auxiliares.entries()){
   vetores.push({operacao,entrada,esperado})
 }
 console.log(auxiliares.length,'casos adicionais dos módulos históricos validados.')
+const bytesIdiomas=readFileSync(new URL('../testes/idiomas.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesIdiomas).digest('hex'),'52c13e445cf5da22715b0eeb47e0a88d7ab0a5628516a23b372f9e42f072076f')
+const idiomas=JSON.parse(gunzipSync(bytesIdiomas))
+assert.equal(idiomas.length,708)
+for(const {entrada,esperado} of idiomas){
+ for(const api of [js,motor])assert.deepEqual(observar(api,resposta(api,'diagnostico',entrada)),esperado,entrada.join(' / '))
+ vetores.push({operacao:'diagnostico',entrada,esperado})
+}
+console.log(idiomas.length,'diagnósticos, parâmetros e textos livres conferidos.')
 const atributos={calculationId:'00000000-0000-4000-8000-000000000001',competence:'2026-12',exportedAt:'2026-12-01T00:00:00.000Z'}
 const entrada={...js.createCalculationInputs(),grid:js.defaults()}
 const salvo=js.writeCalculationFile(entrada,atributos)
@@ -572,12 +591,12 @@ if(process.argv[2]==='--integral'){
  const decoder=new TextDecoder('utf8',{fatal:true})
  const resultados=vetores.map(({operacao,entrada,grade,agora})=>{
   const dados=Buffer.from(JSON.stringify({operacao,entrada,grade,agora}))
-  const p=abi.ldb_entrada(dados.length)
+  const p=dados.length>8*1024*1024?abi.ldb_documento(dados.length):abi.ldb_entrada(dados.length)
   assert.ok(p)
   try{
    new Uint8Array(abi.memory.buffer,p,dados.length).set(dados)
    const n=abi.ldb_executar()
-   assert.ok(n>0&&n<=8*1024*1024)
+   assert.ok(n>0&&n<=56*1024*1024)
    return JSON.parse(decoder.decode(new Uint8Array(abi.memory.buffer,abi.ldb_saida(),n)))
   }finally{abi.ldb_liberar()}
  })

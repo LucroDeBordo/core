@@ -1,7 +1,7 @@
 # MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com> · github.com/LucroDeBordo/core · FT-084 · _RCF/distribuicao.md
 [package]
 name = "lucrodebordo-core"
-version = "0.1.14"
+version = "0.1.15"
 edition = "2024"
 license = "MPL-2.0"
 publish = false

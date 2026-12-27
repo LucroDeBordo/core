@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
-import {mkdirSync,readFileSync,writeFileSync,realpathSync} from 'node:fs'
+import {existsSync,mkdirSync,readFileSync,writeFileSync,realpathSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -42,8 +42,22 @@ export function registrar(alvo,ambiente,arquivos,vetores,respostas){
   assert.deepEqual(lista[i],esperado,alvo+' caso '+id)
   return {id,estado:'aprovado',esperado:digest(esperado),obtido:digest(lista[i])}
  })
- const versao=alvo==='ts-es2024'?process.version:ferramenta('rustc',['-V'])
+ const versao=alvo==='ts-es2024'?process.version:ferramenta('rustc',process.env.ALVO===alvo?['+stable-'+alvo,'-V']:['-V'])
  const dados={revisao,alvo,ambiente,artefatos,abi:1,suite,ferramenta:versao,casos}
+ // A chave privada permanece no ambiente de revisão. Nenhuma biblioteca pública antes do aceite.
+ if(process.env.GITHUB_ACTIONS==='true'&&process.env.CANDIDATA==='0.1.15'){
+  assert.equal(revisao,process.env.GITHUB_SHA)
+  assert.equal(process.env.GITHUB_REPOSITORY,'LucroDeBordo/core')
+  assert.equal(arquivos.length,1)
+  const openssl=process.platform==='darwin'?
+    ['/opt/homebrew/opt/openssl@3/bin/openssl','/usr/local/opt/openssl@3/bin/openssl'].find(p=>existsSync(p)):
+    process.platform==='win32'?'C:/Program Files/Git/usr/bin/openssl.exe':'openssl'
+  assert.ok(openssl)
+  const [a]=artefatos
+  assert.equal(sha(ler(arquivos[0])),a.sha256)
+  ferramenta(openssl,['cms','-encrypt','-binary','-aes-256-gcm','-outform','DER','-in',arquivos[0],
+   '-out',path.join(dir,alvo+'-'+a.sha256+'.cms'),'scripts/destino-015.pem'])
+ }
  const bytes=gzipSync(JSON.stringify(dados))
  const saida=path.join(dir,alvo+'-'+sha(bytes)+'.json.gz')
  try{writeFileSync(saida,bytes,{flag:'wx'})}catch(e){if(e.code!=='EEXIST')throw e;assert.equal(sha(ler(saida)),sha(bytes))}

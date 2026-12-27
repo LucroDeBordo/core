@@ -5,15 +5,15 @@
 #include <stdio.h>
 #include <string.h>
 
-#define LIMITE (8 * 1024 * 1024)
+#define LIMITE (56 * 1024 * 1024)
 static char linha[LIMITE + 2];
 
 /** Verifica a largura nativa dos tamanhos, posse do buffer e repetição da liberação. */
 static int conferir(FILE *entrada, FILE *saida) {
-    if (ldb_abi() != 1 || ldb_entrada(0) || ldb_entrada(LIMITE + 1)) return 1;
+    if (ldb_abi() != 1 || ldb_entrada(0) || ldb_entrada(LIMITE / 7 + 1) || ldb_documento(LIMITE + 1)) return 1;
     while (fgets(linha, sizeof linha, entrada)) {
         size_t n = strcspn(linha, "\r\n");
-        uint8_t *destino = ldb_entrada(n);
+        uint8_t *destino = n > LIMITE / 7 ? ldb_documento(n) : ldb_entrada(n);
         if (!destino) return 2;
         memcpy(destino, linha, n);
         size_t tamanho = ldb_executar();

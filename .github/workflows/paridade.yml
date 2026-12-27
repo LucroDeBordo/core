@@ -1,5 +1,5 @@
 # MPL-2.0 · LucroDeBordo/core · FT-084 · _RCF/distribuicao.md
-# Apenas diagnóstico. A suíte parcial nunca autoriza release.
+# Ensaio dos binários candidatos. Sem permissão de publicação.
 name: Paridade nativa do CORE
 on:
   workflow_dispatch:
@@ -18,12 +18,14 @@ on:
       - scripts/test-abi.c
       - src/core/rust/**
       - src/core/wasm.ts
+      - src/core/mensagens.json
+      - scripts/destino-015.pem
       - testes/*.json.gz
 permissions:
   contents: read
 concurrency:
-  group: paridade-${{ github.ref }}
-  cancel-in-progress: true
+  group: paridade-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
   suite:
     if: github.repository == 'LucroDeBordo/core' && github.ref == 'refs/heads/dev'
@@ -69,7 +71,7 @@ jobs:
             target: x86_64-apple-darwin
             arch: x64
             lib: liblucrodebordo_core.dylib
-          - runner: macos-latest
+          - runner: macos-15
             target: aarch64-apple-darwin
             arch: arm64
             lib: liblucrodebordo_core.dylib
@@ -94,6 +96,7 @@ jobs:
       - name: Executar a ABI da biblioteca dinâmica com os mesmos casos
         shell: bash
         env:
+          CANDIDATA: 0.1.15
           ALVO: ${{ matrix.target }}
           LIB: ${{ matrix.lib }}
           SUITE: ${{ needs.suite.outputs.sha }}
@@ -112,7 +115,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: prova-${{ matrix.target }}-${{ github.sha }}
-          path: .cache/provas/${{ github.sha }}/*.json.gz
+          path: |
+            .cache/provas/${{ github.sha }}/*.json.gz
+            .cache/provas/${{ github.sha }}/*.cms
           if-no-files-found: error
           retention-days: 7
 
@@ -131,10 +136,13 @@ jobs:
       - name: Executar quatro ABIs no emulador Android
         env:
           SUITE: ${{ needs.suite.outputs.sha }}
+          CANDIDATA: 0.1.15
         run: bash scripts/paridade-android.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: prova-android-${{ github.sha }}
-          path: .cache/provas/${{ github.sha }}/*.json.gz
+          path: |
+            .cache/provas/${{ github.sha }}/*.json.gz
+            .cache/provas/${{ github.sha }}/*.cms
           if-no-files-found: error
           retention-days: 7

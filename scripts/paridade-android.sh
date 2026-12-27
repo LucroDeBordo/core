@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MPL-2.0 · LucroDeBordo/core · FT-084 · _RCF/distribuicao.md
-# Emulador efêmero do runner. Nenhuma chave, APK ou biblioteca sai da máquina.
+# Emulador efêmero do runner. Somente prova e biblioteca cifrada, sem APK ou chave privada.
 set -euo pipefail
 test "$GITHUB_ACTIONS" = true
 test "$GITHUB_REPOSITORY" = LucroDeBordo/core

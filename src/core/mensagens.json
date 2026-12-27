@@ -394,5 +394,501 @@
   "dados_jornada": [
     "Informe os dados desta jornada e objetivo.",
     "Enter the data for this schedule and target."
+  ],
+  "racional_digitos": [
+    "Orçamento de recurso excedido: dígitos do racional.",
+    "Resource budget exceeded: rational digits."
+  ],
+  "produto_ad": [
+    "Orçamento de recurso excedido: produto a.n * b.d.",
+    "Resource budget exceeded: product a.n * b.d."
+  ],
+  "divisor_zero": [
+    "Divisão por zero: racional direito igual a zero.",
+    "Division by zero: the right operand is zero."
+  ],
+  "racional_formato": [
+    "Racional inválido: representação inteira não canônica.",
+    "Invalid rational: noncanonical integer representation."
+  ],
+  "produto_bc": [
+    "Orçamento de recurso excedido: produto b.n * a.d.",
+    "Resource budget exceeded: product b.n * a.d."
+  ],
+  "produto_intermediario": [
+    "Orçamento de recurso excedido: materialização intermediária ultrapassa limite.",
+    "Resource budget exceeded: intermediate value exceeds the limit."
+  ],
+  "racional_comprimento": [
+    "Orçamento de recurso excedido: comprimento da representação do racional.",
+    "Resource budget exceeded: length of the rational representation."
+  ],
+  "limites_ausentes": [
+    "Orçamento inválido: limits ausente ou não objeto.",
+    "Invalid budget: limits is missing or is not an object."
+  ],
+  "texto_nulo": [
+    "Cannot read properties of null (reading 'trim')",
+    "Cannot read properties of null (reading 'trim')"
+  ],
+  "salario_proporcao": [
+    "Consulte o mínimo ou selecione a referência documentada antes de usar proporções.",
+    "Look up the minimum wage or select the documented reference before using percentages."
+  ],
+  "escolha_inss": [
+    "Escolha como tratar o INSS.",
+    "Select how to account for social security contributions."
+  ],
+  "escolha_ir": [
+    "Escolha a cobertura do IR.",
+    "Select income tax coverage."
+  ],
+  "inss_duplicado": [
+    "O DAS já inclui INSS. Retire a segunda contribuição ou revise as atividades separadamente.",
+    "DAS already includes INSS. Remove the second contribution or review the activities separately."
+  ],
+  "escolha_tributos": [
+    "Escolha como tratar os tributos.",
+    "Select how to account for taxes."
+  ],
+  "competencia_2026": [
+    "Regras padronizadas apenas para competências de 2026. Informe o mês ou use valores personalizados.",
+    "Standard rules apply only to months in 2026. Enter the month or use custom amounts."
+  ],
+  "essenciais_limite": [
+    "A parcela essencial supera custos e compromissos. Confira a base.",
+    "Essential expenses exceed costs and commitments. Check the basis."
+  ],
+  "deducao_ir": [
+    "Escolha a dedução do IRPF.",
+    "Choose the personal income tax deduction."
+  ],
+  "tributos_cobertos": [
+    "Tributos já cobertos superam a estimativa. Confira o período.",
+    "Covered taxes exceed the estimate. Check the period."
+  ],
+  "motivo_risco": [
+    "Descreva o risco que o fundo ou a apólice ainda não cobre.",
+    "Describe the risk the fund or policy does not yet cover."
+  ],
+  "trimestre_presumido": [
+    "Para lucro presumido informe o trimestre completo. Em períodos especiais use o modo manual.",
+    "Enter a full quarter for presumed profit. Use manual mode for special periods."
+  ],
+  "incidencia_iss_icms": [
+    "Informe a incidência de ISS e ICMS.",
+    "Indicate whether ISS and ICMS apply."
+  ],
+  "somente_projecoes": [
+    "Somente projeções são aceitas; resultado real exige apuração própria.",
+    "Only projections are supported. Actual results require a separate assessment."
+  ],
+  "contexto_periodo": [
+    "Contexto e período explícitos são obrigatórios.",
+    "An explicit context and period are required."
+  ],
+  "racional_esquerdo": [
+    "Racional esquerdo inválido: formato ou conteúdo incorreto.",
+    "Invalid left rational: incorrect format or content."
+  ],
+  "objeto_projecao": [
+    "Entrada deve ser um objeto de projeção.",
+    "Input must be a projection object."
+  ],
+  "comprimento_invalido": [
+    "Orçamento inválido: maxInputLength não é inteiro positivo seguro.",
+    "Invalid budget: maxInputLength is not a positive safe integer."
+  ],
+  "operando_esquerdo": [
+    "Operando esquerdo inválido: estrutura de racional exato.",
+    "Invalid left operand: expected an exact rational."
+  ],
+  "componentes_obrigatorios": [
+    "Componentes de custo são obrigatórios.",
+    "Cost components are required."
+  ],
+  "ciclo_positivo": [
+    "A duração total do ciclo precisa ser positiva.",
+    "Total cycle duration must be positive."
+  ],
+  "disponibilidade_invalida": [
+    "Disponibilidade inválida: dias e perdas não negativos, perdas até os dias programados e jornada maior que 0 e até 24 horas.",
+    "Invalid availability: days and losses must be nonnegative, losses cannot exceed scheduled days and daily hours must be above 0 and at most 24."
+  ],
+  "calendario_vinculos": [
+    "Há entradas ou período das perdas não resolvidos; consulte os vínculos.",
+    "Some inputs or the loss period remain unresolved. Check the bindings."
+  ],
+  "dias_perdidos": [
+    "Dias efetivamente perdidos ainda não informados.",
+    "Actual lost days have not been entered."
+  ],
+  "periodo_perdas": [
+    "O período dos dias perdidos não foi declarado para este calendário.",
+    "The period for lost days has not been specified for this calendar."
+  ],
+  "perdas_mes": [
+    "Informe os dias de trabalho perdidos por mês, inclusive zero quando aplicável.",
+    "Enter lost workdays per month, including zero if applicable."
+  ],
+  "virgula_decimal": [
+    "Use um número com vírgula decimal, sem separador de milhar.",
+    "Use a decimal comma without thousands separators."
+  ],
+  "escopo_objetivo": [
+    "Confira a identificação e o escopo do objetivo financeiro.",
+    "Check the financial goal identifier and scope."
+  ],
+  "referencia_invalida": [
+    "Referência inválida: ID e unidade não vazios e coleção de parâmetros são obrigatórios.",
+    "Invalid reference: a nonempty ID, unit and parameter collection are required."
+  ],
+  "parametro_ausente": [
+    "Parâmetro referenciado não encontrado.",
+    "Referenced parameter not found."
+  ],
+  "parametro_ambiguo": [
+    "Mais de um parâmetro possui o ID solicitado; resolva a identidade ou precedência explicitamente.",
+    "Multiple parameters have this ID. Resolve identity or precedence explicitly."
+  ],
+  "objetivo_definicao": [
+    "Definição de objetivo não reconhecida.",
+    "Unrecognized goal definition."
+  ],
+  "escopo_invalido": [
+    "Escopo inválido; confira a estrutura e o identificador declarado.",
+    "Invalid scope. Check the structure and identifier."
+  ],
+  "competencia_parametro": [
+    "Confira a competência do parâmetro.",
+    "Check the parameter reference period."
+  ],
+  "contexto_ausente": [
+    "Informe o identificador do contexto correspondente ao escopo.",
+    "Enter the context ID for the scope."
+  ],
+  "parametro_escopo": [
+    "O escopo do parâmetro não corresponde ao contexto declarado.",
+    "The parameter scope does not match the context."
+  ],
+  "estado_numerico": [
+    "Estado de entrada numérica inválido ou contraditório.",
+    "Invalid or contradictory numeric input state."
+  ],
+  "abaixo_minimo": [
+    "Valor abaixo do mínimo permitido.",
+    "Value below the allowed minimum."
+  ],
+  "restricoes_invalidas": [
+    "Configuração de restrições inválida.",
+    "Invalid constraint configuration."
+  ],
+  "acima_maximo": [
+    "Valor acima do máximo permitido.",
+    "Value above the allowed maximum."
+  ],
+  "valor_obrigatorio": [
+    "Valor obrigatório.",
+    "Value required."
+  ],
+  "valor_texto": [
+    "Valor deve ser texto.",
+    "Value must be text."
+  ],
+  "formato_numerico": [
+    "Formato numérico inválido.",
+    "Invalid numeric format."
+  ],
+  "valor_negativo": [
+    "Valor não pode ser negativo.",
+    "Value cannot be negative."
+  ],
+  "comprimento_entrada": [
+    "Orçamento de recurso excedido: comprimento da entrada.",
+    "Resource budget exceeded: input length."
+  ],
+  "expansao_digitos": [
+    "Orçamento de recurso excedido: expansão de dígitos.",
+    "Resource budget exceeded: digit expansion."
+  ],
+  "faixa_decimal": [
+    "Valor fora da faixa decimal representável.",
+    "Value outside the supported decimal range."
+  ],
+  "objeto_entrada": [
+    "Input deve ser um objeto não nulo.",
+    "Input must be a non-null object."
+  ],
+  "moeda_brl": [
+    "Moeda suportada é apenas BRL.",
+    "Only BRL is supported."
+  ],
+  "base_origem": [
+    "Base de origem suportada é apenas budget-calendar-period.",
+    "Only budget-calendar-period is supported as the source basis."
+  ],
+  "calendario_orcamento": [
+    "A conversão exige calendário orçamentário; competências reais precisam de regra própria.",
+    "Conversion requires a budget calendar. Actual periods need a separate rule."
+  ],
+  "dias_nao_negativos": [
+    "Dias programados e perdas devem ser não negativos; perdas não podem exceder dias programados.",
+    "Scheduled days and losses must be nonnegative. Losses cannot exceed scheduled days."
+  ],
+  "dias_semana_mes": [
+    "Calendário inválido: dias por semana devem estar entre 0 e 7 e dias por mês devem ser positivos.",
+    "Invalid calendar: days per week must be between 0 and 7 and days per month must be positive."
+  ],
+  "disponibilidade_positiva": [
+    "Disponibilidade mensal deve ser positiva para calcular este indicador.",
+    "Monthly availability must be positive for this indicator."
+  ],
+  "periodo_invalido": [
+    "Período não reconhecido: use dia de calendário, semana, mês ou ano.",
+    "Unrecognized period: use calendar day, week, month or year."
+  ],
+  "preco_etanol": [
+    "Preço atual do etanol ainda não informado.",
+    "Current ethanol price not provided."
+  ],
+  "diagnostico_parametro": [
+    "Parâmetro indisponível; consulte o diagnóstico original em bindings.",
+    "Parameter unavailable. See the original diagnostic in bindings."
+  ],
+  "volume_util": [
+    "Volume de combustível efetivamente utilizável ainda não informado.",
+    "Usable fuel volume not provided."
+  ],
+  "etanol_preco": [
+    "Confira o preço e a eficiência do etanol.",
+    "Check the ethanol price and efficiency."
+  ],
+  "gasolina_preco": [
+    "Confira o preço e a eficiência da gasolina.",
+    "Check the gasoline price and efficiency."
+  ],
+  "mesmo_ciclo": [
+    "Informe o mesmo ciclo de condução para os dois combustíveis.",
+    "Use the same driving cycle for both fuels."
+  ],
+  "configuracoes_ativas": [
+    "Selecione configurações distintas e ativas de etanol e gasolina.",
+    "Select distinct active ethanol and gasoline configurations."
+  ],
+  "contexto_texto": [
+    "O identificador do contexto deve ser textual e não vazio.",
+    "Context ID must be nonempty text."
+  ],
+  "ordem_limites": [
+    "O limite ruim deve ser inferior ao limite bom.",
+    "The low threshold must be below the high threshold."
+  ],
+  "filtro_zero": [
+    "Zero desativa o filtro. Informe um piso percentual ativo.",
+    "Zero disables the filter. Enter an active percentage floor."
+  ],
+  "piso_nao_atendido": [
+    "Lucro percentual da oferta abaixo do piso informado.",
+    "Offer profit percentage is below the specified floor."
+  ],
+  "piso_atendido": [
+    "O lucro percentual da oferta atende ao piso informado.",
+    "Offer profit percentage meets the specified floor."
+  ],
+  "retorno_contexto": [
+    "Os retornos precisam estar agrupados por contexto.",
+    "Group returns by context."
+  ],
+  "retorno_desconhecido": [
+    "O arquivo contém um contexto de retorno desconhecido.",
+    "The file contains an unknown return context."
+  ],
+  "fundamento_hipotese": [
+    "Informe o fundamento da hipótese.",
+    "Provide the basis for the assumption."
+  ],
+  "distancia_total": [
+    "Informe os quilômetros totais. Use vírgula para decimais e omita os separadores de milhar.",
+    "Enter total kilometers. Use a decimal comma without thousands separators."
+  ],
+  "mes_referencia": [
+    "Sem referência válida no mês",
+    "No valid reference for this month"
+  ],
+  "previa_formato": [
+    "Confira o formato e o tamanho das entradas da prévia.",
+    "Check the format and size of preview inputs."
+  ],
+  "previa_json": [
+    "O rascunho local contém JSON inválido.",
+    "The local draft contains invalid JSON."
+  ],
+  "previa_tamanho": [
+    "O rascunho local excede o limite da prévia.",
+    "The local draft exceeds the preview limit."
+  ],
+  "argumento_decimal": [
+    "[DecimalError] Invalid argument: {campo}",
+    "[DecimalError] Invalid argument: {campo}"
+  ],
+  "gestao_valor": [
+    "Revise {campo}. Use valores positivos ou zero, sem separador de milhar.",
+    "Check {campo}. Use positive values or zero, without thousands separators."
+  ],
+  "taxa_gestao": [
+    "{campo} deve ficar entre 0 e 100%.",
+    "{campo} must be between 0 and 100%."
+  ],
+  "prazo_meses": [
+    "{campo} exige entre 1 e 600 meses inteiros.",
+    "{campo} requires 1 to 600 whole months."
+  ],
+  "periodo_fiscal": [
+    "{campo} exige entre 1 e 12 meses inteiros.",
+    "{campo} requires 1 to 12 whole months."
+  ],
+  "base_inss": [
+    "Base do INSS fora de R$ 1.621,00 a R$ 8.475,55.",
+    "INSS basis outside the range BRL 1,621.00 to BRL 8,475.55."
+  ],
+  "taxa_condicional": [
+    "{campo} exige taxa condicional ou hipótese identificada para usar a marginal.",
+    "{campo} requires a conditional rate or a named assumption for using the marginal rate."
+  ],
+  "unidade_esperada": [
+    "A unidade do parâmetro não corresponde ao contrato esperado: {campo}.",
+    "The parameter does not match the expected unit: {campo}."
+  ],
+  "premissa_ausente": [
+    "Premissa necessária da convenção orçamentária não informada: {campo}.",
+    "A required budget assumption is missing: {campo}."
+  ],
+  "premissa_positiva": [
+    "A premissa necessária da convenção orçamentária deve ser positiva: {campo}.",
+    "The required budget assumption must be positive: {campo}."
+  ],
+  "parte_maior": [
+    "a parte já coberta supera o valor previsto.",
+    "the covered portion exceeds the planned amount."
+  ],
+  "hipotese_valor": [
+    "descreva o orçamento, comprovante ou hipótese do valor.",
+    "describe the estimate, receipt or assumption for this amount."
+  ],
+  "base_percentual": [
+    "Informe sobre qual base o percentual incide.",
+    "Specify the basis used for the percentage."
+  ],
+  "soma_magnitude": [
+    "Orçamento de recurso excedido: overflow na soma de magnitudes.",
+    "Resource budget exceeded: magnitude sum overflow."
+  ],
+  "produto_bd": [
+    "Orçamento de recurso excedido: produto a.d * b.d.",
+    "Resource budget exceeded: product a.d * b.d."
+  ],
+  "racional_direito": [
+    "Racional direito inválido: formato ou conteúdo incorreto.",
+    "Invalid right rational: incorrect format or content."
+  ],
+  "operando_direito": [
+    "Operando direito inválido: estrutura de racional exato.",
+    "Invalid right operand: expected an exact rational."
+  ],
+  "sem_daysPerWeek": [
+    "daysPerWeek ausente.",
+    "Missing daysPerWeek."
+  ],
+  "sem_lostWorkingDaysPerMonth": [
+    "lostWorkingDaysPerMonth ausente.",
+    "Missing lostWorkingDaysPerMonth."
+  ],
+  "sem_hoursPerWorkingDay": [
+    "hoursPerWorkingDay ausente.",
+    "Missing hoursPerWorkingDay."
+  ],
+  "sem_daysPerMonth": [
+    "daysPerMonth ausente.",
+    "Missing daysPerMonth."
+  ],
+  "campo_valor_obrigatorio": [
+    "{campo} — Valor obrigatório.",
+    "{campo} — Value required."
+  ],
+  "campo_formato_numerico": [
+    "{campo} — Formato numérico inválido.",
+    "{campo} — Invalid numeric format."
+  ],
+  "campo_valor_negativo": [
+    "{campo} — Valor não pode ser negativo.",
+    "{campo} — Value cannot be negative."
+  ],
+  "campo_comprimento_entrada": [
+    "{campo} — Orçamento de recurso excedido: comprimento da entrada.",
+    "{campo} — Resource budget exceeded: input length."
+  ],
+  "campo_expansao_digitos": [
+    "{campo} — Orçamento de recurso excedido: expansão de dígitos.",
+    "{campo} — Resource budget exceeded: digit expansion."
+  ],
+  "campo_limites_ausentes": [
+    "{campo} — Orçamento inválido: limits ausente ou não objeto.",
+    "{campo} — Invalid budget: limits is missing or is not an object."
+  ],
+  "campo_valor_ausente": [
+    "{campo} — Valor ainda não informado.",
+    "{campo} — Value not provided."
+  ],
+  "campo_virgula_decimal": [
+    "{campo} — Use um número com vírgula decimal, sem separador de milhar.",
+    "{campo} — Use a decimal comma without thousands separators."
+  ],
+  "campo_acima_maximo": [
+    "{campo} — Valor acima do máximo permitido.",
+    "{campo} — Value above the allowed maximum."
+  ],
+  "campo_abaixo_minimo": [
+    "{campo} — Valor abaixo do mínimo permitido.",
+    "{campo} — Value below the allowed minimum."
+  ],
+  "campo_parte_maior": [
+    "{campo} — a parte já coberta supera o valor previsto.",
+    "{campo} — the covered portion exceeds the planned amount."
+  ],
+  "campo_hipotese_valor": [
+    "{campo} — descreva o orçamento, comprovante ou hipótese do valor.",
+    "{campo} — describe the estimate, receipt or assumption for this amount."
+  ],
+  "campo_calendario_orcamento": [
+    "{campo} — A conversão exige calendário orçamentário; competências reais precisam de regra própria.",
+    "{campo} — Conversion requires a budget calendar. Actual periods need a separate rule."
+  ],
+  "campo_premissa_ausentemonthsPerYear": [
+    "{campo} — Premissa necessária da convenção orçamentária não informada: monthsPerYear.",
+    "{campo} — A required budget assumption is missing: monthsPerYear."
+  ],
+  "campo_premissa_ausentedaysPerMonth": [
+    "{campo} — Premissa necessária da convenção orçamentária não informada: daysPerMonth.",
+    "{campo} — A required budget assumption is missing: daysPerMonth."
+  ],
+  "campo_premissa_positivamonthsPerYear": [
+    "{campo} — A premissa necessária da convenção orçamentária deve ser positiva: monthsPerYear.",
+    "{campo} — The required budget assumption must be positive: monthsPerYear."
+  ],
+  "campo_premissa_positivadaysPerMonth": [
+    "{campo} — A premissa necessária da convenção orçamentária deve ser positiva: daysPerMonth.",
+    "{campo} — The required budget assumption must be positive: daysPerMonth."
+  ],
+  "campo_base_percentual": [
+    "{campo} — Informe sobre qual base o percentual incide.",
+    "{campo} — Specify the basis used for the percentage."
+  ],
+  "campo_estado_numerico": [
+    "{campo} — Estado de entrada numérica inválido ou contraditório.",
+    "{campo} — Invalid or contradictory numeric input state."
+  ],
+  "pendente_valor": [
+    "Valor ainda não informado.",
+    "Value not provided."
   ]
 }

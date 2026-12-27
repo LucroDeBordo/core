@@ -12,6 +12,8 @@ if not arquivo.is_relative_to(raiz.resolve()) or arquivo.suffix not in (".so", "
 lib = c.CDLL(str(arquivo))
 lib.ldb_entrada.argtypes = [c.c_size_t]
 lib.ldb_entrada.restype = c.c_void_p
+lib.ldb_documento.argtypes = [c.c_size_t]
+lib.ldb_documento.restype = c.c_void_p
 lib.ldb_saida.restype = c.c_void_p
 lib.ldb_executar.restype = c.c_size_t
 lib.ldb_liberar.restype = None
@@ -32,13 +34,14 @@ vetores = json.loads(sys.stdin.buffer.read())
 for vetor in vetores:
     esperado = vetor.pop("esperado")
     entrada = json.dumps(vetor, ensure_ascii=False).encode()
-    endereco = lib.ldb_entrada(len(entrada))
+    reservar = lib.ldb_documento if len(entrada) > 8 * 1024 * 1024 else lib.ldb_entrada
+    endereco = reservar(len(entrada))
     if not endereco:
         raise MemoryError("Reserva recusada.")
     try:
         c.memmove(endereco, entrada, len(entrada))
         tamanho = lib.ldb_executar()
-        if not 0 < tamanho <= 8 * 1024 * 1024:
+        if not 0 < tamanho <= 56 * 1024 * 1024:
             raise ValueError("Tamanho de saída inválido.")
         saida = json.loads(c.string_at(lib.ldb_saida(), tamanho))
         if not equivalente(saida, esperado):

@@ -3,9 +3,10 @@
 //! O executável de teste não incorpora nenhum módulo de cálculo.
 #![no_std]
 use core::ffi::{c_int, c_void};
-const MAX: usize = 8 * 1024 * 1024;
+const MAX: usize = 56 * 1024 * 1024;
 unsafe extern "C" {
     fn ldb_abi() -> u32;
+    fn ldb_documento(n: usize) -> *mut u8;
     fn ldb_entrada(n: usize) -> *mut u8;
     fn ldb_executar() -> usize;
     fn ldb_saida() -> *const u8;
@@ -23,13 +24,21 @@ static mut LINHA: [u8; MAX + 2] = [0; MAX + 2];
 pub extern "C" fn main() -> c_int {
     // SAFETY: cliente de processo único, ponteiros válidos só até a próxima chamada da ABI.
     unsafe {
-        if ldb_abi() != 1 || !ldb_entrada(0).is_null() || !ldb_entrada(MAX + 1).is_null() {
+        if ldb_abi() != 1
+            || !ldb_entrada(0).is_null()
+            || !ldb_entrada(MAX / 7 + 1).is_null()
+            || !ldb_documento(MAX + 1).is_null()
+        {
             return 1;
         }
         let linha = (&raw mut LINHA).cast::<u8>();
         while !fgets(linha, (MAX + 2) as c_int, stdin).is_null() {
             let n = strcspn(linha, b"\r\n\0".as_ptr());
-            let destino = ldb_entrada(n);
+            let destino = if n > MAX / 7 {
+                ldb_documento(n)
+            } else {
+                ldb_entrada(n)
+            };
             if destino.is_null() || n > MAX {
                 return 2;
             }

@@ -48,7 +48,7 @@ const arquitetura=t=>arquiteturas[t.split('-')[0]]
 const so=sistemas[process.platform]
 if(!so||!arquitetura(host))throw Error('Host sem mapeamento de artefato.')
 const entradas=[]
-const simbolos=['ldb_abi','ldb_entrada','ldb_executar','ldb_saida','ldb_liberar']
+const simbolos=['ldb_abi','ldb_documento','ldb_entrada','ldb_executar','ldb_saida','ldb_liberar']
 for(const p of [cache,alvo,web,nativo]){
   mkdirSync(p,{recursive:true})
   if(realpathSync.native(p)!==p)throw Error('Diretório de saída indireto: '+p)

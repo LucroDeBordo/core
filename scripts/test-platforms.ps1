@@ -27,7 +27,7 @@ foreach ($arch in 'x86','x64') {
 & node scripts/test-core.mjs --msvc
 if ($LASTEXITCODE) { throw 'Paridade MSVC falhou.' }
 # O linker da distribuição usa explicitamente a biblioteca de TLS do sistema testado.
-& wsl.exe -d Ubuntu --exec bash -c 'ld -shared --gc-sections --no-undefined -z relro -z now -soname lucrodebordo-core-x64-linux.so -o .cache/core-native/lucrodebordo-core-x64-linux.so -u ldb_abi -u ldb_entrada -u ldb_executar -u ldb_saida -u ldb_liberar --version-script=<(echo "{global: ldb_*; local: *;};") .cache/core-native/lucrodebordo-core-x64-linux.a -L/usr/lib/x86_64-linux-gnu -l:libgcc_s.so.1 -l:libc.so.6 -l:libm.so.6 -l:ld-linux-x86-64.so.2'
+& wsl.exe -d Ubuntu --exec bash -c 'ld -shared --gc-sections --no-undefined -z relro -z now -soname lucrodebordo-core-x64-linux.so -o .cache/core-native/lucrodebordo-core-x64-linux.so -u ldb_abi -u ldb_documento -u ldb_entrada -u ldb_executar -u ldb_saida -u ldb_liberar --version-script=<(echo "{global: ldb_*; local: *;};") .cache/core-native/lucrodebordo-core-x64-linux.a -L/usr/lib/x86_64-linux-gnu -l:libgcc_s.so.1 -l:libc.so.6 -l:libm.so.6 -l:ld-linux-x86-64.so.2'
 if ($LASTEXITCODE) { throw 'Linkedição no Ubuntu falhou.' }
 & node scripts/test-core.mjs --wsl
 if ($LASTEXITCODE) { throw 'Paridade Ubuntu falhou.' }

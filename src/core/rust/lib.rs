@@ -255,9 +255,19 @@ pub extern "C" fn ldb_abi() -> u32 {
 /// Reserva entrada UTF-8 inicializada. Ponteiro válido até a próxima mutação na mesma thread.
 #[unsafe(no_mangle)]
 pub extern "C" fn ldb_entrada(n: usize) -> *mut u8 {
+    reservar(n, LIMITE)
+}
+
+/// Canal adicional para a representação escapada do documento. O limite do arquivo não muda.
+#[unsafe(no_mangle)]
+pub extern "C" fn ldb_documento(n: usize) -> *mut u8 {
+    reservar(n, 7 * LIMITE)
+}
+
+fn reservar(n: usize, limite: usize) -> *mut u8 {
     BUFFER.with_borrow_mut(|buf| {
         buf.clear();
-        if n == 0 || n > LIMITE || buf.try_reserve(n).is_err() {
+        if n == 0 || n > limite || buf.try_reserve(n).is_err() {
             return std::ptr::null_mut();
         }
         buf.resize(n, 0);
@@ -269,7 +279,22 @@ pub extern "C" fn ldb_entrada(n: usize) -> *mut u8 {
 #[unsafe(no_mangle)]
 pub extern "C" fn ldb_executar() -> usize {
     BUFFER.with_borrow_mut(|buf| {
+        let mut max_saida = LIMITE;
         let resposta = match serde_json::from_slice::<Json>(buf) {
+            Ok(v)
+                if buf.len() > LIMITE
+                    && !matches!(
+                        v["operacao"].as_str(),
+                        Some(
+                            "readCalculationFile"
+                                | "writeCalculationFile"
+                                | "calculation_file.readCalculationFile"
+                                | "calculation_file.writeCalculationFile"
+                        )
+                    ) =>
+            {
+                Err("Entrada superior a 8 MiB.".into())
+            }
             Ok(v) => match v["operacao"].as_str() {
                 Some("maxCalculationFileBytes") => Ok(json!(LIMITE)),
                 Some("catalogo") => grade::catalogo(v.get("grade")),
@@ -288,12 +313,15 @@ pub extern "C" fn ldb_executar() -> usize {
                     | "writeCalculationFile"
                     | "calculation_file.readCalculationFile"
                     | "calculation_file.writeCalculationFile"),
-                ) => Ok(arquivo::executar(
-                    op.ends_with("writeCalculationFile"),
-                    op.starts_with("calculation_file."),
-                    &v["entrada"],
-                    v["agora"].as_i64(),
-                )),
+                ) => {
+                    max_saida = 7 * LIMITE;
+                    Ok(arquivo::executar(
+                        op.ends_with("writeCalculationFile"),
+                        op.starts_with("calculation_file."),
+                        &v["entrada"],
+                        v["agora"].as_i64(),
+                    ))
+                }
                 Some("currentMonth" | "interpretarMinimo") => {
                     arquivo::referencia_mensal(&v["entrada"], v["operacao"] == "interpretarMinimo")
                 }
@@ -327,7 +355,7 @@ pub extern "C" fn ldb_executar() -> usize {
             Err(erro) => json!({"erro":erro}),
         };
         buf.clear();
-        if serde_json::to_writer(&mut *buf, &envelope).is_err() || buf.len() > LIMITE {
+        if serde_json::to_writer(&mut *buf, &envelope).is_err() || buf.len() > max_saida {
             buf.clear()
         }
         buf.len()
@@ -363,6 +391,7 @@ mod tests {
         assert_eq!(r[0]["revenue"], "2400");
         assert_eq!(r[1], Json::Null);
         assert!(ldb_entrada(LIMITE + 1).is_null());
+        assert!(ldb_documento(7 * LIMITE + 1).is_null());
         assert_eq!(br(&Q::new(1.into(), 2_000_000.into())), "0,000001");
     }
 }

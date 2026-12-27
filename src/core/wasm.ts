@@ -20,6 +20,7 @@ type Motor = Pick<typeof api, Operacao>
 type Abi = {
   memory: WebAssembly.Memory
   ldb_abi(): number
+  ldb_documento(n: number): number
   ldb_entrada(n: number): number
   ldb_executar(): number
   ldb_saida(): number
@@ -28,7 +29,7 @@ type Abi = {
 
 /** Valida primeiro os símbolos e a versão. Um módulo divergente não deve produzir dados. */
 function conferir(exports: WebAssembly.Exports): Abi {
-  const funcoes = ['ldb_abi', 'ldb_entrada', 'ldb_executar', 'ldb_saida', 'ldb_liberar']
+  const funcoes = ['ldb_abi', 'ldb_documento', 'ldb_entrada', 'ldb_executar', 'ldb_saida', 'ldb_liberar']
   if (!(exports.memory instanceof WebAssembly.Memory) || funcoes.some(k => typeof exports[k] !== 'function'))
     throw Error('Interface WASM incompleta.')
   const abi = exports as unknown as Abi
@@ -72,14 +73,16 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       while (args.length && args.at(-1) === undefined) args.pop()
       const entrada = !posicional && args.length === 1 ? args[0] : args
       const bytes = escritor.encode(JSON.stringify({ operacao: nome, entrada, grade, agora: nome === 'readCalculationFile' || nome === 'writeCalculationFile' ? Date.now() : undefined }))
-      if (bytes.length > 8 * 1024 * 1024) throw Error('Entrada superior a 8 MiB.')
+      const documento = ['readCalculationFile','writeCalculationFile','calculation_file.readCalculationFile','calculation_file.writeCalculationFile'].includes(nome)
+      const maximo = (documento ? 56 : 8) * 1024 * 1024
+      if (bytes.length > maximo) throw Error('Entrada superior a 8 MiB.')
       let envelope
       try {
-        const pos = abi.ldb_entrada(bytes.length)
+        const pos = documento ? abi.ldb_documento(bytes.length) : abi.ldb_entrada(bytes.length)
         if (!pos) throw Error('Entrada WASM recusada.')
         new Uint8Array(abi.memory.buffer, pos, bytes.length).set(bytes)
         const tamanho = abi.ldb_executar()
-        if (tamanho <= 0 || tamanho > 8 * 1024 * 1024) throw Error('Saída WASM inválida.')
+        if (tamanho <= 0 || tamanho > maximo) throw Error('Saída WASM inválida.')
         const dados = new Uint8Array(abi.memory.buffer, abi.ldb_saida(), tamanho)
         envelope = JSON.parse(leitor.decode(dados))
       } finally {

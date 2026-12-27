@@ -12,6 +12,9 @@ extern "C" {
 uint32_t ldb_abi(void);
 /* NULL se n estiver fora de 1..8 MiB ou a reserva falhar. */
 uint8_t *ldb_entrada(size_t n);
+/* Envelope JSON de leitura e escrita, inclusive escapes, até 56 MiB.
+ * O documento continua limitado a 8 MiB em UTF-8. */
+uint8_t *ldb_documento(size_t n);
 /* Tamanho da resposta JSON. Zero indica falha de transporte. */
 size_t ldb_executar(void);
 /* Válido após execução com retorno positivo, até a próxima chamada mutável. */
