@@ -1,4 +1,4 @@
-name: Paridade do CORE
+name: Release do CORE
 on:
   push:
     branches: [dev]
@@ -6,8 +6,9 @@ on:
 permissions:
   contents: read
 jobs:
-  verificar:
-    if: github.repository == 'LucroDeBordo/core'
+  release:
+    if: >-
+      github.repository == 'LucroDeBordo/core' && startsWith(github.event.head_commit.message, 'chore: aciona release v')
     runs-on: ubuntu-24.04
     steps:
       - name: Conferir a revisão e a habilitação da entrega
@@ -20,3 +21,25 @@ jobs:
           test "$(git diff --name-only HEAD^ HEAD)" = release
           test "$(cat release)" = "$(node -p 'require("./package.json").version')"
           node scripts/paridade.cjs
+      # A entrega continua sem permissão de escrita até homologação da matriz integral.
+      - name: Conferir artefatos da montagem oficial e publicar a versão homologada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(cat release)
+          node .ia.rules/core/runtime/scripts/repo-tools.js agent:release "$VERSION"
+          dir=".ia.rules/cache/assembly/$GITHUB_SHA"
+          pacote="$dir/lucrodebordo-core-v$VERSION.zip"
+          docs="$dir/documentation-v$VERSION.pkzip"
+          notas="$dir/release-note.txt"
+          manifesto="$dir/manifest.json"
+          for arquivo in "$pacote" "$docs" "$notas" "$manifesto"; do
+            test -s "$arquivo"
+            test ! -L "$arquivo"
+          done
+          node scripts/paridade.cjs
+          gh release create "v$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Lucro de Bordo CORE $VERSION" --notes-file "$notas" \
+            "$pacote" "$docs" "$notas" "$manifesto"
+          node .ia.rules/scenarios/release/scripts/release-hooks.js published "$VERSION"
