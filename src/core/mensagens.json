@@ -359,6 +359,22 @@
     "Identifique um único serviço, como alinhamento. Cadastre cada despesa separadamente.",
     "Identify one service, such as wheel alignment. Enter each expense separately."
   ],
+  "servico_oleo": [
+    "Lance a troca como Óleo do motor e filtro de óleo.",
+    "Record this change under Engine oil and oil filter."
+  ],
+  "servico_oleo_eletrico": [
+    "Óleo do motor e filtro não se aplicam a este veículo.",
+    "Engine oil and the oil filter do not apply to this vehicle."
+  ],
+  "servico_oleo_conjunto": [
+    "Use o campo Óleo do motor e filtro de óleo para a troca conjunta.",
+    "Use the Engine oil and oil filter field when replacing both."
+  ],
+  "servico_filtro_eletrico": [
+    "Confira a aplicação deste filtro ao veículo elétrico.",
+    "Check whether this filter is suitable for the electric vehicle."
+  ],
   "servico_veiculo": [
     "Confira esta despesa nos campos próprios do veículo.",
     "Check this expense in the dedicated vehicle fields."

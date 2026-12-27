@@ -25,7 +25,9 @@ pub(super) fn positivo(v: &Json) -> Option<Q> {
 }
 
 /// Um serviço só pode ser persistido se o nome identificar uma única despesa.
-fn erro_servico(nome: &str, eletrico: bool) -> Option<&'static str> {
+pub(super) fn erro_servico(nome: &str, tipo: Option<&str>) -> Option<&'static str> {
+    let eletrico = tipo == Some("eletrico");
+    let identificado = tipo.is_some_and(|t| !t.is_empty());
     static GENERICO: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"^(?:(?:demais|outras?|reserva(?: de| para)?) )?(?:manutencoes|manutencao|despesas?|custos?|servicos?|reparos?)(?: em geral| geral| do veiculo| preventiva| corretiva)?$|^(?:outros?|diversos?|reserva)$").unwrap()
     });
@@ -43,6 +45,13 @@ fn erro_servico(nome: &str, eletrico: bool) -> Option<&'static str> {
         return Some(
             "Identifique um único serviço, como alinhamento. Cadastre cada despesa separadamente.",
         );
+    }
+    if PROPRIO.is_match(&n) && !identificado {
+        return (n.contains("oleo")
+            && !n
+                .split_once("oleo")
+                .is_some_and(|(_, resto)| resto.contains("filtro")))
+        .then_some("Lance a troca como Óleo do motor e filtro de óleo.");
     }
     if PROPRIO.is_match(&n) {
         return Some(if n.contains("oleo") {
@@ -64,7 +73,8 @@ fn erro_servico(nome: &str, eletrico: bool) -> Option<&'static str> {
     {
         return Some("Separe as despesas. Informe um item e adicione os demais individualmente.");
     }
-    if PNEU.is_match(&n)
+    if identificado
+        && PNEU.is_match(&n)
         && !["rodizio", "reparo", "conserto", "montagem", "calibragem"]
             .iter()
             .any(|s| n.contains(s))
@@ -87,6 +97,32 @@ pub(super) fn normalizar(nome: &str) -> String {
         .collect::<Vec<_>>()
         .join(" ")
 }
+/// A categoria explícita prevalece sobre os nomes atuais e históricos da despesa.
+pub(super) fn corresponde(row: &Json, id: &Json) -> Result<bool, String> {
+    if let Some(categoria) = row["category"].as_str().filter(|s| !s.is_empty()) {
+        return Ok(categoria == id);
+    }
+    let nome = row["name"].as_str().unwrap_or("");
+    let n = normalizar(nome.strip_suffix(" · Recorrente").unwrap_or(nome));
+    if n.is_empty() {
+        return Ok(false);
+    }
+    static MODELOS: LazyLock<Resultado> = LazyLock::new(|| {
+        let mut refs = crate::grade::estaticos()?;
+        Ok(refs["core_modelo"]["comuns"].take())
+    });
+    let itens = MODELOS
+        .as_ref()
+        .map_err(Clone::clone)?
+        .as_array()
+        .ok_or("Catálogo inválido.")?;
+    Ok(itens.iter().find(|s| s["id"] == *id).is_some_and(|s| {
+        ["name", "alias", "original"]
+            .iter()
+            .any(|k| s[*k].as_str().is_some_and(|v| normalizar(v) == n))
+    }))
+}
+
 pub(super) fn erro_opcionais<'a>(
     c: &Json,
     linhas: impl Iterator<Item = &'a Json>,
@@ -94,7 +130,7 @@ pub(super) fn erro_opcionais<'a>(
     static SUFIXO: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r" · (Quinzenal|Bimestral|Trimestral|Semestral) R\$ \d+(?:,\d+)?$").unwrap()
     });
-    let servico = normalizar(c["manutencaoNome"].as_str()?);
+    let servico = normalizar(c["manutencaoNome"].as_str().filter(|s| !s.is_empty())?);
     for linha in linhas {
         let nome = linha["name"].as_str().unwrap_or("");
         if linha["enabled"] != true || nome.trim_matches(espaco).is_empty() {
@@ -102,7 +138,7 @@ pub(super) fn erro_opcionais<'a>(
         }
         let nome = nome.strip_suffix(" · Recorrente").unwrap_or(nome);
         let nome = SUFIXO.replace(nome, "");
-        if let Some(m) = erro_servico(&nome, c["tipo"] == "eletrico") {
+        if let Some(m) = erro_servico(&nome, c["tipo"].as_str()) {
             return Some(m);
         }
         if normalizar(&nome) == servico {
@@ -230,7 +266,7 @@ pub(crate) fn configurar(c: &Json, mes: &Json) -> Option<Json> {
         v["coberturaServico"] = c["coberturaServico"].clone()
     } else if let Some(nome) = c.get("manutencaoNome") {
         let nome = texto(nome)?.trim_matches(espaco);
-        if erro_servico(nome, eletrico).is_some() {
+        if erro_servico(nome, Some(tipo)).is_some() {
             return None;
         }
         v["manutencaoNome"] = json!(nome);

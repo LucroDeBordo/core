@@ -30,6 +30,15 @@ pub(super) fn resolver(nome: &str, a: &Json) -> Resultado {
         "catalogosEstaticos" => return grade::estaticos(),
         "parseSimulationInput" => return simulacao(a),
         "normalizarCusto" => json!(veiculo::normalizar(a.as_str().unwrap_or(""))),
+        "erroIndividual" => {
+            let (nome, tipo) = if a.is_array() {
+                (&a[0], a[1].as_str())
+            } else {
+                (a, None)
+            };
+            json!(veiculo::erro_servico(nome.as_str().unwrap_or(""), tipo).unwrap_or(""))
+        }
+        "correspondeAoModelo" => json!(veiculo::corresponde(&a[0], &a[1])?),
         "erroOpcionais" => json!(
             veiculo::erro_opcionais(&a[0], a[1].as_array().ok_or("Despesas inválidas.")?.iter())
                 .unwrap_or("")

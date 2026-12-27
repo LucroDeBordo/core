@@ -273,6 +273,33 @@ for(const caso of veiculos){
   vetores.push({operacao,entrada,esperado})
 }
 console.log(veiculos.length,'configurações de veículo validadas com a955a66.')
+// Ausência de chave e omissão do segundo argumento são observáveis na API legada.
+const bytesAusencias=readFileSync(new URL('../testes/omissoes-veiculo-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesAusencias).digest('hex'),'6d7b5154164d97f05c03a1012c1deb1c2ae8db1a4d9bc37603cc9cf0e0408b4e')
+const {casos:omissoes,despesas}=JSON.parse(gunzipSync(bytesAusencias))
+assert.equal(omissoes.length,9566)
+assert.equal(omissoes.filter(o=>o.esperado.dados!==null).length,2365)
+assert.equal(new Set(omissoes.map(o=>o.campo)).size,40)
+for(const [i,{campo,entrada,esperado}] of omissoes.entries()){
+  if(campo==='sem competência')assert.equal(entrada.length,1)
+  else assert.equal(Object.hasOwn(entrada[0],campo),false)
+  const antes=structuredClone(entrada)
+  for(const api of [js,motor]){
+    assert.deepEqual(api.configurarCarro(...entrada),esperado.dados,'Omissão '+campo+' '+i)
+    assert.deepEqual(entrada,antes)
+  }
+  vetores.push({operacao:'configurarCarro',entrada:entrada.length===1?entrada[0]:entrada,esperado})
+}
+assert.equal(despesas.length,618)
+for(const [i,{operacao,entrada,esperado}] of despesas.entries()){
+  for(const api of [js,motor]){
+    const args=Array.isArray(entrada)?entrada:[entrada]
+    assert.deepEqual(api.modulos.ui_despesas[operacao](...args),esperado.dados,operacao+' '+i)
+    if(operacao!=='erroOpcionais')assert.deepEqual(api.modulos.core_modelo[operacao](...args),esperado.dados,operacao+' '+i)
+  }
+  vetores.push({operacao,entrada,esperado})
+}
+console.log(omissoes.length,'omissões e',despesas.length,'casos de despesas conferidos com a955a66.')
 const cenariosLegados=readFileSync(new URL('../testes/projecoes-a955a66.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(cenariosLegados).digest('hex'),'1aa2f8bb78edb9d7216f2065f3d0414426f23994b87dbdbc43775e82274c4aee')
 const projecoes=JSON.parse(gunzipSync(cenariosLegados))
@@ -297,13 +324,14 @@ for(const [i,caso] of arquivos.casos.entries()){
 console.log(arquivos.casos.length,'casos de arquivo conferidos, inclusive v1 a v16.')
 const novosTextos=new Set(textos)
 for(const caso of [...projecoes.lista,...arquivos.casos])coletar(caso.esperado)
+for(const {esperado} of despesas)if(typeof esperado.dados==='string')textos.add(esperado.dados)
 textos.delete('')
 for(const mensagem of textos){
  if(novosTextos.has(mensagem))continue
  assert.notEqual(js.diagnostico(mensagem,'en').codigo,'original',mensagem)
  for(const idioma of ['pt-BR','en','fr'])conferir('diagnostico',[mensagem,idioma])
 }
-console.log(textos.size,'diagnósticos distintos com projeções e arquivos.')
+console.log(textos.size,'diagnósticos distintos com projeções, arquivos e despesas.')
 vetores.push({operacao:'catalogosEstaticos',entrada:[],esperado:{dados:constantes}})
 const bytesContratos=readFileSync(new URL('../testes/contratos-a955a66.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(bytesContratos).digest('hex'),'0b5ead94a3b8d9de067615b252baeeba53275dd0dfa7544ba19d6dad78b4a9cb')
