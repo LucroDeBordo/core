@@ -1,8 +1,6 @@
 # Lucro de Bordo · CORE
 
-27/12/2026 · FT-084 concluída. CORE v0.1.15 e CDN publicados. FT-082 e FT-085 no consumidor 6e232ec com 36 testes e restauração local validados. Faltam leitura assistiva e implantação do consumidor. Ver docs/core.md e .ia.rules/state/contexts/FT-081/master.md.
-FT-082|nome=Fluxos e manutenção|criado_em=2026-12-26T20:29:01-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Homologar o fluxo aprovado de 0990c41 aplicado à UI em 21ec4a6 e transferido ao consumidor.|detalhe=.ia.rules/state/fronts/FT-082.ia
-FT-085|nome=Integração e publicação|criado_em=2026-12-26T20:29:04-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Concluir leitura assistiva e homologação instalada da aplicação separada.|detalhe=.ia.rules/state/fronts/FT-085.ia
+27/12/2026 · FTs 012, 014, 016, 082, 084 e 085 concluídas. CORE e aplicação v0.1.15 publicados separadamente. Issues encerradas nos dois produtos. Ver .ia.rules/state/contexts/FT-081/master.md.
 
 20/12/2026 · FT-052 concluída. FT-053 em andamento em dev. Conferidos os 20 resultados e o bloqueio do build. Publicação com login pendente dos quatro campos públicos, habilitação do Google e autorização do domínio pelo mantenedor no Firebase. A versão 0.1.14 pública segue livre. Ver README.md e docs/ux/validacao.md.
 
@@ -30,9 +28,6 @@ FT-006|nome=Persistência, JSON e recálculo|criado_em=2026-10-25T19:43:03-03:00
 FT-007|nome=Interface e acessibilidade|criado_em=2026-10-25T19:43:03-03:00|status=em_andamento|objetivo=Integrar editores, painel, acessibilidade e catálogo de ícones.|detalhe=.ia.rules/state/contexts/FT-001/fts/FT-007.md
 FT-008|nome=Referência histórica da planilha|criado_em=2026-10-25T19:43:03-03:00|status=pendente_validacao|objetivo=Validar a análise das nove abas e o arquivamento com SHA-256 preservado.|detalhe=.ia.rules/state/contexts/FT-001/fts/FT-008.md
 FT-009|nome=Integração e aceite global|criado_em=2026-10-25T19:43:03-03:00|status=em_andamento|objetivo=Comprovar a integração, a publicação de dist e os critérios do RCF.|detalhe=.ia.rules/state/contexts/FT-001/fts/FT-009.md
-FT-012|nome=Interface e relatório do cálculo|criado_em=2026-12-13|status=pendente_validacao|objetivo=Validar as tabelas de resultados, o fluxo por teclado e a impressão em A4.|detalhe=.ia.rules/state/fronts/FT-012.ia
-FT-014|nome=Painéis por domínio|criado_em=2026-12-13|status=pendente_validacao|objetivo=Validar a navegação pelos painéis e a composição do orçamento por cenário.|detalhe=.ia.rules/state/fronts/FT-014.ia
-FT-016|nome=Custos configuráveis e cálculo persistido|criado_em=2026-12-13|status=pendente_validacao|objetivo=Validar a recuperação do cálculo v16, seus custos e a leitura dos arquivos legados.|detalhe=.ia.rules/state/fronts/FT-016.ia
 FT-018|nome=Protótipo responsivo e A4|criado_em=2026-12-18T16:08:11-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Avaliar edição, arquivos, atualização de resultados e provas A4 em docs/ux/README.md.|detalhe=.ia.rules/state/fronts/FT-018.ia
 FT-020|nome=Gestão e paridade de interface|criado_em=2026-12-18T18:21:01-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Avaliar as duas interfaces, o relatório, as hipóteses financeiras e os créditos em docs/ux/README.md.|detalhe=.ia.rules/state/fronts/FT-020.ia
 FT-022|nome=Cenários por cálculo e A4|criado_em=2026-12-18T18:59:12-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Avaliar cenários, cache e A4 em docs/ux/README.md.|detalhe=.ia.rules/state/fronts/FT-022.ia

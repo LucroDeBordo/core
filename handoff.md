@@ -3,8 +3,6 @@
 
 Resumo operacional gerado de `.ia.rules/continue.ia`.
 
-- **FT-082** — Fluxos e manutenção. Homologar o fluxo aprovado de 0990c41 aplicado à UI em 21ec4a6 e transferido ao consumidor.
-- **FT-085** — Integração e publicação. Concluir leitura assistiva e homologação instalada da aplicação separada.
 - **FT-001** — Inicialização documental. Validar o registro documental da solicitação.
 - **FT-010** — Conciliação normativa. Validar a conciliação do RCF e o vínculo com as fontes humanas.
 - **FT-002** — Toolchain. Completar as verificações da toolchain e da matriz de navegadores.
@@ -15,9 +13,6 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 - **FT-007** — Interface e acessibilidade. Integrar editores, painel, acessibilidade e catálogo de ícones.
 - **FT-008** — Referência histórica da planilha. Validar a análise das nove abas e o arquivamento com SHA-256 preservado.
 - **FT-009** — Integração e aceite global. Comprovar a integração, a publicação de dist e os critérios do RCF.
-- **FT-012** — Interface e relatório do cálculo. Validar as tabelas de resultados, o fluxo por teclado e a impressão em A4.
-- **FT-014** — Painéis por domínio. Validar a navegação pelos painéis e a composição do orçamento por cenário.
-- **FT-016** — Custos configuráveis e cálculo persistido. Validar a recuperação do cálculo v16, seus custos e a leitura dos arquivos legados.
 - **FT-018** — Protótipo responsivo e A4. Avaliar edição, arquivos, atualização de resultados e provas A4 em docs/ux/README.md.
 - **FT-020** — Gestão e paridade de interface. Avaliar as duas interfaces, o relatório, as hipóteses financeiras e os créditos em docs/ux/README.md.
 - **FT-022** — Cenários por cálculo e A4. Avaliar cenários, cache e A4 em docs/ux/README.md.

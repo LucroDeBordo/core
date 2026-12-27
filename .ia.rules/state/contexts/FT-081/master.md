@@ -28,9 +28,9 @@ Em todas as etapas valem AGENTS, RCF, fontes acima, proibição de regressão e 
 
 1. FT-081 concluída · Comparar componentes e explicitar requisitos acessíveis do assistente em premissas, com casos de preservação. Aceite por confronto com #4 e FT-078.
 2. FT-083 concluída · Delimitar contratos, targets, compatibilidade e transição na entrada do RCF e módulo próprio. Validar rotas, vínculos e exceções contra #5. Não remover normas antes da recepção.
-3. FT-082 em andamento · Após 081 e autorização, aplicar à prévia e ao planejador preservado. Validar modos, fluxos equivalentes, seleção, serviço individual e múltiplo, dados antigos, teclado, leitor, contraste, responsividade e relatórios. Handoff para o repositório consumidor.
+3. FT-082 concluída · Após 081 e autorização, aplicar à prévia e ao planejador preservado. Validar modos, fluxos equivalentes, seleção, serviço individual e múltiplo, dados antigos, teclado, leitor, contraste, responsividade e relatórios. Handoff para o repositório consumidor.
 4. FT-084 concluída · Após 083 e autorização, extrair núcleo sem DOM, testar paridade de TS e Rust, produzir interfaces, matriz, manifesto e pacotes. Comparar casos válidos e inválidos, precisão, desempenho e conteúdo final.
-5. FT-085 em andamento · Após 082 e 084, verificar integração com aplicação externa, HTTPS e transição sem indisponibilidade. Só publicar PATCH de 0.1.14 para 0.1.15 com todos os artefatos, testes, histórico e rollback comprovados. Confrontar bytes servidos e revisão implantada. Fechamento individual após aceite.
+5. FT-085 concluída · Após 082 e 084, verificar integração com aplicação externa, HTTPS e transição sem indisponibilidade. Só publicar PATCH de 0.1.14 para 0.1.15 com todos os artefatos, testes, histórico e rollback comprovados. Confrontar bytes servidos e revisão implantada. Fechamento individual após aceite.
 
 ## Base e impedimentos
 
@@ -109,3 +109,17 @@ Retomar a FT-084 pelas interfaces de arquivo e migração, validação, veículo
 - FT-084. A [matriz de 388a0ac](../../../../docs/matriz-388a0ac.json) comprova 26.072 casos em cada um dos 15 destinos de desenvolvimento. Os [17 membros pendentes](../../../../docs/core.md), limites, localização e provas dos pacotes finais ainda bloqueiam a entrega. FT-085 no [consumidor](https://github.com/LucroDeBordo/lucrodebordo/blob/32c879e/docs/integracao.md) confirma o catálogo vazio e a indisponibilidade deliberada da aplicação.
 - FT-084. Em 85f8947 os 17 membros passaram por equivalência autorizada sem mudar a API TS pura. A [matriz](../../../../docs/matriz-85f8947.json) registra 451.455 comparações em 15 alvos, com 85 novos casos após detectar divergências fora da suíte anterior. FT-082 e FT-085 em cfb0310 no consumidor passaram nos ensaios locais. Faltam conferência da entrega e validação da UI instalada com leitor de tela.
 - FT-084 concluída com [matriz](../../../../docs/matriz-85f8947.json), release v0.1.15 e CDN, sem HTML. FT-082 e FT-085 seguem em validação. A aplicação em 6e232ec consome o ESM público. Preparo local em fb4c7a8, ZIP da UI restaurado e ensaiado localmente. Para confirmar o encerramento das issues #1–5 faltam aceite assistivo e verificação da instalação separada. Não presumir aprovação manual.
+
+## Encerramento de 27/12/2026
+
+O GitHub confirmou as cinco issues de origem como concluídas. A [aplicação](https://github.com/LucroDeBordo/lucrodebordo/blob/1d31c4d/docs/integracao.md) também está sem issues abertas. A avaliação cromática local continua um estudo separado. Os registros datados anteriores preservam os bloqueios de cada estágio.
+
+| Issue | Critério e evidência de encerramento |
+| --- | --- |
+| [#1](https://github.com/LucroDeBordo/core/issues/1) · FT-012 | A [matriz das três primeiras issues](../ISSUES-20261213/master.md) cobre os 15 critérios de apresentação e os 12 de cada uma das duas seguintes. A repetição no site confirmou navegação, redução de movimento, quatro jornadas, exportação, reimportação e igualdade dos indicadores em A4. |
+| [#2](https://github.com/LucroDeBordo/core/issues/2) · FT-014 | A suíte cobre isolamento de contexto, ativação, edição, remoção e rubricas vinculadas. A composição instalada reconciliou R$ 3.861,76 com o total e permitiu abrir o seguro pelo agregado. |
+| [#3](https://github.com/LucroDeBordo/core/issues/3) · FT-016 | Custos fixos, por uso e extraordinários, reposicionamento, cobertura, armazenamento e migrações conferidos pela matriz, pelos testes da aplicação e pelos casos do CORE. O documento exportado em produção foi reimportado nas três larguras verificadas. |
+| [#4](https://github.com/LucroDeBordo/core/issues/4) · FT-082 | Protótipo 0990c41 aprovado. A [validação](https://github.com/LucroDeBordo/lucrodebordo/blob/1d31c4d/docs/ux/validacao.md) inclui a [escuta com Narrador](../../../../docs/validacao-assistiva.md), FIPE real, período único, múltiplos serviços e cobertura sem cobrança adicional. |
+| [#5](https://github.com/LucroDeBordo/core/issues/5) · FT-084/085 | [Matriz de 15 alvos](../../../../docs/matriz-85f8947.json), domínios distintos, releases independentes, 104 arquivos do CDN e 18 da UI verificados. No domínio da aplicação, TS e WASM concordaram em projeção, falha de leitura e diagnóstico em inglês. |
+
+A [implantação](https://github.com/LucroDeBordo/lucrodebordo/actions/runs/52146461999) e a [recuperação](https://github.com/LucroDeBordo/lucrodebordo/actions/runs/52146778014) usaram o mesmo pacote verificado. A versão imediatamente anterior do site estava indisponível por decisão expressa. O ensaio de retorno comprovou a restauração da primeira versão independente com sete respostas válidas e sem divergência nos arquivos. Não há versão anterior desacoplada para um teste de troca entre versões.

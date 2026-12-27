@@ -28,7 +28,7 @@ O [workflow da release](https://github.com/LucroDeBordo/core/actions/runs/521402
 
 O [Pages do CORE](https://github.com/LucroDeBordo/core/actions/runs/52140380461) publicou o [catálogo](https://cdn.lucrodebordo.jcem.pro/catalogo.json). O [inventário](https://cdn.lucrodebordo.jcem.pro/v0.1.15/integridade.json) tem SHA-256 `5aa17effd19e61a0c0f51720e382a8f34d044e2c8ad74f898fc0a8ee1aea0305`. Foram comparados os 104 arquivos por HTTPS com o build homologado. Os três módulos executáveis passaram em MIME e CORS. A raiz e index.html permanecem sem aplicação. Em um documento de teste com a origem do consumidor, o Chrome carregou os três módulos públicos e confirmou igualdade da projeção, rejeição de arquivo inválido e diagnóstico em inglês. O ESM puro também foi exercitado na aplicação local usando o CDN real.
 
-A aplicação tem repositório, ciclo de release e Pages próprios. A entrega do CORE conclui a FT-084. As FTs 082 e 085 dependem do aceite assistivo e da instalação do consumidor. O domínio principal respondia HTTP 404 nesta conferência. A versão monolítica não foi reinstalada.
+A entrega do CORE concluiu a FT-084. O [consumidor](https://github.com/LucroDeBordo/lucrodebordo/blob/1d31c4d/docs/integracao.md) publicou a própria v0.1.15 após o [ensaio assistivo](validacao-assistiva.md). Os 18 arquivos de produção coincidiram com o ZIP antes e depois da recuperação da primeira versão independente. O [site](https://lucrodebordo.jcem.pro/) respondeu 200 e o CDN permaneceu sem aplicação. As FTs 082 e 085 foram concluídas.
 
 ## Histórico dos ensaios anteriores
 
