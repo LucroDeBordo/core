@@ -1,0 +1,132 @@
+Release v0.1.15
+
+- 6181679 chore: prepara release v0.1.15
+- 69e9d84 FT-084 e FT-085 homologam 15 alvos de 85f8947 e vinculam o ZIP à publicação do CORE
+- 85f8947 FT-084 preserva frações e omissões históricas e confere 30.097 casos por artefato
+- af40ade FT-084 prepara 0.1.15 com 30.012 casos, documentos de 8 MiB e provas dos binários cifrados
+- 2caec22 FT-084 implementa os 17 membros em Rust e verifica 29.300 casos por artefato
+- 23925e5 FT-084 define equivalência por dados sem alterar assinaturas do TS puro
+- ef2626a FT-084 e FT-085 registram 26.072 casos nos 15 destinos e os contratos pendentes
+- 388a0ac FT-084 valida metas e indicadores por período em Rust com 2.150 casos históricos
+- 542724b FT-084 compartilha fluxo de ofertas, jornadas e parcelas de veículo com 2.212 casos históricos
+- 7c6664c FT-084 e FT-085 registram execução dos 15 destinos e catálogo publicado sem versão
+- 51d5086 FT-084 calcula consumo, autonomia e mistura em Rust com 856 casos de paridade
+- 20af91b FT-084 compartilha retornos, competência, manutenção e edição da mistura entre WASM e nativos
+- ad1d350 FT-084 exercita a ABI do CORE em quatro arquiteturas no emulador Android
+- 6a8adcf FT-084 executa a mesma suíte em macOS Intel e ARM64 e em Windows ARM64
+- 0c97c9c FT-084 compara critérios de oferta, escopo e despesas em Rust com 2615 casos históricos
+- 23179b6 Merge branch 'main' into dev
+- c6b4bae FT-085 substitui exclusivamente a publicação legada pelo catálogo vazio do CDN
+- 3c0aed6 FT-085 limita a transição do CDN ao catálogo sem versões homologadas
+- 00b60ba FT-085 registra o conteúdo indevido do CDN e a decisão de manter o site indisponível
+- 449abb9 FT-085 verifica a retirada da aplicação do CDN e a integridade dos módulos versionados
+- 9a436a8 FT-082, FT-084 e FT-085 registram paridade de arquivos e recuperação acessível
+- 1be46de FT-084 preserva cabeçalhos e vínculos ao migrar arquivos com 2656 referências adicionais
+- 3abc196 FT-084 documenta a paridade de omissões e os 51 membros pendentes
+- a808f84 FT-084 preserva omissões de veículo e valida despesas e diagnósticos no Rust
+- 5061c58 FT-082, FT-084 e FT-085 registram provas por destino e lacunas para a homologação
+- b9c1b2a FT-084 verifica o adaptador WASM e as bibliotecas Linux executadas em QEMU
+- a3f42df FT-084 transporta 168 membros em Rust e compara 3449 casos nos motores independentes
+- 839d43c Projeta jornadas, valida documentos e migra versões históricas dentro do Rust
+- 3a0b2fd Configura veículos no Rust e verifica a ABI nas quatro arquiteturas Linux
+- 921979b Consolida o aceite parcial e as pendências por produto das FTs 082, 084 e 085
+- 2037f24 Vincula os contratos históricos de interface à revisão verificada do consumidor
+- 29500d5 Verifica a continuidade da API TypeScript usada pela aplicação
+- 51ced5f Documenta os três alvos, localização e limites de compatibilidade da biblioteca
+- bf85832 Restabelece a sequência oficial de release do CORE sob bloqueio de paridade
+- 9fca8cf Confere mais 424 respostas legadas e exige os dois artefatos do caminho WASM
+- 3f90be1 Isola o adaptador WASM, amplia cálculos Rust e localiza os diagnósticos do CORE
+- 25bbbb3 Encerra geração conjunta da prévia após recepção dos testes em 87c6a09
+- 84db9f9 Conclui transferência do protótipo e da marca para o consumidor em 261b164
+- 821e156 Retira empacotamento e utilitários do site já migrados ao consumidor
+- 1257fd3 Segrega o cálculo TS, transfere a UI e remove dependências web do CORE (#5)
+- ee296d7 Congela 987 casos e bloqueia publicação do CORE sem prova dos 15 destinos
+- 2dd589c Preserva cálculo autônomo em TS puro e Rust e especifica diagnósticos multilíngues
+- e81e4b2 Exige Rust autônomo, retrocompatibilidade e prova de todos os binários finais (#5)
+- 2f31400 Concilia separação física e autonomia Rust na issue #5
+- 60a1eee Consolida as seis issues, registra provas e delimita a transição do CORE
+- 66a1069 Confere versões imutáveis e integridade do histórico local do CDN (#5)
+- a955a66 Centraliza os pisos e a precisão dos relatórios na API do CORE (#5)
+- c9435b8 Expõe os módulos de integração do consumidor sem incorporar acesso à rede ou ao acervo
+- 21ec4a6 Integra em produção a prévia aprovada da FT-082 e testa cobertura e FIPE real
+- 1f6ac65 Registra o aceite da prévia 0990c41 e a execução consolidada das issues
+- 98952d8 Registra as provas de paridade e a revisão para aprovação das FTs 082 e 084
+- 371fbac Confere hashes, licenças e matriz de desenvolvimento do CORE na FT-084
+- bcc8f1b Amplia a FT-084 para 13 operações Rust e comprova a paridade em MSVC, Linux x64 e WASM
+- fc738f1 Sincroniza rastreabilidade RCF de requisitos preservados e das FTs 082, 084 e 085
+- 955e61a Extrai a API web e compara quatro operações Rust em WASM e DLL na FT-084
+- 0990c41 Valida a prévia de períodos, busca FIPE e manutenção da FT-082
+- e8cd078 Registra autorização posterior para a prévia e para o CORE
+- 513ce3f Delimita CORE, consumidor, paridade de API e distribuição da #5
+- ef00581 Define o fluxo de períodos, FIPE e serviços e compara componentes da #4
+- 2a4ff6f ajuste: sincroniza governanca v0.1.27
+- 424aa07 Concilia issues #1 a #5 e registra fontes, dependências e aceite das FTs 081–085
+- 690f7f4 Integra sugestões, manutenção individualizada e cobertura do alinhamento nos custos
+- 85a6bb8 Valida sugestões, troca conjunta e incidência individual no protótipo
+- 0a10888 Condiciona a rubrica de alinhamento à cobrança adicional
+- 2d8ca00 Registra a cobertura possível de alinhamento no preço dos pneus
+- c6e5e68 Define óleo do motor e filtro de óleo como uma única troca
+- c1affa1 Registra exceção para troca conjunta de óleo e filtro
+- d04dfb7 Exige rubricas individuais e preserva composições legadas sem rateio presumido
+- 44915f7 Registra proibição de agregar despesas individuais na manutenção
+- ae5c771 Distingue reserva fictícia, hipótese histórica e manutenção por ciclo
+- 261b3fc Registra origem e alternativas para a reserva de manutenção
+- be0d896 Orienta despesas opcionais comuns sem lançamento automático ou duplicação
+- 66686d4 Registra orientação para despesas opcionais comuns em todas as entradas (FT-078 a FT-080)
+- bace825 Mostra todas as parcelas do total e liga cada custo ao editor de origem (FT-077)
+- 6d7b5f7 Valida a composição visível e o acesso direto aos editores na prévia de Custos
+- 50fad43 Exige visibilidade e conciliação do total planejado em Custos
+- 6dd1a77 Registra pedido e etapas para conferir cada parcela em Custos (FT-075 a FT-077)
+- f2a1d12 Calcula todas as jornadas e exibe referências de viabilidade e ajuste da meta (FT-074)
+- 2a6beb7 Valida a síntese A4 e os ajustes condicionais por jornada
+- 78f4514 Distingue ajuste necessário, capacidade e viabilidade comercial no relatório
+- 0db573a Registra análise de ajustes comerciais no relatório
+- d059d6e Confere cinco referências de viabilidade na tela e no relatório do protótipo
+- 029e25a Consolida cinco referências de viabilidade e vincula regras e critérios de aceite
+- 90b9489 Registra as cinco saídas prioritárias e a criticidade do cálculo
+- 7ea241c Valida o trio de referência e o ajuste de distância do semáforo
+- e150283 Define saída principal de semáforo e distingue km rodados dos km da oferta
+- 783a17c Registra prioridade da saída para aplicativos de semáforo e neutralidade
+- ec1f9c4 Valida a comparação de viabilidade e o preenchimento único no protótipo
+- 8bf98a5 Orienta a grade pela precificação e viabilidade sem presumir demanda
+- 6dbab5a Registra finalidade de precificação e viabilidade do empreendimento
+- 76b7c76 Define cálculo conjunto, inferências, guias de veículo e moeda em centavos (FT-072)
+- 6361636 Registra a criação única e o cálculo de todas as jornadas (FT-072 a FT-074)
+- 62d2700 Integra pesquisa FIPE, valores em pt-BR, ajuda, guias, depreciação e reposicionamento (FT-068 e FT-071)
+- 9c63ecd Valida edição, navegação, pesquisa FIPE e opções de custos na prévia (FT-067 e FT-070)
+- dae78b8 Normatiza a busca por marca e modelo e a base histórica manual (FT-069)
+- 6b6c8a0 Vincula a pesquisa de veículos ao fluxo FIPE (FT-069)
+- 92316bf Define as guias visitadas, a ajuda e as reservas do veículo (FT-069)
+- f837af6 Registra a referência anual da FIPE e a alternativa de 5% (FT-069)
+- 0782a44 Vincula os pedidos de ajuda, depreciação, reposicionamento e guias (FT-069 a FT-071)
+- 75d0ae1 Define apresentação numérica automática sem perda de precisão (FT-066)
+- 1060e9c Registra a formatação automática dos campos de valor (FT-066 a FT-068)
+- 3e38efb Registra a conferência do Pages e da FIPE em produção (FT-065)
+- f208b4f Integra a Parallelum por competência e prepara o acesso temporário no Pages (FT-064)
+- 3d31ece Registra exceção de acesso e consulta FIPE por competência (FT-063)
+- e288836 Registra a integração Parallelum e a publicação temporária sem login (FT-063 a FT-065)
+- 178604c Integra a criação guiada, a escala e os custos do veículo (FT-062)
+- a502e10 Valida o protótipo de criação com escala, veículo e custos (FT-061)
+- 3e2f51f Torna a semana padrão visível em toda origem do assistente (FT-060)
+- 56a0ed8 Define as etapas, custos e fontes da criação guiada (FT-060)
+- 935a07f Registra o pedido e as etapas do assistente de criação (FT-060 a FT-062)
+- 8977669 ajuste: sincroniza governanca v0.1.25
+- 22be1d1 ajuste: sincroniza governanca v0.1.24
+- 4597706 ajuste: sincroniza governanca v0.1.23
+- 2f38683 ajuste: sincroniza governanca v0.1.22
+- d05c5be Vincula a aplicação da Dobra ao contrato de identidade (FT-059)
+- a4a4920 Aplica a Dobra em verde-petróleo e menta no Lucro de Bordo (FT-059)
+- 22ca213 Define a aplicação da Dobra e suas variantes no RCF (FT-058)
+- 13eafb8 Registra a aprovação da Dobra e o plano de aplicação (FT-058 e FT-059)
+- 3b0fb7e Vincula os cinco requisitos de identidade ao commit material (FT-056 e FT-057)
+- 0d0c6fe Adota Lucro de Bordo no aplicativo e apresenta quatro estudos de símbolo (FT-056 e FT-057)
+- 77d0356 Define nome, domínio e limites do estudo de marca no RCF (FT-055)
+- 6f86be6 Registra a escolha de Lucro de Bordo e separa migração e propostas gráficas (FT-055 a 057)
+- 5c58e94 Documenta seis nomes e a triagem de marcas e identificadores (FT-054)
+- 573685f Registra pesquisa de nomes para o Planejador (FT-054)
+- 15adcd5 Registra pendência de configuração antes de publicar o login (FT-053)
+- 2563a68 Vincula a política do build de produção ao RCF (FT-053)
+- 4905b5e Prepara login Google obrigatório e barra entrega sem Firebase configurado (FT-053)
+- c4a1c30 Exige identificação Google na implantação pública (FT-052)
+- a7ef5f8 Registra a ativação do login e a comparação pública (FT-052 e FT-053)
+- cff4c4d Registra verificação pública e integridade da 0.1.14 (FT-050 e FT-051)
