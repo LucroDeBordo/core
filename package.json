@@ -208,5 +208,12 @@
   "engines": {
     "node": ">=24.22.1 <25"
   },
-  "packageManager": "npm@10.9.4"
+  "packageManager": "npm@10.9.4",
+  "lucroDeBordo": {
+    "abi": 1,
+    "documento": 16,
+    "matriz": "docs/matriz-85f8947.json",
+    "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+    "sha256": "652378ef6022130bf5d04b00b4b4109ee069392e883d348d807a6ef20ebacc44"
+  }
 }
