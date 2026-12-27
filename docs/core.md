@@ -40,7 +40,7 @@ if (mes.status === 'ready') {
 
 Para optar pelo WASM, usar `await core.iniciarWasm(bytes, false, sha256)` com um ArrayBuffer e o hash hexadecimal de um manifesto confiável da mesma versão. Um módulo já compilado pressupõe conferência anterior e dispensa o terceiro argumento. Nenhuma dessas funções busca arquivos pela rede. A inicialização recusada devolve `motor === 'js'` e o motivo. O modo estrito lança o erro, inclusive quando a entrada excede o domínio numérico da porta Rust. O teste estrito evita contabilizar respostas JS como evidência nativa.
 
-As 35 exportações estão descritas nas declarações e listadas em `api.json`. A fachada inicializada mantém a API de cálculo. A tabela descreve somente as **13 operações executadas por Rust**. As outras continuam em JS, inclusive a leitura, migração e gravação de documentos, cadastro, composição completa do veículo, custos por origem, simulação de corridas e projeção conjunta por perfil.
+As 36 exportações estão descritas nas declarações e listadas em `api.json`. A fachada inicializada mantém a API de cálculo. A tabela descreve somente as **13 operações executadas por Rust**. As outras continuam em JS, inclusive a leitura, migração e gravação de documentos, cadastro, composição completa do veículo, custos por origem, simulação de corridas e projeção conjunta por perfil.
 
 | Grupo | Operações no protocolo de transporte |
 | --- | --- |
@@ -71,6 +71,16 @@ Rust 1.101.0, ABI 1. Nos 987 vetores, o JS minificado coincidiu com WASM, DLL GN
 
 AMD86 corresponde a x86 e AMD64 a x64 na solicitação. A matriz usa os alvos do contrato. Sem execução, a inspeção do contêiner e dos nomes de símbolos não prova linkedição nem compatibilidade em dispositivo.
 
-No Chrome 159 por loopback, a mediana de cinco lotes de 100 projeções após aquecimento foi 53,1 ms em JS e 25,2 ms em WASM na primeira navegação. Na segunda, foram 37,6 e 16,7 ms. O módulo JS ocupou 213.674 bytes e o WASM acrescentou 254.632 bytes. A primeira transferência local do WASM e a inicialização levaram 10 e 8,5 ms. Na segunda navegação, os dois recursos indicaram zero bytes transferidos. Uma amostra local não mede CDN, celular, pico de memória, conexão móvel ou a aplicação inteira. JS continua como padrão.
+Na medição anterior à integração, no Chrome 159 por loopback, a mediana de cinco lotes de 100 projeções após aquecimento foi 53,1 ms em JS e 25,2 ms em WASM na primeira navegação. Na segunda, foram 37,6 e 16,7 ms. O módulo JS ocupou 213.674 bytes e o WASM acrescentou 254.632 bytes. A primeira transferência local do WASM e a inicialização levaram 10 e 8,5 ms. Na segunda navegação, os dois recursos indicaram zero bytes transferidos. Uma amostra local não mede CDN, celular, pico de memória, conexão móvel ou a aplicação inteira. JS continua como padrão.
 
 O [contrato](../_RCF/distribuicao.md) mantém bloqueada a publicação até a paridade de operações, domínios, erros, empacotamento, licenças, matriz executada, migração do consumidor e validação de retorno. Os arquivos de navegador não contêm a aplicação, scripts Firebase, CSS ou bibliotecas nativas. O procedimento não altera o site atual.
+
+## Integração de desenvolvimento com a aplicação · FT-085
+
+Desde c9435b8, `modulos` expõe os grupos de funções e catálogos usados pelo consumidor. Em a955a66, `modulos.core_limites` passou a compartilhar a leitura de entradas, conversão exata e limites por distância, hora, corrida e ciclo entre os dois relatórios. `decimalRelatorio()` fornece um construtor isolado com 280 dígitos de precisão. Essa operação permanece em JS. Consultar tipos em `types/core/limites.d.ts` e nomes em `api.json`.
+
+O ESM de a955a66 mede 255.788 bytes e tem SHA-256 `692c9ae873a1b8e05ec5db122932aa84eeb060f78cc1700ea80ea7b02dde7130`. A verificação confirmou 36 símbolos, 103 entradas web e 20 arquivos da matriz com os testes complementares. Os 987 vetores passaram de novo em JS, WASM, Windows GNU x64, Windows MSVC x86 e x64 e Linux GNU x64 pelo WSL. Chrome em loopback, cinco lotes de 100 projeções após aquecimento, mediana de 68,8 ms em JS e 28,6 ms em WASM na primeira navegação, 72,7 e 24,7 na segunda. A primeira transferência de WASM demorou 183 ms e a inicialização 7 ms. Não há base para mudar o padrão do consumidor.
+
+Após verificar a matriz, `node scripts/test-cdn.mjs` testa recusa de mutação, adulteração e HTML. `node scripts/ensaio-cdn.mjs v0.1.15` prepara um espelho **local** em `.cache/ensaio-cdn/v0.1.15`. Verifica as versões preexistentes, guarda o inventário, omite intermediários do Vite e recusa substituir uma versão diferente. Um segundo ensaio usa o mesmo conteúdo. A marca de publicação permanece falsa. Essa área de desenvolvimento não é fonte de deploy.
+
+O [consumidor](https://github.com/LucroDeBordo/lucrodebordo/tree/dev) carrega o módulo por versão e hash. A [integração](https://github.com/LucroDeBordo/lucrodebordo/blob/dev/docs/integracao.md) descreve as provas com a resposta HTTPS reproduzida no navegador. A transferência real, CORS, MIME e retorno na origem exigem o domínio operacional. Manter o site anterior em serviço até concluir a transição.

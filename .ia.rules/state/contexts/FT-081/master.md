@@ -30,7 +30,7 @@ Em todas as etapas valem AGENTS, RCF, fontes acima, proibição de regressão e 
 2. FT-083 concluída · Delimitar contratos, targets, compatibilidade e transição na entrada do RCF e módulo próprio. Validar rotas, vínculos e exceções contra #5. Não remover normas antes da recepção.
 3. FT-082 em andamento · Após 081 e autorização, aplicar à prévia e ao planejador preservado. Validar modos, fluxos equivalentes, seleção, serviço individual e múltiplo, dados antigos, teclado, leitor, contraste, responsividade e relatórios. Handoff para o repositório consumidor.
 4. FT-084 em andamento · Após 083 e autorização, extrair núcleo sem DOM, testar paridade de TS e Rust, produzir interfaces, matriz, manifesto e pacotes. Comparar casos válidos e inválidos, precisão, desempenho e conteúdo final.
-5. FT-085 pendente · Após 082 e 084, verificar integração com aplicação externa, HTTPS e transição sem indisponibilidade. Só publicar PATCH de 0.1.14 para 0.1.15 com todos os artefatos, testes, histórico e rollback comprovados. Confrontar bytes servidos e revisão implantada. Fechamento individual após aceite.
+5. FT-085 em andamento · Após 082 e 084, verificar integração com aplicação externa, HTTPS e transição sem indisponibilidade. Só publicar PATCH de 0.1.14 para 0.1.15 com todos os artefatos, testes, histórico e rollback comprovados. Confrontar bytes servidos e revisão implantada. Fechamento individual após aceite.
 
 ## Base e impedimentos
 
@@ -73,3 +73,10 @@ Retomar a FT-084 pelas interfaces de arquivo e migração, validação, veículo
 ### Aprovação posterior à prévia
 
 [Autorização da UI de produção](../../requests/FT-081/adendo-02.md) para 0990c41 e sua documentação, com confirmação do tratamento consolidado das issues e da migração solicitada em #5. Plano único e execução independente em cada raiz. A aplicação ativa fica em serviço até a comprovação do consumidor. A aprovação da prévia não antecipa o aceite da entrega instalada.
+
+### Entrega integrada em desenvolvimento · 26/12/2026
+
+- FT-082 · 21ec4a6 aplicou a revisão aprovada em produção no código. Em 7eb8395 do [consumidor](https://github.com/LucroDeBordo/lucrodebordo/tree/7eb8395), os quatro fluxos rodaram contra o módulo de a955a66, com dados de ensaio, serviços, correções, importação, resumo e detalhamento. [Evidências e limites](https://github.com/LucroDeBordo/lucrodebordo/blob/dev/docs/integracao.md). Falta homologação do consumidor implantado, inclusive leitura assistiva.
+- FT-084 · 938 testes no produto de referência. Ver [guia atualizado](../../../../docs/core.md) para a repetição dos 987 vetores, os 36 símbolos e os limites de equivalência. A matriz binária e as operações nativas continuam incompletas.
+- FT-085 · a aplicação tem histórico próprio a partir da licença em c4c48a2, com migração em 422394a, b6afebf e 7eb8395. Testes locais do consumidor e falhas de rede passaram. O CORE conserva a fonte do site enquanto não há migração comprovada. O ensaio local de versões imutáveis em 66a1069 não publica arquivos. Site vigente com HTTP 200. No consumidor, Pages retornou 404 e o CDN falhou com ENOTFOUND. Não trocar CNAME, remover fontes nem divulgar v0.1.15 nessas condições.
+- A consulta à organização acrescentou [lucrodebordo#1](https://github.com/LucroDeBordo/lucrodebordo/issues/1), ID 7223449904, às cinco issues de core. [Estudo](https://github.com/LucroDeBordo/lucrodebordo/tree/1571286/docs/cores) em commit exclusivo, com 48 capturas e recomendação sem aplicação ao produto. O aceite e encerramento de cada issue permanecem independentes. Preservar a validação das pendências anteriores e dos 39 critérios de #1–3 do CORE.
