@@ -1,1 +1,2 @@
-FT-004|nome=Economia, diagnósticos e sensibilidade|criado_em=2026-10-25T19:43:03-03:00|status=em_andamento|objetivo=Integrar custos, receitas, metas e diagnósticos por contexto.|detalhe=.ia.rules/state/contexts/FT-001/fts/FT-004.md
+FT-004|nome=Economia, diagnósticos e sensibilidade|criado_em=2026-10-25T19:43:03-03:00|status=concluido|objetivo=Integrar custos, receitas, metas e diagnósticos por contexto.|detalhe=.ia.rules/state/contexts/FT-001/fts/FT-004.md
+conclusao=27/12/2026|natureza=auditoria técnica|prova=docs/auditoria-historica.md|origem=https://github.com/LucroDeBordo/core/blob/8613844af8e414bb3c45939c95e6cecf5097a3c1/.ia.rules/state/fronts/FT-004.ia|consumidor=LucroDeBordo/lucrodebordo@c4ca7a3

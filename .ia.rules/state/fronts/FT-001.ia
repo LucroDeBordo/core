@@ -1,1 +1,2 @@
-FT-001|nome=Inicialização documental|criado_em=2026-10-25T19:43:03-03:00|status=pendente_validacao|objetivo=Validar o registro documental da solicitação.|detalhe=.ia.rules/state/contexts/FT-001/fts/FT-001.md
+FT-001|nome=Inicialização documental|criado_em=2026-10-25T19:43:03-03:00|status=concluido|objetivo=Validar o registro documental da solicitação.|detalhe=.ia.rules/state/contexts/FT-001/fts/FT-001.md
+conclusao=27/12/2026|natureza=auditoria técnica|prova=docs/auditoria-historica.md|origem=https://github.com/LucroDeBordo/core/blob/8613844af8e414bb3c45939c95e6cecf5097a3c1/.ia.rules/state/fronts/FT-001.ia|consumidor=LucroDeBordo/lucrodebordo@c4ca7a3

@@ -1,1 +1,2 @@
-FT-009|nome=Integração e aceite global|criado_em=2026-10-25T19:43:03-03:00|status=em_andamento|objetivo=Comprovar a integração, a publicação de dist e os critérios do RCF.|detalhe=.ia.rules/state/contexts/FT-001/fts/FT-009.md
+FT-009|nome=Integração e aceite global|criado_em=2026-10-25T19:43:03-03:00|status=concluido|objetivo=Comprovar a integração, a publicação de dist e os critérios do RCF.|detalhe=.ia.rules/state/contexts/FT-001/fts/FT-009.md
+conclusao=27/12/2026|natureza=auditoria técnica|prova=docs/auditoria-historica.md|origem=https://github.com/LucroDeBordo/core/blob/8613844af8e414bb3c45939c95e6cecf5097a3c1/.ia.rules/state/fronts/FT-009.ia|consumidor=LucroDeBordo/lucrodebordo@c4ca7a3
