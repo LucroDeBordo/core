@@ -6,6 +6,8 @@ const LIMITE: &str = "Fora do orçamento nativo.";
 type Calculo = Result<Q, Json>;
 #[path = "simulacao.rs"]
 mod simulacao;
+#[path = "veiculo.rs"]
+mod veiculo;
 
 /// Conserva a distinção entre indisponibilidade e valor explicitamente zero.
 fn falha(m: &str) -> Json {
@@ -536,6 +538,10 @@ fn compativel(v: &Json) -> bool {
 }
 /// Recebe argumentos posicionais na ordem pública e referências explícitas, sem estado de sessão.
 pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
+    // A configuração recebe também texto livre, com seus próprios limites UTF-16.
+    if nome == "configurarCarro" {
+        return Ok(veiculo::configurar(&a[0], &a[1]).unwrap_or(Json::Null));
+    }
     if !compativel(a) || !compativel(r) {
         return Err(LIMITE.into());
     }
@@ -571,7 +577,7 @@ pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
             }
             Ok(row)
         }
-        _ => return simulacao::avaliar(nome,a),
+        _ => return simulacao::avaliar(nome, a),
     }
     .unwrap_or_else(|e| e);
     if saida["reason"] == LIMITE {

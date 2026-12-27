@@ -241,6 +241,22 @@ assert.equal(extras.length,424)
 const adicionais=vetores.map((v,i)=>({id:i+1,...v})).slice(casos.length).filter(v=>v.operacao!=='diagnostico')
 assert.deepEqual(adicionais,extras,'Divergência da referência histórica adicional')
 console.log(casos.length+extras.length,'casos de retrocompatibilidade com a955a66.')
+// Casos congelados incluem entradas inválidas e campos não aplicáveis que devem sumir.
+const bytesVeiculos=readFileSync(new URL('../testes/veiculos-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesVeiculos).digest('hex'),'1243c9c40c0d4c9ba88e4cbda9192a553b40056d5b64c811b9f67bf938d88386')
+const {veiculos,sha256:fonteVeiculos}=JSON.parse(gunzipSync(bytesVeiculos))
+assert.equal(fonteVeiculos,origem)
+assert.equal(veiculos.length,448)
+assert.equal(veiculos.filter(v=>v.esperado.dados!==null).length,202)
+for(const caso of veiculos){
+  const {operacao,entrada,esperado}=caso
+  const copia=structuredClone(entrada)
+  assert.deepEqual(js.configurarCarro(...entrada),esperado.dados)
+  assert.deepEqual(motor.configurarCarro(...entrada),esperado.dados,JSON.stringify(entrada))
+  assert.deepEqual(entrada,copia)
+  vetores.push({operacao,entrada,esperado})
+}
+console.log(veiculos.length,'configurações de veículo validadas com a955a66.')
 const atributos={calculationId:'00000000-0000-4000-8000-000000000001',competence:'2026-12',exportedAt:'2026-12-01T00:00:00.000Z'}
 const entrada={...js.createCalculationInputs(),grid:js.defaults()}
 const salvo=js.writeCalculationFile(entrada,atributos)
@@ -256,6 +272,26 @@ if(process.argv[2]==='--wsl'){
   if(resultado.error)throw resultado.error
   assert.equal(resultado.status,0,resultado.stderr)
   console.log('Ubuntu',resultado.stdout.trim())
+}else if(process.argv[2]==='--linux-cross'){
+  const raizLinux='.cache/linux-cross/sysroot/usr'
+  const linhas=vetores.map(({operacao,entrada,grade})=>JSON.stringify({operacao,entrada,grade}))
+  for(const [alvo,cpu,lib] of [
+    ['armv7-unknown-linux-gnueabihf','arm','arm-linux-gnueabihf'],
+    ['aarch64-unknown-linux-gnu','aarch64','aarch64-linux-gnu'],
+    ['i686-unknown-linux-gnu','i386','i686-linux-gnu']
+  ]){
+    const pasta='.cache/core-native/'+alvo
+    const comando=[raizLinux+'/bin/qemu-'+cpu+'-static','-L',raizLinux+'/'+lib,
+      '-E','LD_LIBRARY_PATH='+pasta+':'+raizLinux+'/'+lib+'/lib',pasta+'/test-abi']
+    const p=spawnSync('wsl.exe',['-d','Ubuntu','--exec',...comando],
+      {input:linhas.join('\n')+'\n',encoding:'utf8',timeout:180000,maxBuffer:32*1024*1024,windowsHide:true})
+    if(p.error)throw p.error
+    assert.equal(p.status,0,alvo+' '+p.stderr)
+    const saidas=p.stdout.trim().split(/\r?\n/).map(l=>JSON.parse(l))
+    assert.equal(saidas.length,vetores.length)
+    saidas.forEach((r,i)=>assert.deepEqual(r,vetores[i].esperado,alvo+' caso '+(i+1)))
+    console.log(alvo,saidas.length,'comparações da ABI via QEMU validadas.')
+  }
 }else if(process.argv[2]==='--msvc'){
   for(const t of ['i686','x86_64']){
     const teste=fileURLToPath(new URL('../.cache/core-rust/'+t+'-pc-windows-msvc/release/test-abi.exe',import.meta.url))

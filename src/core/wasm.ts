@@ -9,7 +9,7 @@ const nativas = [
   'calculateOperatingCost', 'estimar', 'compararTurnos', 'contarSemana', 'escalarSemana',
   'calculateGreenMargin', 'calculateOfferCard', 'calculateOfferReturn', 'calculateReturnLeg',
   'monthlyReturnExpense', 'monthlyDraftReturnExpense', 'monthlyFixedExpenseSubtotal', 'monthlyUsageExpenseSubtotal',
-  'reservaMensal', 'previaEnergia', 'custoEssencial',
+  'configurarCarro', 'reservaMensal', 'previaEnergia', 'custoEssencial',
   'catalogo', 'createCalculationInputs', 'defaults', 'referenciasMensais', 'diagnostico'
 ] as const satisfies readonly (keyof typeof api)[]
 type Operacao = typeof nativas[number]
