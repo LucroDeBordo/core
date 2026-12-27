@@ -3,3 +3,4 @@ autorizacao_codigo=humana|adendo=.ia.rules/state/requests/FT-081/adendo-01.md|li
 aceite_previa=0990c41|documentacao=aprovada|autorizacao_ui=humana|adendo=.ia.rules/state/requests/FT-081/adendo-02.md
 implementacao=21ec4a6|consumidor=LucroDeBordo/lucrodebordo@7eb8395|prova=docs/ux/criacao.mjs --produto
 destino=LucroDeBordo/lucrodebordo@83e4713|ensaios=36 testes da UI, 34 da prévia, 4 larguras, recuperação de falha e A4|homologacao=pendente em produção e leitura assistiva
+revalidacao=LucroDeBordo/lucrodebordo@29577dc|prova=ensaio local de 8b3abf0, 4 larguras, quatro tipos de veículo, cache, A4 e recuperação|pendente=homologação instalada e leitura assistiva

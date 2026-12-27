@@ -60,10 +60,12 @@ O ESM de TS puro expõe 37 símbolos em `api.json`. Os nomes históricos `ui` e 
 | Componentes do orçamento | `budgetGroupAmount`, `porDistancia`, `previaPacto`, `exibir`, `monthlyFixedExpenseSubtotal`, `monthlyUsageExpenseSubtotal` |
 | Custo e resultado | `calculateOperatingCost`, `calculateFinancialProjection`, `projectMonth`, `projectedKilometerCosts`, `precificar` |
 | Oferta e retorno | `calculateGreenMargin`, `calculateOfferCard`, `calculateOfferReturn`, `calculateReturnLeg`, `monthlyReturnExpense`, `monthlyDraftReturnExpense` |
-| Veículo | `reservaMensal`, `previaEnergia`, `custoEssencial` |
+| Veículo | `reservaMensal`, `previaEnergia`, `custoEssencial`, `configurarCarro` |
+| Projeções e arquivos | `projetar`, `readCalculationFile`, `writeCalculationFile` |
+| Catálogos e identificação | `catalogosEstaticos`, `catalogosGrade`, `newPlannerId`, `newCalculationDocument` |
 | Diagnósticos | `diagnostico` |
 
-A interface web apresenta `maxCalculationFileBytes` como número obtido do binário. A execução de `node scripts/test-core.mjs --integral` ainda falha por ausência de `configurarCarro`, `modulos`, `projetar`, `readCalculationFile` e `writeCalculationFile`. Os módulos agrupam várias operações. A mera contagem de símbolos não mede o percentual de paridade.
+A interface web apresenta `maxCalculationFileBytes` como número obtido do binário. O adaptador expõe um subconjunto de `modulos` e mantém as listas da grade por instância. A seção de 27/12 identifica as lacunas que impedem a homologação.
 
 ## Mensagens e diagnósticos
 
@@ -78,6 +80,71 @@ Conferir `ldb_abi() == 1`. Enviar JSON UTF-8 de 1 byte a 8 MiB. Copiar os bytes 
 ```
 
 Sem argumentos, envie `entrada` como lista vazia. Com um argumento, use o valor diretamente. Para vários argumentos, use uma lista posicional. O campo opcional `grade` transporta os dados brutos, sem referências pré-calculadas pelo hospedeiro. Na ausência dele, o Rust constrói a grade padrão. O envelope contém `dados` ou `erro`. Preservar estados de indisponibilidade em `dados`. O JSON omite propriedades indefinidas. Uma omissão é diferente de `null`, zero e `false`. A escala lê dias ISO em ordem crescente e a comparação limita o lote a 4.096 destinos. O limite conservador de 128 bytes de certos componentes numéricos e as restrições de precisão ainda exigem prova de equivalência de domínio.
+
+Para arquivos com salário consultado, informar `agora` em milissegundos Unix no envelope de leitura ou escrita. O Rust valida a data de consulta e a competência. O prefixo `calculation_file.` seleciona o contrato original, sem grade. Para criar identificador ou documento, enviar em `entrada` os 16 bytes aleatórios fornecidos pelo sistema. A montagem do UUID e do documento ocorre no Rust. A operação `catalogosGrade` recebe em `entrada` a grade bruta e devolve as listas de referências ativas.
+
+## Evidência de desenvolvimento · 27/12/2026
+
+O conjunto `3a0b2fd`, `839d43c`, `a3f42df` e `b9c1b2a` passou em 3.449 comparações por destino exercitado. O [executor](../scripts/test-core.mjs) confere os hashes dos arquivos históricos. Nenhuma das referências é atualizada ao testar o candidato.
+
+| Origem | Casos |
+| --- | ---: |
+| Referência inicial e complemento de `a955a66` | 1.411 |
+| [Configuração de veículo](../testes/veiculos-a955a66.json.gz) | 448 |
+| [Projeções por jornada](../testes/projecoes-a955a66.json.gz) | 393 |
+| [Arquivos e migrações](../testes/arquivos-a955a66.json.gz) | 300 |
+| [Funções de módulos](../testes/modulos-a955a66.json.gz) | 258 |
+| [Catálogos ativos, arquivos originais e identificação](../testes/contratos-a955a66.json.gz) | 371 |
+| Diagnósticos em pt-BR e inglês, com 88 mensagens distintas | 267 |
+| Comparação dos catálogos estáticos | 1 |
+
+A execução cobriu TS puro, TS + WASM e seis dos 13 alvos nativos. As DLLs Windows MSVC x86 e x64 rodaram via cliente C. O Linux GNU x64 rodou em WSL. Linux GNU x86, ARMv7 hard-float e ARM64 rodaram via QEMU user em WSL. A DLL Windows GNU x64 do hospedeiro é uma prova adicional. Windows ARM64, ambos os macOS e os quatro Android têm só compilação estática. A campanha é local e parcial. Ainda faltam pacotes finais homologados e prova por ID, versão, hash e destino.
+
+Após a matriz e as provas MSVC e WSL, executar na raiz do CORE com o índice APT correspondente no Ubuntu. A preparação verifica os SHA-512 e extrai os pacotes em `.cache/linux-cross`.
+
+```powershell
+wsl.exe -d Ubuntu --exec python3 -B scripts/preparar-linux.py
+pwsh -NoProfile -File scripts/test-linux.ps1
+node scripts/verify-core.mjs --executados --emulados
+```
+
+O verificador conferiu 24 arquivos e inventariou 105 entradas web. O ESM puro mediu 274.836 bytes, o adaptador 10.438 e o WASM 865.452. No Chrome 159 em loopback, cinco lotes de 100 projeções após aquecimento deram medianas de 48,5 ms em JS e 29,6 ms em WASM. A primeira transferência do binário levou 149,3 ms e a inicialização 104,1 ms. Com cache, os dois recursos medidos registraram zero bytes transferidos e as medianas foram 57,7 e 25,2 ms. O maior custo inicial ainda exige avaliação em dispositivos e rede reais antes de mudar o consumidor.
+
+### Membros ausentes na superfície agrupada de a3f42df
+
+A verificação de presença e tipo alcançou 168 dos 223 membros em 50 módulos. A tabela mostra as 55 lacunas observadas em `node scripts/test-core.mjs --integral`. Os membros já expostos ainda exigem equivalência nos limites numéricos, no tamanho efetivo de entrada e saída do envelope de 8 MiB, nas omissões e nos diagnósticos. A presença de uma função também não comprova que ela reproduz todo o domínio do TS.
+
+| Módulo | Membros pendentes |
+| --- | --- |
+| `components_ethanol_preview` | `previewEthanol`, `resolveOperationalEthanol` |
+| `components_extraordinary_costs` | `extraordinaryBreakdown`, `extraordinaryItemCost`, `monthlyExtraordinaryCost` |
+| `components_fixed_expenses` | `fixedExpenseSubtotal` |
+| `components_fixed_reference_status` | `fixedReferenceStatus` |
+| `components_fuel_blend_draft` | `editBlendDraft`, `previewBlend` |
+| `components_fuel_comparison_draft` | `compareFuelDrafts` |
+| `components_maintenance_preview` | `maintenancePreview` |
+| `components_offer_context` | `offerPolicyFor` |
+| `components_offer_flow_draft` | `previewOfferFlow` |
+| `components_return_drafts` | `inspectReturnDrafts` |
+| `components_return_projection` | `previewOfferReturn` |
+| `components_scheduled_flow` | `previewScheduledFlow`, `resolveScheduleForContext` |
+| `core_limites` | `decimalRelatorio`, `exact`, `read`, `thresholds` |
+| `core_modelo` | `correspondeAoModelo`, `erroIndividual`, `extraordinaryItemCost`, `regrasCarro` |
+| `domain_budget_financial_rates` | `calculateBudgetFinancialRates` |
+| `domain_management` | `combined`, `currentMonth`, `evaluate`, `interpretarMinimo`, `irpf`, `money`, `numberOf` |
+| `domain_monthly_profit_goal` | `resolveMonthlyProfitGoal` |
+| `domain_offer_gain_bands` | `classifyOfferGains` |
+| `domain_offer_leg_caps` | `checkLegCaps` |
+| `domain_offer_profit_floor` | `checkOfferProfitFloor`, `describeGreenMargin` |
+| `domain_offer_screening` | `screenOffer`, `screenOfferWithRatingBand` |
+| `domain_planner_file_header` | `createPlannerFileHeader`, `fileDateFields`, `inspectPlannerFileHeader` |
+| `domain_planning_arithmetic` | `planningArithmetic` |
+| `domain_projected_driver_revenue` | `projectDriverRevenue` |
+| `domain_scope_match` | `matchParameterScope` |
+| `ui_catalogo` | `offerPolicyFor` |
+| `ui_despesas` | `correspondeAoModelo`, `erroIndividual` |
+| `ui_pacto` | `aplicarPacto`, `restaurar`, `separar`, `subtotal` |
+| `ui_veiculo` | `incluirVeiculo`, `regrasCarro` |
 
 ## Evidência de desenvolvimento · 26/12/2026
 
