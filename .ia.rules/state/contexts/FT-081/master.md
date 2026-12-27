@@ -69,3 +69,7 @@ FT-084 · [Guia, limites e provas](../../../../docs/core.md). A extração em 95
 O verificador do RCF registrou 204 vínculos para 174 sentenças materiais após a sincronização isolada em fc738f1. Preservados os 176 vínculos anteriores. Foram recuperadas 15 lacunas históricas, uma delas pendente, além das 13 entradas novas em aberto. A validação do mapa não encerra as pendências.
 
 Retomar a FT-084 pelas interfaces de arquivo e migração, validação, veículo, composição por contexto, ofertas, equivalência dos limites de precisão e referências explícitas. Repetir os mesmos vetores em Windows ARM64, Linux x86 e ARM, Android e macOS com SDKs e ambientes próprios. Só há prova estática nesses dez destinos. Falta testar o pacote pronto para release, licenças do runtime, memória, falhas reais de carregamento e custo completo em rede. A FT-085 depende de paridade, aprovação, homologação e continuidade do site. Nenhuma release ou issue encerrada.
+
+### Aprovação posterior à prévia
+
+[Autorização da UI de produção](../../requests/FT-081/adendo-02.md) para 0990c41 e sua documentação, com confirmação do tratamento consolidado das issues e da migração solicitada em #5. Plano único e execução independente em cada raiz. A aplicação ativa fica em serviço até a comprovação do consumidor. A aprovação da prévia não antecipa o aceite da entrega instalada.

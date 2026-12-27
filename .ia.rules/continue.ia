@@ -1,7 +1,7 @@
 # Lucro de Bordo — retomada da FT-001
 
-26/12/2026 · FTs 081 e 083 normatizadas. FT-082 aguarda aprovação de docs/ux em 0990c41. FT-084 tem 13 operações Rust verificadas em 987 vetores e mantém paridade parcial. Ver docs/core.md. FT-085 depende de ambas e do consumidor externo. Ver .ia.rules/state/contexts/FT-081/master.md.
-FT-082|nome=Fluxos e manutenção|criado_em=2026-12-26T20:29:01-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Obter aprovação da prévia 0990c41 antes de integrar e homologar seleção, etapas e serviços múltiplos.|detalhe=.ia.rules/state/fronts/FT-082.ia
+26/12/2026 · FTs 081 e 083 normatizadas. FT-082 com docs/ux e documentação aprovados em 0990c41. FT-084 tem 13 operações Rust verificadas em 987 vetores e mantém paridade parcial. Ver docs/core.md. FT-085 depende de ambas e do consumidor externo. Ver .ia.rules/state/contexts/FT-081/master.md.
+FT-082|nome=Fluxos e manutenção|criado_em=2026-12-26T20:29:01-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Integrar a prévia aprovada 0990c41 e homologar seleção, etapas e serviços múltiplos.|detalhe=.ia.rules/state/fronts/FT-082.ia
 FT-084|nome=Distribuição do CORE|criado_em=2026-12-26T20:29:03-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Completar a paridade do CORE e testar os dez destinos com apenas compilação estática.|detalhe=.ia.rules/state/fronts/FT-084.ia
 FT-085|nome=Integração e publicação|criado_em=2026-12-26T20:29:04-03:00|tipo=implementacao_codigo|status=pendente|objetivo=Verificar paridade com o consumidor, release e histórico do CDN.|detalhe=.ia.rules/state/fronts/FT-085.ia
 
