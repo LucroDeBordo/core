@@ -80,3 +80,12 @@ Retomar a FT-084 pelas interfaces de arquivo e migração, validação, veículo
 - FT-084 · 938 testes no produto de referência. Ver [guia atualizado](../../../../docs/core.md) para a repetição dos 987 vetores, os 36 símbolos e os limites de equivalência. A matriz binária e as operações nativas continuam incompletas.
 - FT-085 · a aplicação tem histórico próprio a partir da licença em c4c48a2, com migração em 422394a, b6afebf e 7eb8395. Testes locais do consumidor e falhas de rede passaram. O CORE conserva a fonte do site enquanto não há migração comprovada. O ensaio local de versões imutáveis em 66a1069 não publica arquivos. Site vigente com HTTP 200. No consumidor, Pages retornou 404 e o CDN falhou com ENOTFOUND. Não trocar CNAME, remover fontes nem divulgar v0.1.15 nessas condições.
 - A consulta à organização acrescentou [lucrodebordo#1](https://github.com/LucroDeBordo/lucrodebordo/issues/1), ID 7223449904, às cinco issues de core. [Estudo](https://github.com/LucroDeBordo/lucrodebordo/tree/1571286/docs/cores) em commit exclusivo, com 48 capturas e recomendação sem aplicação ao produto. O aceite e encerramento de cada issue permanecem independentes. Preservar a validação das pendências anteriores e dos 39 critérios de #1–3 do CORE.
+
+### Revisão da separação · 26/12/2026
+
+[Adendo 03](../../requests/FT-081/adendo-03.md) da mesma issue #5. Preservar etapas 1–5 e os casos aceitos. As seis issues continuam abertas. Planejamento comum, entregas de código exclusivas por produto. A aprovação da UI não muda. O adendo veda a execução parcial com delegação ao hospedeiro.
+
+1/4 · FT-083, reaberta para especificar autonomia e prova por artefato antes de ampliar a FT-084. Critério de aceite no módulo de distribuição e mapa do RCF.
+2/4 · FTs 082 e 085, dependem da entrega em b5ce644. Conferir a recepção de fontes, protótipo, testes e documentação na aplicação antes de retirar a cópia do CORE em dev. Preservar o site ativo em main.
+3/4 · FT-084, após 1/4. Isolar o protocolo Rust, proibir delegação, ampliar as operações e comparar o mesmo conjunto de respostas com o legado congelado, inclusive recusas e omissões.
+4/4 · FT-085, após 2/4 e 3/4. Verificar os binários finais e a origem versionada com bloqueio da release na primeira lacuna. Preservar o histórico anterior e ensaiar retorno.
