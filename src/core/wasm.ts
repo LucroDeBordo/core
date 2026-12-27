@@ -104,7 +104,7 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       if ((nome === 'inspectPlannerFileHeader' || nome === 'createPlannerFileHeader') && envelope.dados?.header) {
         Object.freeze(envelope.dados.header)
       }
-      if (nome === 'resolveOperationalEthanol') {
+      if (nome === 'resolveOperationalEthanol' || nome === 'resolveScheduleForContext') {
         const congelar = (obj: unknown) => {
           if (!obj || typeof obj !== 'object') return
           for (const filho of Object.values(obj)) congelar(filho)
@@ -180,10 +180,11 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
     components_maintenance_draft: grupo('components_maintenance_draft', [], ['createMaintenanceDraftRecord','decodeMaintenanceDraft','encodeMaintenanceDraft','inspectMaintenanceDraft'], ['MAX_MAINTENANCE_DRAFT_LENGTH']),
     components_monthly_projection: grupo('components_monthly_projection', ['budgetGroupAmount','projectMonth','projectedKilometerCosts'], [], ['budgetGroupLabels','emptyMonthlyProjection']),
     components_monthly_source_costs: grupo('components_monthly_source_costs', [], ['monthlySourceCost'], ['sourceNames']),
-    components_offer_flow_draft: grupo('components_offer_flow_draft', [], [], ['emptyFlowDraft']),
+    components_offer_flow_draft: grupo('components_offer_flow_draft', [], ['previewOfferFlow'], ['emptyFlowDraft']),
     components_plan_snapshot: grupo('components_plan_snapshot', ['exibir','precificar','projetar'], [], ['cenarios','limites','contextos']),
     components_return_drafts: grupo('components_return_drafts', [], ['inspectReturnDrafts'], ['emptyReturnDraft']),
     components_return_projection: grupo('components_return_projection', ['monthlyDraftReturnExpense','monthlyReturnExpense'], ['previewOfferReturn'], []),
+    components_scheduled_flow: grupo('components_scheduled_flow', [], ['previewScheduledFlow','resolveScheduleForContext'], []),
     components_simulation_input: grupo('components_simulation_input', [], ['parseSimulationInput'], ['maxSimulationTextLength']),
     components_usage_expense_draft: grupo('components_usage_expense_draft', ['monthlyUsageExpenseSubtotal'], [], ['usageUnitNames']),
     components_usage_expense_references: grupo('components_usage_expense_references', [], [], ['cleaningGuide','pirassunungaToll','usageCategories','usagePresets']),
@@ -200,7 +201,7 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
     ui_pacto: grupo('ui_pacto', ['contarSemana','porDistancia','previaPacto'], ['valido','separar','restaurar'], ['comSemana','versao']),
     ui_premissas: grupo('ui_premissas', ['estimar'], [], []),
     ui_semana: grupo('ui_semana', ['contarSemana','escalarSemana'], ['semanaValida'], ['diasPadrao','ordemSemana']),
-    ui_veiculo: grupo('ui_veiculo', ['configurarCarro','custoEssencial','previaEnergia','reservaMensal'], ['hipoteseAnual','carroValido'], ['limites']),
+    ui_veiculo: grupo('ui_veiculo', ['configurarCarro','custoEssencial','previaEnergia','reservaMensal'], ['hipoteseAnual','carroValido','incluirVeiculo'], ['limites']),
   }
   return { ...principal, modulos, motor: 'wasm' as const }
 }

@@ -301,9 +301,18 @@ pub extern "C" fn ldb_executar() -> usize {
                 Some("defaults") => Ok(grade::padrao()),
                 Some("diagnostico") => grade::diagnostico(&v["entrada"]),
                 Some("referenciasMensais") => grade::referencias(&v["entrada"], v.get("grade")),
+                Some("incluirVeiculo") => financeiro::projecao::incluir_veiculo(&v["entrada"]),
                 Some("projetar") => financeiro::projecao::projetar(&v["entrada"], v.get("grade")),
                 Some("projectMonth") => grade::referencias(&v["entrada"][0], v.get("grade"))
                     .and_then(|r| financeiro::executar("projectMonth", &v["entrada"], &r)),
+                Some("previewOfferFlow") => Ok(financeiro::fluxos::ofertas(&v["entrada"])),
+                Some("previewScheduledFlow" | "resolveScheduleForContext") => {
+                    financeiro::fluxos::jornada(
+                        &v["entrada"],
+                        v.get("grade"),
+                        v["operacao"] == "previewScheduledFlow",
+                    )
+                }
                 Some("estimar") => estimar(&v["entrada"]),
                 Some("contarSemana") => contar_semana(&v["entrada"]),
                 Some("escalarSemana") => escalar_semana(&v["entrada"]),

@@ -4,6 +4,8 @@ use super::{BigInt, Json, Q, Resultado, inteiro, json, numero};
 
 const LIMITE: &str = "Fora do orçamento nativo.";
 type Calculo = Result<Q, Json>;
+#[path = "fluxos.rs"]
+pub(crate) mod fluxos;
 #[path = "modulos.rs"]
 mod modulos;
 #[path = "projecao.rs"]

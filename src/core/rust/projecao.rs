@@ -176,6 +176,7 @@ impl Orcamento {
         c: &Json,
         mes: &Json,
         d: &Json,
+        calendario: &Json,
         fixos: &[Json],
         uso: &[Json],
     ) -> Result<(), String> {
@@ -203,6 +204,7 @@ impl Orcamento {
         }
         let prestacao = fixos.iter().any(|l| {
             l["enabled"] == true
+                && l["archived"] != true
                 && (l["category"] == "financing"
                     || l["name"]
                         .as_str()
@@ -224,7 +226,7 @@ impl Orcamento {
         }
         let km = &d["totalDistanceKm"];
         let custo =
-            |id: &str| simulacao::avaliar("custoEssencial", &json!([c, id, km, "calendar-budget"]));
+            |id: &str| simulacao::avaliar("custoEssencial", &json!([c, id, km, calendario]));
         for (id, nome) in [
             ("seguro", "Seguro"),
             ("ipva", "IPVA"),
@@ -282,6 +284,21 @@ impl Orcamento {
         );
         Ok(())
     }
+}
+
+/// Apura os subtotais recebidos e as mesmas rubricas usadas na projeção completa.
+pub(crate) fn incluir_veiculo(a: &Json) -> Resultado {
+    let mut o = Orcamento {
+        fixo: a[4].clone(),
+        uso: a[5].clone(),
+        combustivel: a[6].clone(),
+        parcelas: vec![],
+    };
+    let linhas = |i: usize| a[i].as_array().map(Vec::as_slice).unwrap_or_default();
+    o.veiculo(&a[0], &a[1], &a[2], &a[3], linhas(7), linhas(8))?;
+    Ok(
+        json!({"fixo":o.fixo,"variavel":o.uso,"combustivel":o.combustivel,"parcelasVeiculo":o.parcelas}),
+    )
 }
 
 pub fn projetar(a: &Json, g: Option<&Json>) -> Resultado {
@@ -349,7 +366,14 @@ pub fn projetar(a: &Json, g: Option<&Json>) -> Resultado {
         combustivel: estado(fonte(d, dados, "ethanol")),
         parcelas: Vec::new(),
     };
-    o.veiculo(&dados["veiculo"], periodo, d, &fixos, &uso)?;
+    o.veiculo(
+        &dados["veiculo"],
+        periodo,
+        d,
+        &json!("calendar-budget"),
+        &fixos,
+        &uso,
+    )?;
     let reserva = fonte(d, dados, "maintenance");
     let retorno = &dados["offer"]["returnsByContext"][id];
     let volta = limitar(

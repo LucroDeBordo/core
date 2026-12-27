@@ -15,7 +15,7 @@ fn validar(m: &Json) -> Json {
         Err(m) => falha(&m),
     }
 }
-fn simulacao(v: &Json) -> Resultado {
+pub(super) fn simulacao(v: &Json) -> Resultado {
     let s = v.as_str().ok_or("Texto inválido.")?;
     let limpo = s.trim_matches(|c: char| c == '\u{feff}' || c.is_whitespace() && c != '\u{85}');
     if limpo.is_empty() {

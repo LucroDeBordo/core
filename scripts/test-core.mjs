@@ -444,6 +444,26 @@ for(const [i,{grupo,operacao,entrada,esperado}] of combustiveis.entries()){
   vetores.push({operacao,entrada,esperado})
 }
 console.log(combustiveis.length,'casos de autonomia, combustível e mistura validados.')
+const bytesFluxos=readFileSync(new URL('../testes/fluxos-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesFluxos).digest('hex'),'719dfbe10e3f2e2c51c0db01310afaadd6e56c64de75e0e96fc5c67f0fdcf3cb')
+const fluxos=JSON.parse(gunzipSync(bytesFluxos))
+assert.equal(fluxos.length,956)
+assert.equal(fluxos.filter(t=>t.esperado.erro).length,21)
+for(const [i,{grupo,operacao,entrada,esperado}] of fluxos.entries()){
+  for(const api of [js,motor])assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+  vetores.push({operacao,entrada,esperado})
+}
+console.log(fluxos.length,'casos de fluxo, jornada e calendário validados.')
+const bytesParcelas=readFileSync(new URL('../testes/parcelas-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesParcelas).digest('hex'),'f332674d70eb604c59d683cf68948d2a2eff34637d43ae0c48fd8ea8707aba1d')
+const parcelas=JSON.parse(gunzipSync(bytesParcelas))
+assert.equal(parcelas.length,1256)
+assert.equal(parcelas.filter(t=>t.esperado.erro).length,0)
+for(const [i,{grupo,operacao,entrada,esperado}] of parcelas.entries()){
+  for(const api of [js,motor])assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+  vetores.push({operacao,entrada,esperado})
+}
+console.log(parcelas.length,'casos de inclusão de veículo validados.')
 const bytesModulos=readFileSync(new URL('../testes/modulos-a955a66.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(bytesModulos).digest('hex'),'b48ca6e45a981befcd33a9393c254ed78822e6e22678b26078e1d97ea41b1cb2')
 const auxiliares=JSON.parse(gunzipSync(bytesModulos)).casos
