@@ -17,6 +17,8 @@
   },
   "scripts": {
     "build": "npm run app:build",
+    "build:core": "npm run build:lib && node scripts/build-rust.mjs",
+    "build:lib": "node scripts/check-runtime.mts && node scripts/build-core.mjs && tsc -p tsconfig.core.json",
     "clean": "node scripts/clean-dist.mjs",
     "check": "npm run app:typecheck",
     "lint": "npm run app:lint",
