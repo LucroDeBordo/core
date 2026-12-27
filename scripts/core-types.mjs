@@ -38,10 +38,11 @@ const simbolos = verificador.getExportsOfModule(modulo)
 if (simbolos.length!==Object.keys(js).length||simbolos.some(s=>!Object.hasOwn(js,s.name)))
   throw Error('Exportações JS e TS divergentes.')
 const versao = JSON.parse(readFileSync(resolve(raiz,'package.json'),'utf8')).version
+const modulos=Object.fromEntries(Object.entries(js.modulos).map(([id,grupo])=>[id,Object.keys(grupo).sort()]))
 const funcoes = simbolos.map(s=>{
   const tipo = verificador.getTypeOfSymbol(s)
   const assinatura = tipo.getCallSignatures()[0]
-  return {nome:s.name,tipo:typeof js[s.name],parametros:assinatura?.getParameters().map(p=>p.name)}
+  return {nome:s.name,tipo:typeof js[s.name],parametros:assinatura?.getParameters().map(p=>p.name==='__0'?'entrada':p.name)}
 })
-writeFileSync(resolve(web,'api.json'),JSON.stringify({versaoBase:versao,abi:1,declaracoes:nome+'.d.mts',funcoes},null,2)+'\n')
+writeFileSync(resolve(web,'api.json'),JSON.stringify({versaoBase:versao,abi:1,declaracoes:nome+'.d.mts',funcoes,modulos},null,2)+'\n')
 console.log(simbolos.length,'símbolos compatíveis com as declarações sem React.')

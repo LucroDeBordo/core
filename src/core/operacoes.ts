@@ -44,3 +44,5 @@ export function referenciasMensais(id: string) {
     competencia: parametro('finance-salary-reference')?.provenance.competence
   }
 }
+
+export * as modulos from './modulos'

@@ -29,10 +29,14 @@ export function currentMonth(now = new Date()) {
 
 /** Só uma observação do mês corrente pode ser apresentada como consultada. */
 export async function minimum(now = new Date(), request = fetch): Promise<Reference> {
-  const month = currentMonth(now)
   const response = await request(sources.bcb, {credentials:'omit',referrerPolicy:'no-referrer', signal:AbortSignal.timeout(10000)})
   if (!response.ok) throw Error('BCB indisponível')
-  const rows: unknown = await response.json()
+  return interpretarMinimo(now, await response.json())
+}
+
+/** A competência e os dados são fornecidos pelo consumidor da calculadora independente. */
+export function interpretarMinimo(now: Date, rows: unknown): Reference {
+  const month = currentMonth(now)
   const date = '01/' + month.slice(5) + '/' + month.slice(0,4)
   const found = Array.isArray(rows) ? rows.filter(r => r?.data === date) : []
   const amount = found[0]?.valor
