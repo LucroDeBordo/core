@@ -1,5 +1,11 @@
 # Toolchain — FT-002.1
 
+## Auditoria de 27/12/2026
+
+A UI tem [matriz e comandos próprios](https://github.com/LucroDeBordo/lucrodebordo/blob/dev/docs/compatibilidade.md). Os registros abaixo descrevem as revisões nas quais foram produzidos. O requisito vigente é ES2024. Node 24.24.0 no ambiente local e a versão fixada para CI executaram o produto. Chrome 159, Edge 159, Firefox 153 e WebKit 26.5 foram exercitados no consumidor em subdiretório. Safari de macOS e iOS são verificados no workflow da aplicação. Os [avisos dos ícones](https://github.com/LucroDeBordo/lucrodebordo/blob/77dbf75f1385b3f27755d3795c04e15041c68201/src/assets/icon-licenses.txt) pertencem ao consumidor.
+
+O CORE passou em 903 testes, em 123 arquivos, e preservou o ESM de 85f8947. O build local registrou 296,42 kB para o ESM de TS puro e 14,53 kB para a integração do WASM, respectivamente 83,15 e 4,63 kB na estimativa de gzip do Vite. Essas medidas excluem o binário WASM e não representam tráfego medido.
+
 ## Validação de 18/12/2026
 
 O build de db78770 usou Node 24.24.0 no Windows, npm 10.9.4 e Vite 8.3.5. O arquivo `.node-version` fixa 24.22.1 para o CI. A janela anual de duas edições do RCF §2 corresponde a ES2024 em 2026. O TypeScript verifica os tipos com `target: ES2024` e `module: ESNext`. O Vite gera JavaScript ES2024 com caminhos relativos. O build minificado produziu 466,45 kB de JS (139,99 kB gzip), 15,67 kB de CSS (3,45 kB gzip) e 12,20 kB de licenças. A verificação do produto aprovou 904 testes em 131 arquivos e conferiu os três recursos do HTML.
@@ -32,7 +38,7 @@ React favorece maturidade e compatibilidade nativa com Fluent; Preact/compat exi
 | @fluentui/svg-icons | 1.1.348 | MIT |
 | @fortawesome/free-solid-svg-icons | 7.3.1 | CC BY 4.0 para ícones e MIT para código |
 
-Em 14/12/2026, o orçamento e os controles de arquivo foram verificados com o destino ES2024 de produção. O catálogo tipado usa a entrada individual de cada pacote para as quatro ações. A inspeção dos módulos do build encontrou apenas o Download do Lucide, o Upload da coleção Bootstrap Icons, o Floppy Disk sólido do Font Awesome e o Document Add regular de 24 px do Fluent. A distribuição incorporou os glifos no JavaScript e manteve as licenças disponíveis em arquivo local. O Chrome exibiu os quatro ícones sem requisições para outros domínios. O tamanho final do JavaScript foi de 434,94 kB, ou 130,80 kB com gzip. As versões exatas e as integridades estão no lockfile. [Avisos dos provedores](../src/assets/icon-licenses.txt)
+Em 14/12/2026, o orçamento e os controles de arquivo foram verificados com o destino ES2024 de produção. O catálogo tipado usa a entrada individual de cada pacote para as quatro ações. A inspeção dos módulos do build encontrou apenas o Download do Lucide, o Upload da coleção Bootstrap Icons, o Floppy Disk sólido do Font Awesome e o Document Add regular de 24 px do Fluent. A distribuição incorporou os glifos no JavaScript e manteve as licenças disponíveis em arquivo local. O Chrome exibiu os quatro ícones sem requisições para outros domínios. O tamanho final do JavaScript foi de 434,94 kB, ou 130,80 kB com gzip. As versões exatas e as integridades estão no lockfile. [Avisos dos provedores](https://github.com/LucroDeBordo/lucrodebordo/blob/77dbf75f1385b3f27755d3795c04e15041c68201/src/assets/icon-licenses.txt)
 
 A auditoria do npm identificou dez avisos na cadeia de desenvolvimento, incluindo um crítico em cross-spawn no Windows. A atualização compatível de ESLint, typescript-eslint e cross-spawn 7.1.2 resultou em zero vulnerabilidades reportadas para a árvore instalada nesta data.
 
