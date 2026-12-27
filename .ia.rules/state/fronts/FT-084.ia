@@ -3,3 +3,4 @@ autorizacao_codigo=humana|adendo=.ia.rules/state/requests/FT-081/adendo-01.md|li
 api=a955a66|prova=987 vetores em JS, WASM, Windows GNU x64, MSVC x86 e x64 e WSL Linux x64|pendencia=operações, precisão e matriz da etapa 4
 autorizacao_posterior_e81e4b2=Autorizo a execução exclusivamente Rust|escopo=Somente caminho WASM e nativos. TS puro continua soberano.
 esclarecimento=“A existencia e Rust soberano, incluindo com saída wasm, não elimina a implementação soberana puro TS, existe targets TS puro, TS+Wasm (que tranpila para JS+Wasm), e Rust para nativos OS.”|idiomas=“Também internacionalizar mensagens e diagnósticos”
+execucao=3f90be1|prova=9fca8cf,29500d5|casos=1411 do legado e 159 de localização por destino executado|idiomas=pt-BR padrão e en, fallback pt-BR|limite=configurarCarro, modulos, projetar, readCalculationFile e writeCalculationFile ausentes em Rust, limites numéricos e outros diagnósticos sem paridade completa
