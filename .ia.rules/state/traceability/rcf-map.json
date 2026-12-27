@@ -344,6 +344,36 @@
     },
     {
       "artifacts": [
+        "scripts/test-core.mjs",
+        "src/core/rust/financeiro.rs",
+        "src/core/wasm.ts"
+      ],
+      "commit": "",
+      "ft": "FT-084",
+      "id": "37352b28f5dec1cc65146f34",
+      "line": 27,
+      "rcf": "_RCF/distribuicao.md",
+      "sentenceSha256": "ec6a01c3777c5258c6ba3c8a2ceff2032b68e2db852af868f6339f26a60df9ff",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "scripts/test-core.mjs",
+        "src/core/rust/financeiro.rs",
+        "src/core/wasm.ts"
+      ],
+      "commit": "",
+      "ft": "FT-084",
+      "id": "0065940439957e42051c54b1",
+      "line": 29,
+      "rcf": "_RCF/distribuicao.md",
+      "sentenceSha256": "4097e2ebc1aa245fb6e00947efed4e3bc881d8a3ae7b33192e895fa30d23eee7",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         ".github/workflows/pages.yml",
         ".github/workflows/release.yml"
       ],

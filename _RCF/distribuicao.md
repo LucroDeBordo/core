@@ -22,6 +22,12 @@ O CORE DEVE manter três destinos de primeira classe. (1) TypeScript puro, tamb�
 
 Mensagens e diagnósticos do motor DEVEM ser internacionalizáveis por idioma explícito, com identificador estável e parâmetros separados do texto. Preservar as respostas históricas em pt-BR por padrão, inclusive erros e omissões, e aplicar fallback linguístico determinístico para tradução ausente ou idioma desconhecido. A localização não altera regras, unidades, estados, valores, representação decimal da ABI ou presença de campos. Rust localiza suas próprias respostas em WASM e nativo. Validar os idiomas e o fallback na suíte comum. [PENDENTE-CODIGO]
 
+### Equivalência por dados · adendo 04 da issue #5
+
+Conforme autorização expressa de 27/12/2026, preservar as assinaturas históricas do TS puro. WASM e nativos DEVEM receber dados equivalentes para as operações que no TS usam funções, instâncias ou esquemas. A regra e a decisão de estado são do Rust. Cada chamada deve declarar o contexto necessário e retornar o resultado observável, inclusive a ausência de valor, erro ou estado posterior. Não executar callbacks do hospedeiro. [PENDENTE-CODIGO]
+
+Usar argumentos posicionais com números decimais textuais, frações com numerador e denominador textuais, operações de leitura, aritmética e validação discriminadas por nome, mudanças explícitas de política, valores já disponíveis ou entradas para cálculo e instantâneos ordenados do lote. O adaptador de ensaio do TS pode projetar esse contrato sobre assinaturas históricas para confrontar dados, estados e diagnósticos. O motor distribuído não pode recorrer a esse adaptador para calcular. Casos sem equivalência comprovada continuam bloqueando a entrega. [PENDENTE-CODIGO]
+
 ## Contrato único
 
 A API TypeScript, o ES module minificado, a interface do WASM e a biblioteca nativa DEVEM expor operações equivalentes. Preservar nomes, ordem, tipos, unidades e estados de readCalculationFile(text), writeCalculationFile(inputs, metadata), projectMonth, projectedKilometerCosts, compararTurnos e das demais operações extraídas. Publicar declarações TypeScript e mapa versionado de funções, objetos, parâmetros, limites, resultados e erros por destino. Diferenças inevitáveis de ABI exigem adaptador e teste do mesmo exemplo. Manter o acesso anterior compatível. [PENDENTE-CODIGO]
