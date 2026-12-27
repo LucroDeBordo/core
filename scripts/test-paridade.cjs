@@ -7,9 +7,9 @@ const hash=require('node:crypto').createHash('sha256').update(bytes).digest('hex
 const contrato={revisao:'revisao',versao:'0.0.1',suite:hash,ids:['erro','ausente'],respostas:{erro:hash,ausente:hash},arquivos:{}}
 const prova={...contrato,execucoes:alvos.map(alvo=>{
   const nome=alvo==='ts-es2024'?'amostra.mjs':alvo.startsWith('wasm')?'amostra.wasm':alvo.includes('windows')?'amostra.dll':alvo.includes('apple')?'amostra.dylib':'amostra.so'
-  contrato.arquivos[alvo]=[nome]
+  contrato.arquivos[alvo]=alvo.startsWith('wasm')?[nome,'ponte.mjs']:[nome]
   return {alvo,suite:hash,abi:1,delegacao:false,ambiente:'simulado',ferramenta:'teste',
-    artefatos:[{nome,sha256:hash}],casos:contrato.ids.map(id=>({id,estado:'aprovado',esperado:hash,obtido:hash}))}
+    artefatos:contrato.arquivos[alvo].map(nome=>({nome,sha256:hash})),casos:contrato.ids.map(id=>({id,estado:'aprovado',esperado:hash,obtido:hash}))}
 })}
 test('A validação de formato não concede homologação',()=>{
   conferir(prova,contrato,()=>bytes)
@@ -30,3 +30,12 @@ for(const [nome,alterar] of Object.entries({
   alterar(copia.execucoes)
   assert.throws(()=>conferir(copia,contrato,()=>bytes))
 })
+for(const [alvo,nomes] of [[1,['amostra.wasm']],[1,['ponte.mjs']],[0,['amostra.dll']],[2,['amostra.so']]]){
+  test('Rejeita contrato incompleto para '+alvos[alvo]+' com '+nomes.join(', '),()=>{
+    const revisao=structuredClone(contrato)
+    const copia=structuredClone(prova)
+    revisao.arquivos[alvos[alvo]]=nomes
+    copia.execucoes[alvo].artefatos=nomes.map(nome=>({nome,sha256:hash}))
+    assert.throws(()=>conferir(copia,revisao,()=>bytes))
+  })
+}

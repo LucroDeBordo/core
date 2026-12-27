@@ -28,7 +28,11 @@ function conferir(prova,contrato,ler){
     assert.deepEqual(e.casos.map(c=>c.id).sort(),[...contrato.ids].sort(),e.alvo)
     assert.ok(e.casos.every(c=>c.estado==='aprovado'&&c.esperado===contrato.respostas[c.id]&&c.obtido===c.esperado&&/^[a-f0-9]{64}$/.test(c.obtido)))
     const arquivos=contrato.arquivos[e.alvo]
-    assert.ok(arquivos.length>0)
+    // A integração distribuída com o módulo WASM também precisa de prova de integridade.
+    const exigidas=e.alvo==='ts-es2024'?['.mjs']:e.alvo.startsWith('wasm')?['.mjs','.wasm']:
+      e.alvo.includes('windows')?['.dll']:e.alvo.includes('apple')?['.dylib']:['.so']
+    assert.equal(new Set(arquivos).size,arquivos.length)
+    for(const ext of exigidas)assert.ok(arquivos.some(n=>n.endsWith(ext)),e.alvo+' sem '+ext)
     assert.deepEqual(e.artefatos.map(a=>a.nome).sort(),[...arquivos].sort())
     for(const a of e.artefatos){
       assert.match(a.nome,/^[\w-]+\.(?:mjs|dll|so|dylib|wasm)$/)

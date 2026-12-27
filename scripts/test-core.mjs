@@ -227,11 +227,20 @@ for(const mensagem of textos){
  assert.notEqual(js.diagnostico(mensagem,'en').codigo,'original',mensagem)
  for(const idioma of ['pt-BR','en-GB','fr'])conferir('diagnostico',[mensagem,idioma])
 }
-const campo='Frota const atributos= 🚖'
+const campo='Frota $& 🚖'
 const taxa=campo+' — Taxa do custo indisponível; consulte o parâmetro original.'
 conferir('diagnostico',[taxa,'EN-us'])
 assert.equal(motor.diagnostico(taxa,'en').mensagem,campo+' — Cost rate unavailable. Check the original parameter.')
 console.log(textos.size,'diagnósticos distintos da suíte verificados.')
+// Saídas produzidas pelo ESM histórico. O teste não atualiza as referências.
+const complemento=readFileSync(new URL('../testes/legado-adicional-v1.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(complemento).digest('hex'),'7ff47a4ae1f41ee6b2c31e6ec237694dca6151eaa4f12affab4ffe07bcf7a8e1')
+const {extras,sha256:origem}=JSON.parse(gunzipSync(complemento))
+assert.equal(origem,'692c9ae873a1b8e05ec5db122932aa84eeb060f78cc1700ea80ea7b02dde7130')
+assert.equal(extras.length,424)
+const adicionais=vetores.map((v,i)=>({id:i+1,...v})).slice(casos.length).filter(v=>v.operacao!=='diagnostico')
+assert.deepEqual(adicionais,extras,'Divergência da referência histórica adicional')
+console.log(casos.length+extras.length,'casos de retrocompatibilidade com a955a66.')
 const atributos={calculationId:'00000000-0000-4000-8000-000000000001',competence:'2026-12',exportedAt:'2026-12-01T00:00:00.000Z'}
 const entrada={...js.createCalculationInputs(),grid:js.defaults()}
 const salvo=js.writeCalculationFile(entrada,atributos)
@@ -261,7 +270,7 @@ if(process.argv[2]==='--wsl'){
 }else if(process.argv.length>2){
   assert.equal(process.argv[2],'--native')
   const leitor=fileURLToPath(new URL('test-native.py',import.meta.url))
-  const nativo=spawnSync(process.env.PYTHON||'python',['-B',leitor,process.argv[3]],{input:JSON.stringify(vetores),encoding:'utf8',timeout:60000})
+  const nativo=spawnSync(process.env.PYTHON||'python',['-X','utf8','-B',leitor,process.argv[3]],{input:JSON.stringify(vetores),encoding:'utf8',timeout:60000})
   if(nativo.error)throw nativo.error
   assert.equal(nativo.status,0,nativo.stderr)
   console.log(nativo.stdout.trim())
