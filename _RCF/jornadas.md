@@ -33,7 +33,7 @@ Cada seleção fica no perfil escolhido. Reaproveitar valores em outras metas ap
 
 ## Aceite
 
-Verificar falta de informação, cancelamento, conflito, troca de contexto, horários personalizados, projeções parciais, histórico com pesos diferentes, relatório e reabertura. Registrar a avaliação individual dos dez critérios no [estudo](../docs/ux/README.md). Inspeção técnica e roteiro guiado não comprovam usabilidade por participantes reais nem conversão comercial.
+Verificar falta de informação, cancelamento, conflito, troca de contexto, horários personalizados, projeções parciais, histórico com pesos diferentes, relatório e reabertura. Registrar a avaliação individual dos dez critérios no [estudo](https://github.com/LucroDeBordo/lucrodebordo/blob/83e47133dd8ba37e1e8debcaccace9b47e0febec/docs/ux/README.md). Inspeção técnica e roteiro guiado não comprovam usabilidade por participantes reais nem conversão comercial.
 
 ## Semana de trabalho
 

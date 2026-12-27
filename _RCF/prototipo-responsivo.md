@@ -1,6 +1,6 @@
 # Protótipo responsivo · FT-017 → FT-018
 
-Escopo exclusivo de `docs/ux/`, conforme o [pedido](../.ia.rules/state/requests/FT-017/request.md). Os §§2–4 e 10 e os módulos de produção continuam vigentes. A [pesquisa](../docs/ux/pesquisa.md) orienta uma eventual implementação.
+Escopo exclusivo de `docs/ux/`, conforme o [pedido](../.ia.rules/state/requests/FT-017/request.md). Os §§2–4 e 10 e os módulos de produção continuam vigentes. A [pesquisa](https://github.com/LucroDeBordo/lucrodebordo/blob/83e47133dd8ba37e1e8debcaccace9b47e0febec/docs/ux/pesquisa.md) orienta uma eventual implementação.
 
 1. **Isolamento.** O estudo DEVE abrir localmente sem instalação ou rede, identificar dados fictícios e manter ajustes em memória. NÃO DEVE acessar o cadastro, simular persistência, instalar dependências, alterar o motor, integrar o build ou disparar publicação. Para abrir por arquivo, admite-se JavaScript de demonstração sem módulo e seleção estática de pictogramas locais com licença. A exceção termina na documentação. [1e779c3]
 

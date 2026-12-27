@@ -914,6 +914,19 @@
     },
     {
       "artifacts": [
+        "docs/core.md"
+      ],
+      "commit": "",
+      "ft": "FT-085",
+      "id": "14a19df5420f67e26c7f6be2",
+      "line": 9,
+      "rcf": "_RCF/identidade.md",
+      "sentenceSha256": "f03b42d97abdaeb0c58336e35923fd36109844e96fa04cdd5e66f94a4118aa95",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "scripts/cartoes.mjs",
         "src/assets/simbolos.svg",
         "src/index.html",

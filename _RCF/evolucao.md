@@ -24,7 +24,7 @@
 
 ## Fronteira de implementação
 
-A integração conserva uma única estrutura global. Durante entrada, edição de ferramentas em tela cheia e impressão, a navegação comum fica suspensa para não competir com a tarefa. A exceção técnica do §2 para [o controlador DOM](../src/ui/planejador.js) preserva os eventos nativos e permite gerar a prévia local sem instalar um servidor. A API de montagem é tipada. Regras financeiras, schemas, sessão e ferramentas têm fonte TypeScript. O catálogo estático em src/assets alimenta HTML e TSX. O [adaptador de catálogo](../scripts/catalogo.mjs) injeta as listas da janela nos consumidores do build e do estudo, mantendo os contratos históricos do núcleo sob teste independente. O ensaio do build cobre essa integração.
+A integração conserva uma única estrutura global. Durante entrada, edição de ferramentas em tela cheia e impressão, a navegação comum fica suspensa para não competir com a tarefa. A exceção técnica do §2 para [o controlador DOM](https://github.com/LucroDeBordo/lucrodebordo/blob/83e47133dd8ba37e1e8debcaccace9b47e0febec/src/ui/planejador.js) preserva os eventos nativos e permite gerar a prévia local sem instalar um servidor. A API de montagem é tipada. Regras financeiras, schemas, sessão e ferramentas têm fonte TypeScript. O catálogo estático em src/assets alimenta HTML e TSX. O [adaptador de catálogo](https://github.com/LucroDeBordo/lucrodebordo/blob/83e47133dd8ba37e1e8debcaccace9b47e0febec/scripts/catalogo.mjs) injeta as listas da janela nos consumidores do build e do estudo, mantendo os contratos históricos do núcleo sob teste independente. O ensaio do build cobre essa integração.
 
 ## Integração estável 0.1.14
 
