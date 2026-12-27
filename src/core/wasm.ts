@@ -86,6 +86,23 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       }
       if (typeof envelope?.erro === 'string') throw Error(envelope.erro)
       if (!Object.hasOwn(envelope, 'dados')) throw Error('Resposta WASM inválida.')
+      // A ponte só reproduz no objeto original as mutações já decididas pelo Rust.
+      if (nome === 'restaurar') {
+        const [previa, extras] = args as [Parameters<typeof api.modulos.ui_pacto.restaurar>[0],
+          { weeks: Record<string, unknown>, pledges: Record<string, unknown> }]
+        for (const [campo, id, indice] of envelope.dados.alteracoes) {
+          if (campo === 'byDistance') Object.assign(previa.usageExpensesByScenario[id][indice], { byDistance: true })
+          else if (campo === 'week') Object.assign(previa.projectionsByContext[id], { week: extras.weeks[id] })
+          else if (campo === 'pledge') Object.assign(previa.projectionsByContext[id], { pledge: extras.pledges[id] })
+          else throw Error('Resposta WASM inválida.')
+        }
+        return envelope.dados.resultado
+      }
+      // A serialização JSON não representa propriedades com valor undefined nem objetos congelados.
+      if (nome === 'separar' && envelope.dados && !Object.hasOwn(envelope.dados, 'extras')) envelope.dados.extras = undefined
+      if ((nome === 'inspectPlannerFileHeader' || nome === 'createPlannerFileHeader') && envelope.dados?.header) {
+        Object.freeze(envelope.dados.header)
+      }
       // A ABI JSON não representa o protótipo nulo do mapa histórico de retornos.
       const mapa = (nome === 'readCalculationFile' || nome === 'calculation_file.readCalculationFile') && envelope.dados?.inputs?.offer?.returnsByContext
       if (mapa && typeof mapa === 'object') Object.setPrototypeOf(mapa, null)
@@ -153,12 +170,13 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
     domain_defaults: grupo('domain_defaults', [], [], ['INITIAL_CALENDARS','INITIAL_FINANCIAL_OBJECTIVES','INITIAL_FINANCIAL_PARAMETERS','INITIAL_FUEL_CONFIGURATIONS','INITIAL_PROFILE_REFERENCES','INITIAL_TIME_PARAMETERS','INITIAL_VEHICLES','INITIAL_VEHICLE_PARAMETERS','INITIAL_WORK_SCHEDULES','MAINTENANCE_RATE_REFERENCES','MAINTENANCE_REFERENCE_METADATA','DEFAULT_WORKDAYS']),
     domain_management: grupo('domain_management', [], [], ['sources']),
     domain_offer_card: grupo('domain_offer_card', ['calculateGreenMargin','calculateOfferCard','calculateOfferReturn','calculateReturnLeg'], [], []),
+    domain_planner_file_header: grupo('domain_planner_file_header', [], ['createPlannerFileHeader','inspectPlannerFileHeader'], []),
     domain_offer_leg_caps: grupo('domain_offer_leg_caps', [], [], ['legCaps']),
     ui_arquivo: grupo('ui_arquivo', ['maxCalculationFileBytes','readCalculationFile','writeCalculationFile'], ['newPlannerId','newCalculationDocument'], []),
     ui_catalogo: grupo('ui_catalogo', ['activate','defaults'], ['slots','label'], ['DEFAULT_WORKDAYS','INITIAL_CALENDARS','INITIAL_COST_REQUIREMENTS','INITIAL_FUEL_CONFIGURATIONS','INITIAL_MAINTENANCE_COST_ITEMS','INITIAL_MAINTENANCE_PARAMETERS','INITIAL_MAINTENANCE_REQUIREMENTS','INITIAL_PROFILE_REFERENCES','INITIAL_SCENARIOS','INITIAL_VEHICLES','INITIAL_VEHICLE_PARAMETERS','MAINTENANCE_RATE_REFERENCES','MAINTENANCE_REFERENCE_METADATA','gIds','hIds','INITIAL_EVALUATION_CONTEXTS','INITIAL_FINANCIAL_OBJECTIVES','INITIAL_FINANCIAL_PARAMETERS','INITIAL_TIME_PARAMETERS','INITIAL_WORK_SCHEDULES','offerContexts']),
     ui_despesas: grupo('ui_despesas', [], ['erroIndividual','correspondeAoModelo','normalizarCusto','erroOpcionais'], ['comuns','servicos']),
     ui_jornadas: grupo('ui_jornadas', ['compararTurnos'], [], []),
-    ui_pacto: grupo('ui_pacto', ['contarSemana','porDistancia','previaPacto'], ['valido'], ['comSemana','versao']),
+    ui_pacto: grupo('ui_pacto', ['contarSemana','porDistancia','previaPacto'], ['valido','separar','restaurar'], ['comSemana','versao']),
     ui_premissas: grupo('ui_premissas', ['estimar'], [], []),
     ui_semana: grupo('ui_semana', ['contarSemana','escalarSemana'], ['semanaValida'], ['diasPadrao','ordemSemana']),
     ui_veiculo: grupo('ui_veiculo', ['configurarCarro','custoEssencial','previaEnergia','reservaMensal'], ['hipoteseAnual','carroValido'], ['limites']),

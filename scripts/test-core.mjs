@@ -322,6 +322,37 @@ for(const [i,caso] of arquivos.casos.entries()){
  vetores.push({...caso,agora:Date.UTC(2026,11,26)})
 }
 console.log(arquivos.casos.length,'casos de arquivo conferidos, inclusive v1 a v16.')
+const bytesMigracoes=readFileSync(new URL('../testes/migracoes-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesMigracoes).digest('hex'),'3f674d63f33421a95eef0996870f0f399382f11784ba85dd4472e4d911bf4b7a')
+const migracoes=JSON.parse(gunzipSync(bytesMigracoes))
+assert.equal(migracoes.length,2656)
+assert.equal(migracoes.filter(t=>t.esperado.dados?.status==='unavailable').length,2516)
+let parciais=0
+for(const [i,{grupo,operacao,entrada,esperado,rotulo,alvo}] of migracoes.entries()){
+ const chave=operacao+' '+i+' '+rotulo
+ const args=operacao==='readCalculationFile'?[entrada]:entrada
+ if(operacao==='restaurar'&&!esperado.dados.resultado&&esperado.dados.alteracoes.length)parciais++
+ for(const api of [js,motor]){
+  const copia=structuredClone(args)
+  const dados=api.modulos[grupo][operacao](...copia)
+  if(operacao==='restaurar'){
+   assert.equal(dados,esperado.dados.resultado,chave)
+   assert.deepEqual(copia[0],alvo,chave)
+   assert.deepEqual(copia.slice(1),args.slice(1),chave)
+   for(const [campo,id] of esperado.dados.alteracoes)if(campo!=='byDistance'){
+    assert.equal(copia[0].projectionsByContext[id][campo],copia[1][campo==='week'?'weeks':'pledges'][id],chave)
+   }
+  }else{
+   if(operacao==='separar'&&dados)assert.ok(Object.hasOwn(dados,'extras'),chave)
+   if(dados?.status==='compatible-header')assert.ok(Object.isFrozen(dados.header),chave)
+   assert.deepEqual(JSON.parse(JSON.stringify({dados})),esperado,chave)
+   assert.deepEqual(copia,args,chave)
+  }
+ }
+ vetores.push({operacao,entrada:args.length===1?args[0]:args,esperado,agora:Date.UTC(2026,11,26)})
+}
+assert.equal(parciais,7)
+console.log(migracoes.length,'casos de migração, cabeçalhos e vínculos conferidos.')
 const novosTextos=new Set(textos)
 for(const caso of [...projecoes.lista,...arquivos.casos])coletar(caso.esperado)
 for(const {esperado} of despesas)if(typeof esperado.dados==='string')textos.add(esperado.dados)

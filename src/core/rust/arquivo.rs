@@ -8,6 +8,8 @@ use tz::UtcDateTime;
 type Documento = Result<Json, String>;
 const FALHA: &str =
     "Confira versão, jornadas, metas e vínculos do documento. O cálculo atual foi preservado.";
+const ERRO_CABECALHO_V1: &str =
+    "Confira a origem, as versões, a data de exportação e a competência do arquivo.";
 const CAB: &str = "Tipo, versão ou cabeçalho do arquivo de cálculo incompatível.";
 const VEICULO: &str = "planejador-veiculo-1";
 const GRADE: &str = "planejador-cenarios-1";
@@ -518,10 +520,7 @@ fn separar(d: &mut Json) -> Documento {
     }
     Ok(e)
 }
-fn restaurar(d: &mut Json, e: &Json, semanal: bool) -> Option<()> {
-    if e.as_object()?.len() != 2 + usize::from(semanal) {
-        return None;
-    }
+fn restaurar(d: &mut Json, e: &Json, semanal: bool, mut registrar: impl FnMut(Json)) -> Option<()> {
     if semanal {
         for (id, w) in e["weeks"].as_object().filter(|o| !o.is_empty())? {
             let p = d["projectionsByContext"].get_mut(id)?;
@@ -529,29 +528,34 @@ fn restaurar(d: &mut Json, e: &Json, semanal: bool) -> Option<()> {
                 return None;
             }
             p["week"] = w.clone();
+            registrar(json!(["week", id]));
         }
+    }
+    if e.as_object()?.len() != 2 + usize::from(semanal) || !e["links"].is_array() {
+        return None;
     }
     for (id, o) in e["pledges"].as_object()? {
         financeiro::pacto(o)?;
-        d["projectionsByContext"].get_mut(id)?["pledge"] = o.clone()
+        let projecao = d["projectionsByContext"].get_mut(id)?.as_object_mut()?;
+        projecao.insert("pledge".into(), o.clone());
+        registrar(json!(["pledge", id]));
     }
     for link in e["links"].as_array()? {
         if link.as_array()?.len() != 2 {
             return None;
         }
         let (chave, id) = (link[0].as_str()?, link[1].as_str()?);
-        let r = d["usageExpensesByScenario"]
+        let (indice, r) = d["usageExpensesByScenario"]
             .get_mut(chave)?
             .as_array_mut()?
             .iter_mut()
-            .find(|x| x["id"] == id)?;
-        if r.get("byDistance").is_some()
-            || r["unit"] != "km"
-            || !r["valuesByUnit"]["km"].is_object()
-        {
+            .enumerate()
+            .find(|(_, x)| x["id"] == id)?;
+        if r["byDistance"] == true || r["unit"] != "km" || !r["valuesByUnit"]["km"].is_object() {
             return None;
         }
         r["byDistance"] = json!(true);
+        registrar(json!(["byDistance", chave, indice]));
     }
     Some(())
 }
@@ -666,10 +670,7 @@ fn ler(a: &Json, agora: Option<i64>, simples: bool) -> Documento {
             );
         }
         if !cabeçalho(h, 1) {
-            return Err(
-                "Confira a origem, as versões, a data de exportação e a competência do arquivo."
-                    .into(),
-            );
+            return Err(ERRO_CABECALHO_V1.into());
         }
         let m = manutencao(&doc["data"]["maintenanceDraft"])?;
         return Ok(json!({"status":"maintenance-only","header":h,"maintenance":m}));
@@ -711,6 +712,7 @@ fn ler(a: &Json, agora: Option<i64>, simples: bool) -> Documento {
             &mut d,
             extras,
             tipo == V3 || guiado && !extras["weeks"].is_null(),
+            |_| {},
         )
         .ok_or(FALHA)?
     }
@@ -765,4 +767,44 @@ pub fn novo(bytes: &Json, documento: bool) -> Documento {
     } else {
         json!(id)
     })
+}
+
+/// Valida o formato de manutenção v1 antes de processar os dados do arquivo.
+pub fn cabecalho_legado(a: &Json, criar: bool) -> Json {
+    let h = if criar && a.as_array().is_some_and(|itens| itens.len() >= 2) {
+        json!({"schemaVersion":1,"applicationId":"jcem.pro-uber","exportVersion":1,"exportedAt":a[0],"competence":a[1]})
+    } else if criar {
+        Json::Null
+    } else {
+        a.clone()
+    };
+    if !cabeçalho(&h, 1) {
+        return json!({"status":"unavailable","reason":ERRO_CABECALHO_V1});
+    }
+    json!({"status":"compatible-header","header":{"schemaVersion":1,"applicationId":"jcem.pro-uber","exportVersion":1,"exportedAt":h["exportedAt"],"competence":h["competence"]}})
+}
+
+/// Projeta os vínculos fora do documento sem modificar o argumento.
+pub fn separar_vinculos(a: &Json) -> Json {
+    let mut copia = a.clone();
+    let Ok(extras) = separar(&mut copia) else {
+        return Json::Null;
+    };
+    if extras.is_null() {
+        json!({"copy":copia})
+    } else {
+        json!({"copy":copia,"extras":extras})
+    }
+}
+
+/// A API histórica altera a prévia na ordem de validação, inclusive antes de certas recusas.
+/// O consumidor apenas transfere as alterações indicadas, sem recalcular os vínculos.
+pub fn restaurar_vinculos(a: &Json) -> Json {
+    let mut previa = a[0].clone();
+    let mut alteracoes = Vec::new();
+    let resultado = restaurar(&mut previa, &a[1], a[2] == true, |item| {
+        alteracoes.push(item)
+    })
+    .is_some();
+    json!({"resultado":resultado,"alteracoes":alteracoes})
 }
