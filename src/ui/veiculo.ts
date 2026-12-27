@@ -98,11 +98,15 @@ export function configurarCarro(c:Veiculo,mes:string):Veiculo|null{
     }
   }
   // Arquivos anteriores mantêm o montante original até a identificação pelo usuário.
-  if(c.manutencaoNome!==undefined){
+  // FT-082 · no rascunho o preço pode ser recuperado ao voltar. Só persistir o que incide.
+  const semServico=['incluso','nenhum'].includes(c.coberturaServico)
+  if(semServico)v.coberturaServico=c.coberturaServico
+  if(!semServico&&c.manutencaoNome!==undefined){
     if(!texto(c.manutencaoNome)||erroIndividual(c.manutencaoNome,c.tipo))return null
     v.manutencaoNome=c.manutencaoNome.trim()
   }
   for(const [id] of aplicaveis(c.tipo)){
+    if(id==='manutencao'&&semServico)continue
     const base=c[id+'Base']
     if(!['km','ciclo'].includes(base)||!positivo(c[id]))return null
     v[id+'Base']=base
@@ -210,6 +214,7 @@ export function incluirVeiculo(c:Veiculo|undefined,mes:string|null,d:MonthlyProj
     incluir('fixo',id,name,(periodo==='year'?'Anual':'Mensal')+referencia,custoEssencial(c,id,d.totalDistanceKm,calendarId))
   }
   for(const [id,name] of regrasCarro.aplicaveis(c.tipo)){
+    if(id==='manutencao'&&c.coberturaServico)continue
     const base=c[id+'Base']==='ciclo'?'A cada '+c[id+'Km']+' km':'Por km rodado'
     const rotulo=id==='manutencao'?c.manutencaoNome||'Reserva de manutenção · detalhar':
       c[id+'Perfil']?name+' · revisar referência agrupada':name

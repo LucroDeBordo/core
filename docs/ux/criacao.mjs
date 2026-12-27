@@ -2,11 +2,13 @@
 import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
 const {chromium}=createRequire(import.meta.url)('playwright')
+const produto=process.argv.includes('--produto')
+const servidor=produto?await (await import('vite')).preview({preview:{host:'127.0.0.1',port:0}}):null
 const browser=await chromium.launch({channel:'chrome',headless:true})
 async function fluxo(width,dark,tipo){
   const p=await browser.newPage({viewport:{width,height:width===320?640:850},reducedMotion:'reduce',hasTouch:width<800})
   const errors=[]
-  p.setDefaultTimeout(3500)
+  p.setDefaultTimeout(produto?12000:3500)
   p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
   p.on('dialog',d=>d.accept())
   const click=s=>p.locator(s).first().click()
@@ -18,7 +20,7 @@ async function fluxo(width,dark,tipo){
   const snap=async stage=>{
     const overflow=await p.locator('#editor .campos').evaluate(n=>n.scrollWidth-n.clientWidth)
     assert.ok(overflow<=1,stage+' overflow '+overflow)
-    await p.screenshot({path:'.cache/guia-'+width+'-'+stage+'.png'})
+    await p.screenshot({path:'.cache/'+(produto?'produto-':'guia-')+width+'-'+stage+'.png'})
   }
   try{
     await p.route('https://api.bcb.gov.br/**',r=>r.fulfill({json:[{data:'01/12/2026',valor:'1621.00'}]}))
@@ -31,9 +33,10 @@ async function fluxo(width,dark,tipo){
       return r.fulfill({json:url.pathname.endsWith('/years')?
         [{code:'1998-1',name:'1998 Gasolina'}]:{vehicleType:1,brand:'Fiat',model:'Palio EX',modelYear:1998,codeFipe:'001004-9',fuel:'Gasolina',referenceMonth:'dezembro de 2026',price:'R$ 7.508,00'}})
     })
-    await p.goto(new URL('./index.html',import.meta.url).href)
+    await p.goto(servidor?.resolvedUrls.local[0]??new URL('./index.html',import.meta.url).href)
     if(dark)await click('#tema-entrada')
-    await click('#identificar');await click('#aceitar-aviso')
+    if(!produto)await click('#identificar')
+    await click('#aceitar-aviso')
     const conferirSoma=async()=>{
       await p.waitForSelector('.composicao .soma strong')
       const total=await p.innerText('.composicao .soma strong')
@@ -266,11 +269,15 @@ async function fluxo(width,dark,tipo){
     assert.ok(await p.isVisible('#cobertura'))
     await click('[data-servico="Balanceamento"]')
     assert.ok(await p.isVisible('#cobertura'))
+    await fill({manutencaoNome:'Balanceamento dianteiro'})
+    const valorAntes=await p.inputValue('#manutencao')
     await select('coberturaServico','incluso')
     assert.ok(await p.isHidden('#manutencao'))
     await p.locator('#coberturaServico').evaluate(n=>n.scrollIntoView({block:'center'}))
     await snap('cobertura')
     await select('coberturaServico','cobrar')
+    assert.equal(await p.inputValue('#manutencaoNome'),'Balanceamento dianteiro')
+    assert.equal(await p.inputValue('#manutencao'),valorAntes)
     await click('[data-servico="Pastilhas de freio"]')
     assert.equal(await p.inputValue('#licenca'),'174,08')
     assert.equal(await p.inputValue('#ipva'),tipo==='combustao'?'300,32':'2.000,00')
@@ -422,11 +429,13 @@ async function fluxo(width,dark,tipo){
     assert.notEqual(await conferirSoma(),custoInicial)
     await click('a:visible[href="#resumo"]')
     assert.ok(!(await p.innerText('.profit')).includes(lucro))
-    await click('[data-act=salvar]:visible')
-    await click('[data-act=baixar-copia]')
-    await p.fill('#titulo-calculo','Teste de criação')
     const download=p.waitForEvent('download')
-    await click('#biblioteca form button')
+    await click('[data-act=salvar]:visible')
+    if(!produto){
+      await click('[data-act=baixar-copia]')
+      await p.fill('#titulo-calculo','Teste de criação')
+      await click('#biblioteca form button')
+    }
     const file=await download
     await p.setInputFiles('#arquivo',await file.path())
     await click('#confirmar');await calcular()
@@ -480,4 +489,4 @@ async function fluxo(width,dark,tipo){
 }
 try{
   await Promise.all([[320,false,'eletrico'],[390,true,'plugin'],[768,false,'hibrido'],[1366,true,'combustao']].map(a=>fluxo(...a)))
-}finally{await browser.close()}
+}finally{await browser.close();await servidor?.close()}

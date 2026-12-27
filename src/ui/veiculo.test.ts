@@ -63,6 +63,26 @@ describe('Referências de viabilidade · FT-074',()=>{
   })
 })
 describe('Condições da criação guiada',()=>{
+  it.each(['incluso','nenhum'])('não cobra nem persiste preço residual no modo %s',coberturaServico=>{
+    const {doc,id,perfil}=preparar()
+    const v=configurarCarro({...carro,manutencaoNome:'Alinhamento',coberturaServico},mes)!
+    expect(v.coberturaServico).toBe(coberturaServico)
+    expect(Object.keys(v).filter(k=>k.startsWith('manutencao'))).toEqual([])
+    expect(carroValido(v,mes)).toBe(true)
+    doc.inputs.veiculo=v
+    const resultado=projetar(doc,perfil,id)
+    if(resultado.status!=='ready')throw Error(resultado.reason)
+    expect(resultado.parcelasVeiculo.map(p=>p.id)).not.toContain('manutencao')
+    expect(resultado.parcelasVeiculo.find(p=>p.id==='pneus')?.monthly).toMatchObject({value:{numerator:'60',denominator:'1'}})
+    const salvo=writeCalculationFile({...doc.inputs,grid:defaults()},{calculationId:doc.calculationId,competence:mes,exportedAt:'2026-12-01T00:00:00.000Z'})
+    if(salvo.status!=='ready')throw Error(salvo.reason)
+    expect(readCalculationFile(salvo.text)).toMatchObject({status:'preview',inputs:{veiculo:v}})
+    for(const alteracao of [{manutencao:'0,1'},{manutencaoKm:'40000'},{manutencaoNome:'Pastilhas'},{coberturaServico:'incerto'}]){
+      const adulterado={...JSON.parse(salvo.text),veiculo:{...v,...alteracao}}
+      expect(readCalculationFile(JSON.stringify(adulterado)).status).toBe('unavailable')
+    }
+    expect(doc.inputs.veiculo).toEqual(v)
+  })
   it('preserva o custo antigo e exige identificação individual em revisões',()=>{
     const {doc,id,perfil}=preparar()
     const parcelas=()=>{
