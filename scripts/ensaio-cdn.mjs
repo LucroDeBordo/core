@@ -17,7 +17,7 @@ function conferirCaminho(p){
   const st=lstatSync(p)
   assert.ok(st.isDirectory()||st.isFile()&&st.nlink===1,p)
 }
-function inventario(dir,origem=false){
+function lerInventario(dir,origem=false){
   conferirCaminho(dir)
   const lista=new Map()
   function visitar(p,prefixo){
@@ -47,12 +47,30 @@ function inventario(dir,origem=false){
     assert.equal(soma(b),sha256,nome)
   }
   assert.equal(vistos.size,lista.size)
-  for(const nome of [...web,'types/core/index.d.ts'])assert.ok(lista.has(nome),nome)
   if(!origem){
     assert.ok(versao.test(mapa.versao))
     assert.equal(mapa.publicado,false)
   }
-  return {lista,mapa}
+  const ausentes=[...web,'types/core/index.d.ts'].filter(nome=>!lista.has(nome))
+  return {lista,mapa,ausentes}
+}
+
+function inventario(dir,origem=false){
+  const dados=lerInventario(dir,origem)
+  assert.equal(dados.ausentes.length,0,'Inventário incompleto: '+dados.ausentes.join(', '))
+  return dados
+}
+
+/** Lê o inventário local sem criar, substituir ou promover versões. */
+export function referencia(v){
+  assert.match(v,versao)
+  const cache=resolve(raiz,'.cache')
+  conferirCaminho(cache)
+  const historico=join(cache,'ensaio-cdn')
+  conferirCaminho(historico)
+  const {mapa,ausentes}=lerInventario(join(historico,v))
+  assert.equal(mapa.versao,v)
+  return {...mapa,ausentes}
 }
 
 /** Publica apenas no espelho de ensaio, depois de verificar também o histórico. */
