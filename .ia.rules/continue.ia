@@ -1,6 +1,6 @@
 # Lucro de Bordo · CORE
 
-27/12/2026 · FT-082 integrada no consumidor em dev, FT-084 parcial em 1be46de. FT-085 em ensaio na aplicação 4629677. Release bloqueada por paridade e infraestrutura. Ver docs/core.md e .ia.rules/state/contexts/FT-081/master.md.
+27/12/2026 · FT-082 integrada no consumidor em dev, FT-084 parcial em 1be46de. FT-085 com verificação 449abb9, retirada do HTML legado pendente e aplicação indisponível por decisão do responsável. Release bloqueada por paridade e infraestrutura. Ver docs/core.md e .ia.rules/state/contexts/FT-081/master.md.
 FT-082|nome=Fluxos e manutenção|criado_em=2026-12-26T20:29:01-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Homologar o fluxo aprovado de 0990c41 aplicado à UI em 21ec4a6 e transferido ao consumidor.|detalhe=.ia.rules/state/fronts/FT-082.ia
 FT-084|nome=Distribuição do CORE|criado_em=2026-12-26T20:29:03-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Completar a paridade do CORE e testar os sete destinos com apenas compilação estática.|detalhe=.ia.rules/state/fronts/FT-084.ia
 FT-085|nome=Integração e publicação|criado_em=2026-12-26T20:29:04-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Verificar paridade com o consumidor, release e histórico do CDN.|detalhe=.ia.rules/state/fronts/FT-085.ia
