@@ -10,17 +10,10 @@ const raiz = fileURLToPath(new URL('../', import.meta.url))
 const web = resolve(raiz, '.cache/core-web')
 const nome = 'lucrodebordo-core-es2024-web'
 const entrada = resolve(web, nome+'.d.mts')
-const arquivo = resolve(web, 'types/components/input-state.d.ts')
 const banner = readFileSync(resolve(web, 'types/core/index.d.ts'),'utf8').split('export *')[0]
-if (!banner.includes('MPL-2.0') || realpathSync.native(arquivo) !== arquivo)
+if (!banner.includes('MPL-2.0') || realpathSync.native(web) !== web)
   throw Error('Declaração sem autoria ou caminho indireto.')
 
-// A referência transitiva do editor só descreve uma função. Preservar a assinatura estrutural.
-const conteudo = readFileSync(arquivo,'utf8')
-const dependencia = "import type { Dispatch, SetStateAction } from 'react';"
-if (!conteudo.includes(dependencia)) throw Error('Revisar a assinatura de InputState antes da distribuição.')
-writeFileSync(arquivo, conteudo.replace(dependencia,
-  'type SetStateAction<T> = T | ((anterior: T) => T)\ntype Dispatch<T> = (mudanca: T) => void'))
 writeFileSync(entrada, banner+"export * from './types/core/index.js'\n")
 
 const consumidor = ts.createProgram([entrada],{

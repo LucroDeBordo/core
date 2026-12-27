@@ -1,11 +1,11 @@
 {
   "name": "@lucrodebordo/core",
   "version": "0.1.14",
-  "homepage": "https://lucrodebordo.jcem.pro/",
+  "homepage": "https://github.com/LucroDeBordo/core",
   "repository": "github:LucroDeBordo/core",
   "private": true,
   "license": "MPL-2.0",
-  "description": "Lucro de Bordo compara jornadas, custos e metas de lucro para motoristas de aplicativo.",
+  "description": "Motor de cálculo do Lucro de Bordo em TypeScript puro, WebAssembly e Rust nativo.",
   "agentsUpstream": {
     "schema": 1,
     "upstreamRepository": "Axiotrel/governance",
@@ -144,13 +144,12 @@
     "agent:state": "node .ia.rules/core/runtime/scripts/state-manager.js",
     "agent:editorial": "node .ia.rules/core/runtime/scripts/editorial-authoring.js",
     "agent:spoken": "node .ia.rules/core/runtime/scripts/spoken-normalization.js",
-    "release:site": "node scripts/release-site.cjs",
-    "app:dev": "node scripts/check-runtime.mts && vite",
+    "app:dev": "vitest watch",
     "app:typecheck": "node scripts/check-runtime.mts && tsc --noEmit",
     "app:lint": "node scripts/check-runtime.mts && eslint src vite.config.mts scripts/check-runtime.mts",
     "app:test": "node scripts/check-runtime.mts && vitest run",
-    "app:build": "node scripts/check-runtime.mts && vite build",
-    "app:verify": "npm run check && npm run lint && npm test && npm run build && node scripts/verify-dist.mjs",
+    "app:build": "npm run build:lib",
+    "app:verify": "npm run check && npm run lint && npm test && npm run build",
     "dev": "npm run app:dev"
   },
   "agentsGovernance": {
@@ -183,8 +182,8 @@
       "assembly": true,
       "assets": [
         {
-          "name": "lucro-de-bordo-v{version}.zip",
-          "source": ".ia.rules/cache/assembly/{commit}/lucro-de-bordo-v{version}.zip"
+          "name": "lucrodebordo-core-v{version}.zip",
+          "source": ".ia.rules/cache/assembly/{commit}/lucrodebordo-core-v{version}.zip"
         }
       ]
     },
@@ -192,27 +191,14 @@
     "productVerifyScript": "app:verify"
   },
   "dependencies": {
-    "@firebase/app": "0.16.8",
-    "@firebase/auth": "1.13.13",
-    "@fluentui/svg-icons": "1.1.348",
-    "@fortawesome/free-solid-svg-icons": "7.3.1",
-    "@iconify-icons/bi": "2.0.1",
     "decimal.js": "10.6.0",
     "fraction.js": "5.3.4",
-    "lucide-react": "1.91.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "valibot": "1.5.0",
-    "vanilla-cookieconsent": "3.3.1"
+    "valibot": "1.5.0"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
     "@types/semver": "7.8.0",
-    "@vitejs/plugin-react": "6.1.2",
     "eslint": "10.17.0",
-    "sass": "1.106.1",
     "semver": "7.8.5",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",

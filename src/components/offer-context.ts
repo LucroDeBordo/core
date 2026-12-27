@@ -1,5 +1,5 @@
 /** MPL-2.0 · RCF §§9.3 e 10 · FT-005.8. */
-import type { InputState } from './input-state';
+type InputState<T> = readonly [T, (update: T | ((previous:T)=>T))=>void];
 import { INITIAL_FINANCIAL_OBJECTIVES, INITIAL_WORK_SCHEDULES } from '../domain/defaults';
 import { INITIAL_EVALUATION_CONTEXTS, INITIAL_SCENARIOS } from '../domain/initial-scenarios';
 
