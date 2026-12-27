@@ -87,9 +87,10 @@ if(matriz){
   }
 }
 executar(process.execPath,['scripts/test-core.mjs','--native',join(nativo,local)])
-const nome='lucrodebordo-core-es2024-web.mjs'
-const js=readFileSync(join(web,nome))
-entradas.push({nome,target:'es2024',bytes:js.length,sha256:createHash('sha256').update(js).digest('hex')})
+for(const [nome,target] of [['lucrodebordo-core-es2024-web.mjs','es2024'],['lucrodebordo-core-wasm-es2024-web.mjs','es2024-wasm']]){
+ const js=readFileSync(join(web,nome))
+ entradas.push({nome,target,bytes:js.length,sha256:createHash('sha256').update(js).digest('hex')})
+}
 const manifesto={abi:1,host,compilador:versao.trim(),matriz,aliases:{AMD86:'x86',AMD64:'x64'},entradas}
 writeFileSync(join(nativo,matriz?'matrix.json':'host.json'),JSON.stringify(manifesto,null,2)+'\n')
 console.log(entradas.length,'arquivos verificados. Testes executados no host e em WASM.')

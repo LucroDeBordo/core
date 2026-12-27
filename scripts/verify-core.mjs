@@ -1,5 +1,5 @@
 /** MPL-2.0 · https://mozilla.org/MPL/2.0/ · JeanCarloEM <jeancarlo@jeancarloem.com> · github.com/LucroDeBordo/core · FT-084 · _RCF/distribuicao.md
- * Uso: node scripts/verify-core.mjs [--executados]. Verifica construções locais, sem acionar release.
+ * Uso: node scripts/verify-core.mjs [--executados [--emulados]]. Verifica construções locais, sem acionar release.
  */
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
@@ -12,18 +12,30 @@ const raiz=fileURLToPath(new URL('../',import.meta.url))
 const web=resolve(raiz,'.cache/core-web')
 const nativo=resolve(raiz,'.cache/core-native')
 const extras=process.argv[2]==='--executados'
-assert.ok(process.argv.length===(extras?3:2),'Uso: node scripts/verify-core.mjs [--executados]')
+const emulados=extras&&process.argv[3]==='--emulados'
+assert.ok(process.argv.length===(emulados?4:extras?3:2),'Uso: node scripts/verify-core.mjs [--executados [--emulados]]')
 const ler=p=>JSON.parse(readFileSync(p,'utf8'))
 const sha=d=>createHash('sha256').update(d).digest('hex')
 const executar=(cmd,args)=>execFileSync(cmd,args,{cwd:raiz,encoding:'utf8',windowsHide:true})
 const matriz=ler(join(nativo,'matrix.json'))
 assert.equal(matriz.abi,1)
 assert.equal(matriz.matriz,true)
-assert.equal(matriz.entradas.length,17)
-assert.equal(new Set(matriz.entradas.map(e=>e.nome)).size,17)
+assert.equal(matriz.entradas.length,18)
+assert.equal(new Set(matriz.entradas.map(e=>e.nome)).size,18)
 assert.equal(matriz.compilador,executar('rustc',['--version','--verbose']).trim())
 const adicionais=extras?ler(join(nativo,'executados.json')):[]
 if(extras)assert.deepEqual(adicionais.map(a=>a.target).sort(),['i686-pc-windows-msvc','x86_64-pc-windows-msvc','x86_64-unknown-linux-gnu'].sort())
+assert.ok(matriz.entradas.some(i=>i.nome==='lucrodebordo-core-wasm-es2024-web.mjs'&&i.target==='es2024-wasm'))
+if(emulados){
+  const linux=ler(join(nativo,'emulados.json'))
+  assert.deepEqual(linux.map(i=>i.target).sort(),['aarch64-unknown-linux-gnu','armv7-unknown-linux-gnueabihf','i686-unknown-linux-gnu'])
+  for(const lib of linux){
+    assert.equal(lib.abi,1)
+    assert.equal(lib.ambiente,'QEMU user, WSL Ubuntu')
+    assert.ok(matriz.entradas.some(a=>a.target===lib.target&&a.nome.replace(/\.a$/,'.so')===lib.nome&&a.sha256===lib.origem))
+    adicionais.push(lib)
+  }
+}
 for(const [dir,lista] of [[nativo,matriz.entradas],[null,adicionais]]){
   for(const item of lista){
     assert.match(item.nome,/^[a-z0-9.-]+$/)
