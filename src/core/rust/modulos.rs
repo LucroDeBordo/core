@@ -27,6 +27,36 @@ fn simulacao(v: &Json) -> Resultado {
 }
 pub(super) fn resolver(nome: &str, a: &Json) -> Resultado {
     let dado = match nome {
+        "extraordinaryBreakdown" | "extraordinaryItemCost" => {
+            let rotulo = EXTRAS
+                .iter()
+                .find(|(k, _)| a[0] == *k)
+                .map_or("undefined", |(_, nome)| *nome);
+            let (bruto, coberto, liquido) = detalhar(&a[1], rotulo);
+            if nome == "extraordinaryItemCost" {
+                return Ok(estado(liquido));
+            }
+            let bruto_informado = |v: Calculo| {
+                let mut d = estado(v);
+                if d["status"] == "ready" {
+                    d["inputStatus"] = json!("provided");
+                }
+                d
+            };
+            json!({"gross":bruto_informado(bruto),"covered":bruto_informado(coberto),"net":estado(liquido)})
+        }
+        "monthlyExtraordinaryCost" => {
+            let (outro, itens) = if a.is_array() {
+                (&a[0], &a[1])
+            } else {
+                (a, &Json::Null)
+            };
+            let mut d = estado(extraordinarias(outro, itens));
+            if d["status"] == "ready" && !EXTRAS.iter().any(|(k, _)| itens[*k]["enabled"] == true) {
+                d["inputStatus"] = json!("provided");
+            }
+            d
+        }
         "catalogosEstaticos" => return grade::estaticos(),
         "parseSimulationInput" => return simulacao(a),
         "normalizarCusto" => json!(veiculo::normalizar(a.as_str().unwrap_or(""))),

@@ -103,6 +103,10 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       if ((nome === 'inspectPlannerFileHeader' || nome === 'createPlannerFileHeader') && envelope.dados?.header) {
         Object.freeze(envelope.dados.header)
       }
+      if (nome === 'matchParameterScope') {
+        if (envelope.dados.scope) Object.freeze(envelope.dados.scope)
+        Object.freeze(envelope.dados)
+      }
       // A ABI JSON não representa o protótipo nulo do mapa histórico de retornos.
       const mapa = (nome === 'readCalculationFile' || nome === 'calculation_file.readCalculationFile') && envelope.dados?.inputs?.offer?.returnsByContext
       if (mapa && typeof mapa === 'object') Object.setPrototypeOf(mapa, null)
@@ -142,15 +146,21 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
     ]) as Pick<Grupos[G], A | B | C>
   }
   const modulos = {
+    components_fixed_reference_status: grupo('components_fixed_reference_status', [], ['fixedReferenceStatus'], []),
+    domain_offer_profit_floor: grupo('domain_offer_profit_floor', [], ['checkOfferProfitFloor','describeGreenMargin'], []),
+    domain_offer_screening: grupo('domain_offer_screening', [], ['screenOffer','screenOfferWithRatingBand'], []),
+    domain_offer_gain_bands: grupo('domain_offer_gain_bands', [], ['classifyOfferGains'], []),
+    domain_projected_driver_revenue: grupo('domain_projected_driver_revenue', [], ['projectDriverRevenue'], []),
+    domain_scope_match: grupo('domain_scope_match', [], ['matchParameterScope'], []),
     components_offer_context: grupo('components_offer_context', [], [], ['offerContexts']),
     domain_initial_scenarios: grupo('domain_initial_scenarios', [], [], ['INITIAL_COST_REQUIREMENTS','INITIAL_EVALUATION_CONTEXTS','INITIAL_MAINTENANCE_COST_ITEMS','INITIAL_MAINTENANCE_PARAMETERS','INITIAL_MAINTENANCE_REQUIREMENTS','INITIAL_SCENARIOS']),
     calculation_file: grupo('calculation_file', ['maxCalculationFileBytes'], ['newPlannerId','newCalculationDocument','readCalculationFile','writeCalculationFile'], []),
     calculation_inputs: grupo('calculation_inputs', ['createCalculationInputs'], [], []),
     components_contract_expenses: grupo('components_contract_expenses', [], [], ['contractExpenseCategories','contractExpenseSources','contractExpenses']),
     components_ethanol_preview: grupo('components_ethanol_preview', [], [], ['ethanolFields','ethanolReference','ethanolVehicleName']),
-    components_extraordinary_costs: grupo('components_extraordinary_costs', [], [], ['extraordinaryCategories','extraordinaryLabels']),
+    components_extraordinary_costs: grupo('components_extraordinary_costs', [], ['extraordinaryBreakdown','extraordinaryItemCost','monthlyExtraordinaryCost'], ['extraordinaryCategories','extraordinaryLabels']),
     components_fixed_expense_references: grupo('components_fixed_expense_references', [], [], ['ipvaReference','licensingReference']),
-    components_fixed_expenses: grupo('components_fixed_expenses', ['monthlyFixedExpenseSubtotal'], [], []),
+    components_fixed_expenses: grupo('components_fixed_expenses', ['monthlyFixedExpenseSubtotal'], ['fixedExpenseSubtotal'], []),
     components_format_amount: grupo('components_format_amount', [], ['formatAmount'], []),
     components_fuel_blend_draft: grupo('components_fuel_blend_draft', [], [], ['initialBlendDraft']),
     components_fuel_comparison_draft: grupo('components_fuel_comparison_draft', [], [], ['emptyFuelPair']),
@@ -166,12 +176,12 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
     components_simulation_input: grupo('components_simulation_input', [], ['parseSimulationInput'], ['maxSimulationTextLength']),
     components_usage_expense_draft: grupo('components_usage_expense_draft', ['monthlyUsageExpenseSubtotal'], [], ['usageUnitNames']),
     components_usage_expense_references: grupo('components_usage_expense_references', [], [], ['cleaningGuide','pirassunungaToll','usageCategories','usagePresets']),
-    core_modelo: grupo('core_modelo', ['activate','compararTurnos','configurarCarro','contarSemana','custoEssencial','defaults','escalarSemana','estimar','exibir','maxCalculationFileBytes','porDistancia','previaEnergia','previaPacto','projetar','readCalculationFile','reservaMensal','writeCalculationFile'], ['erroIndividual','correspondeAoModelo','normalizarCusto','hipoteseAnual','pactoValido','mensal','previaRetorno','label','newPlannerId','newCalculationDocument'], ['comuns','diasPadrao','gIds','hIds','ordemSemana','servicos','cenarios','emptyMonthlyProjection','emptyReturnDraft','extraordinaryLabels','usageUnitNames','contextos']),
+    core_modelo: grupo('core_modelo', ['activate','compararTurnos','configurarCarro','contarSemana','custoEssencial','defaults','escalarSemana','estimar','exibir','maxCalculationFileBytes','porDistancia','previaEnergia','previaPacto','projetar','readCalculationFile','reservaMensal','writeCalculationFile'], ['extraordinaryItemCost','erroIndividual','correspondeAoModelo','normalizarCusto','hipoteseAnual','pactoValido','mensal','previaRetorno','label','newPlannerId','newCalculationDocument'], ['comuns','diasPadrao','gIds','hIds','ordemSemana','servicos','cenarios','emptyMonthlyProjection','emptyReturnDraft','extraordinaryLabels','usageUnitNames','contextos']),
     domain_defaults: grupo('domain_defaults', [], [], ['INITIAL_CALENDARS','INITIAL_FINANCIAL_OBJECTIVES','INITIAL_FINANCIAL_PARAMETERS','INITIAL_FUEL_CONFIGURATIONS','INITIAL_PROFILE_REFERENCES','INITIAL_TIME_PARAMETERS','INITIAL_VEHICLES','INITIAL_VEHICLE_PARAMETERS','INITIAL_WORK_SCHEDULES','MAINTENANCE_RATE_REFERENCES','MAINTENANCE_REFERENCE_METADATA','DEFAULT_WORKDAYS']),
     domain_management: grupo('domain_management', [], [], ['sources']),
     domain_offer_card: grupo('domain_offer_card', ['calculateGreenMargin','calculateOfferCard','calculateOfferReturn','calculateReturnLeg'], [], []),
     domain_planner_file_header: grupo('domain_planner_file_header', [], ['createPlannerFileHeader','inspectPlannerFileHeader'], []),
-    domain_offer_leg_caps: grupo('domain_offer_leg_caps', [], [], ['legCaps']),
+    domain_offer_leg_caps: grupo('domain_offer_leg_caps', [], ['checkLegCaps'], ['legCaps']),
     ui_arquivo: grupo('ui_arquivo', ['maxCalculationFileBytes','readCalculationFile','writeCalculationFile'], ['newPlannerId','newCalculationDocument'], []),
     ui_catalogo: grupo('ui_catalogo', ['activate','defaults'], ['slots','label'], ['DEFAULT_WORKDAYS','INITIAL_CALENDARS','INITIAL_COST_REQUIREMENTS','INITIAL_FUEL_CONFIGURATIONS','INITIAL_MAINTENANCE_COST_ITEMS','INITIAL_MAINTENANCE_PARAMETERS','INITIAL_MAINTENANCE_REQUIREMENTS','INITIAL_PROFILE_REFERENCES','INITIAL_SCENARIOS','INITIAL_VEHICLES','INITIAL_VEHICLE_PARAMETERS','MAINTENANCE_RATE_REFERENCES','MAINTENANCE_REFERENCE_METADATA','gIds','hIds','INITIAL_EVALUATION_CONTEXTS','INITIAL_FINANCIAL_OBJECTIVES','INITIAL_FINANCIAL_PARAMETERS','INITIAL_TIME_PARAMETERS','INITIAL_WORK_SCHEDULES','offerContexts']),
     ui_despesas: grupo('ui_despesas', [], ['erroIndividual','correspondeAoModelo','normalizarCusto','erroOpcionais'], ['comuns','servicos']),

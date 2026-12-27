@@ -396,6 +396,22 @@ try{
   }
 }finally{Object.defineProperty(globalThis,'crypto',descritor)}
 console.log('371 casos de catálogo, documento original e identificador conferidos.')
+const bytesCriterios=readFileSync(new URL('../testes/criterios-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesCriterios).digest('hex'),'4ddb74fec3a138740d7f6e18075b5e05ed4cc002654f9306f366a97373343ce8')
+const criterios=JSON.parse(gunzipSync(bytesCriterios))
+assert.equal(criterios.length,2615)
+for(const [i,{grupo,operacao,entrada,esperado}] of criterios.entries()){
+  for(const api of [js,motor]){
+    assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+    if(operacao==='extraordinaryItemCost')assert.deepEqual(resposta(api.modulos.core_modelo,operacao,entrada),esperado)
+    if(operacao==='matchParameterScope'){
+      const r=api.modulos[grupo][operacao](...Array.isArray(entrada)?entrada:[entrada])
+      assert.ok(Object.isFrozen(r)&&(!r.scope||Object.isFrozen(r.scope)))
+    }
+  }
+  vetores.push({operacao,entrada,esperado})
+}
+console.log(criterios.length,'casos de despesas, escopos e critérios de oferta validados.')
 const bytesModulos=readFileSync(new URL('../testes/modulos-a955a66.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(bytesModulos).digest('hex'),'b48ca6e45a981befcd33a9393c254ed78822e6e22678b26078e1d97ea41b1cb2')
 const auxiliares=JSON.parse(gunzipSync(bytesModulos)).casos

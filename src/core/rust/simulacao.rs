@@ -1,6 +1,8 @@
 //! MPL-2.0 · LucroDeBordo/core · FT-084 · _RCF/distribuicao.md
 //! Custos e simulações com frações da mesma base usada nas projeções.
 use super::*;
+#[path = "criterios.rs"]
+mod criterios;
 
 fn dividir(a: Q, b: Q) -> Calculo {
     if b == inteiro(0) {
@@ -11,8 +13,20 @@ fn dividir(a: Q, b: Q) -> Calculo {
     Ok(a / b)
 }
 fn entrada(v: &Json, rotulo: &str, positivo: bool) -> Calculo {
-    let erro = |m: &str| falha(&format!("{rotulo} — {m}"));
-    let invalido = || erro("Estado de entrada numérica inválido ou contraditório.");
+    let erro = |m: &str| {
+        if rotulo.is_empty() {
+            falha(m)
+        } else {
+            falha(&format!("{rotulo} — {m}"))
+        }
+    };
+    let invalido = || {
+        let mut e = erro("Estado de entrada numérica inválido ou contraditório.");
+        if rotulo.is_empty() {
+            e["code"] = json!("invalid-input-state")
+        }
+        e
+    };
     let s = match v["status"].as_str() {
         Some("provided") => v["value"]
             .as_str()
@@ -25,10 +39,18 @@ fn entrada(v: &Json, rotulo: &str, positivo: bool) -> Calculo {
                 .as_str()
                 .filter(|s| !s.trim().is_empty())
                 .ok_or_else(invalido)?;
-            return Err(erro(motivo));
+            let mut e = erro(motivo);
+            if rotulo.is_empty() {
+                e["code"] = json!("unresolved-input");
+                e["inputStatus"] = v["status"].clone()
+            }
+            return Err(e);
         }
         _ => return Err(invalido()),
     };
+    if aparar(s).is_empty() {
+        return Err(erro("Valor obrigatório."));
+    }
     if s.starts_with('-') {
         return Err(erro("Valor não pode ser negativo."));
     }
@@ -242,6 +264,13 @@ fn fixos(linhas: &Json, calendario: &Json) -> Calculo {
     if calendario != "calendar-budget" {
         return Err(falha("Calendário orçamentário indisponível."));
     }
+    subtotal(
+        linhas,
+        &json!("month"),
+        &json!({"kind":"budget","daysPerMonth":fr(&inteiro(30)),"monthsPerYear":fr(&inteiro(12))}),
+    )
+}
+fn subtotal(linhas: &Json, alvo: &Json, cal: &Json) -> Calculo {
     let mut ids = std::collections::HashSet::new();
     let itens = linhas
         .as_array()
@@ -277,19 +306,109 @@ fn fixos(linhas: &Json, calendario: &Json) -> Calculo {
         } else {
             valor(&item["amount"], nome)?
         };
-        total += match item["period"].as_str() {
-            Some("year") => v / inteiro(12),
-            Some("month") => v,
-            Some("week") => v * inteiro(30) / inteiro(7),
-            Some("day") => v * inteiro(30),
-            _ => {
-                return Err(falha(&format!(
-                    "{nome} — Período não reconhecido: use dia de calendário, semana, mês ou ano."
-                )));
-            }
-        };
+        total += converter(v, &item["period"], alvo, cal, nome)?;
     }
     Ok(total)
+}
+/// Cada conversão exige somente as premissas entre os dois períodos.
+fn converter(mut v: Q, de: &Json, para: &Json, cal: &Json, nome: &str) -> Calculo {
+    let erro = |m: &str| falha(&format!("{nome} — {m}"));
+    if cal["kind"] != "budget" {
+        return Err(erro(
+            "A conversão exige calendário orçamentário; competências reais precisam de regra própria.",
+        ));
+    }
+    let periodo = |p: &Json| match p.as_str() {
+        Some("day") => Ok(0),
+        Some("week") => Ok(1),
+        Some("month") => Ok(2),
+        Some("year") => Ok(3),
+        _ => Err(erro(
+            "Período não reconhecido: use dia de calendário, semana, mês ou ano.",
+        )),
+    };
+    let (a, b) = (periodo(de)?, periodo(para)?);
+    let fator = |k: &str| -> Calculo {
+        if cal[k].is_null() {
+            return Err(erro(&format!(
+                "Premissa necessária da convenção orçamentária não informada: {k}."
+            )));
+        }
+        let n = racional(&cal[k]).map_err(|_| erro(LIMITE))?;
+        if n <= inteiro(0) {
+            return Err(erro(&format!(
+                "A premissa necessária da convenção orçamentária deve ser positiva: {k}."
+            )));
+        }
+        Ok(n)
+    };
+    if a == b {
+        return Ok(v);
+    }
+    if a == 3 {
+        v /= fator("monthsPerYear")?;
+    }
+    if a >= 2 && b < 2 {
+        v /= fator("daysPerMonth")?;
+    }
+    if b >= 2 && a < 2 {
+        v *= fator("daysPerMonth")?;
+    }
+    if b == 3 {
+        v *= fator("monthsPerYear")?;
+    }
+    if a == 1 {
+        v /= inteiro(7);
+    }
+    if b == 1 {
+        v *= inteiro(7);
+    }
+    Ok(v)
+}
+
+fn situacao(a: &Json) -> Resultado {
+    let base = crate::grade::estaticos()?;
+    let refs = &base["components_fixed_expense_references"];
+    let chave = &a[0];
+    let referencia = match chave.as_str() {
+        Some("licensing") => Some(&refs["licensingReference"]),
+        Some("ipva") => Some(&refs["ipvaReference"]),
+        _ => None,
+    };
+    let contrato = base["components_contract_expenses"]["contractExpenses"]
+        .as_array()
+        .and_then(|itens| itens.iter().find(|c| &c["category"] == chave));
+    if referencia.is_none() && contrato.is_none() {
+        return Ok(Json::Null);
+    }
+    let Some(linha) = a[1].as_array().and_then(|itens| {
+        itens.iter().find(|item| match referencia {
+            Some(r) => item["referenceId"] == r["id"],
+            None => &item["category"] == chave,
+        })
+    }) else {
+        return Ok(contrato
+            .map(|c| c["hint"].clone())
+            .unwrap_or_else(|| json!("Referência ainda não adotada neste cenário.")));
+    };
+    if linha["archived"] == true {
+        return Ok(json!(
+            "Lançamento excluído do orçamento. Pode ser restaurado."
+        ));
+    }
+    if linha["enabled"] != true {
+        return Ok(json!("Lançamento desativado neste cenário."));
+    }
+    let mut texto = match fixos(&json!([linha]), &a[2]) {
+        Ok(v) => format!("Valor mensal cadastrado · R$ {}", moeda(&v)),
+        Err(e) => e["reason"].as_str().unwrap_or(LIMITE).to_owned(),
+    };
+    if let Some(ano) = referencia.and_then(|r| r["year"].as_str()) {
+        if !a[3].as_str().is_some_and(|s| s.starts_with(ano)) {
+            texto.push_str(&format!(" · Confira o exercício da referência de {ano}."))
+        }
+    }
+    Ok(json!(texto))
 }
 fn veiculo(c: &Json, k: &str) -> Calculo {
     valor(&c[k], "Valor")
@@ -399,7 +518,9 @@ pub(super) fn avaliar(nome: &str, a: &Json) -> Resultado {
             zero_informado()
         }
         "custoEssencial" => estado(essencial(a)),
-        _ => return Err("Operação desconhecida.".into()),
+        "fixedExpenseSubtotal" => estado(subtotal(&a[0], &a[1], &a[2])),
+        "fixedReferenceStatus" => return situacao(a),
+        _ => return criterios::avaliar(nome, a),
     };
     Ok(dado)
 }

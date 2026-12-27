@@ -70,11 +70,11 @@ fn decimal(s: &str, sep: char) -> Option<Q> {
 fn valor(v: &Json, label: &str) -> Calculo {
     let s = v.as_str().unwrap_or_default();
     let erro = |motivo: &str| falha(&format!("{label} — {motivo}"));
-    if s.trim().is_empty() {
+    if aparar(s).is_empty() {
         return Err(erro("Valor ainda não informado."));
     }
-    let x = (s.len() <= 128)
-        .then(|| decimal(s.trim(), ','))
+    let x = (s.encode_utf16().count() <= 128)
+        .then(|| decimal(aparar(s), ','))
         .flatten()
         .ok_or_else(|| erro("Use um número com vírgula decimal, sem separador de milhar."))?;
     if label == "Distância mensal total (km)" && x == inteiro(0) {
@@ -137,36 +137,49 @@ fn previa(a: &Json) -> Option<String> {
     }
     Some(moeda(&(decimal(a[0].as_str()?, ',')? * taxa)))
 }
-/// Recupera a parte descoberta de cada despesa extraordinária da competência.
+const EXTRAS: [(&str, &str); 3] = [
+    ("initial-preparation", "Preparação ou regularização inicial"),
+    ("specific-repairs", "Reparos específicos"),
+    ("occurrences", "Outras ocorrências não recorrentes"),
+];
+
+fn aparar(s: &str) -> &str {
+    s.trim_matches(|c: char| c == '\u{feff}' || c.is_whitespace() && c != '\u{85}')
+}
+/// Os componentes brutos conservam seu estado, inclusive quando a cobertura é inválida.
+fn detalhar(item: &Json, nome: &str) -> (Calculo, Calculo, Calculo) {
+    let bruto = valor(&item["amount"], &format!("{nome} — valor previsto"));
+    let coberto = valor(&item["covered"], &format!("{nome} — valor já coberto"));
+    let liquido = if aparar(item["basis"].as_str().unwrap_or("")).is_empty() {
+        Err(falha(&format!(
+            "{nome} — descreva o orçamento, comprovante ou hipótese do valor."
+        )))
+    } else {
+        match (&bruto, &coberto) {
+            (Err(e), _) | (_, Err(e)) => Err(e.clone()),
+            (Ok(b), Ok(c)) if c > b => Err(falha(&format!(
+                "{nome} — a parte já coberta supera o valor previsto."
+            ))),
+            (Ok(b), Ok(c)) => Ok(b - c),
+        }
+    };
+    (bruto, coberto, liquido)
+}
+fn extraordinarias(outro: &Json, itens: &Json) -> Calculo {
+    let mut total = valor(outro, "Despesas extraordinárias")?;
+    for (chave, nome) in EXTRAS {
+        let item = &itens[chave];
+        if item["enabled"] == true {
+            total += detalhar(item, nome).2?;
+        }
+    }
+    Ok(total)
+}
 fn extra(d: &Json, mes: &str) -> Calculo {
     if d["excludedGroups"]["extraordinary"] == true {
         return Ok(inteiro(0));
     }
-    let mut total = valor(&d["extraordinary"], "Despesas extraordinárias")?;
-    for (chave, nome) in [
-        ("initial-preparation", "Preparação ou regularização inicial"),
-        ("specific-repairs", "Reparos específicos"),
-        ("occurrences", "Outras ocorrências não recorrentes"),
-    ] {
-        let item = &d["extraordinaryByMonth"][mes][chave];
-        if item["enabled"] != true {
-            continue;
-        }
-        if item["basis"].as_str().unwrap_or_default().trim().is_empty() {
-            return Err(falha(&format!(
-                "{nome} — descreva o orçamento, comprovante ou hipótese do valor."
-            )));
-        }
-        let liquido = valor(&item["amount"], &format!("{nome} — valor previsto"))?
-            - valor(&item["covered"], &format!("{nome} — valor já coberto"))?;
-        if liquido < inteiro(0) {
-            return Err(falha(&format!(
-                "{nome} — a parte já coberta supera o valor previsto."
-            )));
-        }
-        total += liquido
-    }
-    Ok(total)
+    extraordinarias(&d["extraordinary"], &d["extraordinaryByMonth"][mes])
 }
 /// Os encargos excluídos não dependem do conteúdo do rascunho.
 fn encargos(d: &Json) -> Calculo {
@@ -564,6 +577,10 @@ pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
             | "encodeMaintenanceDraft"
             | "createMaintenanceDraftRecord"
             | "catalogosEstaticos"
+            | "matchParameterScope"
+            | "extraordinaryBreakdown"
+            | "extraordinaryItemCost"
+            | "monthlyExtraordinaryCost"
     ) {
         return modulos::resolver(nome, a);
     }
