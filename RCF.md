@@ -6,7 +6,7 @@
 
 O [contrato de integração e distribuição do CORE](_RCF/distribuicao.md) delimita o núcleo, o consumidor web em transição, os destinos de cada artefato e o aceite da separação. Prevalece sobre a hospedagem conjunta, sem modificar as regras econômicas. [PENDENTE-CODIGO]
 
-**Finalidade econômica · FT-072.** O empreendedor precisa precificar o serviço antes de começar e reavaliar sua sustentabilidade ao longo da operação. Cada combinação de perfil, jornada e objetivo DEVE produzir as [cinco referências de viabilidade](_RCF/interface-resultados.md#cinco-referências-de-viabilidade) e confrontá-las com a produção e o repasse praticáveis. A competência normaliza a projeção. O fechamento de um período, as medições anteriores e a simulação de uma corrida são meios auxiliares. O motorista decide.
+**Finalidade econômica · FT-072.** O empreendedor precisa precificar o serviço antes de começar e reavaliar sua sustentabilidade ao longo da operação. Cada combinação de perfil, jornada e objetivo DEVE produzir as [cinco referências de viabilidade](_RCF/interface-resultados.md#cinco-referências-de-viabilidade) e confrontá-las com a produção e o repasse praticáveis. A competência normaliza a projeção. O fechamento de um período, as medições anteriores e a simulação de uma corrida são meios auxiliares. O motorista decide. [6c0cb44]
 
 A [criação guiada](_RCF/premissas.md#criação-guiada) especifica as etapas, inferências e condições de conclusão de um novo cálculo e a edição posterior (FT-060).
 
