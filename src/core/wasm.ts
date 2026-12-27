@@ -104,6 +104,14 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       if ((nome === 'inspectPlannerFileHeader' || nome === 'createPlannerFileHeader') && envelope.dados?.header) {
         Object.freeze(envelope.dados.header)
       }
+      if (nome === 'resolveOperationalEthanol') {
+        const congelar = (obj: unknown) => {
+          if (!obj || typeof obj !== 'object') return
+          for (const filho of Object.values(obj)) congelar(filho)
+          Object.freeze(obj)
+        }
+        congelar(envelope.dados)
+      }
       if (nome === 'matchParameterScope') {
         if (envelope.dados.scope) Object.freeze(envelope.dados.scope)
         Object.freeze(envelope.dados)
@@ -159,13 +167,13 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
     calculation_file: grupo('calculation_file', ['maxCalculationFileBytes'], ['newPlannerId','newCalculationDocument','readCalculationFile','writeCalculationFile'], []),
     calculation_inputs: grupo('calculation_inputs', ['createCalculationInputs'], [], []),
     components_contract_expenses: grupo('components_contract_expenses', [], [], ['contractExpenseCategories','contractExpenseSources','contractExpenses']),
-    components_ethanol_preview: grupo('components_ethanol_preview', [], [], ['ethanolFields','ethanolReference','ethanolVehicleName']),
+    components_ethanol_preview: grupo('components_ethanol_preview', [], ['previewEthanol','resolveOperationalEthanol'], ['ethanolFields','ethanolReference','ethanolVehicleName']),
     components_extraordinary_costs: grupo('components_extraordinary_costs', [], ['extraordinaryBreakdown','extraordinaryItemCost','monthlyExtraordinaryCost'], ['extraordinaryCategories','extraordinaryLabels']),
     components_fixed_expense_references: grupo('components_fixed_expense_references', [], [], ['ipvaReference','licensingReference']),
     components_fixed_expenses: grupo('components_fixed_expenses', ['monthlyFixedExpenseSubtotal'], ['fixedExpenseSubtotal'], []),
     components_format_amount: grupo('components_format_amount', [], ['formatAmount'], []),
-    components_fuel_blend_draft: grupo('components_fuel_blend_draft', [], ['editBlendDraft'], ['initialBlendDraft']),
-    components_fuel_comparison_draft: grupo('components_fuel_comparison_draft', [], [], ['emptyFuelPair']),
+    components_fuel_blend_draft: grupo('components_fuel_blend_draft', [], ['editBlendDraft','previewBlend'], ['initialBlendDraft']),
+    components_fuel_comparison_draft: grupo('components_fuel_comparison_draft', [], ['compareFuelDrafts'], ['emptyFuelPair']),
     components_fuel_efficiency_reference: grupo('components_fuel_efficiency_reference', [], [], ['fuelEfficiencyReference']),
     components_fuel_price_reference: grupo('components_fuel_price_reference', [], [], ['fuelPriceReference']),
     components_maintenance_preview: grupo('components_maintenance_preview', [], ['maintenancePreview'], []),

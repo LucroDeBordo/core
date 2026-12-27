@@ -429,6 +429,21 @@ for(const [i,{grupo,operacao,entrada,esperado}] of retornos.entries()){
   vetores.push({operacao,entrada,esperado})
 }
 console.log(retornos.length,'casos de retorno, manutenção, edição de mistura e competência validados.')
+const bytesCombustiveis=readFileSync(new URL('../testes/combustiveis-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesCombustiveis).digest('hex'),'ed6e9e25edd6084f2e34ae6109b78859d92d9fb6f0967b874e879f20edbf9193')
+const combustiveis=JSON.parse(gunzipSync(bytesCombustiveis))
+assert.equal(combustiveis.length,856)
+for(const [i,{grupo,operacao,entrada,esperado}] of combustiveis.entries()){
+  for(const api of [js,motor]){
+    assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+    if(operacao==='resolveOperationalEthanol'){
+      const r=api.modulos[grupo][operacao](entrada)
+      assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.bindings)&&Object.isFrozen(r.costPerKm))
+    }
+  }
+  vetores.push({operacao,entrada,esperado})
+}
+console.log(combustiveis.length,'casos de autonomia, combustível e mistura validados.')
 const bytesModulos=readFileSync(new URL('../testes/modulos-a955a66.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(bytesModulos).digest('hex'),'b48ca6e45a981befcd33a9393c254ed78822e6e22678b26078e1d97ea41b1cb2')
 const auxiliares=JSON.parse(gunzipSync(bytesModulos)).casos

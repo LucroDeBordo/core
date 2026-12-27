@@ -45,7 +45,7 @@ jobs:
           npm ci --no-audit
           npm run build:core
           node scripts/test-core.mjs --corpus
-          sha=9b5245e9dc4fb60dbf7700867133393c5157ab155171ad54ec78db4b1ada494d
+          sha=28956bde6f62f52ca8a101ac23f28aecdf1d5515cf9c79a31fdf222f0dcc2e9c
           echo "$sha  .cache/corpus.json" | sha256sum --check --strict
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -65,7 +65,7 @@ jobs:
             target: x86_64-apple-darwin
             arch: x64
             lib: liblucrodebordo_core.dylib
-          - runner: macos-26
+          - runner: macos-latest
             target: aarch64-apple-darwin
             arch: arm64
             lib: liblucrodebordo_core.dylib

@@ -3,6 +3,9 @@
 use super::*;
 use crate::{arquivo, grade};
 
+#[path = "combustiveis.rs"]
+mod combustiveis;
+
 fn rascunho(d: &Json) -> Json {
     json!({"schemaVersion":1,"profile":d["profile"],"adopted":d["adopted"],"reason":d["reason"],"kilometers":d["kilometers"]})
 }
@@ -56,6 +59,9 @@ pub(super) fn resolver(nome: &str, a: &Json) -> Resultado {
                 d["inputStatus"] = json!("provided");
             }
             d
+        }
+        "previewEthanol" | "resolveOperationalEthanol" | "previewBlend" | "compareFuelDrafts" => {
+            return combustiveis::executar(nome, a);
         }
         "maintenancePreview" => projecao::previa_manutencao(a),
         "editBlendDraft" => {
