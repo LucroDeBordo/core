@@ -78,7 +78,7 @@ impl Decimal {
     }
 }
 
-fn numerico(p: &Json, comprimento: u64, digitos: u64) -> Calculo {
+pub(crate) fn numerico(p: &Json, comprimento: u64, digitos: u64) -> Calculo {
     let input = &p["input"];
     let bruto = &input["value"];
     match input["status"].as_str() {

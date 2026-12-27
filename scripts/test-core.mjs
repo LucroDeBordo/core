@@ -2,6 +2,8 @@
  * Regressão da saída de produção. Uso: node scripts/test-core.mjs [--native caminho-da-biblioteca].
  * Falha sem WASM válido. A opção nativa requer Python 3 para carregar a ABI C.
  */
+import {executarDados} from './referencia-dados.mjs'
+import {registrar} from './prova-abi.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -28,6 +30,11 @@ assert.equal(motor.motor,'wasm')
 await assert.rejects(js.iniciarWasm(new ArrayBuffer(0)))
 await assert.rejects(js.iniciarWasm(new ArrayBuffer(0),true))
 const vetores = []
+const observados=[]
+function observar(api,resultado){
+ if(api===js&&process.argv[2]==='--integral')observados[vetores.length]=JSON.parse(JSON.stringify(resultado))
+ return resultado
+}
 /** Serialização JSON elimina apenas propriedades sem valor, como no transporte da ABI. */
 function resposta(api,nome,entrada) {
   try { return { dados: JSON.parse(JSON.stringify(api[nome](...Array.isArray(entrada)?entrada:[entrada]))) } }
@@ -35,7 +42,7 @@ function resposta(api,nome,entrada) {
 }
 /** Compara valor ou diagnóstico exato, incluindo as ausências previstas. */
 function conferir(operacao,entrada){
-  const esperado=resposta(js,operacao,entrada)
+  const esperado=observar(js,resposta(js,operacao,entrada))
   assert.deepEqual(resposta(motor,operacao,entrada),esperado,JSON.stringify({operacao,entrada}))
   const caso=casos[vetores.length]
   const dados=JSON.parse(JSON.stringify({operacao,entrada,esperado}))
@@ -74,11 +81,20 @@ for(const base of ['dia','periodo','mes','lote'])
 // Conferir a API inteira sem substituir o algoritmo Rust pelo JS nas provas de paridade.
 const ausentes=Object.keys(js).filter(n=>n!=='iniciarWasm'&&typeof motor[n]!==typeof js[n])
 const faltam=[]
+// Objetos com métodos são operações explícitas na ABI por dados.
+const porDados=new Set(['core_modelo.regrasCarro','ui_veiculo.regrasCarro','domain_planner_file_header.fileDateFields'])
+const cobertos=new Set()
 const constantes={}
 let quantidade=0
 for(const [grupo,ref] of Object.entries(js.modulos)){
  for(const [k,v] of Object.entries(ref)){
   const recebido=motor.modulos[grupo]?.[k]
+  if(porDados.has(grupo+'.'+k)){
+   assert.equal(typeof v,'object')
+   assert.equal(typeof recebido,'function')
+   quantidade++
+   continue
+  }
   if(!Object.hasOwn(motor.modulos[grupo]??{},k)||typeof recebido!==typeof v){faltam.push(grupo+'.'+k);continue}
   quantidade++
   if(typeof v!=='function'){
@@ -221,6 +237,7 @@ for(const extra of [{},{opcional:null},{opcional:false},{opcional:0}]){
 }
 for(const op of ['createCalculationInputs','catalogo','defaults'])conferir(op,[])
 assert.equal(motor.maxCalculationFileBytes,js.maxCalculationFileBytes)
+observar(js,{dados:js.maxCalculationFileBytes})
 vetores.push({operacao:'maxCalculationFileBytes',entrada:[],esperado:{dados:js.maxCalculationFileBytes}})
 const personalizada=js.defaults()
 personalizada.hours=[{id:'turno-b',value:8},{id:'turno-a',value:4}]
@@ -267,7 +284,7 @@ assert.equal(veiculos.filter(v=>v.esperado.dados!==null).length,202)
 for(const caso of veiculos){
   const {operacao,entrada,esperado}=caso
   const copia=structuredClone(entrada)
-  assert.deepEqual(js.configurarCarro(...entrada),esperado.dados)
+  assert.deepEqual(observar(js,{dados:js.configurarCarro(...entrada)}).dados,esperado.dados)
   assert.deepEqual(motor.configurarCarro(...entrada),esperado.dados,JSON.stringify(entrada))
   assert.deepEqual(entrada,copia)
   vetores.push({operacao,entrada,esperado})
@@ -285,7 +302,7 @@ for(const [i,{campo,entrada,esperado}] of omissoes.entries()){
   else assert.equal(Object.hasOwn(entrada[0],campo),false)
   const antes=structuredClone(entrada)
   for(const api of [js,motor]){
-    assert.deepEqual(api.configurarCarro(...entrada),esperado.dados,'Omissão '+campo+' '+i)
+    assert.deepEqual(observar(api,{dados:api.configurarCarro(...entrada)}).dados,esperado.dados,'Omissão '+campo+' '+i)
     assert.deepEqual(entrada,antes)
   }
   vetores.push({operacao:'configurarCarro',entrada:entrada.length===1?entrada[0]:entrada,esperado})
@@ -294,7 +311,7 @@ assert.equal(despesas.length,618)
 for(const [i,{operacao,entrada,esperado}] of despesas.entries()){
   for(const api of [js,motor]){
     const args=Array.isArray(entrada)?entrada:[entrada]
-    assert.deepEqual(api.modulos.ui_despesas[operacao](...args),esperado.dados,operacao+' '+i)
+    assert.deepEqual(observar(api,{dados:api.modulos.ui_despesas[operacao](...args)}).dados,esperado.dados,operacao+' '+i)
     if(operacao!=='erroOpcionais')assert.deepEqual(api.modulos.core_modelo[operacao](...args),esperado.dados,operacao+' '+i)
   }
   vetores.push({operacao,entrada,esperado})
@@ -307,7 +324,7 @@ assert.equal(projecoes.sha256,origem)
 assert.equal(projecoes.lista.length,393)
 for(const [i,caso] of projecoes.lista.entries()){
  const {operacao,entrada,esperado}=caso
- for(const api of [js,motor])assert.deepEqual(resposta(api,operacao,entrada),esperado,'Projeção '+i)
+ for(const api of [js,motor])assert.deepEqual(observar(api,resposta(api,operacao,entrada)),esperado,'Projeção '+i)
  vetores.push(caso)
 }
 console.log(projecoes.lista.length,'projeções por jornada validadas com a955a66.')
@@ -318,7 +335,7 @@ assert.equal(arquivos.sha256,origem)
 assert.equal(arquivos.casos.length,300)
 for(const [i,caso] of arquivos.casos.entries()){
  const {operacao,entrada,esperado}=caso
- for(const api of [js,motor])assert.deepEqual(resposta(api,operacao,entrada),esperado,'Arquivo '+i)
+ for(const api of [js,motor])assert.deepEqual(observar(api,resposta(api,operacao,entrada)),esperado,'Arquivo '+i)
  vetores.push({...caso,agora:Date.UTC(2026,11,26)})
 }
 console.log(arquivos.casos.length,'casos de arquivo conferidos, inclusive v1 a v16.')
@@ -334,7 +351,17 @@ for(const [i,{grupo,operacao,entrada,esperado,rotulo,alvo}] of migracoes.entries
  if(operacao==='restaurar'&&!esperado.dados.resultado&&esperado.dados.alteracoes.length)parciais++
  for(const api of [js,motor]){
   const copia=structuredClone(args)
+  const alteracoes=[]
+  if(api===js&&operacao==='restaurar'&&process.argv[2]==='--integral'){
+   const vigiar=(obj,id,indice)=>new Proxy(obj,{set(t,k,v){
+    alteracoes.push(indice===undefined?[k,id]:[k,id,indice])
+    return Reflect.set(t,k,v)
+   }})
+   for(const [id,d] of Object.entries(copia[0].projectionsByContext))copia[0].projectionsByContext[id]=vigiar(d,id)
+   for(const [id,itens] of Object.entries(copia[0].usageExpensesByScenario))itens.forEach((item,i)=>{itens[i]=vigiar(item,id,i)})
+  }
   const dados=api.modulos[grupo][operacao](...copia)
+  observar(api,{dados:operacao==='restaurar'?{resultado:dados,alteracoes}:dados})
   if(operacao==='restaurar'){
    assert.equal(dados,esperado.dados.resultado,chave)
    assert.deepEqual(copia[0],alvo,chave)
@@ -363,6 +390,7 @@ for(const mensagem of textos){
  for(const idioma of ['pt-BR','en','fr'])conferir('diagnostico',[mensagem,idioma])
 }
 console.log(textos.size,'diagnósticos distintos com projeções, arquivos e despesas.')
+observar(js,{dados:constantes})
 vetores.push({operacao:'catalogosEstaticos',entrada:[],esperado:{dados:constantes}})
 const bytesContratos=readFileSync(new URL('../testes/contratos-a955a66.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(bytesContratos).digest('hex'),'0b5ead94a3b8d9de067615b252baeeba53275dd0dfa7544ba19d6dad78b4a9cb')
@@ -379,6 +407,7 @@ for(const {entrada,esperado} of contratos.din){
   }
   assert.equal(compartilhados,motor.modulos.ui_catalogo.INITIAL_EVALUATION_CONTEXTS)
   assert.deepEqual(independente.modulos.core_modelo.contextos,contratos.din[0].esperado.dados.INITIAL_EVALUATION_CONTEXTS)
+  observar(js,{dados:Object.fromEntries(Object.keys(esperado.dados).map(k=>[k,js.modulos.ui_catalogo[k]]))})
   vetores.push({operacao:'catalogosGrade',entrada,esperado})
 }
 js.activate(js.defaults())
@@ -390,7 +419,7 @@ try{
   for(const [i,{operacao,entrada,esperado}] of contratos.casos.entries()){
     const novo=operacao.startsWith('new')
     for(const api of [js,motor])for(const grupo of novo?['calculation_file','ui_arquivo','core_modelo']:['calculation_file']){
-      assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+      assert.deepEqual(observar(api,resposta(api.modulos[grupo],operacao,entrada)),esperado,grupo+'.'+operacao+' '+i)
     }
     vetores.push({operacao:novo?operacao:'calculation_file.'+operacao,entrada:novo?entropia:entrada,esperado})
   }
@@ -402,7 +431,7 @@ const criterios=JSON.parse(gunzipSync(bytesCriterios))
 assert.equal(criterios.length,2615)
 for(const [i,{grupo,operacao,entrada,esperado}] of criterios.entries()){
   for(const api of [js,motor]){
-    assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+    assert.deepEqual(observar(api,resposta(api.modulos[grupo],operacao,entrada)),esperado,grupo+'.'+operacao+' '+i)
     if(operacao==='extraordinaryItemCost')assert.deepEqual(resposta(api.modulos.core_modelo,operacao,entrada),esperado)
     if(operacao==='matchParameterScope'){
       const r=api.modulos[grupo][operacao](...Array.isArray(entrada)?entrada:[entrada])
@@ -421,7 +450,7 @@ for(const [i,{grupo,operacao,entrada,esperado}] of retornos.entries()){
   const args=Array.isArray(entrada)?[...entrada]:[entrada]
   if(grupo==='domain_management')args[0]=new Date(args[0])
   for(const api of [js,motor]){
-    assert.deepEqual(resposta(api.modulos[grupo],operacao,args),esperado,grupo+'.'+operacao+' '+i)
+    assert.deepEqual(observar(api,resposta(api.modulos[grupo],operacao,args)),esperado,grupo+'.'+operacao+' '+i)
     if(operacao==='inspectReturnDrafts'&&esperado.dados.status==='ready'){
       assert.equal(Object.getPrototypeOf(api.modulos[grupo][operacao](...args).drafts),null)
     }
@@ -435,7 +464,7 @@ const combustiveis=JSON.parse(gunzipSync(bytesCombustiveis))
 assert.equal(combustiveis.length,856)
 for(const [i,{grupo,operacao,entrada,esperado}] of combustiveis.entries()){
   for(const api of [js,motor]){
-    assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+    assert.deepEqual(observar(api,resposta(api.modulos[grupo],operacao,entrada)),esperado,grupo+'.'+operacao+' '+i)
     if(operacao==='resolveOperationalEthanol'){
       const r=api.modulos[grupo][operacao](entrada)
       assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.bindings)&&Object.isFrozen(r.costPerKm))
@@ -450,7 +479,7 @@ const fluxos=JSON.parse(gunzipSync(bytesFluxos))
 assert.equal(fluxos.length,956)
 assert.equal(fluxos.filter(t=>t.esperado.erro).length,21)
 for(const [i,{grupo,operacao,entrada,esperado}] of fluxos.entries()){
-  for(const api of [js,motor])assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+  for(const api of [js,motor])assert.deepEqual(observar(api,resposta(api.modulos[grupo],operacao,entrada)),esperado,grupo+'.'+operacao+' '+i)
   vetores.push({operacao,entrada,esperado})
 }
 console.log(fluxos.length,'casos de fluxo, jornada e calendário validados.')
@@ -460,7 +489,7 @@ const parcelas=JSON.parse(gunzipSync(bytesParcelas))
 assert.equal(parcelas.length,1256)
 assert.equal(parcelas.filter(t=>t.esperado.erro).length,0)
 for(const [i,{grupo,operacao,entrada,esperado}] of parcelas.entries()){
-  for(const api of [js,motor])assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+  for(const api of [js,motor])assert.deepEqual(observar(api,resposta(api.modulos[grupo],operacao,entrada)),esperado,grupo+'.'+operacao+' '+i)
   vetores.push({operacao,entrada,esperado})
 }
 console.log(parcelas.length,'casos de inclusão de veículo validados.')
@@ -470,7 +499,7 @@ const metas=JSON.parse(gunzipSync(bytesMetas))
 assert.equal(metas.length,698)
 assert.equal(metas.filter(t=>t.esperado.erro).length,0)
 for(const [i,{grupo,operacao,entrada,esperado}] of metas.entries()){
-  for(const api of [js,motor])assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+  for(const api of [js,motor])assert.deepEqual(observar(api,resposta(api.modulos[grupo],operacao,entrada)),esperado,grupo+'.'+operacao+' '+i)
   vetores.push({operacao,entrada,esperado})
 }
 console.log(metas.length,'casos de objetivo de lucro mensal validados.')
@@ -484,19 +513,42 @@ assert.equal(taxas.filter(t=>t.esperado.erro).length,0)
 for(const [i,{grupo,operacao,entrada,esperado}] of taxas.entries()){
   for(const api of [js,motor]){
     const obtido={dados:api.modulos[grupo][operacao](...structuredClone(entrada))}
-    assert.deepEqual(obtido,esperado,grupo+'.'+operacao+' '+i)
+    assert.deepEqual(observar(api,obtido),esperado,grupo+'.'+operacao+' '+i)
     assert.ok(Object.isFrozen(obtido.dados))
     if(obtido.dados.status==='conditional')assert.ok(Object.isFrozen(obtido.dados.perMonth)&&Object.isFrozen(obtido.dados.perConnectedHour))
   }
   vetores.push({operacao,entrada,esperado})
 }
 console.log(taxas.length,'casos de indicadores por período validados.')
+const bytesOrcamentos=readFileSync(new URL('../testes/orcamentos-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesOrcamentos).digest('hex'),'003c91d2dd2feb8ed844dd98301a09a34044554c028ae6cea828030b487a670f')
+const politicas=JSON.parse(gunzipSync(bytesOrcamentos))
+assert.equal(politicas.length,1196)
+for(const [i,{operacao,entrada,esperado}] of politicas.entries()){
+ for(const api of [js,motor])assert.deepEqual(observar(api,{dados:api[operacao](...structuredClone(entrada))}),esperado,operacao+' orçamento '+i)
+ vetores.push({operacao,entrada,esperado})
+}
+console.log(politicas.length,'casos de precisão, omissões e diagnóstico financeiro.')
+const bytesDados=readFileSync(new URL('../testes/dados-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesDados).digest('hex'),'c170ec3000af9aa6b2109c1416456d0b5cf3051b714d5bb6f26661ee0235c8f1')
+const explicitos=JSON.parse(gunzipSync(bytesDados))
+assert.equal(explicitos.length,2032)
+assert.equal(explicitos.filter(c=>c.esperado.erro).length,280)
+for(const [i,c] of explicitos.entries()){
+ const {grupo,operacao,entrada,esperado}=c
+ for(const api of [js,motor])assert.deepEqual(observar(api,executarDados(api,c,api===js)),esperado,grupo+'.'+operacao+' '+i)
+ cobertos.add(grupo+'.'+operacao)
+ vetores.push({operacao,entrada,esperado})
+}
+assert.equal(cobertos.size,17)
+for(const chave of porDados)assert.ok(cobertos.has(chave))
+console.log(explicitos.length,'casos por dados, incluindo 280 erros históricos.')
 const bytesModulos=readFileSync(new URL('../testes/modulos-a955a66.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(bytesModulos).digest('hex'),'b48ca6e45a981befcd33a9393c254ed78822e6e22678b26078e1d97ea41b1cb2')
 const auxiliares=JSON.parse(gunzipSync(bytesModulos)).casos
 assert.equal(auxiliares.length,258)
 for(const [i,{grupo,operacao,entrada,esperado}] of auxiliares.entries()){
-  for(const api of [js,motor])assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+  for(const api of [js,motor])assert.deepEqual(observar(api,resposta(api.modulos[grupo],operacao,entrada)),esperado,grupo+'.'+operacao+' '+i)
   vetores.push({operacao,entrada,esperado})
 }
 console.log(auxiliares.length,'casos adicionais dos módulos históricos validados.')
@@ -511,17 +563,39 @@ assert.equal(lido.status,'preview')
 assert.deepEqual(JSON.parse(js.writeCalculationFile(lido.inputs,atributos).text),JSON.parse(salvo.text))
 assert.equal(js.readCalculationFile('{').status,'unavailable')
 assert.equal(js.readCalculationFile(' '.repeat(js.maxCalculationFileBytes+1)).status,'unavailable')
-if(process.argv[2]==='--corpus'||process.argv[2]==='--sha'){
+if(process.argv[2]==='--integral'){
+ assert.equal(quantidade,223)
+ const bin=new WebAssembly.Module(wasm)
+ assert.deepEqual(WebAssembly.Module.imports(bin),[])
+ const abi=new WebAssembly.Instance(bin).exports
+ assert.equal(abi.ldb_abi(),1)
+ const decoder=new TextDecoder('utf8',{fatal:true})
+ const resultados=vetores.map(({operacao,entrada,grade,agora})=>{
+  const dados=Buffer.from(JSON.stringify({operacao,entrada,grade,agora}))
+  const p=abi.ldb_entrada(dados.length)
+  assert.ok(p)
+  try{
+   new Uint8Array(abi.memory.buffer,p,dados.length).set(dados)
+   const n=abi.ldb_executar()
+   assert.ok(n>0&&n<=8*1024*1024)
+   return JSON.parse(decoder.decode(new Uint8Array(abi.memory.buffer,abi.ldb_saida(),n)))
+  }finally{abi.ldb_liberar()}
+ })
+ const arquivo=nome=>fileURLToPath(new URL('lucrodebordo-core-'+nome,raiz))
+ registrar('ts-es2024','Node '+process.version,[arquivo('es2024-web.mjs')],vetores,observados)
+ registrar('wasm32-unknown-unknown','Node '+process.version,[arquivo('wasm-es2024-web.mjs'),arquivo('wasm32-web.wasm')],vetores,resultados)
+}else if(process.argv[2]==='--corpus'||process.argv[2]==='--sha'){
   // A CI transporta os mesmos vetores já conferidos por TS e WASM, sem recalcular a referência.
   const dados=JSON.stringify(vetores)
   if(process.argv[2]==='--corpus')writeFileSync(new URL('../.cache/corpus.json',import.meta.url),dados,{flag:'wx'})
   console.log(vetores.length,'casos da ABI, SHA-256',createHash('sha256').update(dados).digest('hex'))
 }else if(process.argv[2]==='--wsl'){
-  const resultado=spawnSync('wsl.exe',['-d','Ubuntu','--exec','python3','-B','scripts/test-native.py','.cache/core-native/lucrodebordo-core-x64-linux.so'],
-    {input:JSON.stringify(vetores),encoding:'utf8',timeout:90000,windowsHide:true})
+  const resultado=spawnSync('wsl.exe',['-d','Ubuntu','--exec','python3','-B','scripts/test-native.py','.cache/core-native/lucrodebordo-core-x64-linux.so','--saida'],
+    {input:JSON.stringify(vetores),encoding:'utf8',timeout:90000,maxBuffer:64*1024*1024,windowsHide:true})
   if(resultado.error)throw resultado.error
   assert.equal(resultado.status,0,resultado.stderr)
-  console.log('Ubuntu',resultado.stdout.trim())
+  registrar('x86_64-unknown-linux-gnu','Ubuntu WSL',['.cache/core-native/lucrodebordo-core-x64-linux.so'],vetores,resultado.stdout)
+  console.log('Ubuntu',vetores.length,'comparações JS/nativo validadas.')
 }else if(process.argv[2]==='--linux-cross'){
   const raizLinux='.cache/linux-cross/sysroot/usr'
   const linhas=vetores.map(({operacao,entrada,grade,agora})=>JSON.stringify({operacao,entrada,grade,agora}))
@@ -534,23 +608,26 @@ if(process.argv[2]==='--corpus'||process.argv[2]==='--sha'){
     const comando=[raizLinux+'/bin/qemu-'+cpu+'-static','-L',raizLinux+'/'+lib,
       '-E','LD_LIBRARY_PATH='+pasta+':'+raizLinux+'/'+lib+'/lib',pasta+'/test-abi']
     const p=spawnSync('wsl.exe',['-d','Ubuntu','--exec',...comando],
-      {input:linhas.join('\n')+'\n',encoding:'utf8',timeout:180000,maxBuffer:32*1024*1024,windowsHide:true})
+      {input:linhas.join('\n')+'\n',encoding:'utf8',timeout:180000,maxBuffer:64*1024*1024,windowsHide:true})
     if(p.error)throw p.error
     assert.equal(p.status,0,alvo+' '+p.stderr)
     const saidas=p.stdout.trim().split(/\r?\n/).map(l=>JSON.parse(l))
     assert.equal(saidas.length,vetores.length)
     saidas.forEach((r,i)=>assert.deepEqual(r,vetores[i].esperado,alvo+' caso '+(i+1)))
+    const arq=cpu==='i386'?'x86':cpu==='arm'?'arm32':'arm64'
+    registrar(alvo,'QEMU user, WSL Ubuntu',[pasta+'/lucrodebordo-core-'+arq+'-linux.so'],vetores,saidas)
     console.log(alvo,saidas.length,'comparações da ABI via QEMU validadas.')
   }
 }else if(process.argv[2]==='--msvc'){
   for(const t of ['i686','x86_64']){
     const teste=fileURLToPath(new URL('../.cache/core-rust/'+t+'-pc-windows-msvc/release/test-abi.exe',import.meta.url))
     const linhas=vetores.map(({operacao,entrada,grade,agora})=>JSON.stringify({operacao,entrada,grade,agora}))
-    const resultado=spawnSync(teste,[],{input:linhas.join('\n')+'\n',encoding:'utf8',timeout:60000,maxBuffer:16*1024*1024,windowsHide:true})
+    const resultado=spawnSync(teste,[],{input:linhas.join('\n')+'\n',encoding:'utf8',timeout:60000,maxBuffer:64*1024*1024,windowsHide:true})
     if(resultado.error)throw resultado.error
     assert.equal(resultado.status,0,resultado.stderr)
     const respostas=resultado.stdout.trim().split(/\r?\n/).map(s=>JSON.parse(s))
     assert.deepEqual(respostas,vetores.map(v=>v.esperado))
+    registrar(t+'-pc-windows-msvc','Windows MSVC '+t,[teste.replace('test-abi.exe','lucrodebordo_core.dll')],vetores,respostas)
     console.log(t,respostas.length,'comparações JS/C MSVC validadas.')
   }
 }else if(process.argv.length>2){

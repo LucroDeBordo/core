@@ -313,3 +313,55 @@ pub(super) fn calcular(a: &Json) -> Json {
     let (dia, hora) = p.trabalho(c, &mes);
     json!({"status":"conditional","currency":"BRL","sourceBasis":BASE,"source":converter(de),"financialAssessment":"not-evaluated","perMonth":mes,"perWeek":converter("week"),"perYear":converter("year"),"perWorkingDay":dia,"perConnectedHour":hora})
 }
+
+/// Aritmética de planejamento. Mantém a precedência de falhas e verifica os produtos antes da redução.
+pub(super) fn operar(l: &Json, op: &str, a: &Json, b: &Json) -> Result<Json, Json> {
+    if a["status"] == "unavailable" {
+        return Err(a.clone());
+    }
+    if b["status"] == "unavailable" {
+        return Err(b.clone());
+    }
+    let (tamanho, digitos) = orcamento(l).map_err(|m| erro("invalid-budget", &m))?;
+    let p = Politica { tamanho, digitos };
+    let produto = matches!(op, "multiply" | "divide");
+    if !produto && !matches!(op, "add" | "subtract") {
+        return Err(erro(
+            "invalid-operation",
+            "Operação inválida: somente multiply e divide são suportadas.",
+        ));
+    }
+    let x = p.carregar(&a["value"], produto)?;
+    let y = p.carregar(&b["value"], produto).map_err(|mut e| {
+        if let Some(t) = e["reason"].as_str() {
+            e["reason"] = json!(t.replace("esquerdo", "direito"))
+        }
+        e
+    })?;
+    let q = if produto {
+        p.produto(&x, &y, op == "divide")?
+    } else {
+        let n = x.numer() * y.denom();
+        let m = y.numer() * x.denom();
+        let d = x.denom() * y.denom();
+        if p.excede(&n) {
+            return Err(limite("produto a.n * b.d"));
+        }
+        if p.excede(&m) {
+            return Err(limite("produto b.n * a.d"));
+        }
+        if p.excede(&d) {
+            return Err(limite("produto a.d * b.d"));
+        }
+        let soma = if op == "add" { n + m } else { n - m };
+        if p.excede(&soma) {
+            return Err(limite("overflow na soma de magnitudes"));
+        }
+        Q::new(soma, d)
+    };
+    Ok(estado(Ok(q)))
+}
+
+pub(super) fn ler_racional(v: &Json, produto: bool, tamanho: u64, digitos: u64) -> Calculo {
+    Politica { tamanho, digitos }.carregar(v, produto)
+}

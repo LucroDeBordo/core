@@ -9,6 +9,9 @@ on:
       - .github/workflows/paridade.yml
       - scripts/test-core.mjs
       - scripts/test-native.py
+      - scripts/referencia-dados.mjs
+      - scripts/prova-abi.mjs
+      - testes/suite.sha256
       - scripts/paridade-android.sh
       - scripts/android/**
       - scripts/casos-android.mjs
@@ -45,7 +48,8 @@ jobs:
           npm ci --no-audit
           npm run build:core
           node scripts/test-core.mjs --corpus
-          sha=f2c7395f6d498450e8093bc9494acaf8544eb21369eabffc0a04e31e553d7b11
+          sha=$(tr -d "[:space:]" < testes/suite.sha256)
+          [[ "$sha" =~ ^[a-f0-9]{64}$ ]]
           echo "$sha  .cache/corpus.json" | sha256sum --check --strict
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -101,8 +105,16 @@ jobs:
           rustc "+stable-$ALVO" -vV
           cargo "+stable-$ALVO" rustc --locked --manifest-path src/core/rust/Cargo.toml --release --lib --crate-type cdylib --target "$ALVO" --target-dir .cache/rust
           lib=".cache/rust/$ALVO/release/$LIB"
-          python -X utf8 -B scripts/test-native.py "$lib" < .cache/corpus.json
+          python -X utf8 -B scripts/test-native.py "$lib" --saida < .cache/corpus.json > .cache/saida.ndjson
+          node scripts/prova-abi.mjs "$ALVO" "$RUNNER_OS-$RUNNER_ARCH" "$lib" .cache/saida.ndjson
           python -c 'import hashlib,sys,pathlib,os; print(os.environ["GITHUB_SHA"],os.environ["ALVO"],os.environ["SUITE"],hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$lib"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: prova-${{ matrix.target }}-${{ github.sha }}
+          path: .cache/provas/${{ github.sha }}/*.json.gz
+          if-no-files-found: error
+          retention-days: 7
 
   android:
     needs: suite
@@ -120,3 +132,9 @@ jobs:
         env:
           SUITE: ${{ needs.suite.outputs.sha }}
         run: bash scripts/paridade-android.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: prova-android-${{ github.sha }}
+          path: .cache/provas/${{ github.sha }}/*.json.gz
+          if-no-files-found: error
+          retention-days: 7

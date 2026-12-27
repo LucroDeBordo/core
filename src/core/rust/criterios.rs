@@ -3,7 +3,7 @@
 use super::*;
 
 #[path = "metas.rs"]
-mod metas;
+pub(crate) mod metas;
 
 fn escopo(a: &Json) -> Json {
     let (s, c) = if a.is_array() {

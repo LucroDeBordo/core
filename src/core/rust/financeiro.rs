@@ -4,8 +4,12 @@ use super::{BigInt, Json, Q, Resultado, inteiro, json, numero};
 
 const LIMITE: &str = "Fora do orçamento nativo.";
 type Calculo = Result<Q, Json>;
+#[path = "dados.rs"]
+mod dados;
 #[path = "fluxos.rs"]
 pub(crate) mod fluxos;
+#[path = "gestao.rs"]
+mod gestao;
 #[path = "modulos.rs"]
 mod modulos;
 #[path = "projecao.rs"]
@@ -253,7 +257,7 @@ fn direto(a: &Json, projecao: bool) -> Result<Json, Json> {
     if let Err(m) = orcamento(&a[1]) {
         return Err(erro("invalid-budget", &m, None));
     }
-    if !v.is_object() {
+    if !v.is_object() && !v.is_array() {
         return Err(if projecao {
             erro(
                 "invalid-input",
@@ -293,8 +297,39 @@ fn direto(a: &Json, projecao: bool) -> Result<Json, Json> {
             ));
         }
     }
-    let ler = |k: &str| -> Calculo {
-        let q = racional(&v[k])?;
+    let diagnostico = |e: Json, key: Option<&str>| {
+        let mut r = erro(
+            "calculation-unavailable",
+            e["reason"].as_str().unwrap_or(LIMITE),
+            key,
+        );
+        r["calculation"] = e;
+        r
+    };
+    let (tamanho, digitos) = orcamento(&a[1]).map_err(|m| erro("invalid-budget", &m, None))?;
+    let custos = [
+        "fixedCosts",
+        "usageCosts",
+        "extraordinaryCosts",
+        "fixedTaxes",
+    ];
+    let mut dados = json!({});
+    let campos = if projecao {
+        vec![
+            "creditedRevenue",
+            "fixedCosts",
+            "usageCosts",
+            "extraordinaryCosts",
+            "fixedTaxes",
+            "titheRate",
+            "revenueTaxRate",
+        ]
+    } else {
+        custos.to_vec()
+    };
+    for k in campos {
+        let q = taxas::ler_racional(&v[k], projecao, tamanho, digitos)
+            .map_err(|e| diagnostico(e, Some(k)))?;
         if q < inteiro(0) {
             return Err(if projecao {
                 erro(
@@ -310,29 +345,41 @@ fn direto(a: &Json, projecao: bool) -> Result<Json, Json> {
                 )
             });
         }
-        Ok(q)
-    };
-    let b = if projecao {
-        ler("creditedRevenue")?
-    } else {
-        inteiro(0)
-    };
-    let custo =
-        ler("fixedCosts")? + ler("usageCosts")? + ler("extraordinaryCosts")? + ler("fixedTaxes")?;
-    if projecao {
-        Ok(financeiro(
-            &v["contextId"],
-            &v["period"],
-            &b,
-            &custo,
-            &ler("titheRate")?,
-            &ler("revenueTaxRate")?,
-            &inteiro(0),
-            &inteiro(0),
-        ))
-    } else {
-        Ok(json!({"status":"ready","value":fr(&custo),"costAdmission":"not-evaluated"}))
+        dados[k] = estado(Ok(q));
     }
+    let op = |k: &str, x: &Json, y: &Json, campo: Option<&str>| {
+        taxas::operar(&a[1], k, x, y).map_err(|e| diagnostico(e, campo))
+    };
+    let mut custo = estado(Ok(inteiro(0)));
+    for k in custos {
+        custo = op("add", &custo, &dados[k], Some(k))?
+    }
+    if !projecao {
+        custo["costAdmission"] = json!("not-evaluated");
+        return Ok(custo);
+    }
+    let rev = &dados["creditedRevenue"];
+    let tit = &dados["titheRate"];
+    let taxa = &dados["revenueTaxRate"];
+    let dizimo = op("multiply", rev, tit, Some("titheRate"))?;
+    let imposto = op("multiply", rev, taxa, Some("revenueTaxRate"))?;
+    let restante = op("subtract", &estado(Ok(inteiro(1))), tit, Some("titheRate"))?;
+    let fator = op("subtract", &restante, taxa, Some("revenueTaxRate"))?;
+    let parcial = op("add", &custo, &dizimo, None)?;
+    let total = op("add", &parcial, &imposto, None)?;
+    let lucro = op("subtract", rev, &total, None)?;
+    let margem = if rev["value"]["numerator"] == "0" {
+        json!({"status":"unavailable","code":"zero-revenue","reason":"Margem indefinida para receita zero.","calculation":null})
+    } else {
+        op("divide", &lucro, rev, None).unwrap_or_else(|mut e| {
+            e.as_object_mut().map(|o| o.remove("field"));
+            e
+        })
+    };
+    Ok(
+        json!({"status":"ready","kind":"projection","contextId":v["contextId"],"period":v["period"],"financialAssessment":"not-evaluated",
+    "value":{"operatingCost":custo["value"],"tithe":dizimo["value"],"receiptTax":imposto["value"],"plannedTotalCost":total["value"],"netProfit":lucro["value"],"remainingRevenueFactor":fator["value"],"margin":margem}}),
+    )
 }
 /// Resolve a meta usando somente os parâmetros da grade correspondente à chamada.
 fn meta(r: &Json, id: &Json, mes: &str) -> Calculo {
@@ -560,6 +607,26 @@ fn compativel(v: &Json) -> bool {
 /// Recebe argumentos posicionais na ordem pública e referências explícitas, sem estado de sessão.
 pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
     // A configuração recebe também texto livre, com seus próprios limites UTF-16.
+    if matches!(
+        nome,
+        "offerPolicyFor"
+            | "regrasCarro"
+            | "planningArithmetic"
+            | "fileDateFields"
+            | "aplicarPacto"
+            | "subtotal"
+            | "read"
+            | "exact"
+            | "decimalRelatorio"
+            | "thresholds"
+            | "combined"
+            | "money"
+            | "evaluate"
+            | "irpf"
+            | "numberOf"
+    ) {
+        return dados::chamar(nome, a);
+    }
     if nome == "calculateBudgetFinancialRates" {
         return Ok(taxas::calcular(a));
     }
@@ -594,6 +661,12 @@ pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
     ) {
         return modulos::resolver(nome, a);
     }
+    if matches!(
+        nome,
+        "calculateFinancialProjection" | "calculateOperatingCost"
+    ) {
+        return Ok(direto(a, nome == "calculateFinancialProjection").unwrap_or_else(|e| e));
+    }
     if !compativel(a) || !compativel(r) {
         return Err(LIMITE.into());
     }
@@ -601,12 +674,6 @@ pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
         "projectMonth" => mes(a, r),
         "projectedKilometerCosts" => quilometro(a),
         "precificar" => precos(a),
-        "calculateFinancialProjection" | "calculateOperatingCost" => {
-            if a[1]["maxDigits"].as_u64().is_some_and(|n| n > 0 && n < 256) {
-                return Err(LIMITE.into());
-            }
-            direto(a, nome == "calculateFinancialProjection")
-        }
         "exibir" => Ok(mostrar(metrica(a).ok())),
         "previaPacto" => Ok(json!(previa(a))),
         "budgetGroupAmount" => Ok(

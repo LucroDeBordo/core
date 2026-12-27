@@ -66,11 +66,11 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
   const leitor = new TextDecoder('utf-8', { fatal: true })
   const escritor = new TextEncoder()
   /** A memória pode crescer na reserva e na execução. Obter cada vista após a chamada Rust. */
-  function invocar(nome: string, args: unknown[]) {
+  function invocar(nome: string, args: unknown[], posicional = false) {
       if (nome === 'currentMonth' && args[0] === undefined) args[0] = new Date()
       // Apenas parâmetros finais ausentes são omitidos no transporte.
       while (args.length && args.at(-1) === undefined) args.pop()
-      const entrada = args.length === 1 ? args[0] : args
+      const entrada = !posicional && args.length === 1 ? args[0] : args
       const bytes = escritor.encode(JSON.stringify({ operacao: nome, entrada, grade, agora: nome === 'readCalculationFile' || nome === 'writeCalculationFile' ? Date.now() : undefined }))
       if (bytes.length > 8 * 1024 * 1024) throw Error('Entrada superior a 8 MiB.')
       let envelope
@@ -104,7 +104,7 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       if ((nome === 'inspectPlannerFileHeader' || nome === 'createPlannerFileHeader') && envelope.dados?.header) {
         Object.freeze(envelope.dados.header)
       }
-      if (nome === 'resolveOperationalEthanol' || nome === 'resolveScheduleForContext' || nome === 'calculateBudgetFinancialRates') {
+      if (nome === 'resolveOperationalEthanol' || nome === 'resolveScheduleForContext' || nome === 'calculateBudgetFinancialRates' || nome === 'calculateFinancialProjection' || nome === 'calculateOperatingCost') {
         const congelar = (obj: unknown) => {
           if (!obj || typeof obj !== 'object') return
           for (const filho of Object.values(obj)) congelar(filho)
@@ -123,7 +123,7 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       return envelope.dados
   }
   function operacao<K extends Operacao>(nome: K): Motor[K] {
-    return ((...args: Parameters<Motor[K]>) => invocar(nome, args)) as Motor[K]
+    return ((...args: Parameters<Motor[K]>) => invocar(nome, args, nome === 'calculateFinancialProjection' || nome === 'calculateOperatingCost')) as Motor[K]
   }
   const maxCalculationFileBytes: number = invocar('maxCalculationFileBytes', [])
   const implementacoes = Object.fromEntries(nativas.map(nome => [nome, operacao(nome)])) as Motor
@@ -155,7 +155,13 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       })
     ]) as Pick<Grupos[G], A | B | C>
   }
+  // Contrato de dados da ABI. Nenhuma função do consumidor entra no módulo.
+  const dados = (nome: string) => (...args: unknown[]): unknown => invocar(nome, args, true)
+  const regrasCarro = dados('regrasCarro')
+  const offerPolicyFor = dados('offerPolicyFor')
   const modulos = {
+    core_limites: { decimalRelatorio: dados('decimalRelatorio'), exact: dados('exact'), read: dados('read'), thresholds: dados('thresholds') },
+    domain_planning_arithmetic: { planningArithmetic: dados('planningArithmetic') },
     components_fixed_reference_status: grupo('components_fixed_reference_status', [], ['fixedReferenceStatus'], []),
     domain_offer_profit_floor: grupo('domain_offer_profit_floor', [], ['checkOfferProfitFloor','describeGreenMargin'], []),
     domain_offer_screening: grupo('domain_offer_screening', [], ['screenOffer','screenOfferWithRatingBand'], []),
@@ -164,7 +170,7 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
     domain_monthly_profit_goal: grupo('domain_monthly_profit_goal', [], ['resolveMonthlyProfitGoal'], []),
     domain_budget_financial_rates: grupo('domain_budget_financial_rates', [], ['calculateBudgetFinancialRates'], []),
     domain_scope_match: grupo('domain_scope_match', [], ['matchParameterScope'], []),
-    components_offer_context: grupo('components_offer_context', [], [], ['offerContexts']),
+    components_offer_context: { ...grupo('components_offer_context', [], [], ['offerContexts']), offerPolicyFor },
     domain_initial_scenarios: grupo('domain_initial_scenarios', [], [], ['INITIAL_COST_REQUIREMENTS','INITIAL_EVALUATION_CONTEXTS','INITIAL_MAINTENANCE_COST_ITEMS','INITIAL_MAINTENANCE_PARAMETERS','INITIAL_MAINTENANCE_REQUIREMENTS','INITIAL_SCENARIOS']),
     calculation_file: grupo('calculation_file', ['maxCalculationFileBytes'], ['newPlannerId','newCalculationDocument','readCalculationFile','writeCalculationFile'], []),
     calculation_inputs: grupo('calculation_inputs', ['createCalculationInputs'], [], []),
@@ -190,20 +196,20 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
     components_simulation_input: grupo('components_simulation_input', [], ['parseSimulationInput'], ['maxSimulationTextLength']),
     components_usage_expense_draft: grupo('components_usage_expense_draft', ['monthlyUsageExpenseSubtotal'], [], ['usageUnitNames']),
     components_usage_expense_references: grupo('components_usage_expense_references', [], [], ['cleaningGuide','pirassunungaToll','usageCategories','usagePresets']),
-    core_modelo: grupo('core_modelo', ['activate','compararTurnos','configurarCarro','contarSemana','custoEssencial','defaults','escalarSemana','estimar','exibir','maxCalculationFileBytes','porDistancia','previaEnergia','previaPacto','projetar','readCalculationFile','reservaMensal','writeCalculationFile'], ['extraordinaryItemCost','erroIndividual','correspondeAoModelo','normalizarCusto','hipoteseAnual','pactoValido','mensal','previaRetorno','label','newPlannerId','newCalculationDocument'], ['comuns','diasPadrao','gIds','hIds','ordemSemana','servicos','cenarios','emptyMonthlyProjection','emptyReturnDraft','extraordinaryLabels','usageUnitNames','contextos']),
+    core_modelo: { ...grupo('core_modelo', ['activate','compararTurnos','configurarCarro','contarSemana','custoEssencial','defaults','escalarSemana','estimar','exibir','maxCalculationFileBytes','porDistancia','previaEnergia','previaPacto','projetar','readCalculationFile','reservaMensal','writeCalculationFile'], ['extraordinaryItemCost','erroIndividual','correspondeAoModelo','normalizarCusto','hipoteseAnual','pactoValido','mensal','previaRetorno','label','newPlannerId','newCalculationDocument'], ['comuns','diasPadrao','gIds','hIds','ordemSemana','servicos','cenarios','emptyMonthlyProjection','emptyReturnDraft','extraordinaryLabels','usageUnitNames','contextos']), regrasCarro },
     domain_defaults: grupo('domain_defaults', [], [], ['INITIAL_CALENDARS','INITIAL_FINANCIAL_OBJECTIVES','INITIAL_FINANCIAL_PARAMETERS','INITIAL_FUEL_CONFIGURATIONS','INITIAL_PROFILE_REFERENCES','INITIAL_TIME_PARAMETERS','INITIAL_VEHICLES','INITIAL_VEHICLE_PARAMETERS','INITIAL_WORK_SCHEDULES','MAINTENANCE_RATE_REFERENCES','MAINTENANCE_REFERENCE_METADATA','DEFAULT_WORKDAYS']),
-    domain_management: grupo('domain_management', [], ['currentMonth','interpretarMinimo'], ['sources']),
+    domain_management: { ...grupo('domain_management', [], ['currentMonth','interpretarMinimo'], ['sources']), combined: dados('combined'), evaluate: dados('evaluate'), irpf: dados('irpf'), money: dados('money'), numberOf: dados('numberOf') },
     domain_offer_card: grupo('domain_offer_card', ['calculateGreenMargin','calculateOfferCard','calculateOfferReturn','calculateReturnLeg'], [], []),
-    domain_planner_file_header: grupo('domain_planner_file_header', [], ['createPlannerFileHeader','inspectPlannerFileHeader'], []),
+    domain_planner_file_header: { ...grupo('domain_planner_file_header', [], ['createPlannerFileHeader','inspectPlannerFileHeader'], []), fileDateFields: dados('fileDateFields') },
     domain_offer_leg_caps: grupo('domain_offer_leg_caps', [], ['checkLegCaps'], ['legCaps']),
     ui_arquivo: grupo('ui_arquivo', ['maxCalculationFileBytes','readCalculationFile','writeCalculationFile'], ['newPlannerId','newCalculationDocument'], []),
-    ui_catalogo: grupo('ui_catalogo', ['activate','defaults'], ['slots','label'], ['DEFAULT_WORKDAYS','INITIAL_CALENDARS','INITIAL_COST_REQUIREMENTS','INITIAL_FUEL_CONFIGURATIONS','INITIAL_MAINTENANCE_COST_ITEMS','INITIAL_MAINTENANCE_PARAMETERS','INITIAL_MAINTENANCE_REQUIREMENTS','INITIAL_PROFILE_REFERENCES','INITIAL_SCENARIOS','INITIAL_VEHICLES','INITIAL_VEHICLE_PARAMETERS','MAINTENANCE_RATE_REFERENCES','MAINTENANCE_REFERENCE_METADATA','gIds','hIds','INITIAL_EVALUATION_CONTEXTS','INITIAL_FINANCIAL_OBJECTIVES','INITIAL_FINANCIAL_PARAMETERS','INITIAL_TIME_PARAMETERS','INITIAL_WORK_SCHEDULES','offerContexts']),
+    ui_catalogo: { ...grupo('ui_catalogo', ['activate','defaults'], ['slots','label'], ['DEFAULT_WORKDAYS','INITIAL_CALENDARS','INITIAL_COST_REQUIREMENTS','INITIAL_FUEL_CONFIGURATIONS','INITIAL_MAINTENANCE_COST_ITEMS','INITIAL_MAINTENANCE_PARAMETERS','INITIAL_MAINTENANCE_REQUIREMENTS','INITIAL_PROFILE_REFERENCES','INITIAL_SCENARIOS','INITIAL_VEHICLES','INITIAL_VEHICLE_PARAMETERS','MAINTENANCE_RATE_REFERENCES','MAINTENANCE_REFERENCE_METADATA','gIds','hIds','INITIAL_EVALUATION_CONTEXTS','INITIAL_FINANCIAL_OBJECTIVES','INITIAL_FINANCIAL_PARAMETERS','INITIAL_TIME_PARAMETERS','INITIAL_WORK_SCHEDULES','offerContexts']), offerPolicyFor },
     ui_despesas: grupo('ui_despesas', [], ['erroIndividual','correspondeAoModelo','normalizarCusto','erroOpcionais'], ['comuns','servicos']),
     ui_jornadas: grupo('ui_jornadas', ['compararTurnos'], [], []),
-    ui_pacto: grupo('ui_pacto', ['contarSemana','porDistancia','previaPacto'], ['valido','separar','restaurar'], ['comSemana','versao']),
+    ui_pacto: { ...grupo('ui_pacto', ['contarSemana','porDistancia','previaPacto'], ['valido','separar','restaurar'], ['comSemana','versao']), subtotal: dados('subtotal'), aplicarPacto: dados('aplicarPacto') },
     ui_premissas: grupo('ui_premissas', ['estimar'], [], []),
     ui_semana: grupo('ui_semana', ['contarSemana','escalarSemana'], ['semanaValida'], ['diasPadrao','ordemSemana']),
-    ui_veiculo: grupo('ui_veiculo', ['configurarCarro','custoEssencial','previaEnergia','reservaMensal'], ['hipoteseAnual','carroValido','incluirVeiculo'], ['limites']),
+    ui_veiculo: { ...grupo('ui_veiculo', ['configurarCarro','custoEssencial','previaEnergia','reservaMensal'], ['hipoteseAnual','carroValido','incluirVeiculo'], ['limites']), regrasCarro },
   }
   return { ...principal, modulos, motor: 'wasm' as const }
 }

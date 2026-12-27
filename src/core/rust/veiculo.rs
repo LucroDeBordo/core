@@ -13,7 +13,7 @@ fn texto(v: &Json) -> Option<&str> {
     v.as_str()
         .filter(|s| !s.trim_matches(espaco).is_empty() && s.encode_utf16().count() <= 32768)
 }
-fn decimal_local(v: &Json) -> Option<Q> {
+pub(super) fn decimal_local(v: &Json) -> Option<Q> {
     let s = v.as_str()?;
     if s.split_once(',').is_some_and(|(_, b)| b.len() > 6) {
         return None;
@@ -156,7 +156,7 @@ pub(super) fn historico(atual: &Q, anterior: Q) -> String {
     s.trim_end_matches('0').trim_end_matches(',').to_owned()
 }
 
-fn referencia(id: &str, perfil: &Json) -> Option<&'static str> {
+pub(super) fn referencia(id: &str, perfil: &Json) -> Option<&'static str> {
     let coluna = match perfil.as_str()? {
         "optimistic" => 0,
         "balanced" => 1,

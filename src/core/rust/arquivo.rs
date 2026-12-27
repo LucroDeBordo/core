@@ -81,12 +81,12 @@ pub fn referencia_mensal(a: &Json, interpretar: bool) -> Documento {
     }
     Ok(json!({"month":mes,"amount":linha["valor"],"checked":agora}))
 }
-fn competencia(m: &str) -> bool {
+pub(crate) fn competencia(m: &str) -> bool {
     static PADRAO: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"^\d{4}-(0[1-9]|1[0-2])$").unwrap());
     PADRAO.is_match(m)
 }
-fn utc(v: &Json) -> Option<UtcDateTime> {
+pub(crate) fn utc(v: &Json) -> Option<UtcDateTime> {
     let s = v.as_str()?;
     static FORMATO: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:[0-5]\d\.\d{3}Z$").unwrap());

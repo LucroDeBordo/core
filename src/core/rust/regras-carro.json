@@ -1,0 +1,72 @@
+{
+  "depreciacaoPadrao": "5",
+  "referencia": "Toyota Yaris XL Sedan 1.5 Flex CVT 2019/2019",
+  "perfis": [
+    {
+      "id": "optimistic",
+      "name": "Otimista"
+    },
+    {
+      "id": "balanced",
+      "name": "Equilibrado"
+    },
+    {
+      "id": "pessimistic",
+      "name": "Pessimista"
+    }
+  ],
+  "licenciamento": {
+    "id": "sp-licenciamento-2026",
+    "label": "Licenciamento anual de veículo em SP",
+    "year": "2026",
+    "amount": "174,08",
+    "period": "year",
+    "source": "https://www.bibliotecajuridica.sp.gov.br/licenciamento-2026-ja-esta-disponivel-em-sp-pagamento-antecipado-evita-pendencias/"
+  },
+  "custosSP": {
+    "ano": "2026",
+    "taxa": "4",
+    "fonte": "https://legislacao.fazenda.sp.gov.br/Paginas/lei13296.aspx",
+    "seguro": "https://www.vivaxcorretora.com/quanto-custa-seguro-motorista-aplicativo",
+    "faixa": [
+      "2800",
+      "8000"
+    ]
+  },
+  "categoriasAtendidas": [
+    "fuel",
+    "insurance",
+    "ipva",
+    "licensing",
+    "oil-service",
+    "tires-alignment"
+  ],
+  "tipos": {
+    "combustao": "Combustão ou flex",
+    "eletrico": "Elétrico",
+    "hibrido": "Híbrido sem recarga",
+    "plugin": "Híbrido com recarga externa"
+  },
+  "fontes": {
+    "etanol": "Etanol",
+    "gasolina": "Gasolina",
+    "diesel": "Diesel",
+    "mistura": "Mistura medida",
+    "gnv": "Gás natural",
+    "energia": "Eletricidade"
+  },
+  "desgaste": {
+    "pneus": "Pneus",
+    "oleo": "Óleo do motor e filtro de óleo",
+    "manutencao": "Serviço de manutenção"
+  },
+  "fixos": {
+    "seguro": "Seguro",
+    "ipva": "IPVA",
+    "licenca": "Licenciamento"
+  },
+  "unidades": {
+    "energia": "kWh",
+    "gnv": "m³"
+  }
+}

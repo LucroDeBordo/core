@@ -2,7 +2,7 @@
 //! Custos e simulações com frações da mesma base usada nas projeções.
 use super::*;
 #[path = "criterios.rs"]
-mod criterios;
+pub(super) mod criterios;
 
 fn dividir(a: Q, b: Q) -> Calculo {
     if b == inteiro(0) {

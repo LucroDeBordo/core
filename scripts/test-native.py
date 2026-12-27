@@ -43,6 +43,9 @@ for vetor in vetores:
         saida = json.loads(c.string_at(lib.ldb_saida(), tamanho))
         if not equivalente(saida, esperado):
             raise ValueError((vetor, esperado, saida))
+        if '--saida' in sys.argv:
+            sys.stdout.buffer.write(c.string_at(lib.ldb_saida(), tamanho) + b'\n')
     finally:
         lib.ldb_liberar()
-print(len(vetores), "comparações JS/nativo validadas.")
+if '--saida' not in sys.argv:
+    print(len(vetores), "comparações JS/nativo validadas.")
