@@ -1,116 +1,18 @@
-name: Lucro de Bordo no Pages
-run-name: Publicação do Lucro de Bordo ${{ inputs.request_id || github.sha }}
+name: Verificação do CDN do CORE
 on:
   workflow_dispatch:
-    inputs:
-      expected_sha:
-        description: Revisão confirmada pelo gatilho local
-        type: string
-        required: false
-      request_id:
-        description: Identificador de acompanhamento
-        type: string
-        required: false
-permissions: {}
-concurrency:
-  group: lucro-de-bordo-pages
-  cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
-  build:
+  verificar:
+    if: github.repository == 'LucroDeBordo/core'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    outputs:
-      artifact: ${{ steps.artifact.outputs.artifact_id }}
-      index_hash: ${{ steps.site.outputs.hash }}
     steps:
-      - name: Obter a revisão exata do repositório público
+      - name: Conferir a revisão e a habilitação da entrega
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/main
-          test -z "$EXPECTED_SHA" || test "$EXPECTED_SHA" = "$GITHUB_SHA"
           git init -q .
-          git fetch --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git fetch --depth=2 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-        env:
-          EXPECTED_SHA: ${{ inputs.expected_sha }}
-      - name: Usar o Node fixado pelo projeto
-        run: |
-          set -euo pipefail
-          version=$(tr -d '[:space:]' < .node-version)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          cd "$RUNNER_TEMP"
-          archive="node-v${version}-linux-x64.tar.xz"
-          curl --retry 2 -fsSLO "https://nodejs.org/dist/v$version/$archive"
-          curl --retry 2 -fsSLo sums "https://nodejs.org/dist/v$version/SHASUMS256.txt"
-          awk -v f="$archive" '$2 == f {print; found=1} END {exit !found}' sums | sha256sum --check --strict
-          tar xf "$archive"
-          echo "$RUNNER_TEMP/node-v${version}-linux-x64/bin" >> "$GITHUB_PATH"
-      - name: Instalar, verificar e construir
-        run: |
-          set -euo pipefail
-          node scripts/verificar-login.mjs
-          npm ci
-          npm run agent:verify
-          npm run app:verify
-      - name: Conferir somente a saída desta compilação
-        id: site
-        run: |
-          set -euo pipefail
-          echo "hash=$(sha256sum dist/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          tar --sort=name --mtime=@0 --owner=0 --group=0 -cf "$RUNNER_TEMP/artifact.tar" -C dist .
-          cd "$RUNNER_TEMP"
-          zip -q -0 -X pages.zip artifact.tar
-      - name: Registrar artefato validado
-        id: artifact
-        uses: ./.github/actions/pages-artifact
-  deploy:
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.url }}
-    steps:
-      - name: Implantar o artefato e conferir a página pública
-        id: publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARTIFACT_ID: ${{ needs.build.outputs.artifact }}
-          INDEX_HASH: ${{ needs.build.outputs.index_hash }}
-        run: |
-          set -euo pipefail
-          base="repos/$GITHUB_REPOSITORY/pages"
-          domain=$(gh api "$base" --jq '.cname')
-          [[ "$domain" == lucrodebordo.jcem.pro ]] || { echo "Confira o domínio personalizado do Pages."; exit 1; }
-          url="https://$domain"
-          curl --proto '=https' --max-time 15 -fsS "$url/" -o /dev/null
-          jwt=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er .value)
-          jq -n --arg id "$ARTIFACT_ID" --arg sha "$GITHUB_SHA" --arg token "$jwt" '{artifact_id:($id|tonumber),pages_build_version:$sha,oidc_token:$token}' |
-            gh api -X POST "$base/deployments" --input - > "$RUNNER_TEMP/deployment.json"
-          id=$(jq -er '.id | tostring' "$RUNNER_TEMP/deployment.json")
-          for i in {1..100}; do
-            state=$(gh api "$base/deployments/$id" --jq .status)
-            case "$state" in
-              succeed) break ;;
-              deployment_failed|deployment_content_failed|deployment_cancelled|deployment_lost)
-                echo "Pages: $state"; exit 1 ;;
-              *) echo "Pages: $state"; sleep 5 ;;
-            esac
-          done
-          test "$state" = succeed
-          for i in {1..12}; do
-            if curl --proto '=https' -fsS --max-time 15 "$url/?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/public.html" &&
-              echo "$INDEX_HASH  $RUNNER_TEMP/public.html" | sha256sum --check --status; then
-              echo "url=$url" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            sleep 5
-          done
-          echo 'A página pública ainda diverge do artefato.'
-          exit 1
+          node scripts/paridade.cjs
