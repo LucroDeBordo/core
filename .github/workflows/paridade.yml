@@ -108,6 +108,14 @@ jobs:
           rustc "+stable-$ALVO" -vV
           cargo "+stable-$ALVO" rustc --locked --manifest-path src/core/rust/Cargo.toml --release --lib --crate-type cdylib --target "$ALVO" --target-dir .cache/rust
           lib=".cache/rust/$ALVO/release/$LIB"
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            # Remover o caminho temporário do linker antes de executar e identificar os bytes.
+            id="@rpath/lucrodebordo-core-${{ matrix.arch }}-macos.dylib"
+            install_name_tool -id "$id" "$lib"
+            codesign --force --sign - "$lib"
+            codesign --verify "$lib"
+            test "$(otool -D "$lib" | tail -1)" = "$id"
+          fi
           python -X utf8 -B scripts/test-native.py "$lib" --saida < .cache/corpus.json > .cache/saida.ndjson
           node scripts/prova-abi.mjs "$ALVO" "$RUNNER_OS-$RUNNER_ARCH" "$lib" .cache/saida.ndjson
           python -c 'import hashlib,sys,pathlib,os; print(os.environ["GITHUB_SHA"],os.environ["ALVO"],os.environ["SUITE"],hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$lib"

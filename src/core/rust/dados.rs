@@ -43,7 +43,23 @@ fn regras(a: &Json) -> Resultado {
     Ok(json!({"presente":true,"valor":valor}))
 }
 
+/// Acesso a propriedades preservando a diferença entre null e posição omitida.
+pub(super) fn propriedade(v: Option<&Json>, campo: &str) -> Result<(), String> {
+    let tipo = match v {
+        None => "undefined",
+        Some(Json::Null) => "null",
+        _ => return Ok(()),
+    };
+    Err(format!(
+        "Cannot read properties of {tipo} (reading '{campo}')"
+    ))
+}
 fn politica(a: &Json) -> Resultado {
+    let chave = match a.get(0) {
+        None => "undefined",
+        Some(v) => v.as_str().unwrap_or("null"),
+    };
+    propriedade(a.get(1), chave)?;
     let id = a[0].as_str().ok_or("Contexto inválido.")?;
     let mut lista = a[1].as_object().ok_or("Políticas inválidas.")?.clone();
     let anterior=lista.get(id).filter(|p|!p.is_null()).cloned().unwrap_or_else(||{
@@ -57,8 +73,9 @@ fn politica(a: &Json) -> Resultado {
     Ok(json!({"policy":anterior,"policies":lista}))
 }
 fn subtotal(a: &Json) -> Resultado {
+    let com_lote = a.get(0) != Some(&Json::Null);
     let mut mapa = serde_json::Map::new();
-    if !a[0].is_null() {
+    if com_lote && a.get(0).is_some() {
         for par in a[0].as_array().ok_or("Lote inválido.")? {
             mapa.insert(
                 par[0].as_str().ok_or("Chave inválida.")?.into(),
@@ -66,18 +83,38 @@ fn subtotal(a: &Json) -> Resultado {
             );
         }
     }
+    if a.get(1).is_none() {
+        let mut lote = if com_lote {
+            json!(mapa.into_iter().collect::<Vec<_>>())
+        } else {
+            Json::Null
+        };
+        if let Some(lista) = lote.as_array_mut() {
+            lista.push(json!([null, null]))
+        }
+        return Ok(json!({"usado":true,"lote":lote}));
+    }
     let chave = a[1].as_str().ok_or("Chave inválida.")?;
     let usado = !mapa.contains_key(chave);
     let valor = mapa.entry(chave).or_insert_with(|| a[2].clone()).clone();
-    let lote = if a[0].is_null() {
+    let lote = if !com_lote {
         Json::Null
     } else {
         json!(mapa.into_iter().collect::<Vec<_>>())
     };
-    Ok(json!({"valor":valor,"usado":usado,"lote":lote}))
+    let mut resposta = json!({"usado":usado,"lote":lote});
+    if !usado || a.get(2).is_some() {
+        resposta["valor"] = valor
+    }
+    Ok(resposta)
 }
 pub(super) fn chamar(nome: &str, a: &Json) -> Resultado {
     match nome {
+        "regrasCarro" if a[0].is_null() => Err("api[x] is not a function".into()),
+        "fileDateFields" if a[0].is_null() => {
+            Err("Cannot read properties of undefined (reading '~run')".into())
+        }
+        "planningArithmetic" if a[1].is_null() => Err("api(...)[y] is not a function".into()),
         "regrasCarro" => regras(a),
         "fileDateFields" => Ok(json!(match a[0].as_str() {
             Some("competence") => a
@@ -88,7 +125,10 @@ pub(super) fn chamar(nome: &str, a: &Json) -> Resultado {
         })),
         "offerPolicyFor" => politica(a),
         "subtotal" => subtotal(a),
-        "aplicarPacto" => Ok(aplicar(a).unwrap_or_else(|e| e)),
+        "aplicarPacto" => {
+            propriedade(a.get(0), "value")?;
+            Ok(aplicar(a).unwrap_or_else(|e| e))
+        }
         "planningArithmetic" => match a[1].as_str() {
             Some("read") => {
                 let p = json!({"input":a[2],"constraints":a[3]});

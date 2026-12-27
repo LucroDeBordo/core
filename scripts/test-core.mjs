@@ -553,6 +553,17 @@ for(const [i,c] of explicitos.entries()){
 assert.equal(cobertos.size,17)
 for(const chave of porDados)assert.ok(cobertos.has(chave))
 console.log(explicitos.length,'casos por dados, incluindo 280 erros históricos.')
+const bytesFronteiras=readFileSync(new URL('../testes/fronteiras-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesFronteiras).digest('hex'),'2a847ca8ac652041fffe5c28bfd99308f559e43b2f0f7a7fe8b105ccabb4ce71')
+const fronteiras=JSON.parse(gunzipSync(bytesFronteiras))
+assert.equal(fronteiras.length,85)
+for(const [i,c] of fronteiras.entries()){
+ const {grupo,operacao,entrada,esperado}=c
+ const direto=['exibir','budgetGroupAmount'].includes(operacao)
+ for(const api of [js,motor])assert.deepEqual(observar(api,executarDados(api,c,api===js&&!direto)),esperado,grupo+'.'+operacao+' '+i)
+ vetores.push({operacao,entrada:operacao==='exibir'?entrada[0]:entrada,esperado})
+}
+console.log(fronteiras.length,'fronteiras de frações calculadas, campos nulos e omitidos.')
 const bytesModulos=readFileSync(new URL('../testes/modulos-a955a66.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(bytesModulos).digest('hex'),'b48ca6e45a981befcd33a9393c254ed78822e6e22678b26078e1d97ea41b1cb2')
 const auxiliares=JSON.parse(gunzipSync(bytesModulos)).casos

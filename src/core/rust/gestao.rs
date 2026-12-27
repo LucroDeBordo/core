@@ -358,7 +358,15 @@ fn avaliar(p: &Json, w: &Json) -> Resultado {
         json!({"before":valor(&antes),"rows":itens,"notes":notas,"ir":valor(&ir),"exposure":valor(&exposicao),"total":valor(&total),"target":valor(&alvo),"gap":valor(&lacuna),"ideal":valor(&ideal),"suggested":valor(&sugestao),"free":valor(&(antes-total))}),
     )
 }
+fn argumento(v: Option<&Json>) -> Valor {
+    match v {
+        None => Err("[DecimalError] Invalid argument: undefined".into()),
+        Some(Json::Null) => Err("[DecimalError] Invalid argument: null".into()),
+        Some(x) => ler(x),
+    }
+}
 fn limites(a: &Json) -> Resultado {
+    dados::propriedade(a.get(2), "gt")?;
     let custo = ler(&a[0])?;
     let meta = ler(&a[1])?;
     let f = ler(&a[2])?;
@@ -380,6 +388,12 @@ fn limites(a: &Json) -> Resultado {
     let km = unidade(&a[3])?;
     let hora = unidade(&a[4])?;
     let viagem = unidade(&a[5])?;
+    if km.is_some() && hora.is_some() {
+        dados::propriedade(a.get(6), "gt")?;
+        if ler(&a[6])? > inteiro(0) {
+            dados::propriedade(a.get(7), "gt")?
+        }
+    }
     let ciclo = match (&km, &hora) {
         (Some(x), Some(y)) if !a[6].is_null() && !a[7].is_null() => {
             let comprimento = ler(&a[6])?;
@@ -401,15 +415,34 @@ fn limites(a: &Json) -> Resultado {
 pub(super) fn executar(nome: &str, a: &Json) -> Resultado {
     let rotulo = |v: &Json| v.as_str().unwrap_or("undefined").to_owned();
     match nome {
-        "money" => Ok(json!(moeda_br(&ler(&a[0])?))),
+        "money" => {
+            if a.get(0) == Some(&Json::Null) {
+                dados::propriedade(a.get(0), "toFixed")?
+            }
+            Ok(json!(moeda_br(&argumento(a.get(0))?)))
+        }
         "numberOf" => Ok(valor(&numero_g(&a[0], &rotulo(&a[1]))?)),
         "combined" => Ok(valor(&combinar(&a[0], &a[1], &a[2], &rotulo(&a[3]))?)),
-        "evaluate" => avaliar(&a[0], &a[1]),
-        "irpf" => Ok(irpf(&ler(&a[0])?, &ler(&a[1])?).0),
-        "decimalRelatorio" => Ok(json!({"precision":280,"valor":texto(&ler(&a[0])?,8192)})),
+        "evaluate" => {
+            dados::propriedade(a.get(0), "revenue")?;
+            avaliar(&a[0], &a[1])
+        }
+        "irpf" => {
+            if a.get(0) == Some(&Json::Null) && a.get(1).is_some() {
+                dados::propriedade(a.get(0), "minus")?
+            }
+            if a.get(1).is_none() {
+                argumento(None)?;
+            }
+            Ok(irpf(&argumento(a.get(0))?, &argumento(a.get(1))?).0)
+        }
+        "decimalRelatorio" => {
+            Ok(json!({"precision":280,"valor":texto(&argumento(a.get(0))?,8192)}))
+        }
         "exact" => {
-            let x = ler(&a[0]["numerator"])?;
-            let y = ler(&a[0]["denominator"])?;
+            dados::propriedade(a.get(0), "numerator")?;
+            let x = argumento(a[0].get("numerator"))?;
+            let y = argumento(a[0].get("denominator"))?;
             if y == inteiro(0) {
                 return Ok(json!(if x == inteiro(0) {
                     "NaN"
@@ -422,9 +455,8 @@ pub(super) fn executar(nome: &str, a: &Json) -> Resultado {
             Ok(json!(texto(&(x / y), 280)))
         }
         "read" => {
-            let t = a[0]
-                .as_str()
-                .ok_or("Cannot read properties of null (reading 'trim')")?;
+            dados::propriedade(a.get(0), "trim")?;
+            let t = a[0].as_str().ok_or("e.trim is not a function")?;
             Ok(json!(if t.encode_utf16().count() <= 128 {
                 decimal(aparar(t), ',')
                     .filter(|x| x > &inteiro(0))

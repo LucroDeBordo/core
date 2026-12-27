@@ -29,7 +29,7 @@ fn falha(m: &str) -> Json {
 fn racional(v: &Json) -> Calculo {
     let ler = |k: &str| {
         v[k].as_str()
-            .filter(|s| s.len() <= 256)
+            .filter(|s| s.len() <= 4096)
             .and_then(|s| s.parse::<BigInt>().ok())
     };
     match (ler("numerator"), ler("denominator")) {
@@ -584,26 +584,6 @@ fn precos(a: &Json) -> Result<Json, Json> {
         "repasse":mostrar(metrica(&km["revenue"]).ok()),"equilibrio":texto(Some(&base)),"meta":texto(alvo.as_ref())});
     Ok(r)
 }
-/// Restringe esta rota ao domínio de precisão testado. A entrada que exceder o limite deve retornar erro explícito.
-fn compativel(v: &Json) -> bool {
-    match v {
-        Json::Object(o) => o.iter().all(|(k, n)| {
-            if k == "numerator" || k == "denominator" {
-                n.as_str().is_some_and(|s| s.len() <= 128)
-            } else {
-                compativel(n)
-            }
-        }),
-        Json::Array(a) => a.iter().all(compativel),
-        Json::String(s) => {
-            s.len() <= 128
-                || !s
-                    .bytes()
-                    .all(|c| c.is_ascii_digit() || matches!(c, b'.' | b',' | b' '))
-        }
-        _ => true,
-    }
-}
 /// Recebe argumentos posicionais na ordem pública e referências explícitas, sem estado de sessão.
 pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
     // A configuração recebe também texto livre, com seus próprios limites UTF-16.
@@ -667,9 +647,7 @@ pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
     ) {
         return Ok(direto(a, nome == "calculateFinancialProjection").unwrap_or_else(|e| e));
     }
-    if !compativel(a) || !compativel(r) {
-        return Err(LIMITE.into());
-    }
+    // O limite do campo digitado pertence ao parser. Não se aplica à fração calculada.
     let saida = match nome {
         "projectMonth" => mes(a, r),
         "projectedKilometerCosts" => quilometro(a),
