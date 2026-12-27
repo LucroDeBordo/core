@@ -4,12 +4,13 @@
 import type * as api from './operacoes'
 /** Operações puras com ABI Rust e argumentos na mesma ordem que a referência. */
 const nativas = [
-  'projectMonth', 'projectedKilometerCosts', 'budgetGroupAmount', 'exibir',
+  'projetar', 'projectMonth', 'projectedKilometerCosts', 'budgetGroupAmount', 'exibir',
   'previaPacto', 'porDistancia', 'precificar', 'calculateFinancialProjection',
   'calculateOperatingCost', 'estimar', 'compararTurnos', 'contarSemana', 'escalarSemana',
   'calculateGreenMargin', 'calculateOfferCard', 'calculateOfferReturn', 'calculateReturnLeg',
   'monthlyReturnExpense', 'monthlyDraftReturnExpense', 'monthlyFixedExpenseSubtotal', 'monthlyUsageExpenseSubtotal',
   'configurarCarro', 'reservaMensal', 'previaEnergia', 'custoEssencial',
+  'readCalculationFile', 'writeCalculationFile',
   'catalogo', 'createCalculationInputs', 'defaults', 'referenciasMensais', 'diagnostico'
 ] as const satisfies readonly (keyof typeof api)[]
 type Operacao = typeof nativas[number]
@@ -66,7 +67,7 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       // Apenas parâmetros finais ausentes são omitidos no transporte.
       while (args.length && args.at(-1) === undefined) args.pop()
       const entrada = args.length === 1 ? args[0] : args
-      const bytes = escritor.encode(JSON.stringify({ operacao: nome, entrada, grade }))
+      const bytes = escritor.encode(JSON.stringify({ operacao: nome, entrada, grade, agora: Date.now() }))
       if (bytes.length > 8 * 1024 * 1024) throw Error('Entrada superior a 8 MiB.')
       let envelope
       try {
@@ -82,6 +83,9 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       }
       if (typeof envelope?.erro === 'string') throw Error(envelope.erro)
       if (!Object.hasOwn(envelope, 'dados')) throw Error('Resposta WASM inválida.')
+      // A ABI JSON não representa o protótipo nulo do mapa histórico de retornos.
+      const mapa = nome === 'readCalculationFile' && envelope.dados?.inputs?.offer?.returnsByContext
+      if (mapa && typeof mapa === 'object') Object.setPrototypeOf(mapa, null)
       return envelope.dados
   }
   function operacao<K extends Operacao>(nome: K): Motor[K] {

@@ -311,7 +311,7 @@ fn reserva(c: &Json) -> Calculo {
     };
     Ok(atual * taxa / inteiro(12))
 }
-fn energia(c: &Json, km: &Json) -> Option<String> {
+pub(super) fn tarifa(c: &Json) -> Option<Q> {
     let positivo = |k: &str| {
         let s = c[k].as_str()?;
         if s.is_empty() || s.len() > 128 || s.split_once(',').is_some_and(|(_, b)| b.len() > 6) {
@@ -336,6 +336,10 @@ fn energia(c: &Json, km: &Json) -> Option<String> {
             combustivel
         }
     };
+    Some(taxa)
+}
+fn energia(c: &Json, km: &Json) -> Option<String> {
+    let taxa = tarifa(c)?;
     let mes = &taxa * valor(km, "Valor").ok()?;
     Some(format!(
         "R$ {}/km · R$ {} no mês",

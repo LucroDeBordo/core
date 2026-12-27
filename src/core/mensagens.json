@@ -262,5 +262,121 @@
   "integridade_dados": [
     "Informe os bytes e o SHA-256 do módulo.",
     "Provide the module bytes and SHA-256 digest."
+  ],
+  "arquivo_invalido": [
+    "Confira versão, jornadas, metas e vínculos do documento. O cálculo atual foi preservado.",
+    "Check the document version, schedules, targets and links. The current calculation was preserved."
+  ],
+  "arquivo_id": [
+    "Confira a identificação, a data e a competência do cálculo.",
+    "Check the calculation ID, export date and reference month."
+  ],
+  "arquivo_versao": [
+    "Tipo, versão ou cabeçalho do arquivo de cálculo incompatível.",
+    "Incompatible calculation file type, version or header."
+  ],
+  "arquivo_estrutura": [
+    "Estrutura, campo ou referência incompatível no cálculo.",
+    "Incompatible structure, field or reference in the calculation."
+  ],
+  "arquivo_campo": [
+    "Estrutura, campo ou referência incompatível no cálculo: {campo}.",
+    "Incompatible structure, field or reference in the calculation: {campo}."
+  ],
+  "rascunho_formato": [
+    "Formato ou versão de rascunho incompatível.",
+    "Incompatible draft format or version."
+  ],
+  "arquivo_contexto": [
+    "A versão informada não comporta projeções mensais por contexto.",
+    "This version does not support monthly projections by context."
+  ],
+  "despesa_id": [
+    "Identificação de despesa repetida no cálculo.",
+    "Duplicate expense ID in this calculation."
+  ],
+  "despesa_categoria": [
+    "Categoria de despesa incompatível ou repetida no cenário.",
+    "Incompatible or duplicate expense category in the scenario."
+  ],
+  "versao_evento": [
+    "O lançamento por ocorrência exige a versão 15.",
+    "Per-event entries require version 15."
+  ],
+  "retorno_tamanho": [
+    "Confira os campos, a modalidade e o tamanho dos dados de retorno.",
+    "Check the return fields, mode and data size."
+  ],
+  "versao_sete": [
+    "As premissas mensais são incompatíveis com a versão 7.",
+    "Monthly assumptions are incompatible with version 7."
+  ],
+  "arquivo_grupos": [
+    "Esta versão do cálculo não comporta a exclusão de grupos por contexto.",
+    "This version does not support excluding groups by context."
+  ],
+  "semana_mes": [
+    "Revise a semana de trabalho para o mês selecionado.",
+    "Review the workweek for the selected month."
+  ],
+  "retorno_grupo": [
+    "Configure o retorno ou exclua o grupo.",
+    "Configure the return trip or exclude the group."
+  ],
+  "parametro_invalido": [
+    "Parâmetro numérico não resolvido; consulte o diagnóstico original.",
+    "Unresolved numeric parameter. Check the original diagnostic."
+  ],
+  "rubrica_desconhecida": [
+    "Rubrica de manutenção desconhecida: {campo}",
+    "Unknown maintenance item: {campo}"
+  ],
+  "perfil_invalido": [
+    "profileId inválido: perfil inicial desconhecido.",
+    "Invalid profileId: unknown initial profile."
+  ],
+  "etanol_dados": [
+    "Confira o preço e a eficiência no painel de etanol.",
+    "Check the price and efficiency in the ethanol panel."
+  ],
+  "etanol_contado": [
+    "Etanol operacional já contabilizado no mês — Valor ainda não informado.",
+    "Operating ethanol already counted this month — No value provided yet."
+  ],
+  "historico_fundamento": [
+    "A adoção da hipótese histórica exige fundamento explícito.",
+    "Adopting the historical assumption requires an explicit reason."
+  ],
+  "etanol_excesso": [
+    "Etanol operacional já contabilizado supera a estimativa mensal. Confira os lançamentos.",
+    "Operating ethanol already counted exceeds the monthly estimate. Check the entries."
+  ],
+  "servico_duplicado": [
+    "Serviço repetido nos opcionais. Revise o lançamento do veículo.",
+    "Service duplicated in optional expenses. Review the vehicle entry."
+  ],
+  "servico_nome": [
+    "Identifique um único serviço, como alinhamento. Cadastre cada despesa separadamente.",
+    "Identify one service, such as wheel alignment. Enter each expense separately."
+  ],
+  "servico_veiculo": [
+    "Confira esta despesa nos campos próprios do veículo.",
+    "Check this expense in the dedicated vehicle fields."
+  ],
+  "servico_pneus": [
+    "Use o campo Pneus para esta despesa.",
+    "Use the Tires field for this expense."
+  ],
+  "servico_separado": [
+    "Separe as despesas. Informe um item e adicione os demais individualmente.",
+    "Separate the expenses. Enter one item and add the others individually."
+  ],
+  "veiculo_dados": [
+    "Confira o veículo, a competência e as fontes de energia.",
+    "Check the vehicle, reference month and energy sources."
+  ],
+  "dados_jornada": [
+    "Informe os dados desta jornada e objetivo.",
+    "Enter the data for this schedule and target."
   ]
 }

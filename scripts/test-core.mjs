@@ -16,7 +16,7 @@ const wasm = readFileSync(new URL('lucrodebordo-core-wasm32-web.wasm',raiz))
 const hash = createHash('sha256').update(wasm).digest('hex')
 const motor = await iniciarWasm(wasm,true,hash)
 assert.equal(Object.hasOwn(motor,'modulos'),false)
-assert.equal(Object.hasOwn(motor,'readCalculationFile'),false)
+assert.equal(typeof motor.readCalculationFile,'function')
 assert.equal(WebAssembly.Module.imports(await WebAssembly.compile(wasm)).length,0)
 const bytesBase=readFileSync(new URL('../testes/paridade-v1.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(bytesBase).digest('hex'),'ecd9630c58ee8bdc321fbf832d769cdbc6babd4543114063b7d94e19dd86a1dd')
@@ -257,10 +257,43 @@ for(const caso of veiculos){
   vetores.push({operacao,entrada,esperado})
 }
 console.log(veiculos.length,'configurações de veículo validadas com a955a66.')
+const cenariosLegados=readFileSync(new URL('../testes/projecoes-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(cenariosLegados).digest('hex'),'1aa2f8bb78edb9d7216f2065f3d0414426f23994b87dbdbc43775e82274c4aee')
+const projecoes=JSON.parse(gunzipSync(cenariosLegados))
+assert.equal(projecoes.sha256,origem)
+assert.equal(projecoes.lista.length,393)
+for(const [i,caso] of projecoes.lista.entries()){
+ const {operacao,entrada,esperado}=caso
+ for(const api of [js,motor])assert.deepEqual(resposta(api,operacao,entrada),esperado,'Projeção '+i)
+ vetores.push(caso)
+}
+console.log(projecoes.lista.length,'projeções por jornada validadas com a955a66.')
+const bytesArquivos=readFileSync(new URL('../testes/arquivos-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesArquivos).digest('hex'),'32aaf629a0e092b0daf82d818f7ebb7458bb973df51e3dba023e46c972b23969')
+const arquivos=JSON.parse(gunzipSync(bytesArquivos))
+assert.equal(arquivos.sha256,origem)
+assert.equal(arquivos.casos.length,300)
+for(const [i,caso] of arquivos.casos.entries()){
+ const {operacao,entrada,esperado}=caso
+ for(const api of [js,motor])assert.deepEqual(resposta(api,operacao,entrada),esperado,'Arquivo '+i)
+ vetores.push({...caso,agora:Date.UTC(2026,11,26)})
+}
+console.log(arquivos.casos.length,'casos de arquivo conferidos, inclusive v1 a v16.')
+const novosTextos=new Set(textos)
+for(const caso of [...projecoes.lista,...arquivos.casos])coletar(caso.esperado)
+textos.delete('')
+for(const mensagem of textos){
+ if(novosTextos.has(mensagem))continue
+ assert.notEqual(js.diagnostico(mensagem,'en').codigo,'original',mensagem)
+ for(const idioma of ['pt-BR','en','fr'])conferir('diagnostico',[mensagem,idioma])
+}
+console.log(textos.size,'diagnósticos distintos com projeções e arquivos.')
 const atributos={calculationId:'00000000-0000-4000-8000-000000000001',competence:'2026-12',exportedAt:'2026-12-01T00:00:00.000Z'}
 const entrada={...js.createCalculationInputs(),grid:js.defaults()}
 const salvo=js.writeCalculationFile(entrada,atributos)
 assert.equal(salvo.status,'ready')
+assert.deepEqual(motor.writeCalculationFile(entrada,atributos),salvo)
+assert.deepEqual(motor.readCalculationFile(salvo.text),js.readCalculationFile(salvo.text))
 const lido=js.readCalculationFile(salvo.text)
 assert.equal(lido.status,'preview')
 assert.deepEqual(JSON.parse(js.writeCalculationFile(lido.inputs,atributos).text),JSON.parse(salvo.text))
@@ -274,7 +307,7 @@ if(process.argv[2]==='--wsl'){
   console.log('Ubuntu',resultado.stdout.trim())
 }else if(process.argv[2]==='--linux-cross'){
   const raizLinux='.cache/linux-cross/sysroot/usr'
-  const linhas=vetores.map(({operacao,entrada,grade})=>JSON.stringify({operacao,entrada,grade}))
+  const linhas=vetores.map(({operacao,entrada,grade,agora})=>JSON.stringify({operacao,entrada,grade,agora}))
   for(const [alvo,cpu,lib] of [
     ['armv7-unknown-linux-gnueabihf','arm','arm-linux-gnueabihf'],
     ['aarch64-unknown-linux-gnu','aarch64','aarch64-linux-gnu'],
@@ -295,7 +328,7 @@ if(process.argv[2]==='--wsl'){
 }else if(process.argv[2]==='--msvc'){
   for(const t of ['i686','x86_64']){
     const teste=fileURLToPath(new URL('../.cache/core-rust/'+t+'-pc-windows-msvc/release/test-abi.exe',import.meta.url))
-    const linhas=vetores.map(({operacao,entrada,grade})=>JSON.stringify({operacao,entrada,grade}))
+    const linhas=vetores.map(({operacao,entrada,grade,agora})=>JSON.stringify({operacao,entrada,grade,agora}))
     const resultado=spawnSync(teste,[],{input:linhas.join('\n')+'\n',encoding:'utf8',timeout:60000,maxBuffer:16*1024*1024,windowsHide:true})
     if(resultado.error)throw resultado.error
     assert.equal(resultado.status,0,resultado.stderr)

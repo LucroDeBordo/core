@@ -1,0 +1,188 @@
+{
+  "dados": {
+    "projectionsByContext": "#projecoes:projecao",
+    "dashboardScenarioId": "cenario_opcional",
+    "fixedExpensesByScenario": "#cenario:fixas",
+    "usageExpensesByScenario": "#cenario:usos",
+    "maintenance": "manutencao",
+    "fuel": "combustivel",
+    "offer": "oferta"
+  },
+  "fixas": [
+    "fixa"
+  ],
+  "usos": [
+    "uso"
+  ],
+  "fixa": {
+    "id": "uuid",
+    "name": "texto",
+    "amount": "numero",
+    "period": "day|week|month|year",
+    "enabled": "logico",
+    "archived": "logico",
+    "percentage?": "percentual",
+    "category?": "financing|insurance|rotapro-subscription|incremental-phone|recurring-cleaning",
+    "referenceId?": "sp-licenciamento-2026|sp-ipva-yaris-xl-sedan-2019-2026"
+  },
+  "percentual": {
+    "enabled": "logico",
+    "baseName": "texto",
+    "baseAmount": "numero",
+    "rate": "numero"
+  },
+  "uso": {
+    "id": "uuid",
+    "name": "texto",
+    "enabled": "logico",
+    "archived": "logico",
+    "unit": "unidade",
+    "referenceId?": "=sp330-pirassununga-passeio-2026-07",
+    "category?": "parking|trip-cleaning|event-tax|time-day-costs|additional-usage",
+    "valuesByUnit": "#unidade:valor"
+  },
+  "valor": {
+    "rate": "numero",
+    "quantity": "numero"
+  },
+  "manutencao": {
+    "profile": "string",
+    "adopted": "logico",
+    "reason": "texto",
+    "kilometers": "texto"
+  },
+  "combustivel": {
+    "ethanol": "etanol",
+    "cycle": "|urban|highway|mixed",
+    "trialsByCycle": "#urban|highway|mixed:teste",
+    "blendsByCycle": "#urban|highway|mixed:mistura"
+  },
+  "etanol": {
+    "price": "numero",
+    "efficiency": "numero",
+    "usableLitres": "numero"
+  },
+  "teste": {
+    "ethanol": "medicao",
+    "gasoline": "medicao"
+  },
+  "medicao": {
+    "price": "numero",
+    "efficiency": "numero"
+  },
+  "mistura": {
+    "percent": "numero",
+    "efficiency": "numero",
+    "volume": "numero"
+  },
+  "oferta": {
+    "contextId": "contexto",
+    "card": "cartao",
+    "rating": "numero",
+    "destination": "texto",
+    "territoriesByContext": "#contexto:unchecked|inside|outside",
+    "policiesByContext": "#contexto:politica",
+    "returnsByContext": "bruto",
+    "flowByContext": "#contexto:fluxo"
+  },
+  "cartao": {
+    "driverPayout": "numero",
+    "rotaProCostPerKm": "numero",
+    "pickupKm": "numero",
+    "pickupMinutes": "numero",
+    "tripKm": "numero",
+    "tripMinutes": "numero"
+  },
+  "politica": {
+    "bounds": "limites",
+    "ratingBounds": "faixa",
+    "profitFloor": "numero",
+    "caps": "tetos",
+    "disabledCaps": "desativados"
+  },
+  "limites": {
+    "payoutPerKm": "faixa",
+    "payoutPerHour": "faixa"
+  },
+  "faixa": {
+    "badBelow": "numero",
+    "goodFrom": "numero"
+  },
+  "tetos": {
+    "pickupKm": "numero",
+    "pickupMinutes": "numero",
+    "tripKm": "numero",
+    "tripMinutes": "numero"
+  },
+  "desativados": {
+    "pickupKm": "logico",
+    "pickupMinutes": "logico",
+    "tripKm": "logico",
+    "tripMinutes": "logico"
+  },
+  "fluxo": {
+    "offers": "numero",
+    "rating": "numero",
+    "zone": "numero",
+    "green": "numero",
+    "occupancy": "numero",
+    "pickup": "numero",
+    "trip": "numero",
+    "reposition": "numero",
+    "other": "numero",
+    "monthlyLostDays": "numero",
+    "zoneBasis": "conditional|marginal",
+    "greenBasis": "conditional|marginal",
+    "zoneAssumption": "texto",
+    "greenAssumption": "texto",
+    "averageDriverPayout": "numero"
+  },
+  "retorno": {
+    "basis": "distance|time",
+    "distanceKm": "numero",
+    "durationMinutes": "numero",
+    "variableCostPerKm": "numero",
+    "timeRatePerHour": "numero",
+    "minimumCost": "numero",
+    "maximumCost": "numero",
+    "alreadyCountedCost": "numero",
+    "monthlyEquivalentReturns": "numero"
+  },
+  "projecao": {
+    "revenue": "numero",
+    "assumption": "texto",
+    "extraordinary": "numero",
+    "fixedTaxes": "numero",
+    "titheEnabled": "logico",
+    "taxMode": "|off|on",
+    "taxPercent": "numero",
+    "totalDistanceKm": "numero",
+    "excludedGroups?": "#fixed|usage|returns|extraordinary|fixedTaxes:logico",
+    "extraordinaryByMonth?": "#competencia:itens",
+    "sources?": "fontes"
+  },
+  "itens": "#initial-preparation|specific-repairs|occurrences:evento",
+  "evento": {
+    "enabled": "logico",
+    "amount": "numero",
+    "covered": "numero",
+    "basis": "texto"
+  },
+  "fontes": {
+    "ethanol?": "fonte",
+    "maintenance?": "reserva"
+  },
+  "fonte": {
+    "enabled": "logico",
+    "counted": "numero"
+  },
+  "reserva": {
+    "enabled": "logico",
+    "counted": "numero",
+    "items?": "#oil-service|tires-alignment|brakes-fluids|suspension-steering|cvt-preventive|battery-consumables|routine-repairs:rubrica"
+  },
+  "rubrica": {
+    "enabled": "logico",
+    "rate?": "numero"
+  }
+}

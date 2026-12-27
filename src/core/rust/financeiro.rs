@@ -4,10 +4,12 @@ use super::{BigInt, Json, Q, Resultado, inteiro, json, numero};
 
 const LIMITE: &str = "Fora do orçamento nativo.";
 type Calculo = Result<Q, Json>;
+#[path = "projecao.rs"]
+pub(super) mod projecao;
 #[path = "simulacao.rs"]
 mod simulacao;
 #[path = "veiculo.rs"]
-mod veiculo;
+pub(super) mod veiculo;
 
 /// Conserva a distinção entre indisponibilidade e valor explicitamente zero.
 fn falha(m: &str) -> Json {
@@ -83,11 +85,15 @@ fn valor(v: &Json, label: &str) -> Calculo {
 }
 /// Arredonda só a apresentação em centavos e agrupa a parte inteira em pt-BR.
 fn moeda(q: &Q) -> String {
+    formatar(q, 2)
+}
+fn formatar(q: &Q, casas: usize) -> String {
     let negativo = q < &inteiro(0);
     let abs = if negativo { -q } else { q.clone() };
-    let centavos = (abs * inteiro(100) + Q::new(1.into(), 2.into())).to_integer();
-    let s = format!("{centavos:03}");
-    let (a, b) = s.split_at(s.len() - 2);
+    let centavos =
+        (abs * inteiro(10_i64.pow(casas as u32)) + Q::new(1.into(), 2.into())).to_integer();
+    let s = format!("{centavos:0width$}", width = casas + 1);
+    let (a, b) = s.split_at(s.len() - casas);
     let mut texto = if negativo {
         "-".to_string()
     } else {
@@ -102,7 +108,7 @@ fn moeda(q: &Q) -> String {
     format!("{texto},{b}")
 }
 /// Valida a oferta e separa parcela fixa de parcela proporcional sem dupla incidência.
-fn pacto(v: &Json) -> Option<(Q, Q)> {
+pub(super) fn pacto(v: &Json) -> Option<(Q, Q)> {
     if v.as_object()?.len() != 2 {
         return None;
     }

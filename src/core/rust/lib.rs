@@ -4,9 +4,10 @@ use num_bigint::BigInt;
 use num_rational::BigRational as Q;
 use serde_json::{Value as Json, json};
 use std::cell::RefCell;
+mod arquivo;
 mod estimativa;
-mod grade;
 mod financeiro;
+mod grade;
 pub use estimativa::estimar;
 
 type Resultado = Result<Json, String>;
@@ -273,9 +274,17 @@ pub extern "C" fn ldb_executar() -> usize {
                 Some("maxCalculationFileBytes") => Ok(json!(LIMITE)),
                 Some("catalogo") => grade::catalogo(v.get("grade")),
                 Some("createCalculationInputs") => Ok(grade::entradas()),
+                Some(op @ ("readCalculationFile" | "writeCalculationFile")) => {
+                    Ok(arquivo::executar(
+                        op == "writeCalculationFile",
+                        &v["entrada"],
+                        v["agora"].as_i64(),
+                    ))
+                }
                 Some("defaults") => Ok(grade::padrao()),
                 Some("diagnostico") => grade::diagnostico(&v["entrada"]),
                 Some("referenciasMensais") => grade::referencias(&v["entrada"], v.get("grade")),
+                Some("projetar") => financeiro::projecao::projetar(&v["entrada"], v.get("grade")),
                 Some("projectMonth") => grade::referencias(&v["entrada"][0], v.get("grade"))
                     .and_then(|r| financeiro::executar("projectMonth", &v["entrada"], &r)),
                 Some("estimar") => estimar(&v["entrada"]),

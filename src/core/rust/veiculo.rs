@@ -25,7 +25,7 @@ fn positivo(v: &Json) -> Option<Q> {
 }
 
 /// Um serviço só pode ser persistido se o nome identificar uma única despesa.
-fn servico_valido(nome: &str, eletrico: bool) -> bool {
+fn erro_servico(nome: &str, eletrico: bool) -> Option<&'static str> {
     static GENERICO: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"^(?:(?:demais|outras?|reserva(?: de| para)?) )?(?:manutencoes|manutencao|despesas?|custos?|servicos?|reparos?)(?: em geral| geral| do veiculo| preventiva| corretiva)?$|^(?:outros?|diversos?|reserva)$").unwrap()
     });
@@ -38,36 +38,78 @@ fn servico_valido(nome: &str, eletrico: bool) -> bool {
     static PNEU: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bpneus?\b").unwrap());
     static FILTRO: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"filtro (?:de |do )?(?:oleo|ar do motor)").unwrap());
-    let n = nome
-        .nfd()
-        .filter(|c| !('\u{300}'..='\u{36f}').contains(c))
-        .collect::<String>()
-        .to_lowercase();
-    let n = n
-        .split(espaco)
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ");
-    if n.is_empty()
-        || GENERICO.is_match(&n)
-        || PROPRIO.is_match(&n)
-        || eletrico && FILTRO.is_match(&n)
+    let n = normalizar(nome);
+    if n.is_empty() || GENERICO.is_match(&n) {
+        return Some(
+            "Identifique um único serviço, como alinhamento. Cadastre cada despesa separadamente.",
+        );
+    }
+    if PROPRIO.is_match(&n) {
+        return Some(if n.contains("oleo") {
+            if eletrico {
+                "Óleo do motor e filtro não se aplicam a este veículo."
+            } else {
+                "Use o campo Óleo do motor e filtro de óleo para a troca conjunta."
+            }
+        } else {
+            "Confira esta despesa nos campos próprios do veículo."
+        });
+    }
+    if n.split(" e ")
+        .flat_map(|s| s.split(['+', ',', ';', '&', '/']))
+        .filter(|s| DESPESA.is_match(s))
+        .take(2)
+        .count()
+        > 1
     {
-        return false;
+        return Some("Separe as despesas. Informe um item e adicione os demais individualmente.");
     }
     if PNEU.is_match(&n)
         && !["rodizio", "reparo", "conserto", "montagem", "calibragem"]
             .iter()
             .any(|s| n.contains(s))
     {
-        return false;
+        return Some("Use o campo Pneus para esta despesa.");
     }
-    n.split(" e ")
-        .flat_map(|s| s.split(['+', ',', ';', '&', '/']))
-        .filter(|s| DESPESA.is_match(s))
-        .take(2)
-        .count()
-        < 2
+    if eletrico && FILTRO.is_match(&n) {
+        return Some("Confira a aplicação deste filtro ao veículo elétrico.");
+    }
+    None
+}
+fn normalizar(nome: &str) -> String {
+    let s = nome
+        .nfd()
+        .filter(|c| !('\u{300}'..='\u{36f}').contains(c))
+        .collect::<String>()
+        .to_lowercase();
+    s.split(espaco)
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+pub(super) fn erro_opcionais<'a>(
+    c: &Json,
+    linhas: impl Iterator<Item = &'a Json>,
+) -> Option<&'static str> {
+    static SUFIXO: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r" · (Quinzenal|Bimestral|Trimestral|Semestral) R\$ \d+(?:,\d+)?$").unwrap()
+    });
+    let servico = normalizar(c["manutencaoNome"].as_str()?);
+    for linha in linhas {
+        let nome = linha["name"].as_str().unwrap_or("");
+        if linha["enabled"] != true || nome.trim_matches(espaco).is_empty() {
+            continue;
+        }
+        let nome = nome.strip_suffix(" · Recorrente").unwrap_or(nome);
+        let nome = SUFIXO.replace(nome, "");
+        if let Some(m) = erro_servico(&nome, c["tipo"] == "eletrico") {
+            return Some(m);
+        }
+        if normalizar(&nome) == servico {
+            return Some("Serviço repetido nos opcionais. Revise o lançamento do veículo.");
+        }
+    }
+    None
 }
 
 fn historico(atual: &Q, anterior: Q) -> String {
@@ -102,7 +144,7 @@ fn padrao(s: &str, pos: usize, tamanho: usize) -> bool {
         })
 }
 
-pub(super) fn configurar(c: &Json, mes: &Json) -> Option<Json> {
+pub(crate) fn configurar(c: &Json, mes: &Json) -> Option<Json> {
     let mes = mes.as_str()?;
     if !padrao(mes, 4, 7) || !(1..=12).contains(&mes[5..].parse::<u8>().ok()?) {
         return None;
@@ -188,7 +230,7 @@ pub(super) fn configurar(c: &Json, mes: &Json) -> Option<Json> {
         v["coberturaServico"] = c["coberturaServico"].clone()
     } else if let Some(nome) = c.get("manutencaoNome") {
         let nome = texto(nome)?.trim_matches(espaco);
-        if !servico_valido(nome, eletrico) {
+        if erro_servico(nome, eletrico).is_some() {
             return None;
         }
         v["manutencaoNome"] = json!(nome);
