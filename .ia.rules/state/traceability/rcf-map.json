@@ -207,6 +207,21 @@
     },
     {
       "artifacts": [
+        ".ia.rules/hooks/release.js",
+        "src/core/rust/lib.rs",
+        "src/core/wasm.ts"
+      ],
+      "commit": "",
+      "ft": "FT-084",
+      "id": "3c65d83a643fefcec2140bad",
+      "line": 13,
+      "rcf": "_RCF/distribuicao.md",
+      "sentenceSha256": "e3ea73c8310ccf84cccecce824840d9dc20e06f6e5900cf1b367fd4d2d542991",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "scripts/build-rust.mjs",
         "src/core/index.ts",
         "src/core/rust/lib.rs",
@@ -223,6 +238,36 @@
     },
     {
       "artifacts": [
+        ".ia.rules/hooks/release.js",
+        "src/core/rust/lib.rs",
+        "src/core/wasm.ts"
+      ],
+      "commit": "",
+      "ft": "FT-084",
+      "id": "7037167f28770f423ec7cbcb",
+      "line": 15,
+      "rcf": "_RCF/distribuicao.md",
+      "sentenceSha256": "4ebfbbcf2e2b41c6d9a0db3fb9a5ff71254287d071e4439aa846b2f899837c53",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        ".ia.rules/hooks/release.js",
+        "src/core/rust/lib.rs",
+        "src/core/wasm.ts"
+      ],
+      "commit": "",
+      "ft": "FT-084",
+      "id": "5514d197787e46fc7b2e10f2",
+      "line": 17,
+      "rcf": "_RCF/distribuicao.md",
+      "sentenceSha256": "2fe47a0cb6e24996663e2cfe9ee68b4aa4e8e9a6648b10851361f86f4dcc81ce",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "scripts/build-rust.mjs",
         "src/core/index.ts",
         "src/core/rust/lib.rs",
@@ -234,6 +279,21 @@
       "line": 19,
       "rcf": "_RCF/distribuicao.md",
       "sentenceSha256": "59ad9ff00d6f5bdb24c25d1a3cc1731ffc301176a912fa8b47960f364f1ea81a",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        ".ia.rules/hooks/release.js",
+        "src/core/rust/lib.rs",
+        "src/core/wasm.ts"
+      ],
+      "commit": "",
+      "ft": "FT-084",
+      "id": "08b6bba71123015ed909eb6b",
+      "line": 19,
+      "rcf": "_RCF/distribuicao.md",
+      "sentenceSha256": "1ce5edf8803c5053c08e6de67d6dcdacf8f7b91302ccb4e1565e00866876ed6c",
       "state": "pending",
       "syncCommit": ""
     },
@@ -278,6 +338,21 @@
       "line": 37,
       "rcf": "_RCF/distribuicao.md",
       "sentenceSha256": "fb4d535ff8b7faeb32f6a82cc7d1bb7c9dbc4f056f056337bffa32ce7ffb5cdf",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        ".ia.rules/hooks/release.js",
+        "src/core/rust/lib.rs",
+        "src/core/wasm.ts"
+      ],
+      "commit": "",
+      "ft": "FT-084",
+      "id": "4f4a96ea8abbf2bfacda3076",
+      "line": 45,
+      "rcf": "_RCF/distribuicao.md",
+      "sentenceSha256": "fca784bc98f63ee9afb1857cd63c702b150abc9e51d93d4d37f289927fb0f4ae",
       "state": "pending",
       "syncCommit": ""
     },
@@ -1926,6 +2001,19 @@
       "line": 3,
       "rcf": "RCF.md",
       "sentenceSha256": "e33d8373220fab8708fcb62ff29c673a8e74e517e0a38d8d9de90884a352f1fe",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/core/rust/lib.rs"
+      ],
+      "commit": "",
+      "ft": "FT-084",
+      "id": "951d7749a17ee16259040afe",
+      "line": 3,
+      "rcf": "RCF.md",
+      "sentenceSha256": "3dec2ed8e8671c0268252488a892a0a7aabf752e0633a8f91ffbb2434d69f09b",
       "state": "pending",
       "syncCommit": ""
     },

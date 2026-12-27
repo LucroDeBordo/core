@@ -1,6 +1,6 @@
-# RCF.md — Lucro de Bordo · contrato funcional e técnico web
+# Lucro de Bordo · CORE
 
-**Natureza:** especificação normativa para um **novo aplicativo web estático, integralmente client-side**, em pt-BR; contexto operacional inicial: **Pirassununga/SP, 2026**. **DEVE/NÃO DEVE** são vinculantes; **PODE** é facultativo; **HIPÓTESE**, **SUGESTÃO** e **PENDÊNCIA** não autorizam execução como fatos. Este documento é autossuficiente: nenhum arquivo histórico, plataforma de cálculo ou sistema externo é requisito de execução. **Não implementar nem presumir a existência de repositório, cadastro, integração ou infraestrutura ainda não inspecionados.** [PENDENTE-CODIGO]
+Este contrato rege exclusivamente o motor de cálculo e a distribuição de suas interfaces. A [autonomia Rust](_RCF/distribuicao.md) é obrigatória para o produto integral, WASM e cada alvo nativo. O [contrato web](https://github.com/LucroDeBordo/lucrodebordo/blob/dev/RCF.md) rege exclusivamente o consumidor. As referências históricas à UI delimitam o contexto das entradas e saídas e não autorizam construir ou publicar o site nesta raiz. Preservar a competência inicial de Pirassununga/SP, 2026 e a semântica financeira do [contrato anterior](https://github.com/LucroDeBordo/core/blob/60a1eee/RCF.md). [PENDENTE-CODIGO]
 
 ## 1. Escopo, precedência e integridade
 
