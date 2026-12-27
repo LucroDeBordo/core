@@ -1,0 +1,113 @@
+{
+  "escopo": "Desenvolvimento parcial FT-084. Sem homologação de release.",
+  "revisao": "51d50868e78139fb1ef1b3fb099bb9e9340adede",
+  "workflow": "https://github.com/LucroDeBordo/core/actions/runs/52083296194",
+  "casosPorAlvo": 21710,
+  "suite": "28956bde6f62f52ca8a101ac23f28aecdf1d5515cf9c79a31fdf222f0dcc2e9c",
+  "abi": 1,
+  "arquivos": {
+    "wasm32-unknown-unknown": [
+      {
+        "arquivo": "lucrodebordo-core-wasm32-web.wasm",
+        "sha256": "e7a501a674934e4281d180f19e598fbaeee78977aa1af5333f559c6452f6a46c",
+        "bytes": 953681
+      },
+      {
+        "arquivo": "lucrodebordo-core-wasm-es2024-web.mjs",
+        "sha256": "cee8d2928a63ebf3731a335183ff5a5e38fceb19eb6b8e7f8c19cca2a6cfad0b",
+        "bytes": 12895
+      }
+    ],
+    "ts-es2024": [
+      {
+        "arquivo": "lucrodebordo-core-es2024-web.mjs",
+        "sha256": "46f8b08c8f3fd3375550df75886a35822d788f1fb48c991d44e9dbec57851c1d",
+        "bytes": 277887
+      }
+    ],
+    "i686-pc-windows-msvc": [
+      {
+        "arquivo": "lucrodebordo-core-x86-windows.dll",
+        "sha256": "4c1ea02130f58f4af305c6bb418542920cc9d1b4e85ba95a0bb771413cc35f77",
+        "bytes": 929792
+      }
+    ],
+    "x86_64-pc-windows-msvc": [
+      {
+        "arquivo": "lucrodebordo-core-x64-windows.dll",
+        "sha256": "09a619bd665945f58d30800a0c1bf189fef962c4891816ac79f90d820a4a0fae",
+        "bytes": 1015808
+      }
+    ],
+    "x86_64-unknown-linux-gnu": [
+      {
+        "arquivo": "lucrodebordo-core-x64-linux.so",
+        "sha256": "cad2529f2e4a2262f21a7e55cdfd5d649a5b3f1f5996cb3fe8cf3152b8ad762c",
+        "bytes": 5794472
+      }
+    ],
+    "armv7-unknown-linux-gnueabihf": [
+      {
+        "arquivo": "lucrodebordo-core-arm32-linux.so",
+        "sha256": "3fe3b58b63c0a40123acea54f32266403f76868f8fac41d2b083e75b4d9eebab",
+        "bytes": 6461360
+      }
+    ],
+    "aarch64-unknown-linux-gnu": [
+      {
+        "arquivo": "lucrodebordo-core-arm64-linux.so",
+        "sha256": "39573d1bfa9352a50131ce5be7b10c6db1927f256b40a54f10a596bf059a8621",
+        "bytes": 7028816
+      }
+    ],
+    "i686-unknown-linux-gnu": [
+      {
+        "arquivo": "lucrodebordo-core-x86-linux.so",
+        "sha256": "453e3b56233579b0170c9ec346a1aa23d73951b93e4804780dd0326814a884e7",
+        "bytes": 6213500
+      }
+    ],
+    "x86_64-apple-darwin": [
+      {
+        "arquivo": "liblucrodebordo_core.dylib",
+        "sha256": "5b31afa19bce39c05945f20c9839af0de740c207e60bd8dc9057b8a8161fa1f1"
+      }
+    ],
+    "aarch64-pc-windows-msvc": [
+      {
+        "arquivo": "lucrodebordo_core.dll",
+        "sha256": "09efa25284086a6f7bd2d7faa76da52a1d5b9b45ee6223a78773cb6f45b4ab78"
+      }
+    ],
+    "aarch64-apple-darwin": [
+      {
+        "arquivo": "liblucrodebordo_core.dylib",
+        "sha256": "a4b6ddc6046ce42750b01f16cff7ea1246bce6e9b83864b9e9ed3fb6d39537cb"
+      }
+    ],
+    "x86_64-linux-android": [
+      {
+        "arquivo": "liblucrodebordo_core.so",
+        "sha256": "5418bfe8186e2c0d76fc2eb59bcea6172f6e1fc02dfe9c5c16a4cc804a29d7cd"
+      }
+    ],
+    "i686-linux-android": [
+      {
+        "arquivo": "liblucrodebordo_core.so",
+        "sha256": "33cdfd9fc7b7227ee5397d73cabb3df2fa974b979ad2ce1bb214f791e4611133"
+      }
+    ],
+    "aarch64-linux-android": [
+      {
+        "arquivo": "liblucrodebordo_core.so",
+        "sha256": "4023c12db253d475ffe5fc8faa922a6e95fc1805eef9d5a3991b82ce65bf8281"
+      }
+    ],
+    "armv7-linux-androideabi": [
+      {
+        "arquivo": "liblucrodebordo_core.so",
+        "sha256": "ab1dd283a96e1252ca96c18fbff1c78f58dc72b2e11281b3d8df5945e9246d9c"
+      }
+    ]
+  }
+}

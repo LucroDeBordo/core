@@ -4,7 +4,7 @@
 Resumo operacional gerado de `.ia.rules/continue.ia`.
 
 - **FT-082** — Fluxos e manutenção. Homologar o fluxo aprovado de 0990c41 aplicado à UI em 21ec4a6 e transferido ao consumidor.
-- **FT-084** — Distribuição do CORE. Completar a paridade do CORE e testar os sete destinos com apenas compilação estática.
+- **FT-084** — Distribuição do CORE. Completar a paridade dos 23 membros restantes e validar os pacotes finais nos 15 destinos.
 - **FT-085** — Integração e publicação. Verificar paridade com o consumidor, release e histórico do CDN.
 - **FT-001** — Inicialização documental. Validar o registro documental da solicitação.
 - **FT-010** — Conciliação normativa. Validar a conciliação do RCF e o vínculo com as fontes humanas.

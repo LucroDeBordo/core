@@ -126,37 +126,38 @@ Use `restaurar` somente em uma prévia descartável. O Rust recebe a prévia, os
 
 A suíte passou em **16.301 comparações por destino exercitado** nos dois alvos web, nos seis nativos descritos acima e na DLL GNU x64 adicional. O ESM puro mediu 276.369 bytes, o adaptador 11.377 e o WASM 879.867. As provas de desenvolvimento não autorizam distribuição.
 
-### Membros ausentes na superfície agrupada de 1be46de
+### FT-084 · Critérios, retornos e combustíveis em 51d5086
 
-A verificação de presença e tipo alcançou 176 dos 223 membros em 50 módulos. A tabela mostra as 47 lacunas observadas em `node scripts/test-core.mjs --integral`. Os membros já expostos ainda exigem equivalência nos limites numéricos, no tamanho efetivo de entrada e saída do envelope de 8 MiB, nas omissões e nos diagnósticos. A presença de uma função também não comprova que ela reproduz todo o domínio do TS.
+A suíte passou de 16.301 para **21.710 casos** por destino exercitado. O conjunto serializado tem SHA-256 `28956bde6f62f52ca8a101ac23f28aecdf1d5515cf9c79a31fdf222f0dcc2e9c`. Para conferir a identidade antes de testar uma biblioteca, executar `node scripts/test-core.mjs --sha` após preparar os módulos web e o WASM. A opção `--corpus` cria `.cache/corpus.json` uma única vez num ambiente limpo, sem substituir arquivo existente.
+
+| Revisão | Referência do ESM histórico a955a66 | Comportamentos exercitados |
+| --- | --- | --- |
+| 0c97c9c | [2.615 casos](../testes/criterios-a955a66.json.gz) | Despesas extraordinárias e fixas, conversão de calendário, escopo, receita, tetos, ganho, margem e nota |
+| 20af91b | [1.938 casos](../testes/retornos-a955a66.json.gz) | Retornos legados e atuais, manutenção, edição da mistura, competência brasileira e dados externos, incluindo 648 recusas por exceção |
+| 51d5086 | [856 casos](../testes/combustiveis-a955a66.json.gz) | Preço, custo por km, autonomia, composição e ordenação entre alternativas do mesmo ciclo |
+
+Os cálculos são executados no Rust, inclusive a projeção do instante UTC no fuso de São Paulo. Para `currentMonth`, o transporte web converte a data em ISO UTC e fornece o instante atual quando omitido. A ABI recebe o instante explicitamente. Em `interpretarMinimo`, o segundo argumento contém as linhas fornecidas pelo consumidor. O motor não consulta o BCB.
+
+O [workflow de paridade](../.github/workflows/paridade.yml) compara o hash obtido no Linux com o da suíte registrada, distribui o mesmo conjunto de casos aos demais ambientes e executa a ABI das bibliotecas dinâmicas. Os testes comparam inclusive estados de erro e chaves ausentes. A prova de Android usa uma imagem Google APIs de API 30 com NDK 27.3.13750724. Cada APK de teste contém uma única ABI e o cliente C ligado à biblioteca correspondente. As provas de ARM nesse emulador usam tradução de instruções. Não há entrega do APK. A CI retém somente o conjunto de testes por dois dias e não tem permissão para publicar.
+
+As 15 plataformas executaram os mesmos 21.710 casos de desenvolvimento. O [registro de hashes](./matriz-51d5086.json) identifica os bytes dos dois módulos web, do WASM e das 13 bibliotecas nativas. A confirmação da [execução 52083296194](https://github.com/LucroDeBordo/core/actions/runs/52083296194) inclui as quatro ABIs Android no emulador, DLL Windows ARM64 e dylibs para macOS Intel e ARM64. As provas locais acrescentaram as DLLs MSVC x86 e x64, a biblioteca Linux x64 no Ubuntu e as três bibliotecas Linux testadas via QEMU. Android usou Rust 1.100.1, os demais nativos registrados usaram Rust 1.101.0. Os hashes remotos identificam as bibliotecas temporárias testadas. A entrega ainda requer conservar os pacotes finais, conferir a suíte integral por caso e por arquivo e completar a superfície de API e a internacionalização. A marca de liberação permanece desativada.
+
+### Membros ausentes na superfície agrupada de 51d5086
+
+A verificação de presença e tipo alcançou 200 dos 223 membros em 50 módulos. A tabela mostra as 23 lacunas observadas em `node scripts/test-core.mjs --integral`. Os membros já expostos ainda exigem equivalência nos limites numéricos, no tamanho efetivo de entrada e saída do envelope de 8 MiB, nas omissões e nos diagnósticos. A presença de uma função também não comprova que ela reproduz todo o domínio do TS.
 
 | Módulo | Membros pendentes |
 | --- | --- |
-| `components_ethanol_preview` | `previewEthanol`, `resolveOperationalEthanol` |
-| `components_extraordinary_costs` | `extraordinaryBreakdown`, `extraordinaryItemCost`, `monthlyExtraordinaryCost` |
-| `components_fixed_expenses` | `fixedExpenseSubtotal` |
-| `components_fixed_reference_status` | `fixedReferenceStatus` |
-| `components_fuel_blend_draft` | `editBlendDraft`, `previewBlend` |
-| `components_fuel_comparison_draft` | `compareFuelDrafts` |
-| `components_maintenance_preview` | `maintenancePreview` |
 | `components_offer_context` | `offerPolicyFor` |
 | `components_offer_flow_draft` | `previewOfferFlow` |
-| `components_return_drafts` | `inspectReturnDrafts` |
-| `components_return_projection` | `previewOfferReturn` |
 | `components_scheduled_flow` | `previewScheduledFlow`, `resolveScheduleForContext` |
 | `core_limites` | `decimalRelatorio`, `exact`, `read`, `thresholds` |
-| `core_modelo` | `extraordinaryItemCost`, `regrasCarro` |
+| `core_modelo` | `regrasCarro` |
 | `domain_budget_financial_rates` | `calculateBudgetFinancialRates` |
-| `domain_management` | `combined`, `currentMonth`, `evaluate`, `interpretarMinimo`, `irpf`, `money`, `numberOf` |
+| `domain_management` | `combined`, `evaluate`, `irpf`, `money`, `numberOf` |
 | `domain_monthly_profit_goal` | `resolveMonthlyProfitGoal` |
-| `domain_offer_gain_bands` | `classifyOfferGains` |
-| `domain_offer_leg_caps` | `checkLegCaps` |
-| `domain_offer_profit_floor` | `checkOfferProfitFloor`, `describeGreenMargin` |
-| `domain_offer_screening` | `screenOffer`, `screenOfferWithRatingBand` |
 | `domain_planner_file_header` | `fileDateFields` |
 | `domain_planning_arithmetic` | `planningArithmetic` |
-| `domain_projected_driver_revenue` | `projectDriverRevenue` |
-| `domain_scope_match` | `matchParameterScope` |
 | `ui_catalogo` | `offerPolicyFor` |
 | `ui_pacto` | `aplicarPacto`, `subtotal` |
 | `ui_veiculo` | `incluirVeiculo`, `regrasCarro` |
@@ -197,3 +198,9 @@ O GitHub aprovou o certificado do CDN. A resposta HTTP e HTTPS em `/` e `/index.
 Para conferir a [retirada pelo Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site), executar `node scripts/conferir-cdn.mjs --retirada`. O diagnóstico exige 404 ou 410 na raiz e em `/index.html` por HTTP e HTTPS. Aceita redirecionamento de HTTP para o mesmo caminho HTTPS, conferido separadamente. Falhas de rede, certificado e servidor deixam a verificação pendente.
 
 Para comparar com uma referência local existente, executar `node scripts/conferir-cdn.mjs v0.1.15`. O comando verifica também a ausência de página na versão e confere status, MIME, CORS, tamanho e SHA-256 dos módulos de execução disponíveis no inventário local. A referência histórica antecede o adaptador WASM e sua declaração. A checagem aponta essas ausências e falha mesmo se os demais arquivos coincidirem. Nesta consulta o ESM puro e o WASM retornaram 404. Preservar esse ensaio sem regravação. O diagnóstico não executa os módulos, não publica e não habilita release.
+
+### FT-085 · Substituição do site antigo pelo catálogo vazio
+
+Em 27/12/2026 o responsável autorizou uma publicação restrita a `catalogo.json` com zero versões, mantendo indisponível a aplicação. A revisão [c6b4bae](https://github.com/LucroDeBordo/core/commit/c6b4baef27601f6f4cb7f18e993f1287374e6625) alterou somente o workflow de Pages em main. O gatilho oficial conferiu a revisão e o hash do HTML legado. O fluxo recusa executar novamente sobre uma origem diferente ou outra revisão pai.
+
+O [deploy 52079040333](https://github.com/LucroDeBordo/core/actions/runs/52079040333) entregou somente o [catálogo](https://cdn.lucrodebordo.jcem.pro/catalogo.json). A conferência do ZIP e do TAR confirmou uma única entrada. A resposta pública por HTTP e HTTPS teve 15 bytes, MIME `application/json`, CORS `*` e SHA-256 `2e1334c1de3f24fe9f81996a001cdb7c085f76467202b95c9714acaa8c0bab95`. A raiz, `/index.html` e o JS da aplicação antiga passaram a retornar 404. Nenhuma tag, release ou implantação do consumidor foi criada. A próxima entrega do produto exige outro fluxo de montagem do histórico validado e a paridade integral.
