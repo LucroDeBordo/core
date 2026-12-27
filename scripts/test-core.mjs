@@ -15,7 +15,7 @@ const raiz = new URL('../.cache/core-web/',import.meta.url)
 const wasm = readFileSync(new URL('lucrodebordo-core-wasm32-web.wasm',raiz))
 const hash = createHash('sha256').update(wasm).digest('hex')
 const motor = await iniciarWasm(wasm,true,hash)
-assert.equal(Object.hasOwn(motor,'modulos'),false)
+assert.ok(motor.modulos)
 assert.equal(typeof motor.readCalculationFile,'function')
 assert.equal(WebAssembly.Module.imports(await WebAssembly.compile(wasm)).length,0)
 const bytesBase=readFileSync(new URL('../testes/paridade-v1.json.gz',import.meta.url))
@@ -73,7 +73,23 @@ for(const base of ['dia','periodo','mes','lote'])
 
 // Conferir a API inteira sem substituir o algoritmo Rust pelo JS nas provas de paridade.
 const ausentes=Object.keys(js).filter(n=>n!=='iniciarWasm'&&typeof motor[n]!==typeof js[n])
-if(ausentes.length)console.warn('Entrega bloqueada. API ainda sem paridade:',ausentes.join(', '))
+const faltam=[]
+const constantes={}
+let quantidade=0
+for(const [grupo,ref] of Object.entries(js.modulos)){
+ for(const [k,v] of Object.entries(ref)){
+  const recebido=motor.modulos[grupo]?.[k]
+  if(!Object.hasOwn(motor.modulos[grupo]??{},k)||typeof recebido!==typeof v){faltam.push(grupo+'.'+k);continue}
+  quantidade++
+  if(typeof v!=='function'){
+   assert.deepEqual(recebido,v,grupo+'.'+k)
+   if(k!=='maxCalculationFileBytes'&&!(grupo==='ui_catalogo'&&['INITIAL_EVALUATION_CONTEXTS','INITIAL_WORK_SCHEDULES','INITIAL_FINANCIAL_OBJECTIVES','INITIAL_TIME_PARAMETERS','INITIAL_FINANCIAL_PARAMETERS','offerContexts'].includes(k))&&!(k==='contextos'&&['core_modelo','components_plan_snapshot'].includes(grupo)))(constantes[grupo]??={})[k]=v
+  }else if(v===js[k])assert.equal(recebido,motor[k],grupo+'.'+k)
+ }
+}
+console.log(quantidade,'membros de módulos transportados.',faltam.length,'pendentes.')
+if(faltam.length)ausentes.push(...faltam)
+if(ausentes.length)console.warn('Entrega bloqueada. API ainda sem paridade:',ausentes.length,'membros. Primeiros nomes:',ausentes.slice(0,4).join(', '))
 if(process.argv[2]==='--integral')assert.deepEqual(ausentes,[],'API Rust incompleta')
 for(const nome of Object.keys(motor).filter(n=>n!=='motor'))assert.equal(typeof motor[nome],typeof js[nome])
 const valor=n=>({status:'ready',value:{numerator:String(n),denominator:'1'}})
@@ -288,6 +304,48 @@ for(const mensagem of textos){
  for(const idioma of ['pt-BR','en','fr'])conferir('diagnostico',[mensagem,idioma])
 }
 console.log(textos.size,'diagnósticos distintos com projeções e arquivos.')
+vetores.push({operacao:'catalogosEstaticos',entrada:[],esperado:{dados:constantes}})
+const bytesContratos=readFileSync(new URL('../testes/contratos-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesContratos).digest('hex'),'0b5ead94a3b8d9de067615b252baeeba53275dd0dfa7544ba19d6dad78b4a9cb')
+const contratos=JSON.parse(gunzipSync(bytesContratos))
+assert.equal(contratos.din.length,3)
+assert.equal(contratos.casos.length,368)
+const independente=await iniciarWasm(wasm)
+const compartilhados=motor.modulos.core_modelo.contextos
+for(const {entrada,esperado} of contratos.din){
+  for(const api of [js,motor]){
+    api.activate(entrada)
+    for(const [k,v] of Object.entries(esperado.dados))assert.deepEqual(api.modulos.ui_catalogo[k],v,k)
+    assert.deepEqual(api.modulos.components_plan_snapshot.contextos,esperado.dados.INITIAL_EVALUATION_CONTEXTS)
+  }
+  assert.equal(compartilhados,motor.modulos.ui_catalogo.INITIAL_EVALUATION_CONTEXTS)
+  assert.deepEqual(independente.modulos.core_modelo.contextos,contratos.din[0].esperado.dados.INITIAL_EVALUATION_CONTEXTS)
+  vetores.push({operacao:'catalogosGrade',entrada,esperado})
+}
+js.activate(js.defaults())
+motor.activate(motor.defaults())
+const descritor=Object.getOwnPropertyDescriptor(globalThis,'crypto')
+const entropia=Array.from({length:16},(_,i)=>240+i)
+try{
+  Object.defineProperty(globalThis,'crypto',{value:{getRandomValues:a=>a.map((_,i)=>entropia[i])},configurable:true})
+  for(const [i,{operacao,entrada,esperado}] of contratos.casos.entries()){
+    const novo=operacao.startsWith('new')
+    for(const api of [js,motor])for(const grupo of novo?['calculation_file','ui_arquivo','core_modelo']:['calculation_file']){
+      assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+    }
+    vetores.push({operacao:novo?operacao:'calculation_file.'+operacao,entrada:novo?entropia:entrada,esperado})
+  }
+}finally{Object.defineProperty(globalThis,'crypto',descritor)}
+console.log('371 casos de catálogo, documento original e identificador conferidos.')
+const bytesModulos=readFileSync(new URL('../testes/modulos-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesModulos).digest('hex'),'b48ca6e45a981befcd33a9393c254ed78822e6e22678b26078e1d97ea41b1cb2')
+const auxiliares=JSON.parse(gunzipSync(bytesModulos)).casos
+assert.equal(auxiliares.length,258)
+for(const [i,{grupo,operacao,entrada,esperado}] of auxiliares.entries()){
+  for(const api of [js,motor])assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+  vetores.push({operacao,entrada,esperado})
+}
+console.log(auxiliares.length,'casos adicionais dos módulos históricos validados.')
 const atributos={calculationId:'00000000-0000-4000-8000-000000000001',competence:'2026-12',exportedAt:'2026-12-01T00:00:00.000Z'}
 const entrada={...js.createCalculationInputs(),grid:js.defaults()}
 const salvo=js.writeCalculationFile(entrada,atributos)

@@ -20,7 +20,7 @@ fn decimal_local(v: &Json) -> Option<Q> {
     }
     decimal(s, ',')
 }
-fn positivo(v: &Json) -> Option<Q> {
+pub(super) fn positivo(v: &Json) -> Option<Q> {
     decimal_local(v).filter(|n| n > &inteiro(0))
 }
 
@@ -76,7 +76,7 @@ fn erro_servico(nome: &str, eletrico: bool) -> Option<&'static str> {
     }
     None
 }
-fn normalizar(nome: &str) -> String {
+pub(super) fn normalizar(nome: &str) -> String {
     let s = nome
         .nfd()
         .filter(|c| !('\u{300}'..='\u{36f}').contains(c))
@@ -112,7 +112,7 @@ pub(super) fn erro_opcionais<'a>(
     None
 }
 
-fn historico(atual: &Q, anterior: Q) -> String {
+pub(super) fn historico(atual: &Q, anterior: Q) -> String {
     let perda = (&anterior - atual).max(inteiro(0));
     let n = (perda * inteiro(100_000_000) / anterior + Q::new(1.into(), 2.into())).to_integer();
     let mut s = format!("{n:07}");

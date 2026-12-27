@@ -12,7 +12,7 @@ pub fn padrao() -> Json {
 }
 
 /// Divide por cem deslocando a vírgula. Evita arredondamento binário na taxa.
-fn taxa(v: &Json) -> Option<String> {
+pub(crate) fn taxa(v: &Json) -> Option<String> {
     let s = if v.is_number() {
         v.to_string()
     } else {
@@ -211,4 +211,110 @@ pub fn entradas() -> Json {
  "maintenance":{"profile":"balanced","adopted":false,"reason":"","kilometers":""},
  "fuel":{"ethanol":{"price":"","efficiency":"6,8","usableLitres":""},"cycle":"","trialsByCycle":{},"blendsByCycle":{}},
  "offer":{"contextId":"","card":{"driverPayout":"","rotaProCostPerKm":"","pickupKm":"","pickupMinutes":"","tripKm":"","tripMinutes":""},"rating":"","destination":"","territoriesByContext":{},"policiesByContext":{},"returnsByContext":{},"flowByContext":{}}})
+}
+
+/// Tabelas históricas iguais ocupam uma única entrada no binário.
+pub fn estaticos() -> Resultado {
+    let mut fonte: Json =
+        serde_json::from_str(include_str!("referencias.json")).map_err(|_| "Catálogo inválido.")?;
+    let mut dados = fonte["dados"].take();
+    for (grupo, membros) in fonte["aliases"].as_object().ok_or("Catálogo inválido.")? {
+        for (nome, origem) in membros.as_object().ok_or("Catálogo inválido.")? {
+            let valor = dados[origem[0].as_str().ok_or("Catálogo inválido.")?]
+                [origem[1].as_str().ok_or("Catálogo inválido.")?]
+            .clone();
+            dados[grupo][nome] = valor;
+        }
+    }
+    Ok(dados)
+}
+
+/// Reconstrói as listas da instância ativa, sem alterar as referências históricas.
+pub fn tabelas(g: &Json) -> Resultado {
+    let c = catalogo(Some(g))?;
+    let base = estaticos()?;
+    let d = &base["domain_defaults"];
+    let erro = "Grade inválida.";
+    let lista = |k: &str| d[k].as_array().ok_or(erro);
+    let tempos = lista("INITIAL_TIME_PARAMETERS")?;
+    let financeiro = lista("INITIAL_FINANCIAL_PARAMETERS")?;
+    let hora = tempos
+        .iter()
+        .find(|p| p["id"] == "time-hours-medium")
+        .ok_or(erro)?;
+    let meta = financeiro
+        .iter()
+        .find(|p| p["id"] == "finance-goal-full")
+        .ok_or(erro)?;
+    let mut t: Vec<_> = tempos
+        .iter()
+        .filter(|p| p["category"] != "schedule")
+        .cloned()
+        .collect();
+    let mut f: Vec<_> = financeiro
+        .iter()
+        .filter(|p| p["category"] != "profit-goal")
+        .cloned()
+        .collect();
+    for p in &mut f {
+        if p["category"] == "salary-reference" {
+            p["input"] = json!({"status":"provided","value":g["salary"]["amount"]});
+            p["provenance"]["competence"] = g["salary"]["month"].clone();
+            if g["salary"]["checked"]
+                .as_str()
+                .is_some_and(|s| !s.is_empty())
+            {
+                p["provenance"]["source"] = json!("BCB · SGS 1619");
+            }
+        }
+    }
+    let mut jornadas = Vec::new();
+    let mut metas = Vec::new();
+    let mut ofertas = Vec::new();
+    for h in g["hours"].as_array().ok_or(erro)? {
+        let mut j = d["INITIAL_WORK_SCHEDULES"][1].clone();
+        j["id"] = h["id"].clone();
+        j["durationHoursParameterId"] = h["id"].clone();
+        j["name"] = json!(format!("{} h/d", h["value"].to_string().replace('.', ",")));
+        jornadas.push(j);
+        let mut valor = hora.clone();
+        valor["id"] = h["id"].clone();
+        valor["input"] = json!({"status":"provided","value":h["value"].to_string()});
+        t.push(valor);
+    }
+    for m in g["goals"].as_array().ok_or(erro)? {
+        let mut j = d["INITIAL_FINANCIAL_OBJECTIVES"][0].clone();
+        let taxa = taxa(&m["value"]).ok_or(erro)?;
+        j["id"] = m["id"].clone();
+        j["name"] = json!(format!(
+            "{}% · {}S",
+            m["value"].to_string().replace('.', ","),
+            taxa.replace('.', ",")
+        ));
+        j["definition"] = json!({"kind":"salary-fraction","salaryParameterId":"finance-salary-reference","fractionParameterId":m["id"]});
+        metas.push(j);
+        let mut valor = meta.clone();
+        valor["id"] = m["id"].clone();
+        valor["input"] = json!({"status":"provided","value":taxa});
+        f.push(valor);
+    }
+    fn nome<'a>(itens: &'a [Json], id: &Json) -> Result<&'a str, String> {
+        itens
+            .iter()
+            .find(|i| i["id"] == *id)
+            .and_then(|i| i["name"].as_str())
+            .ok_or("Grade inválida.".into())
+    }
+    for item in c["contextos"].as_array().ok_or(erro)? {
+        let label = [
+            nome(c["cenarios"].as_array().ok_or(erro)?, &item["scenarioId"])?,
+            nome(&jornadas, &item["scheduleId"])?,
+            nome(&metas, &item["objectiveId"])?,
+        ]
+        .join(" · ");
+        ofertas.push(json!({"id":item["id"],"scenarioId":item["scenarioId"],"label":label}));
+    }
+    Ok(
+        json!({"INITIAL_WORK_SCHEDULES":jornadas,"INITIAL_FINANCIAL_OBJECTIVES":metas,"INITIAL_TIME_PARAMETERS":t,"INITIAL_FINANCIAL_PARAMETERS":f,"INITIAL_EVALUATION_CONTEXTS":c["contextos"],"offerContexts":ofertas}),
+    )
 }

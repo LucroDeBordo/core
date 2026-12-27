@@ -262,7 +262,7 @@ fn converter(tipo: &str, v: &Json, p: &str) -> Documento {
 fn valores(v: &Json) -> impl Iterator<Item = &Json> {
     v.as_object().into_iter().flat_map(|o| o.values())
 }
-fn manutencao(m: &Json) -> Documento {
+pub(crate) fn manutencao(m: &Json) -> Documento {
     if m["schemaVersion"] != 1
         || !matches!(
             m["profile"].as_str(),
@@ -315,10 +315,14 @@ fn despesas(d: &Json, versao: u64) -> Result<(), String> {
                 }
                 if let Some(r) = referencia {
                     if versao < 9 {
-                        return Err("Esta versão não comporta referências de despesas fixas.".into());
+                        return Err(
+                            "Esta versão não comporta referências de despesas fixas.".into()
+                        );
                     }
                     if versao == 9 && r != "sp-licenciamento-2026" {
-                        return Err("A versão 9 admite apenas a referência de licenciamento.".into());
+                        return Err(
+                            "A versão 9 admite apenas a referência de licenciamento.".into()
+                        );
                     }
                     if !refs.insert(r.as_str().unwrap()) {
                         return Err("Referência de despesa repetida no cenário.".into());
@@ -459,7 +463,7 @@ fn carro(c: &Json, mes: &Json, d: &Json) -> bool {
             })
         })
 }
-fn semana(w: &Json, d: &Json) -> bool {
+pub(crate) fn semana(w: &Json, d: &Json) -> bool {
     if !campos(w, &["month", "days", "loss", "basis"])
         || !campos(&w["basis"], &["count", "km", "revenue"])
     {
@@ -551,7 +555,10 @@ fn restaurar(d: &mut Json, e: &Json, semanal: bool) -> Option<()> {
     }
     Some(())
 }
-fn escrever(a: &Json, agora: Option<i64>) -> Documento {
+fn escrever(a: &Json, agora: Option<i64>, simples: bool) -> Documento {
+    if simples {
+        return Ok(json!({"status":"ready","text":documento(a[0].clone(), &a[1])?.to_string()}));
+    }
     let mut d = a[0].clone();
     let m = &a[1];
     let grade = tirar(&mut d, "grid").ok_or(FALHA)?;
@@ -565,14 +572,7 @@ fn escrever(a: &Json, agora: Option<i64>) -> Documento {
         return Err(FALHA.into());
     }
     let extras = separar(&mut d)?;
-    let cab = json!({"applicationId":"jcem.pro-uber","kind":"calculation","schemaVersion":16,"exportVersion":16,"calculationId":m["calculationId"],"exportedAt":m["exportedAt"],"competence":m["competence"]});
-    if !campos(m, &["calculationId", "exportedAt", "competence"]) || !cabeçalho(&cab, 16) {
-        return Err("Confira a identificação, a data e a competência do cálculo.".into());
-    }
-    let documento = json!({"header":cab,"data":entradas(d,16)?});
-    if documento.to_string().len() > LIMITE {
-        return Err("O cálculo excede o limite de 8 MiB em UTF-8.".into());
-    }
+    let documento = documento(d, m)?;
     let mut arquivo = json!({});
     let tipo = if let Some(c) = veiculo {
         arquivo["veiculo"] = c;
@@ -596,10 +596,35 @@ fn escrever(a: &Json, agora: Option<i64>) -> Documento {
     }
     Ok(json!({"status":"ready","text":texto}))
 }
-fn ler(a: &Json, agora: Option<i64>) -> Documento {
-    let texto = a.as_str().filter(|s| s.len() <= LIMITE).ok_or(FALHA)?;
-    let mut original: Json = serde_json::from_str(texto).map_err(|_| FALHA)?;
-    let tipo = original["kind"].as_str().unwrap_or("").to_string();
+fn documento(d: Json, m: &Json) -> Documento {
+    let cab = json!({"applicationId":"jcem.pro-uber","kind":"calculation","schemaVersion":16,"exportVersion":16,"calculationId":m["calculationId"],"exportedAt":m["exportedAt"],"competence":m["competence"]});
+    if !campos(m, &["calculationId", "exportedAt", "competence"]) || !cabeçalho(&cab, 16) {
+        return Err("Confira a identificação, a data e a competência do cálculo.".into());
+    }
+    let documento = json!({"header":cab,"data":entradas(d,16)?});
+    if documento.to_string().len() > LIMITE {
+        return Err("O cálculo excede o limite de 8 MiB em UTF-8.".into());
+    }
+    Ok(documento)
+}
+fn ler(a: &Json, agora: Option<i64>, simples: bool) -> Documento {
+    let texto = a.as_str().filter(|s| s.len() <= LIMITE).ok_or(if simples {
+        "Confira o texto e o limite de 8 MiB do arquivo."
+    } else {
+        FALHA
+    })?;
+    let mut original: Json = serde_json::from_str(texto).map_err(|_| {
+        if simples {
+            "O arquivo contém JSON inválido."
+        } else {
+            FALHA
+        }
+    })?;
+    let tipo = if simples {
+        String::new()
+    } else {
+        original["kind"].as_str().unwrap_or("").to_string()
+    };
     let guiado = tipo == VEICULO;
     let externo = guiado || tipo == V2 || tipo == V3;
     let estudo = externo || tipo == GRADE || tipo == "estudo-cenarios-1";
@@ -669,6 +694,9 @@ fn ler(a: &Json, agora: Option<i64>) -> Documento {
         dados["usageExpensesByScenario"] = json!({})
     }
     let mut d = entradas(dados, versao)?;
+    if simples {
+        return Ok(json!({"status":"preview","header":doc["header"],"inputs":d}));
+    }
     let g = if estudo {
         tirar(&mut original, "grid").ok_or(FALHA)?
     } else {
@@ -696,11 +724,45 @@ fn ler(a: &Json, agora: Option<i64>) -> Documento {
     d["grid"] = g;
     Ok(json!({"status":"preview","header":doc["header"],"inputs":d,"legacy":!estudo}))
 }
-pub fn executar(escrita: bool, a: &Json, agora: Option<i64>) -> Json {
+pub fn executar(escrita: bool, simples: bool, a: &Json, agora: Option<i64>) -> Json {
     let r = if escrita {
-        escrever(a, agora)
+        escrever(a, agora, simples)
     } else {
-        ler(a, agora)
+        ler(a, agora, simples)
     };
     r.unwrap_or_else(|motivo| json!({"status":"unavailable","reason":motivo}))
+}
+
+/// A fonte fornece só 16 bytes de entropia. A versão e a variante são definidas no CORE.
+pub fn novo(bytes: &Json, documento: bool) -> Documento {
+    let invalido = "Entropia inválida.";
+    let mut b = [0u8; 16];
+    for (i, v) in bytes
+        .as_array()
+        .filter(|a| a.len() == 16)
+        .ok_or(invalido)?
+        .iter()
+        .enumerate()
+    {
+        b[i] = v
+            .as_u64()
+            .and_then(|x| u8::try_from(x).ok())
+            .ok_or(invalido)?;
+    }
+    b[6] = (b[6] & 15) | 64;
+    b[8] = (b[8] & 63) | 128;
+    let hex = format!("{:032x}", u128::from_be_bytes(b));
+    let id = format!(
+        "{}-{}-{}-{}-{}",
+        &hex[..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..]
+    );
+    Ok(if documento {
+        json!({"calculationId":id,"competence":null,"inputs":grade::entradas()})
+    } else {
+        json!(id)
+    })
 }

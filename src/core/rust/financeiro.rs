@@ -4,6 +4,8 @@ use super::{BigInt, Json, Q, Resultado, inteiro, json, numero};
 
 const LIMITE: &str = "Fora do orçamento nativo.";
 type Calculo = Result<Q, Json>;
+#[path = "modulos.rs"]
+mod modulos;
 #[path = "projecao.rs"]
 pub(super) mod projecao;
 #[path = "simulacao.rs"]
@@ -90,8 +92,9 @@ fn moeda(q: &Q) -> String {
 fn formatar(q: &Q, casas: usize) -> String {
     let negativo = q < &inteiro(0);
     let abs = if negativo { -q } else { q.clone() };
-    let centavos =
-        (abs * inteiro(10_i64.pow(casas as u32)) + Q::new(1.into(), 2.into())).to_integer();
+    let centavos = (abs * Q::from_integer(BigInt::from(10).pow(casas as u32))
+        + Q::new(1.into(), 2.into()))
+    .to_integer();
     let s = format!("{centavos:0width$}", width = casas + 1);
     let (a, b) = s.split_at(s.len() - casas);
     let mut texto = if negativo {
@@ -548,6 +551,19 @@ pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
     if nome == "configurarCarro" {
         return Ok(veiculo::configurar(&a[0], &a[1]).unwrap_or(Json::Null));
     }
+    if matches!(
+        nome,
+        "carroValido"
+            | "parseSimulationInput"
+            | "decodeMaintenanceDraft"
+            | "normalizarCusto"
+            | "inspectMaintenanceDraft"
+            | "encodeMaintenanceDraft"
+            | "createMaintenanceDraftRecord"
+            | "catalogosEstaticos"
+    ) {
+        return modulos::resolver(nome, a);
+    }
     if !compativel(a) || !compativel(r) {
         return Err(LIMITE.into());
     }
@@ -583,7 +599,7 @@ pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
             }
             Ok(row)
         }
-        _ => return simulacao::avaliar(nome, a),
+        _ => return modulos::resolver(nome, a),
     }
     .unwrap_or_else(|e| e);
     if saida["reason"] == LIMITE {

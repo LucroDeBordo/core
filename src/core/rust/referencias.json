@@ -1,0 +1,4047 @@
+{
+  "dados": {
+    "components_contract_expenses": {
+      "contractExpenseCategories": [
+        "financing",
+        "insurance",
+        "rotapro-subscription",
+        "incremental-phone",
+        "recurring-cleaning"
+      ],
+      "contractExpenseSources": {
+        "insurance": "https://www.gov.br/susep/pt-br/copy_of_planos-e-produtos/seguros/seguro-de-automoveis/",
+        "financing": "https://www.bcb.gov.br/meubc/faqs/s/emprestimos-e-financiamentos"
+      },
+      "contractExpenses": [
+        {
+          "category": "financing",
+          "name": "Financiamento",
+          "hint": "Consulte a parcela e o período no contrato vigente. Inclua os encargos já embutidos apenas uma vez."
+        },
+        {
+          "category": "insurance",
+          "name": "Seguro adequado ao uso por aplicativo",
+          "hint": "Consulte o prêmio na apólice ou na cotação que contempla transporte por aplicativo. Informe o valor do período escolhido."
+        },
+        {
+          "category": "rotapro-subscription",
+          "name": "Assinatura do aplicativo de avaliação de ofertas",
+          "hint": "Use o preço e o período da sua assinatura ativa, conforme o comprovante de cobrança."
+        },
+        {
+          "category": "incremental-phone",
+          "name": "Telefonia incremental",
+          "hint": "Informe somente o gasto adicional com telefonia para trabalhar, considerando a fatura do seu plano."
+        },
+        {
+          "category": "recurring-cleaning",
+          "name": "Higiene recorrente",
+          "hint": "Use o valor do serviço recorrente contratado. Lavagens cobradas por corrida entram nas despesas variáveis."
+        }
+      ]
+    },
+    "components_ethanol_preview": {
+      "ethanolFields": [
+        {
+          "key": "price",
+          "label": "Preço do etanol (R$/L)"
+        },
+        {
+          "key": "efficiency",
+          "label": "Eficiência operacional (km/L)"
+        },
+        {
+          "key": "usableLitres",
+          "label": "Volume utilizável (L)"
+        }
+      ],
+      "ethanolReference": {
+        "price": "",
+        "efficiency": "6,8",
+        "usableLitres": ""
+      },
+      "ethanolVehicleName": "Toyota Yaris XL Sedan 1.5 Flex CVT 2019/2019"
+    },
+    "components_extraordinary_costs": {
+      "extraordinaryCategories": [
+        "initial-preparation",
+        "specific-repairs",
+        "occurrences"
+      ],
+      "extraordinaryLabels": {
+        "initial-preparation": "Preparação ou regularização inicial",
+        "specific-repairs": "Reparos específicos",
+        "occurrences": "Outras ocorrências não recorrentes"
+      }
+    },
+    "components_fixed_expense_references": {
+      "ipvaReference": {
+        "id": "sp-ipva-yaris-xl-sedan-2019-2026",
+        "label": "IPVA do Yaris Sedan XL 2019 em SP",
+        "year": "2026",
+        "period": "year",
+        "vehicleId": "vehicle-yaris-2019",
+        "vehicleCode": "1118980",
+        "baseAmount": "70658",
+        "rate": "4",
+        "assessmentSource": "https://legislacao.fazenda.sp.gov.br/Paginas/Resolu%C3%A7%C3%A3o-SFP-40-de-2025.aspx",
+        "rateSource": "https://legislacao.fazenda.sp.gov.br/Paginas/lei13296.aspx"
+      },
+      "licensingReference": {
+        "id": "sp-licenciamento-2026",
+        "label": "Licenciamento anual de veículo em SP",
+        "year": "2026",
+        "amount": "174,08",
+        "period": "year",
+        "source": "https://www.bibliotecajuridica.sp.gov.br/licenciamento-2026-ja-esta-disponivel-em-sp-pagamento-antecipado-evita-pendencias/"
+      }
+    },
+    "components_fuel_blend_draft": {
+      "initialBlendDraft": {
+        "percent": "50",
+        "efficiency": "",
+        "volume": ""
+      }
+    },
+    "components_fuel_comparison_draft": {
+      "emptyFuelPair": {
+        "ethanol": {
+          "price": "",
+          "efficiency": ""
+        },
+        "gasoline": {
+          "price": "",
+          "efficiency": ""
+        }
+      }
+    },
+    "components_fuel_efficiency_reference": {
+      "fuelEfficiencyReference": {
+        "vehicle": "Toyota Yaris Sedã XL 1.5 16V CVT",
+        "year": 2019,
+        "source": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2019#page=5",
+        "byCycle": {
+          "urban": {
+            "ethanol": "9,0",
+            "gasoline": "13,0"
+          },
+          "highway": {
+            "ethanol": "10,6",
+            "gasoline": "14,5"
+          }
+        }
+      }
+    },
+    "components_fuel_price_reference": {
+      "fuelPriceReference": {
+        "municipality": "Pirassununga/SP",
+        "period": "6 a 12 de dezembro de 2026",
+        "stationsPerProduct": 7,
+        "pricePerLitre": {
+          "ethanol": "4,09",
+          "gasoline": "6,35"
+        },
+        "source": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/shlp/semanal/semanal-municipios-2026.xlsx/view"
+      }
+    },
+    "components_maintenance_draft": {
+      "MAX_MAINTENANCE_DRAFT_LENGTH": 32768
+    },
+    "components_monthly_projection": {
+      "budgetGroupLabels": {
+        "fixed": "Despesas fixas cadastradas",
+        "usage": "Despesas variáveis cadastradas",
+        "returns": "Retorno sem passageiro",
+        "extraordinary": "Despesas extraordinárias",
+        "fixedTaxes": "Encargos fixos adicionais"
+      },
+      "emptyMonthlyProjection": {
+        "revenue": "",
+        "assumption": "",
+        "extraordinary": "",
+        "fixedTaxes": "",
+        "totalDistanceKm": "",
+        "titheEnabled": true,
+        "taxMode": "",
+        "taxPercent": ""
+      }
+    },
+    "components_monthly_source_costs": {
+      "sourceNames": {
+        "ethanol": "Etanol operacional",
+        "maintenance": "Provisão de manutenção"
+      }
+    },
+    "components_offer_context": {
+      "offerContexts": [
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-short\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "label": "Otimista · Jornada curta · Meta complementar"
+        },
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-short\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "label": "Otimista · Jornada curta · Meta salarial"
+        },
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-medium\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "label": "Otimista · Jornada intermediária · Meta complementar"
+        },
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-medium\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "label": "Otimista · Jornada intermediária · Meta salarial"
+        },
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-long\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "label": "Otimista · Jornada longa · Meta complementar"
+        },
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-long\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "label": "Otimista · Jornada longa · Meta salarial"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-short\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "label": "Equilibrado · Jornada curta · Meta complementar"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-short\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "label": "Equilibrado · Jornada curta · Meta salarial"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-medium\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "label": "Equilibrado · Jornada intermediária · Meta complementar"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-medium\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "label": "Equilibrado · Jornada intermediária · Meta salarial"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-long\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "label": "Equilibrado · Jornada longa · Meta complementar"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-long\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "label": "Equilibrado · Jornada longa · Meta salarial"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-short\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "label": "Pessimista · Jornada curta · Meta complementar"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-short\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "label": "Pessimista · Jornada curta · Meta salarial"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-medium\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "label": "Pessimista · Jornada intermediária · Meta complementar"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-medium\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "label": "Pessimista · Jornada intermediária · Meta salarial"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-long\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "label": "Pessimista · Jornada longa · Meta complementar"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-long\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "label": "Pessimista · Jornada longa · Meta salarial"
+        }
+      ]
+    },
+    "components_offer_flow_draft": {
+      "emptyFlowDraft": {
+        "offers": "",
+        "rating": "",
+        "zone": "",
+        "green": "",
+        "occupancy": "",
+        "pickup": "",
+        "trip": "",
+        "reposition": "",
+        "other": "",
+        "zoneBasis": "conditional",
+        "greenBasis": "conditional",
+        "zoneAssumption": "",
+        "greenAssumption": "",
+        "monthlyLostDays": "",
+        "averageDriverPayout": ""
+      }
+    },
+    "components_plan_snapshot": {
+      "cenarios": [
+        {
+          "id": "scenario-optimistic",
+          "name": "Otimista",
+          "enabled": true,
+          "referenceProfileId": "optimistic",
+          "vehicleId": "vehicle-yaris-2019",
+          "fuelConfigurationId": "fuel-yaris-operational-ethanol",
+          "calendarId": "calendar-budget",
+          "parameterIds": [
+            "[\"maintenance-rate\",\"scenario-optimistic\",\"oil-service\"]",
+            "[\"maintenance-rate\",\"scenario-optimistic\",\"tires-alignment\"]",
+            "[\"maintenance-rate\",\"scenario-optimistic\",\"brakes-fluids\"]",
+            "[\"maintenance-rate\",\"scenario-optimistic\",\"suspension-steering\"]",
+            "[\"maintenance-rate\",\"scenario-optimistic\",\"cvt-preventive\"]",
+            "[\"maintenance-rate\",\"scenario-optimistic\",\"battery-consumables\"]",
+            "[\"maintenance-rate\",\"scenario-optimistic\",\"routine-repairs\"]"
+          ],
+          "costItemIds": [
+            "[\"maintenance-reserve\",\"scenario-optimistic\",\"oil-service\"]",
+            "[\"maintenance-reserve\",\"scenario-optimistic\",\"tires-alignment\"]",
+            "[\"maintenance-reserve\",\"scenario-optimistic\",\"brakes-fluids\"]",
+            "[\"maintenance-reserve\",\"scenario-optimistic\",\"suspension-steering\"]",
+            "[\"maintenance-reserve\",\"scenario-optimistic\",\"cvt-preventive\"]",
+            "[\"maintenance-reserve\",\"scenario-optimistic\",\"battery-consumables\"]",
+            "[\"maintenance-reserve\",\"scenario-optimistic\",\"routine-repairs\"]"
+          ],
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF§§4/7",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "confirmed"
+          }
+        },
+        {
+          "id": "scenario-balanced",
+          "name": "Equilibrado",
+          "enabled": true,
+          "referenceProfileId": "balanced",
+          "vehicleId": "vehicle-yaris-2019",
+          "fuelConfigurationId": "fuel-yaris-operational-ethanol",
+          "calendarId": "calendar-budget",
+          "parameterIds": [
+            "[\"maintenance-rate\",\"scenario-balanced\",\"oil-service\"]",
+            "[\"maintenance-rate\",\"scenario-balanced\",\"tires-alignment\"]",
+            "[\"maintenance-rate\",\"scenario-balanced\",\"brakes-fluids\"]",
+            "[\"maintenance-rate\",\"scenario-balanced\",\"suspension-steering\"]",
+            "[\"maintenance-rate\",\"scenario-balanced\",\"cvt-preventive\"]",
+            "[\"maintenance-rate\",\"scenario-balanced\",\"battery-consumables\"]",
+            "[\"maintenance-rate\",\"scenario-balanced\",\"routine-repairs\"]"
+          ],
+          "costItemIds": [
+            "[\"maintenance-reserve\",\"scenario-balanced\",\"oil-service\"]",
+            "[\"maintenance-reserve\",\"scenario-balanced\",\"tires-alignment\"]",
+            "[\"maintenance-reserve\",\"scenario-balanced\",\"brakes-fluids\"]",
+            "[\"maintenance-reserve\",\"scenario-balanced\",\"suspension-steering\"]",
+            "[\"maintenance-reserve\",\"scenario-balanced\",\"cvt-preventive\"]",
+            "[\"maintenance-reserve\",\"scenario-balanced\",\"battery-consumables\"]",
+            "[\"maintenance-reserve\",\"scenario-balanced\",\"routine-repairs\"]"
+          ],
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF§§4/7",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "confirmed"
+          }
+        },
+        {
+          "id": "scenario-pessimistic",
+          "name": "Pessimista",
+          "enabled": true,
+          "referenceProfileId": "pessimistic",
+          "vehicleId": "vehicle-yaris-2019",
+          "fuelConfigurationId": "fuel-yaris-operational-ethanol",
+          "calendarId": "calendar-budget",
+          "parameterIds": [
+            "[\"maintenance-rate\",\"scenario-pessimistic\",\"oil-service\"]",
+            "[\"maintenance-rate\",\"scenario-pessimistic\",\"tires-alignment\"]",
+            "[\"maintenance-rate\",\"scenario-pessimistic\",\"brakes-fluids\"]",
+            "[\"maintenance-rate\",\"scenario-pessimistic\",\"suspension-steering\"]",
+            "[\"maintenance-rate\",\"scenario-pessimistic\",\"cvt-preventive\"]",
+            "[\"maintenance-rate\",\"scenario-pessimistic\",\"battery-consumables\"]",
+            "[\"maintenance-rate\",\"scenario-pessimistic\",\"routine-repairs\"]"
+          ],
+          "costItemIds": [
+            "[\"maintenance-reserve\",\"scenario-pessimistic\",\"oil-service\"]",
+            "[\"maintenance-reserve\",\"scenario-pessimistic\",\"tires-alignment\"]",
+            "[\"maintenance-reserve\",\"scenario-pessimistic\",\"brakes-fluids\"]",
+            "[\"maintenance-reserve\",\"scenario-pessimistic\",\"suspension-steering\"]",
+            "[\"maintenance-reserve\",\"scenario-pessimistic\",\"cvt-preventive\"]",
+            "[\"maintenance-reserve\",\"scenario-pessimistic\",\"battery-consumables\"]",
+            "[\"maintenance-reserve\",\"scenario-pessimistic\",\"routine-repairs\"]"
+          ],
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF§§4/7",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "confirmed"
+          }
+        }
+      ],
+      "limites": {
+        "maxInputLength": 128,
+        "maxDigits": 256
+      }
+    },
+    "components_return_drafts": {
+      "emptyReturnDraft": {
+        "basis": "distance",
+        "distanceKm": "",
+        "durationMinutes": "",
+        "variableCostPerKm": "",
+        "timeRatePerHour": "",
+        "minimumCost": "",
+        "maximumCost": "",
+        "alreadyCountedCost": "",
+        "monthlyEquivalentReturns": ""
+      }
+    },
+    "components_simulation_input": {
+      "maxSimulationTextLength": 128
+    },
+    "components_usage_expense_draft": {
+      "usageUnitNames": {
+        "km": "km",
+        "hour": "hora",
+        "trip": "viagem",
+        "working-day": "dia trabalhado",
+        "passage": "passagem",
+        "event": "ocorrência"
+      }
+    },
+    "components_usage_expense_references": {
+      "cleaningGuide": "https://loqal.com.br/servicos/lava-rapido/sp/pirassununga",
+      "pirassunungaToll": {
+        "id": "sp330-pirassununga-passeio-2026-07",
+        "label": "Pedágio de Pirassununga · Anhanguera, km 215",
+        "unit": "passage",
+        "rate": "11,80",
+        "fromMonth": "2026-07",
+        "source": "https://do-api-publication-pdf.doe.sp.gov.br/v1/editions/aaa2e3f8-d4f3-4c2d-a681-cb59638d200b#page=58"
+      },
+      "usageCategories": [
+        "parking",
+        "trip-cleaning",
+        "event-tax",
+        "time-day-costs",
+        "additional-usage"
+      ],
+      "usagePresets": [
+        {
+          "category": "parking",
+          "name": "Estacionamento",
+          "unit": "hour",
+          "rate": "",
+          "hint": "Informe a tarifa da placa ou do comprovante e as horas pagas durante o trabalho."
+        },
+        {
+          "category": "trip-cleaning",
+          "name": "Lavagens por corrida",
+          "unit": "event",
+          "rate": "37,50",
+          "hint": "Hipótese de R$ 37,50 por lavagem externa simples, ponto médio do intervalo indicativo de R$ 25 a R$ 50 do guia consultado em dezembro de 2026. Ajuste à cotação local e conte apenas lavagens adicionais."
+        },
+        {
+          "category": "event-tax",
+          "name": "Tributação por evento",
+          "unit": "event",
+          "rate": "",
+          "hint": "Use o encargo efetivamente devido por ocorrência e informe quantas ocorrências prevê. Confira a incidência no seu documento fiscal."
+        },
+        {
+          "category": "time-day-costs",
+          "name": "Custos por hora ou dia",
+          "unit": "working-day",
+          "rate": "",
+          "hint": "Informe o custo por dia trabalhado ou mude a unidade para hora se essa for a base da cobrança."
+        },
+        {
+          "category": "additional-usage",
+          "name": "Adicionais de uso configurados",
+          "unit": "km",
+          "rate": "",
+          "hint": "Identifique a despesa ainda não coberta e escolha a mesma unidade usada no comprovante do valor."
+        }
+      ]
+    },
+    "core_modelo": {
+      "comuns": [
+        {
+          "id": "financing",
+          "name": "Financiamento",
+          "alias": "",
+          "original": "Financiamento",
+          "grupo": "fixos",
+          "modelo": {
+            "name": "Financiamento",
+            "category": "financing"
+          },
+          "hint": "Consulte a parcela e o período no contrato vigente. Inclua os encargos já embutidos apenas uma vez. A prestação suspende a reserva de depreciação."
+        },
+        {
+          "id": "aluguel",
+          "name": "Aluguel do veículo",
+          "grupo": "fixos",
+          "hint": "Confira o período do contrato e desconte serviços já cobertos.",
+          "modelo": {
+            "name": "Aluguel do veículo"
+          }
+        },
+        {
+          "id": "rotapro-subscription",
+          "name": "Assinatura de aplicativo",
+          "alias": "",
+          "original": "Assinatura do aplicativo de avaliação de ofertas",
+          "grupo": "recorrentes",
+          "modelo": {
+            "name": "Assinatura de aplicativo",
+            "category": "rotapro-subscription"
+          },
+          "hint": "Use o preço e o período da sua assinatura ativa, conforme o comprovante de cobrança."
+        },
+        {
+          "id": "incremental-phone",
+          "name": "Telefonia de trabalho",
+          "alias": "Plano de dados",
+          "original": "Telefonia incremental",
+          "grupo": "recorrentes",
+          "modelo": {
+            "name": "Telefonia de trabalho",
+            "category": "incremental-phone"
+          },
+          "hint": "Informe somente o gasto adicional com telefonia para trabalhar, considerando a fatura do seu plano."
+        },
+        {
+          "id": "recurring-cleaning",
+          "name": "Lavagem recorrente",
+          "alias": "Lavagem",
+          "original": "Higiene recorrente",
+          "grupo": "recorrentes",
+          "modelo": {
+            "name": "Lavagem recorrente",
+            "category": "recurring-cleaning"
+          },
+          "hint": "Use o valor do serviço recorrente contratado. Lavagens cobradas por corrida entram nas despesas variáveis."
+        },
+        {
+          "id": "parking",
+          "name": "Estacionamento",
+          "original": "Estacionamento",
+          "hint": "Informe a tarifa da placa ou do comprovante e as horas pagas durante o trabalho.",
+          "grupo": "variaveis",
+          "modelo": {
+            "name": "Estacionamento",
+            "category": "parking",
+            "unit": "hour"
+          }
+        },
+        {
+          "id": "trip-cleaning",
+          "name": "Lavagem avulsa",
+          "original": "Lavagens por corrida",
+          "hint": "Hipótese de R$ 37,50 por lavagem externa simples, ponto médio do intervalo indicativo de R$ 25 a R$ 50 do guia consultado em dezembro de 2026. Ajuste à cotação local e conte apenas lavagens adicionais.",
+          "grupo": "variaveis",
+          "modelo": {
+            "name": "Lavagem avulsa",
+            "category": "trip-cleaning",
+            "unit": "event"
+          }
+        },
+        {
+          "id": "pedagio",
+          "name": "Pedágio",
+          "grupo": "variaveis",
+          "hint": "Considere apenas passagens sem reembolso.",
+          "modelo": {
+            "name": "Pedágio",
+            "unit": "passage"
+          }
+        },
+        {
+          "id": "servico0",
+          "name": "Pastilhas de freio",
+          "grupo": "variaveis",
+          "modelo": {
+            "name": "Pastilhas de freio",
+            "unit": "km",
+            "byDistance": true
+          },
+          "hint": "Use o preço deste serviço dividido pelos km entre trocas. Para uma cobrança avulsa, escolha Evento."
+        },
+        {
+          "id": "servico1",
+          "name": "Alinhamento",
+          "grupo": "variaveis",
+          "modelo": {
+            "name": "Alinhamento",
+            "unit": "km",
+            "byDistance": true
+          },
+          "hint": "Inclua somente o valor cobrado à parte, sem repetir o que já foi pago nos pneus."
+        },
+        {
+          "id": "servico2",
+          "name": "Balanceamento",
+          "grupo": "variaveis",
+          "modelo": {
+            "name": "Balanceamento",
+            "unit": "km",
+            "byDistance": true
+          },
+          "hint": "Use o preço deste serviço dividido pelos km entre trocas. Para uma cobrança avulsa, escolha Evento."
+        },
+        {
+          "id": "servico3",
+          "name": "Filtro de cabine",
+          "grupo": "variaveis",
+          "modelo": {
+            "name": "Filtro de cabine",
+            "unit": "km",
+            "byDistance": true
+          },
+          "hint": "Use o preço deste serviço dividido pelos km entre trocas. Para uma cobrança avulsa, escolha Evento."
+        },
+        {
+          "id": "servico4",
+          "name": "Filtro de ar do motor",
+          "grupo": "variaveis",
+          "modelo": {
+            "name": "Filtro de ar do motor",
+            "unit": "km",
+            "byDistance": true
+          },
+          "hint": "Use o preço deste serviço dividido pelos km entre trocas. Para uma cobrança avulsa, escolha Evento."
+        },
+        {
+          "id": "servico5",
+          "name": "Bateria auxiliar",
+          "grupo": "variaveis",
+          "modelo": {
+            "name": "Bateria auxiliar",
+            "unit": "km",
+            "byDistance": true
+          },
+          "hint": "Use o preço deste serviço dividido pelos km entre trocas. Para uma cobrança avulsa, escolha Evento."
+        },
+        {
+          "id": "servico6",
+          "name": "Fluido de freio",
+          "grupo": "variaveis",
+          "modelo": {
+            "name": "Fluido de freio",
+            "unit": "km",
+            "byDistance": true
+          },
+          "hint": "Use o preço deste serviço dividido pelos km entre trocas. Para uma cobrança avulsa, escolha Evento."
+        }
+      ],
+      "diasPadrao": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "gIds": [
+        "objective-partial-salary",
+        "objective-full-salary",
+        "demo-g-2",
+        "demo-g-3",
+        "demo-g-4",
+        "demo-g-5",
+        "demo-g-6",
+        "demo-g-7",
+        "demo-g-8",
+        "demo-g-9",
+        "demo-g-10",
+        "demo-g-11"
+      ],
+      "hIds": [
+        "schedule-short",
+        "schedule-medium",
+        "schedule-long",
+        "demo-h-3",
+        "demo-h-4",
+        "demo-h-5",
+        "demo-h-6",
+        "demo-h-7",
+        "demo-h-8",
+        "demo-h-9",
+        "demo-h-10",
+        "demo-h-11"
+      ],
+      "ordemSemana": [
+        7,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "servicos": [
+        "Pastilhas de freio",
+        "Alinhamento",
+        "Balanceamento",
+        "Filtro de cabine",
+        "Filtro de ar do motor",
+        "Bateria auxiliar",
+        "Fluido de freio"
+      ]
+    },
+    "domain_defaults": {
+      "INITIAL_CALENDARS": [
+        {
+          "id": "calendar-budget",
+          "name": "Orçamento programado",
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/7 — regra de simulação adotada",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          },
+          "kind": "budget",
+          "daysPerWeekParameterId": "time-workdays-week",
+          "daysPerMonthParameterId": "time-days-month",
+          "monthsPerYearParameterId": "time-months-year",
+          "lostDaysParameterId": "time-lost-days"
+        }
+      ],
+      "INITIAL_FINANCIAL_OBJECTIVES": [
+        {
+          "id": "objective-partial-salary",
+          "name": "Meta complementar",
+          "definition": {
+            "kind": "salary-fraction",
+            "salaryParameterId": "finance-salary-reference",
+            "fractionParameterId": "finance-goal-partial"
+          },
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/8 — regra financeira definida",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          }
+        },
+        {
+          "id": "objective-full-salary",
+          "name": "Meta salarial",
+          "definition": {
+            "kind": "salary-fraction",
+            "salaryParameterId": "finance-salary-reference",
+            "fractionParameterId": "finance-goal-full"
+          },
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/8 — regra financeira definida",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          }
+        }
+      ],
+      "INITIAL_FINANCIAL_PARAMETERS": [
+        {
+          "id": "finance-salary-reference",
+          "name": "Salário mínimo mensal de referência (2026)",
+          "unit": "BRL/month",
+          "category": "salary-reference",
+          "input": {
+            "status": "provided",
+            "value": "1621.00"
+          },
+          "provenance": {
+            "kind": "dated-official-fact",
+            "source": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm",
+            "date": "2025-12-23",
+            "competence": "2026",
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": false,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "finance-goal-partial",
+          "name": "Fração salarial da meta complementar",
+          "unit": "ratio",
+          "category": "profit-goal",
+          "input": {
+            "status": "provided",
+            "value": "0.15"
+          },
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/8 — regra financeira definida",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "finance-goal-full",
+          "name": "Fração salarial da meta salarial",
+          "unit": "ratio",
+          "category": "profit-goal",
+          "input": {
+            "status": "provided",
+            "value": "1"
+          },
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/8 — regra financeira definida",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "finance-tithe-rate",
+          "name": "Dízimo sobre receita creditada, antes dos custos",
+          "unit": "ratio",
+          "category": "tithe-credit-rate",
+          "input": {
+            "status": "provided",
+            "value": "0.1"
+          },
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/8 — regra financeira definida",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": "1",
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "finance-minimum-operation-profit",
+          "name": "Lucro mínimo absoluto da operação",
+          "unit": "BRL/month",
+          "category": "operation-profit-floor",
+          "input": {
+            "status": "not-provided",
+            "reason": "Lucro mínimo absoluto da operação ainda não informado."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8 — lucro mínimo absoluto da operação ainda não informado",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        }
+      ],
+      "INITIAL_FUEL_CONFIGURATIONS": [
+        {
+          "id": "fuel-yaris-operational-ethanol",
+          "vehicleId": "vehicle-yaris-2019",
+          "name": "Etanol operacional informado",
+          "enabled": true,
+          "cycle": "unspecified",
+          "pricePerLitreParameterId": "yaris-ethanol-price-litre",
+          "efficiencyKmPerLitreParameterId": "yaris-ethanol-efficiency-km-litre",
+          "usableLitresParameterId": "yaris-usable-litres",
+          "provenance": {
+            "kind": "reported-personal",
+            "source": "RCF.md §5",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "vehicle",
+              "vehicleId": "vehicle-yaris-2019"
+            },
+            "reliability": "reported"
+          },
+          "kind": "ethanol"
+        }
+      ],
+      "INITIAL_PROFILE_REFERENCES": [
+        {
+          "id": "optimistic",
+          "name": "Otimista"
+        },
+        {
+          "id": "balanced",
+          "name": "Equilibrado"
+        },
+        {
+          "id": "pessimistic",
+          "name": "Pessimista"
+        }
+      ],
+      "INITIAL_TIME_PARAMETERS": [
+        {
+          "id": "time-workdays-week",
+          "name": "Dias de trabalho programados por semana",
+          "unit": "working-day/week",
+          "category": "calendar",
+          "input": {
+            "status": "provided",
+            "value": "5"
+          },
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/7 — regra de simulação adotada",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": "7",
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "time-days-month",
+          "name": "Dias do mês orçamentário",
+          "unit": "day/month",
+          "category": "calendar",
+          "input": {
+            "status": "provided",
+            "value": "30"
+          },
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/7 — regra de simulação adotada",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": false,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "time-months-year",
+          "name": "Meses do ano orçamentário",
+          "unit": "month/year",
+          "category": "calendar",
+          "input": {
+            "status": "provided",
+            "value": "12"
+          },
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/7 — regra de simulação adotada",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": false,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "time-lost-days",
+          "name": "Dias de trabalho perdidos no período",
+          "unit": "working-day",
+          "category": "calendar",
+          "input": {
+            "status": "not-provided",
+            "reason": "Dias efetivamente perdidos ainda não informados."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §7 — dias perdidos ainda não informados",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": [
+            "time-workdays-week",
+            "time-days-month"
+          ]
+        },
+        {
+          "id": "time-hours-short",
+          "name": "Duração diária: jornada curta",
+          "unit": "h",
+          "category": "schedule",
+          "input": {
+            "status": "provided",
+            "value": "3"
+          },
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/7 — regra de simulação adotada",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": "24",
+            "minimumInclusive": false,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "time-hours-medium",
+          "name": "Duração diária: jornada intermediária",
+          "unit": "h",
+          "category": "schedule",
+          "input": {
+            "status": "provided",
+            "value": "6"
+          },
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/7 — regra de simulação adotada",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": "24",
+            "minimumInclusive": false,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "time-hours-long",
+          "name": "Duração diária: jornada longa",
+          "unit": "h",
+          "category": "schedule",
+          "input": {
+            "status": "provided",
+            "value": "8"
+          },
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/7 — regra de simulação adotada",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": "24",
+            "minimumInclusive": false,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        }
+      ],
+      "INITIAL_VEHICLES": [
+        {
+          "id": "vehicle-yaris-2019",
+          "name": "Toyota Yaris XL Sedan 1.5 Flex CVT 2019/2019",
+          "enabled": true,
+          "manufactureYear": 2019,
+          "modelYear": 2019,
+          "fuelConfigurationIds": [
+            "fuel-yaris-operational-ethanol"
+          ],
+          "defaultFuelConfigurationId": "fuel-yaris-operational-ethanol",
+          "provenance": {
+            "kind": "reported-personal",
+            "source": "RCF.md §5",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "vehicle",
+              "vehicleId": "vehicle-yaris-2019"
+            },
+            "reliability": "reported"
+          }
+        }
+      ],
+      "INITIAL_VEHICLE_PARAMETERS": [
+        {
+          "id": "yaris-ethanol-price-litre",
+          "name": "Preço atual do etanol (Yaris)",
+          "unit": "BRL/L",
+          "category": "fuel-price",
+          "input": {
+            "status": "not-provided",
+            "reason": "Preço atual do etanol ainda não informado."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §§5/6.1 — dado operacional pendente",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "vehicle",
+              "vehicleId": "vehicle-yaris-2019"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": false,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "yaris-ethanol-efficiency-km-litre",
+          "name": "Eficiência operacional do etanol (Yaris)",
+          "unit": "km/L",
+          "category": "fuel-efficiency",
+          "input": {
+            "status": "provided",
+            "value": "6.8"
+          },
+          "provenance": {
+            "kind": "reported-personal",
+            "source": "RCF.md §5",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "vehicle",
+              "vehicleId": "vehicle-yaris-2019"
+            },
+            "reliability": "reported"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": false,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "yaris-usable-litres",
+          "name": "Volume utilizável atual (Yaris)",
+          "unit": "L",
+          "category": "vehicle-volume",
+          "input": {
+            "status": "not-provided",
+            "reason": "Volume de combustível efetivamente utilizável ainda não informado."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §§5/6.1 — dado operacional pendente",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "vehicle",
+              "vehicleId": "vehicle-yaris-2019"
+            },
+            "reliability": "unverified"
+          },
+          "required": false,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        }
+      ],
+      "INITIAL_WORK_SCHEDULES": [
+        {
+          "id": "schedule-short",
+          "name": "Jornada curta",
+          "durationHoursParameterId": "time-hours-short",
+          "startTime": "16:30",
+          "endTime": "19:30",
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/7 — regra de simulação adotada",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          }
+        },
+        {
+          "id": "schedule-medium",
+          "name": "Jornada intermediária",
+          "durationHoursParameterId": "time-hours-medium",
+          "startTime": null,
+          "endTime": null,
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/7 — regra de simulação adotada",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          }
+        },
+        {
+          "id": "schedule-long",
+          "name": "Jornada longa",
+          "durationHoursParameterId": "time-hours-long",
+          "startTime": null,
+          "endTime": null,
+          "provenance": {
+            "kind": "current-decision",
+            "source": "RCF.md §§5/7 — regra de simulação adotada",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "confirmed"
+          }
+        }
+      ],
+      "MAINTENANCE_RATE_REFERENCES": [
+        {
+          "id": "oil-service",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "rates": {
+            "optimistic": "0.075",
+            "balanced": "0.095",
+            "pessimistic": "0.120"
+          }
+        },
+        {
+          "id": "tires-alignment",
+          "name": "Pneus, alinhamento e balanceamento",
+          "rates": {
+            "optimistic": "0.035",
+            "balanced": "0.048",
+            "pessimistic": "0.065"
+          }
+        },
+        {
+          "id": "brakes-fluids",
+          "name": "Freios, discos/lonas e fluidos",
+          "rates": {
+            "optimistic": "0.014",
+            "balanced": "0.025",
+            "pessimistic": "0.040"
+          }
+        },
+        {
+          "id": "suspension-steering",
+          "name": "Suspensão, direção e associados",
+          "rates": {
+            "optimistic": "0.020",
+            "balanced": "0.040",
+            "pessimistic": "0.070"
+          }
+        },
+        {
+          "id": "cvt-preventive",
+          "name": "CVT preventivo",
+          "rates": {
+            "optimistic": "0.012",
+            "balanced": "0.020",
+            "pessimistic": "0.030"
+          }
+        },
+        {
+          "id": "battery-consumables",
+          "name": "Bateria, velas, correias, consumíveis",
+          "rates": {
+            "optimistic": "0.014",
+            "balanced": "0.022",
+            "pessimistic": "0.035"
+          }
+        },
+        {
+          "id": "routine-repairs",
+          "name": "Reparos corretivos usuais provisionados",
+          "rates": {
+            "optimistic": "0.025",
+            "balanced": "0.045",
+            "pessimistic": "0.080"
+          }
+        }
+      ],
+      "MAINTENANCE_REFERENCE_METADATA": {
+        "unit": "BRL/km",
+        "nature": "usage-variable",
+        "recognition": "planned-reserve",
+        "provenance": {
+          "kind": "estimate",
+          "source": "RCF.md §6.2",
+          "date": null,
+          "competence": null,
+          "scope": {
+            "kind": "global"
+          },
+          "reliability": "estimated"
+        }
+      }
+    },
+    "domain_initial_scenarios": {
+      "INITIAL_COST_REQUIREMENTS": [
+        {
+          "id": "[\"initial-cost-requirement\",\"financing\"]",
+          "name": "Financiamento",
+          "category": "financing",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | parcelas de financiamento",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"insurance\"]",
+          "name": "Seguro adequado ao uso por aplicativo",
+          "category": "insurance",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | seguro adequado ao uso por aplicativo",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"ipva\"]",
+          "name": "IPVA",
+          "category": "ipva",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | IPVA",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"licensing\"]",
+          "name": "Licenciamento",
+          "category": "licensing",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | licenciamento",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"rotapro-subscription\"]",
+          "name": "Assinatura do aplicativo de avaliação de ofertas",
+          "category": "rotapro-subscription",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | assinatura efetiva do Rota Pro",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"incremental-phone\"]",
+          "name": "Telefonia incremental",
+          "category": "incremental-phone",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | telefonia incremental",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"recurring-cleaning\"]",
+          "name": "Higiene recorrente",
+          "category": "recurring-cleaning",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | higiene recorrente",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"fuel\"]",
+          "name": "Combustível",
+          "category": "fuel",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | combustível",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"tolls\"]",
+          "name": "Pedágios",
+          "category": "tolls",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | pedágios",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"parking\"]",
+          "name": "Estacionamento",
+          "category": "parking",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | estacionamento",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"trip-cleaning\"]",
+          "name": "Lavagens por corrida",
+          "category": "trip-cleaning",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | lavagens por corrida",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"event-tax\"]",
+          "name": "Tributação por evento",
+          "category": "event-tax",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | tributação por evento",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"time-day-costs\"]",
+          "name": "Custos por hora ou dia",
+          "category": "time-day-costs",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | custos por hora/dia",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"additional-usage\"]",
+          "name": "Adicionais de uso configurados",
+          "category": "additional-usage",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | adicionais configurados",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"initial-preparation\"]",
+          "name": "Preparação ou regularização inicial",
+          "category": "initial-preparation",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | preparação/regularização inicial",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"specific-repairs\"]",
+          "name": "Reparos específicos",
+          "category": "specific-repairs",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | reparos específicos",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"occurrences\"]",
+          "name": "Ocorrências e custos não recorrentes",
+          "category": "occurrences",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | ocorrências e custos não recorrentes",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"fixed-levies\"]",
+          "name": "Tributos e encargos fixos não incluídos nos demais fixos",
+          "category": "fixed-levies",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.2 | tributos/encargos de valor fixo não incluídos em",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"revenue-levies\"]",
+          "name": "Tributos sobre receita: incidência legal a verificar",
+          "category": "revenue-levies",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.2 | apuração tributária legal",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"initial-cost-requirement\",\"other-applicable-costs\"]",
+          "name": "Outros custos materialmente aplicáveis: revisão necessária",
+          "category": "other-applicable-costs",
+          "status": "unverified",
+          "reason": "Revisão de incidência e parametrização pendente; não presumir valor zero.",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §8.1 | outros itens",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "global"
+            },
+            "reliability": "unverified"
+          }
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "category": "oil-service",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "category": "tires-alignment",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "category": "brakes-fluids",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "category": "suspension-steering",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "category": "cvt-preventive",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "category": "battery-consumables",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "category": "routine-repairs",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "category": "oil-service",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "category": "tires-alignment",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "category": "brakes-fluids",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "category": "suspension-steering",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "category": "cvt-preventive",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "category": "battery-consumables",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "category": "routine-repairs",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "category": "oil-service",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "category": "tires-alignment",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "category": "brakes-fluids",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "category": "suspension-steering",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "category": "cvt-preventive",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "category": "battery-consumables",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "category": "routine-repairs",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        }
+      ],
+      "INITIAL_EVALUATION_CONTEXTS": [
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-short\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "scheduleId": "schedule-short",
+          "objectiveId": "objective-partial-salary"
+        },
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-short\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "scheduleId": "schedule-short",
+          "objectiveId": "objective-full-salary"
+        },
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-medium\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "scheduleId": "schedule-medium",
+          "objectiveId": "objective-partial-salary"
+        },
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-medium\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "scheduleId": "schedule-medium",
+          "objectiveId": "objective-full-salary"
+        },
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-long\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "scheduleId": "schedule-long",
+          "objectiveId": "objective-partial-salary"
+        },
+        {
+          "id": "[\"scenario-optimistic\",\"schedule-long\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-optimistic",
+          "scheduleId": "schedule-long",
+          "objectiveId": "objective-full-salary"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-short\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "scheduleId": "schedule-short",
+          "objectiveId": "objective-partial-salary"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-short\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "scheduleId": "schedule-short",
+          "objectiveId": "objective-full-salary"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-medium\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "scheduleId": "schedule-medium",
+          "objectiveId": "objective-partial-salary"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-medium\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "scheduleId": "schedule-medium",
+          "objectiveId": "objective-full-salary"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-long\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "scheduleId": "schedule-long",
+          "objectiveId": "objective-partial-salary"
+        },
+        {
+          "id": "[\"scenario-balanced\",\"schedule-long\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-balanced",
+          "scheduleId": "schedule-long",
+          "objectiveId": "objective-full-salary"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-short\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "scheduleId": "schedule-short",
+          "objectiveId": "objective-partial-salary"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-short\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "scheduleId": "schedule-short",
+          "objectiveId": "objective-full-salary"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-medium\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "scheduleId": "schedule-medium",
+          "objectiveId": "objective-partial-salary"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-medium\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "scheduleId": "schedule-medium",
+          "objectiveId": "objective-full-salary"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-long\",\"objective-partial-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "scheduleId": "schedule-long",
+          "objectiveId": "objective-partial-salary"
+        },
+        {
+          "id": "[\"scenario-pessimistic\",\"schedule-long\",\"objective-full-salary\"]",
+          "scenarioId": "scenario-pessimistic",
+          "scheduleId": "schedule-long",
+          "objectiveId": "objective-full-salary"
+        }
+      ],
+      "INITIAL_MAINTENANCE_COST_ITEMS": [
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-optimistic\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "category": "oil-service",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-optimistic\",\"oil-service\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-optimistic\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "category": "tires-alignment",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-optimistic\",\"tires-alignment\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-optimistic\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "category": "brakes-fluids",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-optimistic\",\"brakes-fluids\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-optimistic\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "category": "suspension-steering",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-optimistic\",\"suspension-steering\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-optimistic\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "category": "cvt-preventive",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-optimistic\",\"cvt-preventive\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-optimistic\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "category": "battery-consumables",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-optimistic\",\"battery-consumables\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-optimistic\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "category": "routine-repairs",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-optimistic\",\"routine-repairs\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-balanced\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "category": "oil-service",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-balanced\",\"oil-service\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-balanced\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "category": "tires-alignment",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-balanced\",\"tires-alignment\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-balanced\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "category": "brakes-fluids",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-balanced\",\"brakes-fluids\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-balanced\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "category": "suspension-steering",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-balanced\",\"suspension-steering\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-balanced\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "category": "cvt-preventive",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-balanced\",\"cvt-preventive\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-balanced\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "category": "battery-consumables",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-balanced\",\"battery-consumables\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-balanced\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "category": "routine-repairs",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-balanced\",\"routine-repairs\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-pessimistic\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "category": "oil-service",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-pessimistic\",\"oil-service\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-pessimistic\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "category": "tires-alignment",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-pessimistic\",\"tires-alignment\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-pessimistic\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "category": "brakes-fluids",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-pessimistic\",\"brakes-fluids\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-pessimistic\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "category": "suspension-steering",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-pessimistic\",\"suspension-steering\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-pessimistic\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "category": "cvt-preventive",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-pessimistic\",\"cvt-preventive\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-pessimistic\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "category": "battery-consumables",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-pessimistic\",\"battery-consumables\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        },
+        {
+          "id": "[\"maintenance-reserve\",\"scenario-pessimistic\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "category": "routine-repairs",
+          "enabled": false,
+          "nature": "usage-variable",
+          "basis": {
+            "kind": "usage",
+            "unit": "km"
+          },
+          "amountParameterId": "[\"maintenance-rate\",\"scenario-pessimistic\",\"routine-repairs\"]",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "validity": {
+            "start": null,
+            "end": null
+          },
+          "recognition": "planned-reserve",
+          "eventId": null,
+          "reconcilesReserveId": null,
+          "allocationRuleId": null
+        }
+      ],
+      "INITIAL_MAINTENANCE_PARAMETERS": [
+        {
+          "id": "[\"maintenance-rate\",\"scenario-optimistic\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "unit": "BRL/km",
+          "category": "oil-service",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-optimistic\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "unit": "BRL/km",
+          "category": "tires-alignment",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-optimistic\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "unit": "BRL/km",
+          "category": "brakes-fluids",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-optimistic\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "unit": "BRL/km",
+          "category": "suspension-steering",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-optimistic\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "unit": "BRL/km",
+          "category": "cvt-preventive",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-optimistic\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "unit": "BRL/km",
+          "category": "battery-consumables",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-optimistic\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "unit": "BRL/km",
+          "category": "routine-repairs",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-balanced\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "unit": "BRL/km",
+          "category": "oil-service",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-balanced\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "unit": "BRL/km",
+          "category": "tires-alignment",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-balanced\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "unit": "BRL/km",
+          "category": "brakes-fluids",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-balanced\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "unit": "BRL/km",
+          "category": "suspension-steering",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-balanced\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "unit": "BRL/km",
+          "category": "cvt-preventive",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-balanced\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "unit": "BRL/km",
+          "category": "battery-consumables",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-balanced\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "unit": "BRL/km",
+          "category": "routine-repairs",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-pessimistic\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "unit": "BRL/km",
+          "category": "oil-service",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-pessimistic\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "unit": "BRL/km",
+          "category": "tires-alignment",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-pessimistic\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "unit": "BRL/km",
+          "category": "brakes-fluids",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-pessimistic\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "unit": "BRL/km",
+          "category": "suspension-steering",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-pessimistic\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "unit": "BRL/km",
+          "category": "cvt-preventive",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-pessimistic\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "unit": "BRL/km",
+          "category": "battery-consumables",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        },
+        {
+          "id": "[\"maintenance-rate\",\"scenario-pessimistic\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "unit": "BRL/km",
+          "category": "routine-repairs",
+          "input": {
+            "status": "not-provided",
+            "reason": "Manutenção pendente: informar custo ou adotar hipótese histórica com fundamento explícito."
+          },
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "required": true,
+          "constraints": {
+            "minimum": "0",
+            "maximum": null,
+            "minimumInclusive": true,
+            "maximumInclusive": true
+          },
+          "dependencies": []
+        }
+      ],
+      "INITIAL_MAINTENANCE_REQUIREMENTS": [
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "category": "oil-service",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "category": "tires-alignment",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "category": "brakes-fluids",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "category": "suspension-steering",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "category": "cvt-preventive",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "category": "battery-consumables",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-optimistic\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "category": "routine-repairs",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-optimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "category": "oil-service",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "category": "tires-alignment",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "category": "brakes-fluids",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "category": "suspension-steering",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "category": "cvt-preventive",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "category": "battery-consumables",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-balanced\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "category": "routine-repairs",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-balanced"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"oil-service\"]",
+          "name": "Óleo, filtros, revisões, inspeções",
+          "category": "oil-service",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"tires-alignment\"]",
+          "name": "Pneus, alinhamento e balanceamento",
+          "category": "tires-alignment",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"brakes-fluids\"]",
+          "name": "Freios, discos/lonas e fluidos",
+          "category": "brakes-fluids",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"suspension-steering\"]",
+          "name": "Suspensão, direção e associados",
+          "category": "suspension-steering",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"cvt-preventive\"]",
+          "name": "CVT preventivo",
+          "category": "cvt-preventive",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"battery-consumables\"]",
+          "name": "Bateria, velas, correias, consumíveis",
+          "category": "battery-consumables",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        },
+        {
+          "id": "[\"maintenance-requirement\",\"scenario-pessimistic\",\"routine-repairs\"]",
+          "name": "Reparos corretivos usuais provisionados",
+          "category": "routine-repairs",
+          "provenance": {
+            "kind": "gap",
+            "source": "RCF.md §6.2",
+            "date": null,
+            "competence": null,
+            "scope": {
+              "kind": "scenario",
+              "scenarioId": "scenario-pessimistic"
+            },
+            "reliability": "unverified"
+          },
+          "status": "unverified",
+          "reason": "Incidência e parametrização da manutenção pendentes; referência histórica não adotada."
+        }
+      ]
+    },
+    "domain_management": {
+      "sources": {
+        "s1": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+        "inss": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+        "mei": "https://www8.receita.fazenda.gov.br/SIMPLESNACIONAL/noticias/NoticiaCompleta.aspx?id=c3b2044c-ff97-432a-b33c-ecf2a3df6dc3",
+        "sn": "https://www8.receita.fazenda.gov.br/simplesnacional/arquivos/manual/PerguntaoSN.pdf",
+        "res": "https://www.gov.br/investidor/pt-br/investir/antes-de-investir/defina-seus-objetivos/emergencias-e-aposentadoria",
+        "seg": "https://www.gov.br/susep/pt-br/assuntos/meu-futuro-seguro/seguros-previdencia-e-capitalizacao/seguros/seguro-de-vida-e-acidentes-pessoais",
+        "pj": "https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/tributos/IRPJ",
+        "bcb": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1619/dados/ultimos/3?formato=json"
+      }
+    },
+    "domain_offer_leg_caps": {
+      "legCaps": [
+        {
+          "key": "pickupKm",
+          "label": "Distância da coleta",
+          "unit": "km"
+        },
+        {
+          "key": "pickupMinutes",
+          "label": "Tempo da coleta",
+          "unit": "min"
+        },
+        {
+          "key": "tripKm",
+          "label": "Distância da viagem",
+          "unit": "km"
+        },
+        {
+          "key": "tripMinutes",
+          "label": "Tempo da viagem",
+          "unit": "min"
+        }
+      ]
+    },
+    "ui_pacto": {
+      "comSemana": "estudo-cenarios-3",
+      "versao": "estudo-cenarios-2"
+    }
+  },
+  "aliases": {
+    "core_modelo": {
+      "cenarios": [
+        "components_plan_snapshot",
+        "cenarios"
+      ],
+      "emptyMonthlyProjection": [
+        "components_monthly_projection",
+        "emptyMonthlyProjection"
+      ],
+      "emptyReturnDraft": [
+        "components_return_drafts",
+        "emptyReturnDraft"
+      ],
+      "extraordinaryLabels": [
+        "components_extraordinary_costs",
+        "extraordinaryLabels"
+      ],
+      "usageUnitNames": [
+        "components_usage_expense_draft",
+        "usageUnitNames"
+      ]
+    },
+    "domain_defaults": {
+      "DEFAULT_WORKDAYS": [
+        "core_modelo",
+        "diasPadrao"
+      ]
+    },
+    "domain_initial_scenarios": {
+      "INITIAL_SCENARIOS": [
+        "components_plan_snapshot",
+        "cenarios"
+      ]
+    },
+    "ui_catalogo": {
+      "DEFAULT_WORKDAYS": [
+        "core_modelo",
+        "diasPadrao"
+      ],
+      "INITIAL_CALENDARS": [
+        "domain_defaults",
+        "INITIAL_CALENDARS"
+      ],
+      "INITIAL_COST_REQUIREMENTS": [
+        "domain_initial_scenarios",
+        "INITIAL_COST_REQUIREMENTS"
+      ],
+      "INITIAL_FUEL_CONFIGURATIONS": [
+        "domain_defaults",
+        "INITIAL_FUEL_CONFIGURATIONS"
+      ],
+      "INITIAL_MAINTENANCE_COST_ITEMS": [
+        "domain_initial_scenarios",
+        "INITIAL_MAINTENANCE_COST_ITEMS"
+      ],
+      "INITIAL_MAINTENANCE_PARAMETERS": [
+        "domain_initial_scenarios",
+        "INITIAL_MAINTENANCE_PARAMETERS"
+      ],
+      "INITIAL_MAINTENANCE_REQUIREMENTS": [
+        "domain_initial_scenarios",
+        "INITIAL_MAINTENANCE_REQUIREMENTS"
+      ],
+      "INITIAL_PROFILE_REFERENCES": [
+        "domain_defaults",
+        "INITIAL_PROFILE_REFERENCES"
+      ],
+      "INITIAL_SCENARIOS": [
+        "components_plan_snapshot",
+        "cenarios"
+      ],
+      "INITIAL_VEHICLES": [
+        "domain_defaults",
+        "INITIAL_VEHICLES"
+      ],
+      "INITIAL_VEHICLE_PARAMETERS": [
+        "domain_defaults",
+        "INITIAL_VEHICLE_PARAMETERS"
+      ],
+      "MAINTENANCE_RATE_REFERENCES": [
+        "domain_defaults",
+        "MAINTENANCE_RATE_REFERENCES"
+      ],
+      "MAINTENANCE_REFERENCE_METADATA": [
+        "domain_defaults",
+        "MAINTENANCE_REFERENCE_METADATA"
+      ],
+      "gIds": [
+        "core_modelo",
+        "gIds"
+      ],
+      "hIds": [
+        "core_modelo",
+        "hIds"
+      ]
+    },
+    "ui_despesas": {
+      "comuns": [
+        "core_modelo",
+        "comuns"
+      ],
+      "servicos": [
+        "core_modelo",
+        "servicos"
+      ]
+    },
+    "ui_semana": {
+      "diasPadrao": [
+        "core_modelo",
+        "diasPadrao"
+      ],
+      "ordemSemana": [
+        "core_modelo",
+        "ordemSemana"
+      ]
+    },
+    "ui_veiculo": {
+      "limites": [
+        "components_plan_snapshot",
+        "limites"
+      ]
+    }
+  }
+}

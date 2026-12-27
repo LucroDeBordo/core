@@ -274,13 +274,21 @@ pub extern "C" fn ldb_executar() -> usize {
                 Some("maxCalculationFileBytes") => Ok(json!(LIMITE)),
                 Some("catalogo") => grade::catalogo(v.get("grade")),
                 Some("createCalculationInputs") => Ok(grade::entradas()),
-                Some(op @ ("readCalculationFile" | "writeCalculationFile")) => {
-                    Ok(arquivo::executar(
-                        op == "writeCalculationFile",
-                        &v["entrada"],
-                        v["agora"].as_i64(),
-                    ))
+                Some("catalogosGrade") => grade::tabelas(&v["entrada"]),
+                Some(op @ ("newPlannerId" | "newCalculationDocument")) => {
+                    arquivo::novo(&v["entrada"], op == "newCalculationDocument")
                 }
+                Some(
+                    op @ ("readCalculationFile"
+                    | "writeCalculationFile"
+                    | "calculation_file.readCalculationFile"
+                    | "calculation_file.writeCalculationFile"),
+                ) => Ok(arquivo::executar(
+                    op.ends_with("writeCalculationFile"),
+                    op.starts_with("calculation_file."),
+                    &v["entrada"],
+                    v["agora"].as_i64(),
+                )),
                 Some("defaults") => Ok(grade::padrao()),
                 Some("diagnostico") => grade::diagnostico(&v["entrada"]),
                 Some("referenciasMensais") => grade::referencias(&v["entrada"], v.get("grade")),

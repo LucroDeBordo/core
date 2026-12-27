@@ -57,7 +57,7 @@ fn custo_historico(m: &Json, itens: &Json) -> Calculo {
     Ok(total)
 }
 
-fn fonte(d: &Json, inputs: &Json, origem: &str) -> Calculo {
+pub(super) fn fonte(d: &Json, inputs: &Json, origem: &str) -> Calculo {
     let item = &d["sources"][origem];
     if item["enabled"] != true {
         return Ok(inteiro(0));

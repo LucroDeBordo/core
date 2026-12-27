@@ -57,17 +57,20 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
   let grade: Parameters<typeof api.activate>[0] | undefined
   /** Mantém apenas os dados brutos da instância, sem calcular referências ou valores. */
   function activate(dados: Parameters<typeof api.activate>[0]) {
-    grade = structuredClone(dados)
+    const copia = structuredClone(dados)
+    const novas = invocar('catalogosGrade', [copia])
+    for (const [k, lista] of Object.entries(tabelas)) lista.splice(0, lista.length, ...novas[k])
+    grade = copia
   }
 
   const leitor = new TextDecoder('utf-8', { fatal: true })
   const escritor = new TextEncoder()
   /** A memória pode crescer na reserva e na execução. Obter cada vista após a chamada Rust. */
-  function invocar(nome: Operacao | 'maxCalculationFileBytes', args: unknown[]) {
+  function invocar(nome: string, args: unknown[]) {
       // Apenas parâmetros finais ausentes são omitidos no transporte.
       while (args.length && args.at(-1) === undefined) args.pop()
       const entrada = args.length === 1 ? args[0] : args
-      const bytes = escritor.encode(JSON.stringify({ operacao: nome, entrada, grade, agora: Date.now() }))
+      const bytes = escritor.encode(JSON.stringify({ operacao: nome, entrada, grade, agora: nome === 'readCalculationFile' || nome === 'writeCalculationFile' ? Date.now() : undefined }))
       if (bytes.length > 8 * 1024 * 1024) throw Error('Entrada superior a 8 MiB.')
       let envelope
       try {
@@ -84,7 +87,7 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       if (typeof envelope?.erro === 'string') throw Error(envelope.erro)
       if (!Object.hasOwn(envelope, 'dados')) throw Error('Resposta WASM inválida.')
       // A ABI JSON não representa o protótipo nulo do mapa histórico de retornos.
-      const mapa = nome === 'readCalculationFile' && envelope.dados?.inputs?.offer?.returnsByContext
+      const mapa = (nome === 'readCalculationFile' || nome === 'calculation_file.readCalculationFile') && envelope.dados?.inputs?.offer?.returnsByContext
       if (mapa && typeof mapa === 'object') Object.setPrototypeOf(mapa, null)
       return envelope.dados
   }
@@ -93,5 +96,72 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
   }
   const maxCalculationFileBytes: number = invocar('maxCalculationFileBytes', [])
   const implementacoes = Object.fromEntries(nativas.map(nome => [nome, operacao(nome)])) as Motor
-  return { activate, maxCalculationFileBytes, ...implementacoes, motor: 'wasm' as const }
+  // A origem dos dados estáticos também é o Rust. A ponte só agrupa os nomes da API.
+  type Grupos = typeof api.modulos
+  const principal = { activate, maxCalculationFileBytes, ...implementacoes }
+  const catalogos = invocar('catalogosEstaticos', []) as Record<string, Record<string, unknown>>
+  const tabelas = invocar('catalogosGrade', [implementacoes.defaults()]) as Record<string, unknown[]>
+  catalogos.ui_catalogo = { ...catalogos.ui_catalogo, ...tabelas }
+  for (const chave of ['components_plan_snapshot', 'core_modelo']) {
+    catalogos[chave].contextos = tabelas.INITIAL_EVALUATION_CONTEXTS
+  }
+  function grupo<G extends keyof Grupos, A extends keyof typeof principal & keyof Grupos[G] & string,
+    B extends keyof Grupos[G] & string, C extends keyof Grupos[G] & string>(
+    chave: G, diretos: A[], adicionais: B[], dados: C[]
+  ): Pick<Grupos[G], A | B | C> {
+    return Object.fromEntries([
+      ...diretos.map(k => [k, principal[k]]),
+      ...adicionais.map(k => {
+        const arquivo = chave === 'calculation_file' && (k === 'readCalculationFile' || k === 'writeCalculationFile')
+        if (k === 'newCalculationDocument' || k === 'newPlannerId') {
+          return [k, () => invocar(k, [Array.from(crypto.getRandomValues(new Uint8Array(16)))])]
+        }
+        return [k, (...args: unknown[]) => invocar(arquivo ? chave + '.' + k : k, args)]
+      }),
+      ...dados.map(k => {
+        if (!Object.hasOwn(catalogos[chave] ?? {}, k)) throw Error('Catálogo WASM incompleto.')
+        return [k, catalogos[chave][k]]
+      })
+    ]) as Pick<Grupos[G], A | B | C>
+  }
+  const modulos = {
+    components_offer_context: grupo('components_offer_context', [], [], ['offerContexts']),
+    domain_initial_scenarios: grupo('domain_initial_scenarios', [], [], ['INITIAL_COST_REQUIREMENTS','INITIAL_EVALUATION_CONTEXTS','INITIAL_MAINTENANCE_COST_ITEMS','INITIAL_MAINTENANCE_PARAMETERS','INITIAL_MAINTENANCE_REQUIREMENTS','INITIAL_SCENARIOS']),
+    calculation_file: grupo('calculation_file', ['maxCalculationFileBytes'], ['newPlannerId','newCalculationDocument','readCalculationFile','writeCalculationFile'], []),
+    calculation_inputs: grupo('calculation_inputs', ['createCalculationInputs'], [], []),
+    components_contract_expenses: grupo('components_contract_expenses', [], [], ['contractExpenseCategories','contractExpenseSources','contractExpenses']),
+    components_ethanol_preview: grupo('components_ethanol_preview', [], [], ['ethanolFields','ethanolReference','ethanolVehicleName']),
+    components_extraordinary_costs: grupo('components_extraordinary_costs', [], [], ['extraordinaryCategories','extraordinaryLabels']),
+    components_fixed_expense_references: grupo('components_fixed_expense_references', [], [], ['ipvaReference','licensingReference']),
+    components_fixed_expenses: grupo('components_fixed_expenses', ['monthlyFixedExpenseSubtotal'], [], []),
+    components_format_amount: grupo('components_format_amount', [], ['formatAmount'], []),
+    components_fuel_blend_draft: grupo('components_fuel_blend_draft', [], [], ['initialBlendDraft']),
+    components_fuel_comparison_draft: grupo('components_fuel_comparison_draft', [], [], ['emptyFuelPair']),
+    components_fuel_efficiency_reference: grupo('components_fuel_efficiency_reference', [], [], ['fuelEfficiencyReference']),
+    components_fuel_price_reference: grupo('components_fuel_price_reference', [], [], ['fuelPriceReference']),
+    components_maintenance_draft: grupo('components_maintenance_draft', [], ['createMaintenanceDraftRecord','decodeMaintenanceDraft','encodeMaintenanceDraft','inspectMaintenanceDraft'], ['MAX_MAINTENANCE_DRAFT_LENGTH']),
+    components_monthly_projection: grupo('components_monthly_projection', ['budgetGroupAmount','projectMonth','projectedKilometerCosts'], [], ['budgetGroupLabels','emptyMonthlyProjection']),
+    components_monthly_source_costs: grupo('components_monthly_source_costs', [], ['monthlySourceCost'], ['sourceNames']),
+    components_offer_flow_draft: grupo('components_offer_flow_draft', [], [], ['emptyFlowDraft']),
+    components_plan_snapshot: grupo('components_plan_snapshot', ['exibir','precificar','projetar'], [], ['cenarios','limites','contextos']),
+    components_return_drafts: grupo('components_return_drafts', [], [], ['emptyReturnDraft']),
+    components_return_projection: grupo('components_return_projection', ['monthlyDraftReturnExpense','monthlyReturnExpense'], [], []),
+    components_simulation_input: grupo('components_simulation_input', [], ['parseSimulationInput'], ['maxSimulationTextLength']),
+    components_usage_expense_draft: grupo('components_usage_expense_draft', ['monthlyUsageExpenseSubtotal'], [], ['usageUnitNames']),
+    components_usage_expense_references: grupo('components_usage_expense_references', [], [], ['cleaningGuide','pirassunungaToll','usageCategories','usagePresets']),
+    core_modelo: grupo('core_modelo', ['activate','compararTurnos','configurarCarro','contarSemana','custoEssencial','defaults','escalarSemana','estimar','exibir','maxCalculationFileBytes','porDistancia','previaEnergia','previaPacto','projetar','readCalculationFile','reservaMensal','writeCalculationFile'], ['normalizarCusto','hipoteseAnual','pactoValido','mensal','previaRetorno','label','newPlannerId','newCalculationDocument'], ['comuns','diasPadrao','gIds','hIds','ordemSemana','servicos','cenarios','emptyMonthlyProjection','emptyReturnDraft','extraordinaryLabels','usageUnitNames','contextos']),
+    domain_defaults: grupo('domain_defaults', [], [], ['INITIAL_CALENDARS','INITIAL_FINANCIAL_OBJECTIVES','INITIAL_FINANCIAL_PARAMETERS','INITIAL_FUEL_CONFIGURATIONS','INITIAL_PROFILE_REFERENCES','INITIAL_TIME_PARAMETERS','INITIAL_VEHICLES','INITIAL_VEHICLE_PARAMETERS','INITIAL_WORK_SCHEDULES','MAINTENANCE_RATE_REFERENCES','MAINTENANCE_REFERENCE_METADATA','DEFAULT_WORKDAYS']),
+    domain_management: grupo('domain_management', [], [], ['sources']),
+    domain_offer_card: grupo('domain_offer_card', ['calculateGreenMargin','calculateOfferCard','calculateOfferReturn','calculateReturnLeg'], [], []),
+    domain_offer_leg_caps: grupo('domain_offer_leg_caps', [], [], ['legCaps']),
+    ui_arquivo: grupo('ui_arquivo', ['maxCalculationFileBytes','readCalculationFile','writeCalculationFile'], ['newPlannerId','newCalculationDocument'], []),
+    ui_catalogo: grupo('ui_catalogo', ['activate','defaults'], ['slots','label'], ['DEFAULT_WORKDAYS','INITIAL_CALENDARS','INITIAL_COST_REQUIREMENTS','INITIAL_FUEL_CONFIGURATIONS','INITIAL_MAINTENANCE_COST_ITEMS','INITIAL_MAINTENANCE_PARAMETERS','INITIAL_MAINTENANCE_REQUIREMENTS','INITIAL_PROFILE_REFERENCES','INITIAL_SCENARIOS','INITIAL_VEHICLES','INITIAL_VEHICLE_PARAMETERS','MAINTENANCE_RATE_REFERENCES','MAINTENANCE_REFERENCE_METADATA','gIds','hIds','INITIAL_EVALUATION_CONTEXTS','INITIAL_FINANCIAL_OBJECTIVES','INITIAL_FINANCIAL_PARAMETERS','INITIAL_TIME_PARAMETERS','INITIAL_WORK_SCHEDULES','offerContexts']),
+    ui_despesas: grupo('ui_despesas', [], ['normalizarCusto','erroOpcionais'], ['comuns','servicos']),
+    ui_jornadas: grupo('ui_jornadas', ['compararTurnos'], [], []),
+    ui_pacto: grupo('ui_pacto', ['contarSemana','porDistancia','previaPacto'], ['valido'], ['comSemana','versao']),
+    ui_premissas: grupo('ui_premissas', ['estimar'], [], []),
+    ui_semana: grupo('ui_semana', ['contarSemana','escalarSemana'], ['semanaValida'], ['diasPadrao','ordemSemana']),
+    ui_veiculo: grupo('ui_veiculo', ['configurarCarro','custoEssencial','previaEnergia','reservaMensal'], ['hipoteseAnual','carroValido'], ['limites']),
+  }
+  return { ...principal, modulos, motor: 'wasm' as const }
 }
