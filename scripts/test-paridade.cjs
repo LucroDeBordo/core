@@ -13,7 +13,9 @@ const prova={...contrato,execucoes:alvos.map(alvo=>{
 })}
 test('A validação de formato não concede homologação',()=>{
   conferir(prova,contrato,()=>bytes)
-  assert.throws(exigir,/Release bloqueada/)
+  assert.throws(()=>exigir({payload:{version:contrato.versao}}))
+  const registro=require('./homologacoes.json')['0.1.15']
+  assert.throws(()=>require('./pacote-core.cjs').conferirPacote(bytes,registro),/ZIP divergente/)
   assert.throws(()=>conferir(prova,contrato,()=>Buffer.from('outro binário')))
 })
 for(const [nome,alterar] of Object.entries({

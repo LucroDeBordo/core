@@ -15,3 +15,4 @@ RCF.md text eol=lf
 /testes/api-a955a66.json text eol=lf
 /testes/*.json.gz binary
 /scripts/paridade-android.sh text eol=lf
+/dist/releases/** -text

@@ -16,18 +16,6 @@ concurrency:
   group: lucro-de-bordo-pages
   cancel-in-progress: false
 jobs:
-  verificar:
-    if: github.repository == 'LucroDeBordo/core' && github.ref != 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Conferir a revisão e a habilitação da entrega
-        run: |
-          set -euo pipefail
-          git init -q .
-          git fetch --depth=2 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
-          git checkout --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          node scripts/paridade.cjs
   build:
     if: github.repository == 'LucroDeBordo/core' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -38,31 +26,36 @@ jobs:
       artifact: ${{ steps.artifact.outputs.artifact_id }}
       catalogo_hash: ${{ steps.site.outputs.hash }}
     steps:
-      - name: Obter a revisão exata do repositório público
-        run: |
-          set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/main
-          test "$EXPECTED_SHA" = "$GITHUB_SHA"
-          git init -q .
-          git fetch --depth=2 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
-          git checkout --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          # FT-085. Transição única, sem promover dev nem sobrescrever um acervo futuro.
-          test "$(git rev-parse HEAD^)" = 690f7f4d87312ffac0ab19e425bc4a253ad4f721
-          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/pages.yml
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Conferir a release homologada e preservar o catálogo
+        id: site
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
-      - name: Montar somente o catálogo das versões homologadas
-        id: site
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          test "$GITHUB_SHA" = "$EXPECTED_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          dir=$(node scripts/catalogo-cdn.cjs)
+          for v in $(jq -r '.versoes[].versao' "$dir/catalogo.json"); do
+            git merge-base --is-ancestor "$v" HEAD
+            nome="lucrodebordo-core-$v.zip"
+            hash=$(sha256sum "dist/releases/$v/$nome" | cut -d' ' -f1)
+            gh release view "$v" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets |
+              jq -e --arg nome "$nome" --arg h "sha256:$hash" '(.isDraft == false and .isPrerelease == false) and any(.assets[]; .name==$nome and .digest==$h)'
+          done
+          curl --proto '=https' --retry 2 --max-time 20 -fsS "https://cdn.lucrodebordo.jcem.pro/catalogo.json?antes=$GITHUB_SHA" -o "$RUNNER_TEMP/anterior.json"
+          jq -e --slurpfile atual "$dir/catalogo.json" '.versoes as $v | ($v|type)=="array" and ($v - $atual[0].versoes == [])' "$RUNNER_TEMP/anterior.json"
+          echo "hash=$(sha256sum "$dir/catalogo.json" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           cd "$RUNNER_TEMP"
-          printf '%s\n' '{"versoes":[]}' > catalogo.json
-          hash=2e1334c1de3f24fe9f81996a001cdb7c085f76467202b95c9714acaa8c0bab95
-          echo "$hash  catalogo.json" | sha256sum --check --strict
-          echo "hash=$hash" >> "$GITHUB_OUTPUT"
-          tar --mtime=@0 --owner=0 --group=0 -cf artifact.tar catalogo.json
-          test "$(tar tf artifact.tar)" = catalogo.json
+          tar --mtime=@0 --owner=0 --group=0 -cf artifact.tar -C "$dir" .
           zip -q -0 -X pages.zip artifact.tar
       - name: Registrar artefato validado
         id: artifact
@@ -78,7 +71,7 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.url }}
     steps:
-      - name: Substituir a aplicação legada e conferir o catálogo público
+      - name: Implantar os módulos e conferir o catálogo público
         id: publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -90,10 +83,6 @@ jobs:
           domain=$(gh api "$base" --jq '.cname')
           [[ "$domain" == cdn.lucrodebordo.jcem.pro ]] || { echo "Confira o domínio personalizado do Pages."; exit 1; }
           url="https://$domain"
-          anterior=bd76da51509f71a43b4c327c54dc6cb7b59f19038ce5e753397ad3bd9c0ad328
-          curl --proto '=https' --max-time 15 -fsS "$url/?antes=$GITHUB_SHA" -o "$RUNNER_TEMP/anterior"
-          echo "$anterior  $RUNNER_TEMP/anterior" | sha256sum --check --strict
-          test "$(curl --max-time 15 -sS -o /dev/null -w '%{http_code}' "$url/catalogo.json")" = 404
           test "$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)" = "$GITHUB_SHA"
           jwt=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er .value)
           jq -n --arg id "$ARTIFACT_ID" --arg sha "$GITHUB_SHA" --arg token "$jwt" '{artifact_id:($id|tonumber),pages_build_version:$sha,oidc_token:$token}' |
@@ -119,5 +108,5 @@ jobs:
             fi
             sleep 5
           done
-          echo 'O catálogo ou a retirada da aplicação ainda diverge do esperado.'
+          echo 'O catálogo ou a raiz do CDN ainda diverge do esperado.'
           exit 1

@@ -1,0 +1,8 @@
+name: Empacotar o Lucro de Bordo
+description: Registra o arquivo ZIP com artifact.tar no serviço de artefatos do runner.
+outputs:
+  artifact_id:
+    description: Identificador confirmado pelo serviço
+runs:
+  using: node24
+  main: upload.cjs

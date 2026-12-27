@@ -1,0 +1,378 @@
+{
+  "abi": 1,
+  "aliases": {
+    "AMD86": "x86",
+    "AMD64": "x64"
+  },
+  "versao": "0.1.15",
+  "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+  "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+  "run": "https://github.com/LucroDeBordo/core/actions/runs/52138688758",
+  "casos": 30097,
+  "alvos": [
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "ts-es2024",
+      "ambiente": "Node v24.24.0",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-es2024-web.mjs",
+          "bytes": 296424,
+          "sha256": "b522a9082ef159fdefa6b3ef4a579c0018dfb69f5e4e848c9d0600614e2b27b4"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "v24.24.0",
+      "prova": "513f13b7027b8ecd896283a7b9cfa40ab2f2632b1659bda112bc5d7eec94008a"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "wasm32-unknown-unknown",
+      "ambiente": "Node v24.24.0",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-wasm-es2024-web.mjs",
+          "bytes": 14530,
+          "sha256": "93b51e1b341fd8c358b135176791714a95010058278345b63d8509939f875dff"
+        },
+        {
+          "nome": "lucrodebordo-core-wasm32-web.wasm",
+          "bytes": 1141057,
+          "sha256": "c3671c37177691c33c81dc3ddee11a8f0aee359d532ffd3f8bd0c25cb279db93"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "prova": "0641446971214458ee84114f9cf89f0abee8ce79646df1dfbc05897be3109e1c"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "i686-pc-windows-msvc",
+      "ambiente": "Windows MSVC i686",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-x86-windows.dll",
+          "bytes": 1099776,
+          "sha256": "02e14bc655efdbb1bada2a21b49d50f6246f5a7e00c773d96a17e9fa559877fd"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "inspecao": {
+        "cpu": "i386",
+        "libs": [
+          "KERNEL32.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "bcryptprimitives.dll",
+          "ntdll.dll"
+        ]
+      },
+      "prova": "bc1af293d16086c7b29116598dc814845e8b0dedd55dd4501b0138d091beae22"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "x86_64-pc-windows-msvc",
+      "ambiente": "Windows MSVC x86_64",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-x64-windows.dll",
+          "bytes": 1204224,
+          "sha256": "42435cce3da0e0d17683653a8f9d1eab121cfcfa3ff1a075b65b17314516c340"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "inspecao": {
+        "cpu": "x86_64",
+        "libs": [
+          "KERNEL32.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "bcryptprimitives.dll",
+          "ntdll.dll"
+        ]
+      },
+      "prova": "0d3193bd756f50ceb62a8800f7bd1dd653a60616aa07d590f032e449cf39f03c"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "aarch64-pc-windows-msvc",
+      "ambiente": "Windows-ARM64",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-arm64-windows.dll",
+          "bytes": 1089024,
+          "sha256": "3b0f9401371e77863f9f5319b2ab499bf5387207985cc8d0b6dab66ed0952039"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "inspecao": {
+        "cpu": "aarch64",
+        "libs": [
+          "KERNEL32.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "bcryptprimitives.dll",
+          "ntdll.dll"
+        ]
+      },
+      "prova": "7587bc98eda7a9de06b675f65351d7644b6ecd304b834517e878f0498f0c39ea"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "i686-unknown-linux-gnu",
+      "ambiente": "QEMU user, WSL Ubuntu",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-x86-linux.so",
+          "bytes": 6441844,
+          "sha256": "5b90cef49b02a7a42ce240985b70d903270f090ee972451f29a1189a52b40a87"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "inspecao": {
+        "cpu": "i386",
+        "libs": [
+          "ld-linux.so.2",
+          "libc.so.6",
+          "libgcc_s.so.1",
+          "libm.so.6"
+        ]
+      },
+      "prova": "3b6ee4e73ff1c668cef73d562e7a11522f38b6d98e6449c413774422f9e7f384"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "x86_64-unknown-linux-gnu",
+      "ambiente": "Ubuntu WSL",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-x64-linux.so",
+          "bytes": 6002872,
+          "sha256": "021645a10fee53d42039ac00612f29a4db293d1f79724cb81731f545c09f9c99"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "inspecao": {
+        "cpu": "x86_64",
+        "libs": [
+          "ld-linux-x86-64.so.2",
+          "libc.so.6",
+          "libgcc_s.so.1",
+          "libm.so.6"
+        ]
+      },
+      "prova": "0a5d9d67f4ef170b7ef2bf33d3702ee54105ed5d8a76d30a45c7fc4b0d8bc00f"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "aarch64-unknown-linux-gnu",
+      "ambiente": "QEMU user, WSL Ubuntu",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-arm64-linux.so",
+          "bytes": 7219152,
+          "sha256": "c46f2d24fd4a4ddcde927c625e79052b2a5931af9f1e00e434bd67cedf7b3aac"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "inspecao": {
+        "cpu": "aarch64",
+        "libs": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6",
+          "libgcc_s.so.1",
+          "libm.so.6"
+        ]
+      },
+      "prova": "802b09a2e66d64aecd4adcd76b92972845c6dc06901b9fe2322fbb44b00f920f"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "armv7-unknown-linux-gnueabihf",
+      "ambiente": "QEMU user, WSL Ubuntu",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-arm32-linux.so",
+          "bytes": 6675140,
+          "sha256": "d8c9b0e74b5e2cc9afc94a9cb4aa4bf9a10ebff353aef62a7f68585b9999baa9"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "inspecao": {
+        "cpu": "arm",
+        "libs": [
+          "ld-linux-armhf.so.3",
+          "libc.so.6",
+          "libgcc_s.so.1",
+          "libm.so.6"
+        ]
+      },
+      "prova": "261cb08cf35c76dd591852fc1c7dde1f0950258e356119c5541c0eb3b553b210"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "x86_64-apple-darwin",
+      "ambiente": "macOS-X64",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-x64-macos.dylib",
+          "bytes": 1395056,
+          "sha256": "63030ee964e24e5bf40eaa5bc583cc9532fe5f80c36994965db705cee558fbb8"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "inspecao": {
+        "cpu": "x86_64",
+        "libs": [
+          "/usr/lib/libSystem.B.dylib"
+        ]
+      },
+      "prova": "731f9d5d375a0fee552bd5936f69cab60f53a8095a9c667df84339d8832c24bc"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "aarch64-apple-darwin",
+      "ambiente": "macOS-ARM64",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-arm64-macos.dylib",
+          "bytes": 1279360,
+          "sha256": "f95171da8dc2d64a2e3399c26af9584f10b585c32612a14372117e54473bc02b"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "inspecao": {
+        "cpu": "aarch64",
+        "libs": [
+          "/usr/lib/libSystem.B.dylib"
+        ]
+      },
+      "prova": "e43deee4627405ca3ee0abb430af149aeadca6c9b63bc135cdf3dcb4d5087331"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "armv7-linux-androideabi",
+      "ambiente": "Android API 30 emulador x86_64, ABI armeabi-v7a",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-arm32-android.so",
+          "bytes": 1018216,
+          "sha256": "d3f65ff7f4b6a78e898a68110b4ce9f5de7545f10680bdbd743f330996d90a47"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "inspecao": {
+        "cpu": "arm",
+        "libs": [
+          "libc.so",
+          "libdl.so"
+        ]
+      },
+      "prova": "bbd72b1ad70ba3946cc9924e3d24d0f86eef77be2c93d1f5635f5f85cd3e54ec"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "aarch64-linux-android",
+      "ambiente": "Android API 30 emulador x86_64, ABI arm64-v8a",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-arm64-android.so",
+          "bytes": 1301048,
+          "sha256": "29a152ef73c515277d603f13b88abfaee0d4e84f4cbbabadef856902986127b9"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "inspecao": {
+        "cpu": "aarch64",
+        "libs": [
+          "libc.so",
+          "libdl.so"
+        ]
+      },
+      "prova": "113f11fbb73ab710db6ea10b6f94cfe2b6aa857d183731557726cb59a531c3ab"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "i686-linux-android",
+      "ambiente": "Android API 30 emulador x86_64, ABI x86",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-x86-android.so",
+          "bytes": 1425792,
+          "sha256": "5d5defe53a89a801a8d079db8c20b278116d6b27dbff8934737afc9664010845"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "inspecao": {
+        "cpu": "i386",
+        "libs": [
+          "libc.so",
+          "libdl.so"
+        ]
+      },
+      "prova": "bddc3fa449d78f2e5f52a00982188ada3be3c0877a44c75805688885ac9b99b9"
+    },
+    {
+      "revisao": "85f894766f0d77f1d4655c6b6ca434de8e95132f",
+      "alvo": "x86_64-linux-android",
+      "ambiente": "Android API 30 emulador x86_64, ABI x86_64",
+      "artefatos": [
+        {
+          "nome": "lucrodebordo-core-x64-android.so",
+          "bytes": 1432264,
+          "sha256": "4f27dfef6a2a7ac7348fe9e548b0c7abf438a20b7343a914522facbe2bc2c4e6"
+        }
+      ],
+      "abi": 1,
+      "suite": "063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94",
+      "ferramenta": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "inspecao": {
+        "cpu": "x86_64",
+        "libs": [
+          "libc.so",
+          "libdl.so"
+        ]
+      },
+      "prova": "b863301726a8b18593a0a1959a36837de4360c8b23dab369ef17610c55a29d96"
+    }
+  ],
+  "contrato": "38ec74087abeca05cbd3b21c9f44961fdbc04cf694eb24dbf71bb3c5f6299005",
+  "prova": "87fb45b23c53bca19e02415321b16f6b90f43fc4662e3f097c60cd359c424a8f"
+}

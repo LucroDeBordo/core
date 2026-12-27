@@ -2,7 +2,27 @@
 
 [Contrato de distribuição](../_RCF/distribuicao.md) · [Entrada TypeScript](../src/core/index.ts) · [ABI 1](../src/core/rust/lucrodebordo.h) · [Testes de paridade](../scripts/test-core.mjs)
 
-Esta é uma construção de desenvolvimento sobre a base 0.1.14. O número da ABI descreve o transporte. A versão 16 identifica o documento interno. Nenhum dos dois é uma versão de release.
+A versão 0.1.15 separa o CORE da [aplicação](https://github.com/LucroDeBordo/lucrodebordo). A ABI 1 descreve o transporte. A versão 16 identifica o documento de cálculo.
+
+## Homologação de 85f8947
+
+A [matriz](./matriz-85f8947.json) vincula cada arquivo à [execução](https://github.com/LucroDeBordo/core/actions/runs/52138688758) e aos testes locais. Foram 30.097 casos por destino, com 1.196 erros esperados, totalizando 451.455 comparações nos 15 alvos. O ensaio usa o artefato distribuível, sem recompilação após a prova. Inclui Windows x86, x64 e ARM64, Linux x86, x64, ARM32 e ARM64, macOS x64 e ARM64, quatro ABIs Android, TS puro e TS com WASM. Linux x64 foi executado em Ubuntu no WSL. Os demais Linux usaram QEMU. No emulador Android API 30 x86_64, as ABIs ARM usaram tradução. A matriz não certifica outras versões dos sistemas, aparelhos ou condições de desempenho.
+
+O arquivo `lucrodebordo-core-v0.1.15.zip` de 18.607.898 bytes tem SHA-256 `652378ef6022130bf5d04b00b4b4109ee069392e883d348d807a6ef20ebacc44`. O manifesto cobre 123 entradas além do próprio manifesto. O diretório `web/` reúne ESM, tipos, carregador, módulo WASM, licenças e inventário. Há 13 bibliotecas em `nativo/`, o cabeçalho em `include/` e a suíte e resultados individuais em `provas/`. A abertura e verificação das entradas acontece antes da promoção. Somente os bytes correspondentes à revisão e ao SHA-256 aprovados são aceitos. Nenhum arquivo HTML integra o pacote.
+
+### Chamada dos três motores
+
+TS puro conserva suas assinaturas. Importe o módulo `lucrodebordo-core-es2024-web.mjs` ou inicie o motor Rust com `iniciarWasm(bytes, true, sha256)` a partir do carregador `lucrodebordo-core-wasm-es2024-web.mjs`. O módulo WASM não tem importações. Os cálculos e os textos traduzidos são do próprio motor. A chamada `diagnostico(mensagem, 'en-US')` devolve código, parâmetros e texto. O padrão é pt-BR e o conteúdo livre desconhecido permanece literal.
+
+Na ABI C, confira `ldb_abi() == 1`. Reserve os bytes do pedido UTF-8 com `ldb_entrada`. Para leitura e escrita de arquivo, `ldb_documento` aceita até 56 MiB no envelope escapado. O documento original mantém o limite de 8 MiB. Depois de copiar os bytes, chame `ldb_executar()`. Zero indica falha de transporte. Copie exatamente o tamanho retornado a partir de `ldb_saida()` e chame `ldb_liberar()` na mesma thread. Envie, por exemplo, `{"operacao":"read","entrada":["3,50"]}` para obter `{"dados":"3.5"}`. O envelope de erro tem a propriedade `erro`. No macOS as bibliotecas usam `@rpath` e assinatura ad hoc, sem notarização.
+
+Os 223 membros agrupados incluem 17 contratos com funções ou instâncias no TS. A tabela histórica abaixo identifica seus grupos. Em Rust, a entrada é um vetor posicional de dados. Use texto decimal para Decimal e um objeto com `numerator` e `denominator` textuais para a fração. Em `thresholds`, acrescente comprimento e minutos aos seis parâmetros para obter o resultado do ciclo. Em `planningArithmetic`, passe orçamento e nome da operação antes dos operandos. Em `offerPolicyFor`, use contexto, mapa de políticas e substituição opcional. Em `subtotal`, envie os pares ordenados do lote, chave e valor. Em `fileDateFields` e `regrasCarro`, informe primeiro o seletor. Os [casos históricos](../testes/dados-a955a66.json.gz) e [fronteiras](../testes/fronteiras-a955a66.json.gz) registram argumentos, resultados e erros. A [projeção TS](../scripts/referencia-dados.mjs) é exclusiva dos testes.
+
+A revisão af40ade passou nos 30.012 casos anteriores, mas falhou em sondagens adicionais de frações e omissões. A versão ensaiada incorporou 85 casos congelados de a955a66. A referência da suíte é `063e0c6d71d309a79b0d6a0c93676074bf2710ffd31b97f0e2efcbb4e1f51c94`. Use `node scripts/consolidar-provas.mjs 85f894766f0d77f1d4655c6b6ca434de8e95132f 52138688758` no ambiente de revisão com o corpus, os recibos locais e remotos, LLVM e a chave de transporte privada local. O ZIP contém os comprovantes descompactáveis para auditoria posterior sem a chave de transporte. A reprodução dos testes em outra máquina pode produzir binários distintos. O hash aprovado não é transferível entre builds.
+
+No Chrome 159 em loopback, 100 projeções com cache quente levaram 22,4 ms em TS e 13,7 ms em WASM. A transferência inicial incluiu 296.724 bytes do ESM e 1.141.357 bytes do WASM. O consumidor usa o TS puro pela carga inicial menor. Os tempos não medem a rede pública.
+
+## Histórico dos ensaios anteriores
 
 ## Construção na raiz de core
 
@@ -152,7 +172,7 @@ Esta revisão acrescenta [698 casos de metas](../testes/metas-a955a66.json.gz), 
 
 Na retomada, o verificador recusou uma cópia local da biblioteca Linux x86 com os últimos 16.804 bytes zerados a partir de 6 MiB. A causa não foi determinada. A cópia foi preservada fora do pacote. A nova ligação a partir do arquivo estático conferido reproduziu o SHA-256 original. Os três alvos QEMU repetiram a suíte e o verificador confirmou os 24 arquivos locais após os testes.
 
-### Contratos pendentes
+### Pendências históricas anteriores a 85f8947
 
 - [Pacto](../src/ui/pacto.ts) recebe uma função arbitrária em `subtotal` e uma operação aritmética em `aplicarPacto`. A prova precisa cobrir a ordem das chamadas, erros, reutilização por chave e preservação do estado.
 - [Políticas de oferta](../src/components/offer-context.ts), [regras de veículo](../src/ui/veiculo.ts), [aritmética](../src/domain/planning-arithmetic.ts) e [campos do cabeçalho](../src/domain/planner-file-header.ts) expõem funções em objetos. Verificar também a aplicação de atualizações e a validação dos esquemas.
@@ -197,7 +217,7 @@ O [contrato](../_RCF/distribuicao.md) mantém bloqueada a publicação até a pa
 
 ## Integração de desenvolvimento com a aplicação · FT-085
 
-Desde c9435b8, `modulos` expõe os grupos de funções e catálogos usados pelo consumidor. Em a955a66, `modulos.core_limites` passou a compartilhar a leitura de entradas, conversão exata e limites por distância, hora, corrida e ciclo entre os dois relatórios. `decimalRelatorio()` fornece um construtor isolado com 280 dígitos de precisão. Essa operação permanece em JS. Consultar tipos em `types/core/limites.d.ts` e nomes em `api.json`.
+Desde c9435b8, `modulos` expõe os grupos de funções e catálogos usados pelo consumidor. Em a955a66, `modulos.core_limites` passou a compartilhar a leitura de entradas, conversão exata e limites por distância, hora, corrida e ciclo entre os dois relatórios. `decimalRelatorio()` fornece um construtor isolado com 280 dígitos de precisão. No contrato Rust em 85f8947, a chamada recebe dados. Consultar tipos em `types/core/limites.d.ts` e nomes em `api.json`.
 
 O ESM histórico de a955a66 mede 255.788 bytes e tem SHA-256 `692c9ae873a1b8e05ec5db122932aa84eeb060f78cc1700ea80ea7b02dde7130`. A verificação confirmou 36 símbolos, 103 entradas web e 20 arquivos da matriz com os testes complementares. Os 987 vetores passaram de novo em JS, WASM, Windows GNU x64, Windows MSVC x86 e x64 e Linux GNU x64 pelo WSL. Chrome em loopback, cinco lotes de 100 projeções após aquecimento, mediana de 68,8 ms em JS e 28,6 ms em WASM na primeira navegação, 72,7 e 24,7 na segunda. A primeira transferência de WASM demorou 183 ms e a inicialização 7 ms. Não há base para mudar o padrão do consumidor.
 

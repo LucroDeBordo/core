@@ -25,13 +25,13 @@ Os dias seguem a numeração ISO. Em dezembro de 2026 há 23 dias de segunda a s
 
 ## Escolher o motor
 
-| Alvo | Execução | Situação em desenvolvimento |
+| Alvo | Execução | Versão 0.1.15 |
 | --- | --- | --- |
 | TS puro | Módulo JS ES2024 autônomo | Referência funcional do consumidor |
-| TS + WASM | Adaptador compilado para JS e cálculo integralmente em Rust nas operações disponíveis | API parcial, sem substituição de motor em caso de falha |
-| Nativo | Mesmo código Rust com ABI C | API parcial e validação por plataforma em curso |
+| TS + WASM | Adaptador compilado para JS e cálculo integralmente em Rust | Sem substituição de motor em caso de falha |
+| Nativo | Mesmo código Rust com ABI C | 13 bibliotecas dinâmicas verificadas |
 
-A publicação permanece bloqueada até comprovar paridade funcional, erros, omissões e retrocompatibilidade dos artefatos finais em todos os destinos. Execute `npm run app:verify` para verificar o TS. A [documentação técnica](docs/core.md) detalha requisitos adicionais, comandos Rust, diagnóstico por idioma e limites de uso.
+A [matriz de 0.1.15](docs/matriz-85f8947.json) registra 30.097 casos em cada um dos 15 alvos. Toda versão exige nova verificação dos bytes, erros e omissões. Execute `npm run app:verify` para verificar o TS. A [documentação técnica](docs/core.md) detalha requisitos adicionais, comandos Rust, diagnóstico por idioma e limites de uso.
 
 ## Contratos e manutenção
 

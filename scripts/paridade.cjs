@@ -43,26 +43,34 @@ function conferir(prova,contrato,ler){
   }
 }
 
-/** Contrato revisado por versão. A suíte parcial da FT-084 não é apta para homologação. */
-function exigir(){
-  const revisoes=new Map() // SHA-256 somente após revisão integral das evidências finais.
+/** A lista só recebe o ZIP efetivamente inspecionado e a sua referência de casos. */
+function exigir(contexto={}){
+  const {nome,conferirPacote}=require('./pacote-core.cjs')
+  const {assertRepositoryTarget,resolveRepositoryBoundary}=require('../.ia.rules/core/runtime/scripts/repository-boundary.js')
+  const limite=resolveRepositoryBoundary(raiz)
+  const seguro=f=>assertRepositoryTarget(limite,f)
   const versao=require('../package.json').version
-  const digest=revisoes.get(versao)
-  assert.ok(digest,'Release bloqueada. Não há suíte integral de retrocompatibilidade e prova dos 15 destinos para '+versao)
-  const pasta=path.join(raiz,'.cache','entrega',versao)
-  const carregar=f=>{
-    const p=path.join(pasta,f)
-    assert.equal(fs.realpathSync.native(p),p)
-    return fs.readFileSync(p)
+  const registro=require('./homologacoes.json')[versao]
+  assert.ok(registro,'Release bloqueada. Não há homologação dos 15 destinos para '+versao)
+  const {event,payload={}}=contexto
+  if(payload.version)assert.equal(payload.version,versao)
+  const local=seguro(path.join('.cache','candidata-015','verificada',registro.revisao,nome))
+  const arquivo=seguro(path.join('dist','releases','v'+versao,nome))
+  const pacote=event==='assemble'||event==='prepare'?local:event==='verify'||event==='published'?arquivo:
+    fs.existsSync(arquivo)?arquivo:local
+  assert.ok(fs.existsSync(pacote),'Release bloqueada. Pacote homologado ausente.')
+  const bytes=fs.readFileSync(pacote)
+  conferirPacote(bytes,registro)
+  if(event==='assemble'){
+    assert.match(payload.commit,/^[a-f0-9]{40}$/)
+    const saida='.ia.rules/cache/assembly/'+payload.commit+'/'+nome
+    assert.deepEqual(payload.plan.files.map(a=>a.source),[saida])
+    const destino=seguro(saida)
+    fs.mkdirSync(path.dirname(destino),{recursive:true})
+    if(!fs.existsSync(destino))fs.writeFileSync(destino,bytes,{flag:'wx'})
+    assert.equal(sha(fs.readFileSync(seguro(saida))),registro.sha256)
   }
-  const contrato=carregar('contrato.json')
-  assert.equal(sha(contrato),digest)
-  const aprovado=JSON.parse(contrato)
-  assert.equal(aprovado.versao,versao)
-  assert.equal(sha(carregar('suite.json')),aprovado.suite)
-  const prova=carregar('paridade.json')
-  assert.equal(sha(prova),aprovado.prova)
-  conferir(JSON.parse(prova),aprovado,(alvo,nome)=>carregar(path.join(alvo,nome)))
+  return {versao,revisao:registro.revisao,sha256:registro.sha256,alvos:alvos.length}
 }
 module.exports={alvos,conferir,exigir}
-if(require.main===module)exigir()
+if(require.main===module)console.log(exigir())

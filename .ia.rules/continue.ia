@@ -1,8 +1,8 @@
 # Lucro de Bordo · CORE
 
-27/12/2026 · FT-082 em dev no consumidor. FT-084 em 388a0ac com 26.072 casos nos 15 alvos e 17 membros pendentes. FT-085 com catálogo vazio em c6b4bae e aplicação indisponível por decisão do responsável. Release bloqueada. Ver docs/core.md e .ia.rules/state/contexts/FT-081/master.md.
+27/12/2026 · FT-082 em cfb0310 no consumidor. FT-084 em 85f8947 com 30.097 casos nos 15 alvos e 223 membros cobertos. FT-085 com catálogo vazio em c6b4bae e aplicação indisponível por decisão do responsável. ZIP conferido. Publicação pendente. Ver docs/core.md e .ia.rules/state/contexts/FT-081/master.md.
 FT-082|nome=Fluxos e manutenção|criado_em=2026-12-26T20:29:01-03:00|tipo=implementacao_codigo|status=pendente_validacao|objetivo=Homologar o fluxo aprovado de 0990c41 aplicado à UI em 21ec4a6 e transferido ao consumidor.|detalhe=.ia.rules/state/fronts/FT-082.ia
-FT-084|nome=Distribuição do CORE|criado_em=2026-12-26T20:29:03-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Completar a paridade dos 17 membros restantes e validar os pacotes finais nos 15 destinos.|detalhe=.ia.rules/state/fronts/FT-084.ia
+FT-084|nome=Distribuição do CORE|criado_em=2026-12-26T20:29:03-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Conferir entrega oficial do pacote homologado em 15 destinos.|detalhe=.ia.rules/state/fronts/FT-084.ia
 FT-085|nome=Integração e publicação|criado_em=2026-12-26T20:29:04-03:00|tipo=implementacao_codigo|status=em_andamento|objetivo=Verificar paridade com o consumidor, release e histórico do CDN.|detalhe=.ia.rules/state/fronts/FT-085.ia
 
 20/12/2026 · FT-052 concluída. FT-053 em andamento em dev. Conferidos os 20 resultados e o bloqueio do build. Publicação com login pendente dos quatro campos públicos, habilitação do Google e autorização do domínio pelo mantenedor no Firebase. A versão 0.1.14 pública segue livre. Ver README.md e docs/ux/validacao.md.

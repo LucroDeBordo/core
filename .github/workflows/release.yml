@@ -3,43 +3,66 @@ on:
   push:
     branches: [dev]
     paths: [release]
-permissions:
-  contents: read
+permissions: {}
+concurrency:
+  group: release-core
+  cancel-in-progress: false
 jobs:
   release:
     if: >-
       github.repository == 'LucroDeBordo/core' && startsWith(github.event.head_commit.message, 'chore: aciona release v')
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - name: Conferir a revisão e a habilitação da entrega
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Revalidar os artefatos produzidos pelo orquestrador local
         run: |
           set -euo pipefail
-          git init -q .
-          git fetch --depth=2 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
-          git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git diff --name-only HEAD^ HEAD)" = release
-          test "$(cat release)" = "$(node -p 'require("./package.json").version')"
+          test "$(git diff --name-status HEAD^ HEAD)" = $'A\trelease'
+          version="$(node -p 'require("./package.json").version')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(cat release)" = "$version"
+          test "$(git log -1 --format=%s)" = "chore: aciona release v$version"
+          git merge-base --is-ancestor origin/main HEAD
+          test "$(git rev-parse origin/dev)" = "$GITHUB_SHA"
           node scripts/paridade.cjs
-      # A entrega continua sem permissão de escrita até homologação da matriz integral.
-      - name: Conferir artefatos da montagem oficial e publicar a versão homologada
+          node .ia.rules/core/runtime/scripts/repo-tools.js agent:release "$version"
+      - name: Publicar o ZIP conferido e comprovar os anexos
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          VERSION=$(cat release)
-          node .ia.rules/core/runtime/scripts/repo-tools.js agent:release "$VERSION"
-          dir=".ia.rules/cache/assembly/$GITHUB_SHA"
-          pacote="$dir/lucrodebordo-core-v$VERSION.zip"
-          docs="$dir/documentation-v$VERSION.pkzip"
-          notas="$dir/release-note.txt"
-          manifesto="$dir/manifest.json"
-          for arquivo in "$pacote" "$docs" "$notas" "$manifesto"; do
-            test -s "$arquivo"
-            test ! -L "$arquivo"
-          done
-          node scripts/paridade.cjs
-          gh release create "v$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "Lucro de Bordo CORE $VERSION" --notes-file "$notas" \
-            "$pacote" "$docs" "$notas" "$manifesto"
-          node .ia.rules/scenarios/release/scripts/release-hooks.js published "$VERSION"
+          version=$(cat release)
+          dir="dist/releases/v$version"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)" = "$GITHUB_SHA"
+          if ! gh release view "v$version" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            test -z "$(git tag -l "v$version")"
+            gh release create "v$version" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+              --title "Lucro de Bordo CORE $version" --notes-file "$dir/release-note.txt" \
+              "$dir/lucrodebordo-core-v$version.zip" "$dir/documentation-v$version.pkzip" "$dir/release-note.txt"
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "v$version"
+          gh release view "v$version" -R "$GITHUB_REPOSITORY" --json assets --jq .assets > "$RUNNER_TEMP/anexos.json"
+          node -e 'require("./.ia.rules/core/runtime/scripts/release-trigger-policy").assertProductAssets(require("./"+process.argv[1]+"/release.json"),require(process.env.RUNNER_TEMP+"/anexos.json"))' "$dir"
+          node .ia.rules/scenarios/release/scripts/release-hooks.js published "$version"
+      - name: Concluir o gatilho e avançar as duas branches sem reescrever histórico
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node .ia.rules/scenarios/release/scripts/release-workflow.js finalize "$(cat release)" release
+          test "$(git diff --name-status HEAD^ HEAD)" = $'D\trelease'
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push --atomic origin HEAD:refs/heads/dev HEAD:refs/heads/main
