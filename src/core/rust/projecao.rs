@@ -57,6 +57,30 @@ fn custo_historico(m: &Json, itens: &Json) -> Calculo {
     Ok(total)
 }
 
+/// Prévia de manutenção usa as mesmas rubricas e taxas históricas da projeção.
+pub(super) fn previa_manutencao(a: &Json) -> Json {
+    if a[1] != true {
+        return json!({"status":"inactive"});
+    }
+    let pendente = |k: &str, m: &str| json!({"status":"pending","field":k,"message":m});
+    if aparar(a[2].as_str().unwrap_or("")).is_empty() {
+        return pendente("reason", "Informe o fundamento da hipótese.");
+    }
+    let Some(km) = decimal(aparar(a[3].as_str().unwrap_or("")), ',') else {
+        return pendente(
+            "kilometers",
+            "Informe os quilômetros totais. Use vírgula para decimais e omita os separadores de milhar.",
+        );
+    };
+    let m = json!({"profile":a[0],"adopted":true,"reason":a[2]});
+    match custo_historico(&m, &Json::Null) {
+        Ok(taxa) => {
+            json!({"status":"projected","rate":format!("R$ {}/km",formatar(&taxa,3)),"total":format!("R$ {}",moeda(&(km*taxa)))})
+        }
+        Err(e) => pendente("projection", e["reason"].as_str().unwrap_or(LIMITE)),
+    }
+}
+
 pub(super) fn fonte(d: &Json, inputs: &Json, origem: &str) -> Calculo {
     let item = &d["sources"][origem];
     if item["enabled"] != true {

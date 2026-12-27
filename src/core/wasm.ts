@@ -67,6 +67,7 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
   const escritor = new TextEncoder()
   /** A memória pode crescer na reserva e na execução. Obter cada vista após a chamada Rust. */
   function invocar(nome: string, args: unknown[]) {
+      if (nome === 'currentMonth' && args[0] === undefined) args[0] = new Date()
       // Apenas parâmetros finais ausentes são omitidos no transporte.
       while (args.length && args.at(-1) === undefined) args.pop()
       const entrada = args.length === 1 ? args[0] : args
@@ -107,6 +108,7 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
         if (envelope.dados.scope) Object.freeze(envelope.dados.scope)
         Object.freeze(envelope.dados)
       }
+      if (nome === 'inspectReturnDrafts' && envelope.dados?.drafts) Object.setPrototypeOf(envelope.dados.drafts, null)
       // A ABI JSON não representa o protótipo nulo do mapa histórico de retornos.
       const mapa = (nome === 'readCalculationFile' || nome === 'calculation_file.readCalculationFile') && envelope.dados?.inputs?.offer?.returnsByContext
       if (mapa && typeof mapa === 'object') Object.setPrototypeOf(mapa, null)
@@ -162,23 +164,24 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
     components_fixed_expense_references: grupo('components_fixed_expense_references', [], [], ['ipvaReference','licensingReference']),
     components_fixed_expenses: grupo('components_fixed_expenses', ['monthlyFixedExpenseSubtotal'], ['fixedExpenseSubtotal'], []),
     components_format_amount: grupo('components_format_amount', [], ['formatAmount'], []),
-    components_fuel_blend_draft: grupo('components_fuel_blend_draft', [], [], ['initialBlendDraft']),
+    components_fuel_blend_draft: grupo('components_fuel_blend_draft', [], ['editBlendDraft'], ['initialBlendDraft']),
     components_fuel_comparison_draft: grupo('components_fuel_comparison_draft', [], [], ['emptyFuelPair']),
     components_fuel_efficiency_reference: grupo('components_fuel_efficiency_reference', [], [], ['fuelEfficiencyReference']),
     components_fuel_price_reference: grupo('components_fuel_price_reference', [], [], ['fuelPriceReference']),
+    components_maintenance_preview: grupo('components_maintenance_preview', [], ['maintenancePreview'], []),
     components_maintenance_draft: grupo('components_maintenance_draft', [], ['createMaintenanceDraftRecord','decodeMaintenanceDraft','encodeMaintenanceDraft','inspectMaintenanceDraft'], ['MAX_MAINTENANCE_DRAFT_LENGTH']),
     components_monthly_projection: grupo('components_monthly_projection', ['budgetGroupAmount','projectMonth','projectedKilometerCosts'], [], ['budgetGroupLabels','emptyMonthlyProjection']),
     components_monthly_source_costs: grupo('components_monthly_source_costs', [], ['monthlySourceCost'], ['sourceNames']),
     components_offer_flow_draft: grupo('components_offer_flow_draft', [], [], ['emptyFlowDraft']),
     components_plan_snapshot: grupo('components_plan_snapshot', ['exibir','precificar','projetar'], [], ['cenarios','limites','contextos']),
-    components_return_drafts: grupo('components_return_drafts', [], [], ['emptyReturnDraft']),
-    components_return_projection: grupo('components_return_projection', ['monthlyDraftReturnExpense','monthlyReturnExpense'], [], []),
+    components_return_drafts: grupo('components_return_drafts', [], ['inspectReturnDrafts'], ['emptyReturnDraft']),
+    components_return_projection: grupo('components_return_projection', ['monthlyDraftReturnExpense','monthlyReturnExpense'], ['previewOfferReturn'], []),
     components_simulation_input: grupo('components_simulation_input', [], ['parseSimulationInput'], ['maxSimulationTextLength']),
     components_usage_expense_draft: grupo('components_usage_expense_draft', ['monthlyUsageExpenseSubtotal'], [], ['usageUnitNames']),
     components_usage_expense_references: grupo('components_usage_expense_references', [], [], ['cleaningGuide','pirassunungaToll','usageCategories','usagePresets']),
     core_modelo: grupo('core_modelo', ['activate','compararTurnos','configurarCarro','contarSemana','custoEssencial','defaults','escalarSemana','estimar','exibir','maxCalculationFileBytes','porDistancia','previaEnergia','previaPacto','projetar','readCalculationFile','reservaMensal','writeCalculationFile'], ['extraordinaryItemCost','erroIndividual','correspondeAoModelo','normalizarCusto','hipoteseAnual','pactoValido','mensal','previaRetorno','label','newPlannerId','newCalculationDocument'], ['comuns','diasPadrao','gIds','hIds','ordemSemana','servicos','cenarios','emptyMonthlyProjection','emptyReturnDraft','extraordinaryLabels','usageUnitNames','contextos']),
     domain_defaults: grupo('domain_defaults', [], [], ['INITIAL_CALENDARS','INITIAL_FINANCIAL_OBJECTIVES','INITIAL_FINANCIAL_PARAMETERS','INITIAL_FUEL_CONFIGURATIONS','INITIAL_PROFILE_REFERENCES','INITIAL_TIME_PARAMETERS','INITIAL_VEHICLES','INITIAL_VEHICLE_PARAMETERS','INITIAL_WORK_SCHEDULES','MAINTENANCE_RATE_REFERENCES','MAINTENANCE_REFERENCE_METADATA','DEFAULT_WORKDAYS']),
-    domain_management: grupo('domain_management', [], [], ['sources']),
+    domain_management: grupo('domain_management', [], ['currentMonth','interpretarMinimo'], ['sources']),
     domain_offer_card: grupo('domain_offer_card', ['calculateGreenMargin','calculateOfferCard','calculateOfferReturn','calculateReturnLeg'], [], []),
     domain_planner_file_header: grupo('domain_planner_file_header', [], ['createPlannerFileHeader','inspectPlannerFileHeader'], []),
     domain_offer_leg_caps: grupo('domain_offer_leg_caps', [], ['checkLegCaps'], ['legCaps']),

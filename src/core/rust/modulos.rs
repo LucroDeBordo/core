@@ -57,6 +57,19 @@ pub(super) fn resolver(nome: &str, a: &Json) -> Resultado {
             }
             d
         }
+        "maintenancePreview" => projecao::previa_manutencao(a),
+        "editBlendDraft" => {
+            let mut draft = a[0].clone();
+            let campo = a[1].as_str().ok_or("Campo inválido.")?;
+            if !draft.is_object() {
+                return Err("Rascunho inválido.".into());
+            }
+            if campo == "percent" && draft[campo] != a[2] {
+                draft["efficiency"] = json!("");
+            }
+            draft[campo] = a[2].clone();
+            draft
+        }
         "catalogosEstaticos" => return grade::estaticos(),
         "parseSimulationInput" => return simulacao(a),
         "normalizarCusto" => json!(veiculo::normalizar(a.as_str().unwrap_or(""))),

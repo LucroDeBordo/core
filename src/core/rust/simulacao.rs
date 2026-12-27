@@ -166,9 +166,13 @@ fn retorno(c: &Json, rascunho: bool) -> Json {
     })();
     let preservar = |v: Calculo, fonte: Option<&Json>| {
         let mut m = estado(v);
-        if !rascunho && m["status"] == "ready" {
+        if m["status"] == "ready" {
             if let Some(f) = fonte {
-                m["inputStatus"] = f["status"].clone()
+                m["inputStatus"] = if rascunho {
+                    json!("provided")
+                } else {
+                    f["status"].clone()
+                }
             }
         }
         m
@@ -498,8 +502,8 @@ pub(super) fn avaliar(nome: &str, a: &Json) -> Resultado {
             }),
         ),
         "calculateReturnLeg" => retorno(&a[0], false),
-        "calculateOfferReturn" => {
-            let t = retorno(&a[1], false);
+        "calculateOfferReturn" | "previewOfferReturn" => {
+            let t = retorno(&a[1], nome == "previewOfferReturn");
             let soma =
                 |k: &str, l: &str| estado(metrica(&a[0][k]).and_then(|n| Ok(n + metrica(&t[l])?)));
             json!({"totalDistanceKm":soma("distanceKm","distance"),"totalMinutes":soma("durationMinutes","minutes"),"additionalCost":t["additionalCost"]})

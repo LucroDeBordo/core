@@ -52,6 +52,35 @@ fn uuid(id: &str) -> bool {
     });
     PADRAO.is_match(id)
 }
+fn salario(valor: &Json) -> bool {
+    static SAL: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"^[1-9]\d{0,7}(\.\d{1,2})?$").unwrap());
+    valor.as_str().is_some_and(|s| SAL.is_match(s))
+}
+/// O cliente entrega apenas o instante UTC e as linhas da consulta, sem escolher a competência.
+pub fn referencia_mensal(a: &Json, interpretar: bool) -> Documento {
+    let agora = if interpretar { &a[0] } else { a };
+    let data = utc(agora).ok_or("Invalid time value")?;
+    let local = data
+        .project(tzdb::time_zone::america::SAO_PAULO)
+        .map_err(|_| "Invalid time value")?;
+    let mes = format!("{}-{:02}", local.year(), local.month());
+    if !interpretar {
+        return Ok(json!(mes));
+    }
+    let dia = format!("01/{:02}/{}", local.month(), local.year());
+    let mut linhas = a[1]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|r| r["data"] == dia);
+    let erro = "Sem referência válida no mês";
+    let linha = linhas.next().ok_or(erro)?;
+    if linhas.next().is_some() || !salario(&linha["valor"]) {
+        return Err(erro.into());
+    }
+    Ok(json!({"month":mes,"amount":linha["valor"],"checked":agora}))
+}
 fn competencia(m: &str) -> bool {
     static PADRAO: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"^\d{4}-(0[1-9]|1[0-2])$").unwrap());
@@ -152,8 +181,6 @@ fn grade_valida(g: &Json, agora: Option<i64>) -> bool {
     if *sal == grade::padrao()["salary"] {
         return true;
     }
-    static SAL: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"^[1-9]\d{0,7}(\.\d{1,2})?$").unwrap());
     let Some(data) = utc(&sal["checked"]) else {
         return false;
     };
@@ -163,7 +190,7 @@ fn grade_valida(g: &Json, agora: Option<i64>) -> bool {
     let instante = data.unix_time() * 1000 + i64::from(data.nanoseconds() / 1_000_000);
     campos(sal, &["month", "amount", "checked"])
         && agora.is_some_and(|t| instante <= t)
-        && sal["amount"].as_str().is_some_and(|s| SAL.is_match(s))
+        && salario(&sal["amount"])
         && sal["month"] == format!("{}-{:02}", local.year(), local.month())
 }
 
@@ -422,15 +449,25 @@ fn entradas(mut dados: Json, versao: u64) -> Documento {
     let mut m = d["maintenance"].clone();
     m["schemaVersion"] = json!(1);
     d["maintenance"] = manutencao(&m)?;
-    let retornos = d["offer"]["returnsByContext"]
+    validar_retornos(&mut d["offer"]["returnsByContext"], versao < 6, |id| {
+        chave("contexto", id)
+    })?;
+    Ok(d)
+}
+fn validar_retornos(
+    dados: &mut Json,
+    legado: bool,
+    aceitar: impl Fn(&str) -> bool,
+) -> Result<(), String> {
+    let retornos = dados
         .as_object_mut()
         .ok_or("Os retornos precisam estar agrupados por contexto.")?;
     for (id, r) in retornos {
-        if !chave("contexto", id) {
+        if !aceitar(id) {
             return Err("O arquivo contém um contexto de retorno desconhecido.".into());
         }
         let erro = "Confira os campos, a modalidade e o tamanho dos dados de retorno.";
-        if versao < 6 {
+        if legado {
             if !r.is_object() || r.get("monthlyEquivalentReturns").is_some() {
                 return Err(erro.into());
             }
@@ -438,7 +475,21 @@ fn entradas(mut dados: Json, versao: u64) -> Documento {
         }
         *r = converter("retorno", r, "").map_err(|_| erro)?;
     }
-    Ok(d)
+    Ok(())
+}
+pub fn inspecionar_retornos(a: &Json) -> Json {
+    let mut dados = a[0].clone();
+    let ids: HashSet<_> = a[1]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Json::as_str)
+        .collect();
+    let legado = a[2].as_i64().unwrap_or(6) < 6;
+    match validar_retornos(&mut dados, legado, |id| id.is_empty() || ids.contains(id)) {
+        Ok(()) => json!({"status":"ready","drafts":dados}),
+        Err(m) => json!({"status":"unavailable","reason":m}),
+    }
 }
 
 fn vinculos(d: &Json, g: &Json, antigo: bool) -> bool {

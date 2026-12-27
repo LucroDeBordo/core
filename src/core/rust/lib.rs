@@ -294,6 +294,10 @@ pub extern "C" fn ldb_executar() -> usize {
                     &v["entrada"],
                     v["agora"].as_i64(),
                 )),
+                Some("currentMonth" | "interpretarMinimo") => {
+                    arquivo::referencia_mensal(&v["entrada"], v["operacao"] == "interpretarMinimo")
+                }
+                Some("inspectReturnDrafts") => Ok(arquivo::inspecionar_retornos(&v["entrada"])),
                 Some("defaults") => Ok(grade::padrao()),
                 Some("diagnostico") => grade::diagnostico(&v["entrada"]),
                 Some("referenciasMensais") => grade::referencias(&v["entrada"], v.get("grade")),

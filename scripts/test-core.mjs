@@ -412,6 +412,23 @@ for(const [i,{grupo,operacao,entrada,esperado}] of criterios.entries()){
   vetores.push({operacao,entrada,esperado})
 }
 console.log(criterios.length,'casos de despesas, escopos e critérios de oferta validados.')
+const bytesRetornos=readFileSync(new URL('../testes/retornos-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesRetornos).digest('hex'),'d24f8ede0ddc7d56b98435d298b58b691da98bf6e5b7d70f6e83dea6b96cf5cd')
+const retornos=JSON.parse(gunzipSync(bytesRetornos))
+assert.equal(retornos.length,1938)
+assert.equal(retornos.filter(t=>t.esperado.erro).length,648)
+for(const [i,{grupo,operacao,entrada,esperado}] of retornos.entries()){
+  const args=Array.isArray(entrada)?[...entrada]:[entrada]
+  if(grupo==='domain_management')args[0]=new Date(args[0])
+  for(const api of [js,motor]){
+    assert.deepEqual(resposta(api.modulos[grupo],operacao,args),esperado,grupo+'.'+operacao+' '+i)
+    if(operacao==='inspectReturnDrafts'&&esperado.dados.status==='ready'){
+      assert.equal(Object.getPrototypeOf(api.modulos[grupo][operacao](...args).drafts),null)
+    }
+  }
+  vetores.push({operacao,entrada,esperado})
+}
+console.log(retornos.length,'casos de retorno, manutenção, edição de mistura e competência validados.')
 const bytesModulos=readFileSync(new URL('../testes/modulos-a955a66.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(bytesModulos).digest('hex'),'b48ca6e45a981befcd33a9393c254ed78822e6e22678b26078e1d97ea41b1cb2')
 const auxiliares=JSON.parse(gunzipSync(bytesModulos)).casos
@@ -432,10 +449,10 @@ assert.equal(lido.status,'preview')
 assert.deepEqual(JSON.parse(js.writeCalculationFile(lido.inputs,atributos).text),JSON.parse(salvo.text))
 assert.equal(js.readCalculationFile('{').status,'unavailable')
 assert.equal(js.readCalculationFile(' '.repeat(js.maxCalculationFileBytes+1)).status,'unavailable')
-if(process.argv[2]==='--corpus'){
+if(process.argv[2]==='--corpus'||process.argv[2]==='--sha'){
   // A CI transporta os mesmos vetores já conferidos por TS e WASM, sem recalcular a referência.
   const dados=JSON.stringify(vetores)
-  writeFileSync(new URL('../.cache/corpus.json',import.meta.url),dados,{flag:'wx'})
+  if(process.argv[2]==='--corpus')writeFileSync(new URL('../.cache/corpus.json',import.meta.url),dados,{flag:'wx'})
   console.log(vetores.length,'casos da ABI, SHA-256',createHash('sha256').update(dados).digest('hex'))
 }else if(process.argv[2]==='--wsl'){
   const resultado=spawnSync('wsl.exe',['-d','Ubuntu','--exec','python3','-B','scripts/test-native.py','.cache/core-native/lucrodebordo-core-x64-linux.so'],
