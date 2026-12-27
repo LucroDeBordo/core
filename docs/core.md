@@ -116,9 +116,19 @@ A [referência adicional](../testes/omissoes-veiculo-a955a66.json.gz) foi extra�
 
 Outros 618 casos exercitam identificação de serviços, despesas opcionais, categoria explícita, nomes históricos e ausência do tipo do veículo. As funções `erroIndividual` e `correspondeAoModelo` estão disponíveis em `ui_despesas` e `core_modelo`. Quatro novas mensagens sobre óleo e filtros acrescentam 12 verificações de idioma. A suíte passou de 3.449 para **13.645 comparações por destino exercitado**, com 92 diagnósticos distintos. A mesma matriz local passou nos dois alvos web, nos seis nativos descritos acima e na DLL GNU x64 adicional. O ESM puro mediu 275.534 bytes, o adaptador 10.542 e o WASM 869.130. A prova continua parcial.
 
-### Membros ausentes na superfície agrupada de a808f84
+### Migrações, cabeçalhos e vínculos em 1be46de
 
-A verificação de presença e tipo alcançou 172 dos 223 membros em 50 módulos. A tabela mostra as 51 lacunas observadas em `node scripts/test-core.mjs --integral`. Os membros já expostos ainda exigem equivalência nos limites numéricos, no tamanho efetivo de entrada e saída do envelope de 8 MiB, nas omissões e nos diagnósticos. A presença de uma função também não comprova que ela reproduz todo o domínio do TS.
+A [nova referência](../testes/migracoes-a955a66.json.gz) usa respostas do ESM histórico de `a955a66`. Partindo dos arquivos aceitos de v1 a v16 e dos cinco formatos com grade, a prova retira campos, troca valores por nulos, modifica versões e rompe vínculos. Foram excluídos 50 casos já presentes na referência de arquivos. Os 2.656 novos casos cobrem 2.202 leituras, 120 gravações, 280 operações de cabeçalho, 20 separações e 34 restaurações. Desse total, 2.516 retornam `unavailable`. A conferência inclui JSON truncado, documento interno de versão incompatível, referência de despesa órfã, semana sem contexto, seguro incompatível com o modo guiado e chave excedente no envelope.
+
+A ABI expõe `createPlannerFileHeader` com data e competência, além de `inspectPlannerFileHeader` com o objeto de cabeçalho. A competência nula é válida. Omiti-la impede a criação. A ponte conserva o cabeçalho congelado. Em `separar`, o Rust devolve a cópia e os vínculos aplicáveis. A integração preserva a propriedade `extras` com valor indefinido quando não há vínculos.
+
+Use `restaurar` somente em uma prévia descartável. O Rust recebe a prévia, os vínculos e o indicador semanal opcional. Devolve `resultado` e uma lista ordenada de `alteracoes`. Os itens `week` e `pledge` identificam um contexto. O item `byDistance` identifica o cenário e a posição da despesa. A ponte transfere as alterações determinadas pelo Rust para os objetos originais. Em sete casos de recusa, a função histórica já havia alterado parte da prévia. Os testes comparam o resultado, o estado e os vínculos por referência. A leitura pública só disponibiliza a prévia aprovada.
+
+A suíte passou em **16.301 comparações por destino exercitado** nos dois alvos web, nos seis nativos descritos acima e na DLL GNU x64 adicional. O ESM puro mediu 276.369 bytes, o adaptador 11.377 e o WASM 879.867. As provas de desenvolvimento não autorizam distribuição.
+
+### Membros ausentes na superfície agrupada de 1be46de
+
+A verificação de presença e tipo alcançou 176 dos 223 membros em 50 módulos. A tabela mostra as 47 lacunas observadas em `node scripts/test-core.mjs --integral`. Os membros já expostos ainda exigem equivalência nos limites numéricos, no tamanho efetivo de entrada e saída do envelope de 8 MiB, nas omissões e nos diagnósticos. A presença de uma função também não comprova que ela reproduz todo o domínio do TS.
 
 | Módulo | Membros pendentes |
 | --- | --- |
@@ -143,12 +153,12 @@ A verificação de presença e tipo alcançou 172 dos 223 membros em 50 módulos
 | `domain_offer_leg_caps` | `checkLegCaps` |
 | `domain_offer_profit_floor` | `checkOfferProfitFloor`, `describeGreenMargin` |
 | `domain_offer_screening` | `screenOffer`, `screenOfferWithRatingBand` |
-| `domain_planner_file_header` | `createPlannerFileHeader`, `fileDateFields`, `inspectPlannerFileHeader` |
+| `domain_planner_file_header` | `fileDateFields` |
 | `domain_planning_arithmetic` | `planningArithmetic` |
 | `domain_projected_driver_revenue` | `projectDriverRevenue` |
 | `domain_scope_match` | `matchParameterScope` |
 | `ui_catalogo` | `offerPolicyFor` |
-| `ui_pacto` | `aplicarPacto`, `restaurar`, `separar`, `subtotal` |
+| `ui_pacto` | `aplicarPacto`, `subtotal` |
 | `ui_veiculo` | `incluirVeiculo`, `regrasCarro` |
 
 ## Evidência de desenvolvimento · 26/12/2026
