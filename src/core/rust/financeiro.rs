@@ -12,6 +12,8 @@ mod modulos;
 pub(super) mod projecao;
 #[path = "simulacao.rs"]
 mod simulacao;
+#[path = "taxas.rs"]
+mod taxas;
 #[path = "veiculo.rs"]
 pub(super) mod veiculo;
 
@@ -229,6 +231,17 @@ fn financeiro(
         "value":{"operatingCost":fr(custo),"tithe":fr(&dizimo),"receiptTax":fr(&imposto),"plannedTotalCost":fr(&total),
         "netProfit":fr(&lucro),"remainingRevenueFactor":fr(&(inteiro(1)-q-t-taxa)),"margin":margem}})
 }
+fn orcamento(v: &Json) -> Result<(u64, u64), String> {
+    if !(v.is_object() || v.is_array()) {
+        return Err("Orçamento inválido: limits ausente ou não objeto.".into());
+    }
+    let ler = |k: &str| {
+        v[k].as_u64()
+            .filter(|&n| n > 0 && n <= 9_007_199_254_740_991)
+            .ok_or_else(|| format!("Orçamento inválido: {k} não é inteiro positivo seguro."))
+    };
+    Ok((ler("maxInputLength")?, ler("maxDigits")?))
+}
 /// Opera sobre entradas normalizadas do contrato, rejeitando orçamentos incompatíveis.
 fn direto(a: &Json, projecao: bool) -> Result<Json, Json> {
     let v = &a[0];
@@ -237,24 +250,8 @@ fn direto(a: &Json, projecao: bool) -> Result<Json, Json> {
         e[if projecao { "field" } else { "component" }] = json!(key);
         e
     };
-    if !a[1].is_object() {
-        return Err(erro(
-            "invalid-budget",
-            "Orçamento inválido: limits ausente ou não objeto.",
-            None,
-        ));
-    }
-    for k in ["maxInputLength", "maxDigits"] {
-        if !a[1][k]
-            .as_u64()
-            .is_some_and(|n| n > 0 && n <= 9_007_199_254_740_991)
-        {
-            return Err(erro(
-                "invalid-budget",
-                &format!("Orçamento inválido: {k} não é inteiro positivo seguro."),
-                None,
-            ));
-        }
+    if let Err(m) = orcamento(&a[1]) {
+        return Err(erro("invalid-budget", &m, None));
     }
     if !v.is_object() {
         return Err(if projecao {
@@ -563,6 +560,9 @@ fn compativel(v: &Json) -> bool {
 /// Recebe argumentos posicionais na ordem pública e referências explícitas, sem estado de sessão.
 pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
     // A configuração recebe também texto livre, com seus próprios limites UTF-16.
+    if nome == "calculateBudgetFinancialRates" {
+        return Ok(taxas::calcular(a));
+    }
     if nome == "configurarCarro" {
         return Ok(veiculo::configurar(&a[0], &a[1]).unwrap_or(Json::Null));
     }
@@ -587,6 +587,7 @@ pub fn executar(nome: &str, a: &Json, r: &Json) -> Resultado {
             | "previewOfferReturn"
             | "catalogosEstaticos"
             | "matchParameterScope"
+            | "resolveMonthlyProfitGoal"
             | "extraordinaryBreakdown"
             | "extraordinaryItemCost"
             | "monthlyExtraordinaryCost"

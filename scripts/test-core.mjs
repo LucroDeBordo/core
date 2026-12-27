@@ -464,6 +464,33 @@ for(const [i,{grupo,operacao,entrada,esperado}] of parcelas.entries()){
   vetores.push({operacao,entrada,esperado})
 }
 console.log(parcelas.length,'casos de inclusão de veículo validados.')
+const bytesMetas=readFileSync(new URL('../testes/metas-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesMetas).digest('hex'),'ffbfc4b38e4035544107048ec18a3f70ba4fe520529744ecd1a7d10cc2537724')
+const metas=JSON.parse(gunzipSync(bytesMetas))
+assert.equal(metas.length,698)
+assert.equal(metas.filter(t=>t.esperado.erro).length,0)
+for(const [i,{grupo,operacao,entrada,esperado}] of metas.entries()){
+  for(const api of [js,motor])assert.deepEqual(resposta(api.modulos[grupo],operacao,entrada),esperado,grupo+'.'+operacao+' '+i)
+  vetores.push({operacao,entrada,esperado})
+}
+console.log(metas.length,'casos de objetivo de lucro mensal validados.')
+const bytesTaxas=readFileSync(new URL('../testes/taxas-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesTaxas).digest('hex'),'fb0c4e363ce7edf1a9ae2a79ec9810be2b407becd769869bd3078b742d349d28')
+const bytesDenominadores=readFileSync(new URL('../testes/denominadores-a955a66.json.gz',import.meta.url))
+assert.equal(createHash('sha256').update(bytesDenominadores).digest('hex'),'1c4c693e818a962bae552712c33039d47a3ce49f29884d097b2f068915e9dff2')
+const taxas=[...JSON.parse(gunzipSync(bytesTaxas)),...JSON.parse(gunzipSync(bytesDenominadores))]
+assert.equal(taxas.length,1452)
+assert.equal(taxas.filter(t=>t.esperado.erro).length,0)
+for(const [i,{grupo,operacao,entrada,esperado}] of taxas.entries()){
+  for(const api of [js,motor]){
+    const obtido={dados:api.modulos[grupo][operacao](...structuredClone(entrada))}
+    assert.deepEqual(obtido,esperado,grupo+'.'+operacao+' '+i)
+    assert.ok(Object.isFrozen(obtido.dados))
+    if(obtido.dados.status==='conditional')assert.ok(Object.isFrozen(obtido.dados.perMonth)&&Object.isFrozen(obtido.dados.perConnectedHour))
+  }
+  vetores.push({operacao,entrada,esperado})
+}
+console.log(taxas.length,'casos de indicadores por período validados.')
 const bytesModulos=readFileSync(new URL('../testes/modulos-a955a66.json.gz',import.meta.url))
 assert.equal(createHash('sha256').update(bytesModulos).digest('hex'),'b48ca6e45a981befcd33a9393c254ed78822e6e22678b26078e1d97ea41b1cb2')
 const auxiliares=JSON.parse(gunzipSync(bytesModulos)).casos

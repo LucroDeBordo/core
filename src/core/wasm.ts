@@ -104,7 +104,7 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
       if ((nome === 'inspectPlannerFileHeader' || nome === 'createPlannerFileHeader') && envelope.dados?.header) {
         Object.freeze(envelope.dados.header)
       }
-      if (nome === 'resolveOperationalEthanol' || nome === 'resolveScheduleForContext') {
+      if (nome === 'resolveOperationalEthanol' || nome === 'resolveScheduleForContext' || nome === 'calculateBudgetFinancialRates') {
         const congelar = (obj: unknown) => {
           if (!obj || typeof obj !== 'object') return
           for (const filho of Object.values(obj)) congelar(filho)
@@ -161,6 +161,8 @@ export async function iniciarWasm(fonte: ArrayBuffer | WebAssembly.Module, estri
     domain_offer_screening: grupo('domain_offer_screening', [], ['screenOffer','screenOfferWithRatingBand'], []),
     domain_offer_gain_bands: grupo('domain_offer_gain_bands', [], ['classifyOfferGains'], []),
     domain_projected_driver_revenue: grupo('domain_projected_driver_revenue', [], ['projectDriverRevenue'], []),
+    domain_monthly_profit_goal: grupo('domain_monthly_profit_goal', [], ['resolveMonthlyProfitGoal'], []),
+    domain_budget_financial_rates: grupo('domain_budget_financial_rates', [], ['calculateBudgetFinancialRates'], []),
     domain_scope_match: grupo('domain_scope_match', [], ['matchParameterScope'], []),
     components_offer_context: grupo('components_offer_context', [], [], ['offerContexts']),
     domain_initial_scenarios: grupo('domain_initial_scenarios', [], [], ['INITIAL_COST_REQUIREMENTS','INITIAL_EVALUATION_CONTEXTS','INITIAL_MAINTENANCE_COST_ITEMS','INITIAL_MAINTENANCE_PARAMETERS','INITIAL_MAINTENANCE_REQUIREMENTS','INITIAL_SCENARIOS']),

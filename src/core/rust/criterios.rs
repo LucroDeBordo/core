@@ -2,6 +2,9 @@
 //! Critérios independentes das ofertas e comparação literal dos escopos.
 use super::*;
 
+#[path = "metas.rs"]
+mod metas;
+
 fn escopo(a: &Json) -> Json {
     let (s, c) = if a.is_array() {
         (&a[0], &a[1])
@@ -216,6 +219,7 @@ pub(super) fn avaliar(nome: &str, a: &Json) -> Resultado {
         "checkLegCaps" => tetos(a),
         "classifyOfferGains" => ganhos(a),
         "matchParameterScope" => escopo(a),
+        "resolveMonthlyProfitGoal" => metas::resolver(a).unwrap_or_else(|e| e),
         "checkOfferProfitFloor" | "describeGreenMargin" => margem(a, nome == "describeGreenMargin"),
         "screenOffer" | "screenOfferWithRatingBand" => {
             filtrar(a, nome == "screenOfferWithRatingBand")

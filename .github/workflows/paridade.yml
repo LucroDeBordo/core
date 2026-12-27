@@ -45,7 +45,7 @@ jobs:
           npm ci --no-audit
           npm run build:core
           node scripts/test-core.mjs --corpus
-          sha=e8a5f8c9c5c24ec1e27cea46ea0ef2eddfb9359e3c4bf46e79869825e6160325
+          sha=f2c7395f6d498450e8093bc9494acaf8544eb21369eabffc0a04e31e553d7b11
           echo "$sha  .cache/corpus.json" | sha256sum --check --strict
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
