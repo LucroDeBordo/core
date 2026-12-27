@@ -5,3 +5,4 @@ implementacao=21ec4a6|consumidor=LucroDeBordo/lucrodebordo@7eb8395|prova=docs/ux
 destino=LucroDeBordo/lucrodebordo@83e4713|ensaios=36 testes da UI, 34 da prévia, 4 larguras, recuperação de falha e A4|homologacao=pendente em produção e leitura assistiva
 revalidacao=LucroDeBordo/lucrodebordo@29577dc|prova=ensaio local de 8b3abf0, 4 larguras, quatro tipos de veículo, cache, A4 e recuperação|pendente=homologação instalada e leitura assistiva
 teclado=LucroDeBordo/lucrodebordo@4629677|prova=b68ce53, árvore de acessibilidade do Chrome, foco e recuperação por teclado|pendente=leitura assistiva e aplicação instalada
+consumidor=6e232ec|prova=ZIP restaurado em ambiente local com CDN real, 36 testes, importação e A4. Chrome 159 a 320 e 1366 px com redução de CPU 4x e movimento reduzido, seis etapas com nomes acessíveis e Escape devolvendo foco a Novo. Conferir anúncio do mês com leitor real.|pendente=leitura assistiva e homologação instalada

@@ -22,6 +22,14 @@ A revisão af40ade passou nos 30.012 casos anteriores, mas falhou em sondagens a
 
 No Chrome 159 em loopback, 100 projeções com cache quente levaram 22,4 ms em TS e 13,7 ms em WASM. A transferência inicial incluiu 296.724 bytes do ESM e 1.141.357 bytes do WASM. O consumidor usa o TS puro pela carga inicial menor. Os tempos não medem a rede pública.
 
+## Publicação e integração de 0.1.15
+
+O [workflow da release](https://github.com/LucroDeBordo/core/actions/runs/52140249406) publicou [v0.1.15](https://github.com/LucroDeBordo/core/releases/tag/v0.1.15) no commit c45be55066d52d1d01da0af9afc2f06d5e16bdf6. O pacote de cálculo, o arquivo documental e as notas foram conferidos pelo tamanho e pelo SHA-256. O fechamento do gatilho avançou main e dev até 2c28579.
+
+O [Pages do CORE](https://github.com/LucroDeBordo/core/actions/runs/52140380461) publicou o [catálogo](https://cdn.lucrodebordo.jcem.pro/catalogo.json). O [inventário](https://cdn.lucrodebordo.jcem.pro/v0.1.15/integridade.json) tem SHA-256 `5aa17effd19e61a0c0f51720e382a8f34d044e2c8ad74f898fc0a8ee1aea0305`. Foram comparados os 104 arquivos por HTTPS com o build homologado. Os três módulos executáveis passaram em MIME e CORS. A raiz e index.html permanecem sem aplicação. Em um documento de teste com a origem do consumidor, o Chrome carregou os três módulos públicos e confirmou igualdade da projeção, rejeição de arquivo inválido e diagnóstico em inglês. O ESM puro também foi exercitado na aplicação local usando o CDN real.
+
+A aplicação tem repositório, ciclo de release e Pages próprios. A entrega do CORE conclui a FT-084. As FTs 082 e 085 dependem do aceite assistivo e da instalação do consumidor. O domínio principal respondia HTTP 404 nesta conferência. A versão monolítica não foi reinstalada.
+
 ## Histórico dos ensaios anteriores
 
 ## Construção na raiz de core
