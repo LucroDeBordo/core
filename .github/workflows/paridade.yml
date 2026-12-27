@@ -10,13 +10,16 @@ on:
       - scripts/test-core.mjs
       - scripts/test-native.py
       - scripts/paridade-android.sh
+      - scripts/android/**
+      - scripts/casos-android.mjs
+      - scripts/test-abi.c
       - src/core/rust/**
       - src/core/wasm.ts
       - testes/*.json.gz
 permissions:
   contents: read
 concurrency:
-  group: paridade-${{ github.ref }}
+  group: paridade-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   suite:
@@ -62,7 +65,7 @@ jobs:
             target: x86_64-apple-darwin
             arch: x64
             lib: liblucrodebordo_core.dylib
-          - runner: macos-15
+          - runner: macos-26
             target: aarch64-apple-darwin
             arch: arm64
             lib: liblucrodebordo_core.dylib
@@ -100,3 +103,20 @@ jobs:
           lib=".cache/rust/$ALVO/release/$LIB"
           python -X utf8 -B scripts/test-native.py "$lib" < .cache/corpus.json
           python -c 'import hashlib,sys,pathlib,os; print(os.environ["GITHUB_SHA"],os.environ["ALVO"],os.environ["SUITE"],hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$lib"
+
+  android:
+    needs: suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: casos-${{ github.sha }}
+          path: .cache
+      - name: Executar quatro ABIs no emulador Android
+        env:
+          SUITE: ${{ needs.suite.outputs.sha }}
+        run: bash scripts/paridade-android.sh

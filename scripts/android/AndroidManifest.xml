@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MPL-2.0 · LucroDeBordo/core · FT-084 · Somente teste local no emulador -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pro.jcem.paridade">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="30" />
+  <application android:debuggable="true" android:allowBackup="false" android:extractNativeLibs="true" />
+  <instrumentation android:name=".Prova" android:targetPackage="pro.jcem.paridade" />
+</manifest>

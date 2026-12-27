@@ -14,3 +14,4 @@ RCF.md text eol=lf
 /.ia.rules/state/requests/FT-081/issue-4.png binary !eol
 /testes/api-a955a66.json text eol=lf
 /testes/*.json.gz binary
+/scripts/paridade-android.sh text eol=lf
